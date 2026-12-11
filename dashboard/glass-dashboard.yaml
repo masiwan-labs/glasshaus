@@ -1,0 +1,711 @@
+# Tableau de bord « Maison » — Glass Cards
+# Fichier généré par scripts/build-dashboard.mjs à partir de dashboard/dashboard.mjs.
+# Collez-le dans : tableau de bord › ⋮ › Modifier › ⋮ › Éditeur de configuration brute.
+# Remplacez ensuite les identifiants d'entités par les vôtres (voir docs/INSTALLATION.md).
+
+title: Maison
+views:
+  - title: Accueil
+    path: accueil
+    icon: mdi:home
+    type: panel
+    cards:
+      - type: custom:glass-layout-card
+        columns: 4
+        mobile_columns: 2
+        cards:
+          - type: custom:glass-header-card
+            span: 4
+            mobile_span: 2
+            title: Maison
+            home_path: /maison/accueil
+            badges:
+              - domain: lock
+                icon: mdi:lock-open-variant
+              - domain: binary_sensor
+                entities:
+                  - binary_sensor.fuite_cuisine
+                  - binary_sensor.fuite_sdb
+                  - binary_sensor.fumee_couloir
+                icon: mdi:alert
+          - type: custom:glass-alerts-card
+            span: 4
+            mobile_span: 2
+            open_minutes: 10
+            battery_threshold: 20
+            alerts:
+              - entity: binary_sensor.fenetre_chambre
+                state: 'on'
+                condition_entity: climate.chambre
+                condition_state: heat
+                severity: warning
+                icon: mdi:radiator-off
+                message: Fenêtre de la chambre ouverte, chauffage allumé
+                action:
+                  label: Couper
+                  action: perform-action
+                  perform_action: climate.set_hvac_mode
+                  target:
+                    entity_id: climate.chambre
+                  data:
+                    hvac_mode: 'off'
+          - type: custom:glass-chips-card
+            span: 4
+            mobile_span: 2
+            chips:
+              - name: Climat
+                temperature:
+                  - sensor.temperature_salon
+                  - sensor.temperature_cuisine
+                  - sensor.temperature_chambre
+                  - sensor.temperature_sdb
+              - domain: light
+                tap_action:
+                  action: navigate
+                  navigation_path: /maison/salon
+              - domain: person
+              - domain: media_player
+              - domain: cover
+                name: Volets
+          - type: custom:glass-weather-card
+            entity: weather.maison
+            span: 2
+            row_span: 2
+            show_daily: true
+            days: 3
+          - type: custom:glass-media-card
+            entity: media_player.salon
+            span: 2
+          - type: custom:glass-tile-card
+            entity: lock.porte_entree
+          - type: custom:glass-tile-card
+            entity: climate.salon
+          - type: custom:glass-tile-card
+            entity: light.couloir
+          - type: custom:glass-tile-card
+            entity: vacuum.robot
+          - type: custom:glass-room-card
+            name: Salon
+            icon: mdi:sofa-outline
+            temperature: sensor.temperature_salon
+            humidity: sensor.humidite_salon
+            active_entity: binary_sensor.mouvement_salon
+            navigation_path: /maison/salon
+            buttons:
+              - entity: light.salon_plafond
+                icon: mdi:ceiling-light-outline
+              - entity: light.lampe_salon
+                icon: mdi:floor-lamp-outline
+              - media_player.tv_salon
+              - cover.baie_vitree
+          - type: custom:glass-room-card
+            name: Cuisine
+            icon: mdi:silverware-fork-knife
+            temperature: sensor.temperature_cuisine
+            humidity: sensor.humidite_cuisine
+            navigation_path: /maison/cuisine
+            buttons:
+              - light.cuisine
+              - entity: light.ilot
+                icon: mdi:light-recessed
+              - entity: switch.cafetiere
+                icon: mdi:coffee-maker-outline
+          - type: custom:glass-room-card
+            name: Chambre
+            icon: mdi:bed-outline
+            temperature: sensor.temperature_chambre
+            humidity: sensor.humidite_chambre
+            info:
+              - binary_sensor.fenetre_chambre
+            navigation_path: /maison/chambre
+            buttons:
+              - entity: light.chevet
+                icon: mdi:lamp-outline
+              - light.chambre_plafond
+              - cover.volet_chambre
+          - type: custom:glass-room-card
+            name: Salle de bain
+            icon: mdi:shower-head
+            temperature: sensor.temperature_sdb
+            humidity: sensor.humidite_sdb
+            navigation_path: /maison/salle-de-bain
+            buttons:
+              - entity: light.miroir
+                icon: mdi:mirror
+              - fan.extracteur
+              - entity: switch.seche_serviettes
+                icon: mdi:radiator
+          - type: custom:glass-graph-card
+            entity: sensor.puissance
+            span: 2
+            name: Consommation
+            secondary_entity: sensor.energie_jour
+            secondary_name: Aujourd'hui
+            icon: mdi:flash
+            tap_action:
+              action: navigate
+              navigation_path: /maison/energie
+          - type: custom:glass-scenes-card
+            span: 2
+            scenes:
+              - entity: scene.bonjour
+                icon: mdi:weather-sunset-up
+              - entity: scene.bonsoir
+                icon: mdi:weather-sunset-down
+              - entity: scene.film
+                icon: mdi:movie-open-outline
+              - entity: scene.nuit
+                icon: mdi:weather-night
+              - entity: scene.absent
+                icon: mdi:exit-run
+          - type: custom:glass-nav-card
+            span: 4
+            mobile_span: 2
+            items:
+              - icon: mdi:home
+                path: /maison/accueil
+                name: Accueil
+              - icon: mdi:sofa-outline
+                path: /maison/salon
+                name: Salon
+              - icon: mdi:silverware-fork-knife
+                path: /maison/cuisine
+                name: Cuisine
+              - icon: mdi:bed-outline
+                path: /maison/chambre
+                name: Chambre
+              - icon: mdi:shower-head
+                path: /maison/salle-de-bain
+                name: Salle de bain
+              - icon: mdi:pine-tree
+                path: /maison/exterieur
+                name: Extérieur
+              - icon: mdi:flash
+                path: /maison/energie
+                name: Énergie
+  - title: Salon
+    path: salon
+    icon: mdi:sofa-outline
+    type: panel
+    cards:
+      - type: custom:glass-layout-card
+        columns: 4
+        mobile_columns: 2
+        cards:
+          - type: custom:glass-header-card
+            span: 4
+            mobile_span: 2
+            title: Salon
+            subtitle: Maison
+            icon: mdi:chevron-left
+            home_path: /maison/accueil
+            badges:
+              - entity: sensor.temperature_salon
+              - entity: sensor.humidite_salon
+          - type: custom:glass-chips-card
+            span: 4
+            mobile_span: 2
+            chips:
+              - domain: light
+                entities:
+                  - light.salon_plafond
+                  - light.lampe_salon
+                  - light.ruban_tv
+              - entity: binary_sensor.mouvement_salon
+                name: Présence
+              - entity: sensor.co2_salon
+                name: Air
+          - type: custom:glass-media-card
+            entity: media_player.salon
+            span: 2
+          - type: custom:glass-media-card
+            entity: media_player.tv_salon
+            span: 2
+            icon: mdi:television
+          - type: custom:glass-tile-card
+            entity: light.salon_plafond
+            icon: mdi:ceiling-light-outline
+          - type: custom:glass-tile-card
+            entity: light.lampe_salon
+            icon: mdi:floor-lamp-outline
+          - type: custom:glass-tile-card
+            entity: light.ruban_tv
+            icon: mdi:led-strip-variant
+          - type: custom:glass-tile-card
+            entity: cover.baie_vitree
+          - type: custom:glass-tile-card
+            entity: climate.salon
+          - type: custom:glass-tile-card
+            entity: fan.salon
+          - type: custom:glass-graph-card
+            entity: sensor.temperature_salon
+            span: 2
+            name: Température
+            icon: mdi:thermometer
+            secondary_entity: sensor.humidite_salon
+            secondary_name: Humidité
+          - type: custom:glass-scenes-card
+            span: 4
+            mobile_span: 2
+            title: Ambiances
+            scenes:
+              - entity: scene.film
+                icon: mdi:movie-open-outline
+              - entity: scene.lecture
+                icon: mdi:book-open-variant
+              - entity: scene.diner
+                icon: mdi:candle
+              - entity: scene.salon_off
+                icon: mdi:power
+          - type: custom:glass-nav-card
+            span: 4
+            mobile_span: 2
+            items:
+              - icon: mdi:home
+                path: /maison/accueil
+                name: Accueil
+              - icon: mdi:sofa-outline
+                path: /maison/salon
+                name: Salon
+              - icon: mdi:silverware-fork-knife
+                path: /maison/cuisine
+                name: Cuisine
+              - icon: mdi:bed-outline
+                path: /maison/chambre
+                name: Chambre
+              - icon: mdi:shower-head
+                path: /maison/salle-de-bain
+                name: Salle de bain
+              - icon: mdi:pine-tree
+                path: /maison/exterieur
+                name: Extérieur
+              - icon: mdi:flash
+                path: /maison/energie
+                name: Énergie
+  - title: Cuisine
+    path: cuisine
+    icon: mdi:silverware-fork-knife
+    type: panel
+    cards:
+      - type: custom:glass-layout-card
+        columns: 4
+        mobile_columns: 2
+        cards:
+          - type: custom:glass-header-card
+            span: 4
+            mobile_span: 2
+            title: Cuisine
+            subtitle: Maison
+            icon: mdi:chevron-left
+            home_path: /maison/accueil
+            badges:
+              - entity: sensor.temperature_cuisine
+              - entity: sensor.humidite_cuisine
+          - type: custom:glass-tile-card
+            entity: light.cuisine
+            icon: mdi:ceiling-light-outline
+          - type: custom:glass-tile-card
+            entity: light.ilot
+            icon: mdi:light-recessed
+          - type: custom:glass-tile-card
+            entity: switch.cafetiere
+            icon: mdi:coffee-maker-outline
+          - type: custom:glass-tile-card
+            entity: fan.hotte
+            icon: mdi:air-filter
+          - type: custom:glass-tile-card
+            entity: sensor.lave_vaisselle
+            icon: mdi:dishwasher
+            label: Lave-vaisselle
+          - type: custom:glass-tile-card
+            entity: sensor.four
+            icon: mdi:stove
+            label: Four
+          - type: custom:glass-tile-card
+            entity: sensor.temperature_frigo
+            icon: mdi:fridge-outline
+            label: Réfrigérateur
+          - type: custom:glass-tile-card
+            entity: binary_sensor.fuite_cuisine
+            label: Fuite d'eau
+          - type: custom:glass-graph-card
+            entity: sensor.temperature_cuisine
+            span: 2
+            name: Température
+            icon: mdi:thermometer
+            secondary_entity: sensor.humidite_cuisine
+            secondary_name: Humidité
+          - type: custom:glass-media-card
+            entity: media_player.cuisine
+            span: 2
+          - type: custom:glass-nav-card
+            span: 4
+            mobile_span: 2
+            items:
+              - icon: mdi:home
+                path: /maison/accueil
+                name: Accueil
+              - icon: mdi:sofa-outline
+                path: /maison/salon
+                name: Salon
+              - icon: mdi:silverware-fork-knife
+                path: /maison/cuisine
+                name: Cuisine
+              - icon: mdi:bed-outline
+                path: /maison/chambre
+                name: Chambre
+              - icon: mdi:shower-head
+                path: /maison/salle-de-bain
+                name: Salle de bain
+              - icon: mdi:pine-tree
+                path: /maison/exterieur
+                name: Extérieur
+              - icon: mdi:flash
+                path: /maison/energie
+                name: Énergie
+  - title: Chambre
+    path: chambre
+    icon: mdi:bed-outline
+    type: panel
+    cards:
+      - type: custom:glass-layout-card
+        columns: 4
+        mobile_columns: 2
+        cards:
+          - type: custom:glass-header-card
+            span: 4
+            mobile_span: 2
+            title: Chambre
+            subtitle: Maison
+            icon: mdi:chevron-left
+            home_path: /maison/accueil
+            badges:
+              - entity: sensor.temperature_chambre
+              - entity: sensor.humidite_chambre
+          - type: custom:glass-tile-card
+            entity: light.chambre_plafond
+            icon: mdi:ceiling-light-outline
+          - type: custom:glass-tile-card
+            entity: light.chevet
+            icon: mdi:lamp-outline
+          - type: custom:glass-tile-card
+            entity: cover.volet_chambre
+          - type: custom:glass-tile-card
+            entity: climate.chambre
+          - type: custom:glass-tile-card
+            entity: binary_sensor.fenetre_chambre
+            label: Fenêtre
+          - type: custom:glass-tile-card
+            entity: sensor.co2_chambre
+            label: Qualité de l'air
+          - type: custom:glass-tile-card
+            entity: switch.purificateur
+            icon: mdi:air-purifier
+          - type: custom:glass-tile-card
+            entity: media_player.chambre
+          - type: custom:glass-graph-card
+            entity: sensor.co2_chambre
+            span: 2
+            name: CO₂ (24 h)
+            icon: mdi:molecule-co2
+          - type: custom:glass-scenes-card
+            span: 2
+            title: Routines
+            scenes:
+              - entity: scene.nuit
+                icon: mdi:weather-night
+              - entity: script.reveil_doux
+                icon: mdi:alarm
+              - entity: scene.lecture_lit
+                icon: mdi:book-open-variant
+          - type: custom:glass-nav-card
+            span: 4
+            mobile_span: 2
+            items:
+              - icon: mdi:home
+                path: /maison/accueil
+                name: Accueil
+              - icon: mdi:sofa-outline
+                path: /maison/salon
+                name: Salon
+              - icon: mdi:silverware-fork-knife
+                path: /maison/cuisine
+                name: Cuisine
+              - icon: mdi:bed-outline
+                path: /maison/chambre
+                name: Chambre
+              - icon: mdi:shower-head
+                path: /maison/salle-de-bain
+                name: Salle de bain
+              - icon: mdi:pine-tree
+                path: /maison/exterieur
+                name: Extérieur
+              - icon: mdi:flash
+                path: /maison/energie
+                name: Énergie
+  - title: Salle de bain
+    path: salle-de-bain
+    icon: mdi:shower-head
+    type: panel
+    cards:
+      - type: custom:glass-layout-card
+        columns: 4
+        mobile_columns: 2
+        cards:
+          - type: custom:glass-header-card
+            span: 4
+            mobile_span: 2
+            title: Salle de bain
+            subtitle: Maison
+            icon: mdi:chevron-left
+            home_path: /maison/accueil
+            badges:
+              - entity: sensor.temperature_sdb
+              - entity: sensor.humidite_sdb
+          - type: custom:glass-tile-card
+            entity: light.sdb_plafond
+            icon: mdi:ceiling-light-outline
+          - type: custom:glass-tile-card
+            entity: light.miroir
+            icon: mdi:mirror
+          - type: custom:glass-tile-card
+            entity: fan.extracteur
+            icon: mdi:fan
+          - type: custom:glass-tile-card
+            entity: switch.seche_serviettes
+            icon: mdi:radiator
+          - type: custom:glass-tile-card
+            entity: sensor.machine_a_laver
+            icon: mdi:washing-machine
+            label: Lave-linge
+          - type: custom:glass-tile-card
+            entity: sensor.seche_linge
+            icon: mdi:tumble-dryer
+            label: Sèche-linge
+          - type: custom:glass-tile-card
+            entity: binary_sensor.fuite_sdb
+            label: Fuite d'eau
+          - type: custom:glass-tile-card
+            entity: sensor.eau_chaude
+            icon: mdi:water-boiler
+            label: Ballon eau chaude
+          - type: custom:glass-graph-card
+            entity: sensor.humidite_sdb
+            span: 4
+            name: Humidité (24 h)
+            icon: mdi:water-percent
+            mobile_span: 2
+          - type: custom:glass-nav-card
+            span: 4
+            mobile_span: 2
+            items:
+              - icon: mdi:home
+                path: /maison/accueil
+                name: Accueil
+              - icon: mdi:sofa-outline
+                path: /maison/salon
+                name: Salon
+              - icon: mdi:silverware-fork-knife
+                path: /maison/cuisine
+                name: Cuisine
+              - icon: mdi:bed-outline
+                path: /maison/chambre
+                name: Chambre
+              - icon: mdi:shower-head
+                path: /maison/salle-de-bain
+                name: Salle de bain
+              - icon: mdi:pine-tree
+                path: /maison/exterieur
+                name: Extérieur
+              - icon: mdi:flash
+                path: /maison/energie
+                name: Énergie
+  - title: Extérieur
+    path: exterieur
+    icon: mdi:pine-tree
+    type: panel
+    cards:
+      - type: custom:glass-layout-card
+        columns: 4
+        mobile_columns: 2
+        cards:
+          - type: custom:glass-header-card
+            span: 4
+            mobile_span: 2
+            title: Extérieur
+            subtitle: Maison
+            icon: mdi:chevron-left
+            home_path: /maison/accueil
+            badges:
+              - entity: sensor.temperature_exterieure
+              - entity: sensor.humidite_exterieure
+          - type: custom:glass-weather-card
+            entity: weather.maison
+            span: 4
+            mobile_span: 2
+            show_daily: true
+            days: 5
+            hours: 8
+          - type: custom:glass-tile-card
+            entity: lock.portail
+            icon: mdi:gate
+            label: Portail
+          - type: custom:glass-tile-card
+            entity: cover.garage
+          - type: custom:glass-tile-card
+            entity: lock.garage
+          - type: custom:glass-tile-card
+            entity: light.facade
+            icon: mdi:wall-sconce-flat-outline
+          - type: custom:glass-tile-card
+            entity: light.jardin
+            icon: mdi:outdoor-lamp
+          - type: custom:glass-tile-card
+            entity: switch.arrosage
+            icon: mdi:sprinkler-variant
+            label: Arrosage
+          - type: custom:glass-tile-card
+            entity: binary_sensor.mouvement_jardin
+            label: Détecteur
+          - type: custom:glass-tile-card
+            entity: sensor.boite_aux_lettres
+            icon: mdi:mailbox-outline
+            label: Boîte aux lettres
+          - type: custom:glass-graph-card
+            entity: sensor.temperature_exterieure
+            span: 2
+            name: Température extérieure
+            icon: mdi:thermometer
+          - type: custom:glass-graph-card
+            entity: sensor.pluie
+            span: 2
+            name: Pluie (24 h)
+            icon: mdi:weather-pouring
+          - type: custom:glass-nav-card
+            span: 4
+            mobile_span: 2
+            items:
+              - icon: mdi:home
+                path: /maison/accueil
+                name: Accueil
+              - icon: mdi:sofa-outline
+                path: /maison/salon
+                name: Salon
+              - icon: mdi:silverware-fork-knife
+                path: /maison/cuisine
+                name: Cuisine
+              - icon: mdi:bed-outline
+                path: /maison/chambre
+                name: Chambre
+              - icon: mdi:shower-head
+                path: /maison/salle-de-bain
+                name: Salle de bain
+              - icon: mdi:pine-tree
+                path: /maison/exterieur
+                name: Extérieur
+              - icon: mdi:flash
+                path: /maison/energie
+                name: Énergie
+  - title: Énergie
+    path: energie
+    icon: mdi:flash
+    type: panel
+    cards:
+      - type: custom:glass-layout-card
+        columns: 4
+        mobile_columns: 2
+        cards:
+          - type: custom:glass-header-card
+            span: 4
+            mobile_span: 2
+            title: Énergie
+            subtitle: Maison
+            icon: mdi:chevron-left
+            home_path: /maison/accueil
+            badges:
+              - entity: sensor.puissance
+          - type: custom:glass-chips-card
+            span: 4
+            mobile_span: 2
+            chips:
+              - entity: sensor.energie_jour
+                name: Aujourd'hui
+                icon: mdi:lightning-bolt
+              - entity: sensor.cout_jour
+                name: Coût du jour
+                icon: mdi:currency-eur
+              - entity: sensor.energie_mois
+                name: Ce mois-ci
+                icon: mdi:calendar-month-outline
+              - entity: sensor.autoconsommation
+                name: Autoconsommation
+                icon: mdi:solar-power
+          - type: custom:glass-graph-card
+            entity: sensor.puissance
+            span: 2
+            name: Consommation
+            icon: mdi:home-lightning-bolt-outline
+            secondary_entity: sensor.energie_jour
+            secondary_name: Aujourd'hui
+            graph_height: 90
+          - type: custom:glass-graph-card
+            entity: sensor.production_solaire
+            span: 2
+            name: Production solaire
+            icon: mdi:solar-power-variant
+            secondary_entity: sensor.production_jour
+            secondary_name: Aujourd'hui
+            graph_height: 90
+          - type: custom:glass-tile-card
+            entity: sensor.batterie_maison
+            icon: mdi:home-battery-outline
+            label: Batterie
+          - type: custom:glass-tile-card
+            entity: sensor.reseau
+            icon: mdi:transmission-tower
+            label: Réseau
+          - type: custom:glass-tile-card
+            entity: sensor.voiture_charge
+            icon: mdi:ev-station
+            label: Voiture
+          - type: custom:glass-tile-card
+            entity: sensor.eau_jour
+            icon: mdi:water
+            label: Consommation
+          - type: custom:glass-tile-card
+            entity: switch.prise_bureau
+            icon: mdi:power-socket-eu
+          - type: custom:glass-tile-card
+            entity: switch.prise_tv
+            icon: mdi:power-socket-eu
+          - type: custom:glass-tile-card
+            entity: switch.chauffe_eau
+            icon: mdi:water-boiler
+          - type: custom:glass-tile-card
+            entity: switch.borne_recharge
+            icon: mdi:ev-plug-type2
+          - type: custom:glass-nav-card
+            span: 4
+            mobile_span: 2
+            items:
+              - icon: mdi:home
+                path: /maison/accueil
+                name: Accueil
+              - icon: mdi:sofa-outline
+                path: /maison/salon
+                name: Salon
+              - icon: mdi:silverware-fork-knife
+                path: /maison/cuisine
+                name: Cuisine
+              - icon: mdi:bed-outline
+                path: /maison/chambre
+                name: Chambre
+              - icon: mdi:shower-head
+                path: /maison/salle-de-bain
+                name: Salle de bain
+              - icon: mdi:pine-tree
+                path: /maison/exterieur
+                name: Extérieur
+              - icon: mdi:flash
+                path: /maison/energie
+                name: Énergie
