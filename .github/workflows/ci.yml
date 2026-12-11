@@ -4,6 +4,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Lancé par le workflow Release pour vérifier la PR de release
+  # (GitHub ne déclenche pas les vérifications sur une PR créée par un workflow).
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,6 +15,9 @@ jobs:
   verifier:
     name: Build et tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
 
@@ -38,4 +44,59 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Tests
+        env:
+          CAPTURES: captures
+          RAPPORT: rapport.md
         run: npm test --if-present
+
+      - name: Résumé des tests
+        if: always() && hashFiles('rapport.md') != ''
+        run: cat rapport.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publier les captures d'écran et la démo
+        id: apercu
+        if: always() && hashFiles('captures/*.png') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: apercu-captures-et-demo
+          path: |
+            captures/
+            demo/glass-cards-demo.html
+          retention-days: 30
+
+      - name: Commenter la PR de release
+        if: always() && startsWith(github.ref_name, 'release-please--')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCHE: ${{ github.ref_name }}
+          STATUT: ${{ job.status }}
+          APERCU: ${{ steps.apercu.outputs.artifact-url }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          pr=$(gh api "repos/$REPO/pulls?head=${REPO%%/*}:$BRANCHE&state=open" --jq '.[0].number')
+          [ -z "$pr" ] && exit 0
+          version=$(node -p "require('./package.json').version")
+          {
+            echo "<!-- verification-release -->"
+            if [ "$STATUT" = "success" ]; then
+              echo "## ✅ Version $version vérifiée : prête à publier"
+            else
+              echo "## ❌ Version $version : les vérifications ont échoué, ne pas publier"
+            fi
+            echo
+            echo "Vérifié sur le commit \`${GITHUB_SHA:0:7}\`, exactement ce que contiendra la release."
+            echo
+            echo "- Build reproduit à l'identique depuis les sources, syntaxe et numéro de version cohérents"
+            [ -f rapport.md ] && tail -n +3 rapport.md
+            echo
+            [ -n "$APERCU" ] && echo "📸 **[Télécharger les captures d'écran et la démo]($APERCU)** : chaque vue, dans chaque thème, en mobile et en desktop, et \`glass-cards-demo.html\` à ouvrir dans un navigateur."
+            echo
+            echo "[Détail des vérifications]($RUN)"
+          } > commentaire.md
+          ancien=$(gh api "repos/$REPO/issues/$pr/comments" --jq '[.[] | select(.body | startswith("<!-- verification-release -->"))][0].id')
+          if [ -n "$ancien" ] && [ "$ancien" != "null" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$ancien" -F body=@commentaire.md > /dev/null
+          else
+            gh api -X POST "repos/$REPO/issues/$pr/comments" -F body=@commentaire.md > /dev/null
+          fi
