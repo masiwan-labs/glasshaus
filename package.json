@@ -4,5 +4,8 @@
   "private": true,
   "description": "Cards Home Assistant au style verre dépoli, avec thèmes assortis",
   "type": "module",
-  "scripts": {}
+  "scripts": {
+    "build": "node scripts/build-cards.mjs && node scripts/build-themes.mjs",
+    "test": "node scripts/check.mjs"
+  }
 }
