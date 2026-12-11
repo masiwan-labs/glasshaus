@@ -5,7 +5,7 @@
  * Fichier généré par scripts/build-cards.mjs depuis src/ : ne pas modifier à la main.
  */
 (() => {
-  const VERSION = '0.0.0'; // x-release-please-version
+  const VERSION = '0.1.0'; // x-release-please-version
 
   /* ------------------------------------------------------------------ */
   /* Police                                                              */
