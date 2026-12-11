@@ -1,0 +1,32 @@
+  /* ------------------------------------------------------------------ */
+  /* Historique (partagé)                                                */
+  /* ------------------------------------------------------------------ */
+  const fetchHistory = async (hass, entityId, hours) => {
+    if (!hass || !hass.callWS) return [];
+    const end = new Date(); const start = new Date(end - hours * 3600e3);
+    const res = await hass.callWS({
+      type: 'history/history_during_period', start_time: start.toISOString(), end_time: end.toISOString(),
+      entity_ids: [entityId], minimal_response: true, no_attributes: true,
+    });
+    return (res[entityId] || []).map((p) => ({ t: p.lu ? p.lu * 1000 : new Date(p.last_updated || p.last_changed).getTime(), s: p.s ?? p.state }));
+  };
+  const bucket = (pts, hours, n) => {
+    const end = Date.now(); const start = end - hours * 3600e3; const step = (hours * 3600e3) / n;
+    const num_ = pts.map((p) => ({ t: p.t, v: Number(p.s) })).filter((p) => Number.isFinite(p.v));
+    const out = []; let last = num_.length ? num_[0].v : null; let j = 0;
+    for (let i = 0; i < n; i++) {
+      const bEnd = start + (i + 1) * step; const vals = [];
+      while (j < num_.length && num_[j].t < bEnd) { vals.push(num_[j].v); last = num_[j].v; j++; }
+      out.push(vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : last);
+    }
+    return out;
+  };
+  const since = (iso) => {
+    const s = (Date.now() - new Date(iso).getTime()) / 1000;
+    if (!Number.isFinite(s)) return '';
+    if (s < 60) return "à l'instant";
+    if (s < 3600) return `il y a ${Math.round(s / 60)} min`;
+    if (s < 86400) return `il y a ${Math.round(s / 3600)} h`;
+    return `il y a ${Math.round(s / 86400)} j`;
+  };
+
