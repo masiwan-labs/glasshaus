@@ -31,6 +31,19 @@ La version sort **quand cette PR de release est fusionnée** : tag `vx.y.z`, rel
 avec ses notes, et les fichiers à installer joints (`glass-cards.js`, thèmes, tableau de bord).
 On la fusionne quand on juge la version stable ; d'ici là, elle se met à jour toute seule.
 
+### Vérifier une version avant de la publier
+
+À chaque mise à jour de la PR de release, les vérifications sont relancées sur son contenu exact,
+et un commentaire automatique sur la PR résume le résultat :
+
+- ✅ ou ❌ en titre : prête à publier, ou non ;
+- le build reproduit, puis la démo ouverte dans un vrai navigateur : chaque vue, dans chaque thème,
+  en mobile et en desktop, sans erreur JavaScript ni card vide, et un panneau de détails ouvert ;
+- un lien pour télécharger les **captures d'écran** de tous ces affichages et la **démo**
+  (`glass-cards-demo.html`, à ouvrir dans un navigateur), pour juger le rendu soi-même.
+
+Les mêmes captures sont disponibles pour chaque PR, sur la page de ses vérifications (*Artifacts*).
+
 ## Travailler en local
 
 ```bash
