@@ -1,0 +1,294 @@
+// Démo hors Home Assistant : faux "hass", fausses entités, tableau de bord complet (dashboard/dashboard.mjs).
+(() => {
+  const now = Date.now();
+  const S = {};
+  const ago = (min) => new Date(now - min * 60e3).toISOString();
+  const add = (id, state, attributes = {}, min = 35) => { S[id] = { entity_id: id, state, attributes, last_changed: ago(min) }; };
+  const dimmable = { supported_color_modes: ['brightness'] };
+  const ct = { supported_color_modes: ['color_temp'], min_color_temp_kelvin: 2200, max_color_temp_kelvin: 6500, color_temp_kelvin: 2700 };
+  const rgb = { supported_color_modes: ['color_temp', 'hs'], min_color_temp_kelvin: 2200, max_color_temp_kelvin: 6500, color_temp_kelvin: 3000 };
+  const sensor = (id, v, unit, dc, name) => add(id, String(v), { unit_of_measurement: unit, device_class: dc, friendly_name: name, state_class: 'measurement' });
+
+  add('sun.sun', 'below_horizon', { friendly_name: 'Soleil' });
+  add('weather.maison', 'partlycloudy', { friendly_name: 'Paris', temperature: 6, humidity: 71, wind_speed: 14, wind_speed_unit: 'km/h' });
+
+  // Lumières
+  add('light.couloir', 'on', { friendly_name: 'Couloir', brightness: 178, ...ct });
+  add('light.salon_plafond', 'off', { friendly_name: 'Plafonnier', ...ct });
+  add('light.lampe_salon', 'on', { friendly_name: 'Lampadaire', brightness: 200, ...rgb, rgb_color: [255, 190, 120] });
+  add('light.ruban_tv', 'on', { friendly_name: 'Ruban TV', brightness: 90, ...rgb, rgb_color: [140, 110, 255] });
+  add('light.cuisine', 'off', { friendly_name: 'Plafonnier cuisine', ...ct });
+  add('light.ilot', 'on', { friendly_name: 'Îlot', brightness: 230, ...dimmable });
+  add('light.chambre_plafond', 'off', { friendly_name: 'Plafonnier chambre', ...ct });
+  add('light.chevet', 'off', { friendly_name: 'Chevet', ...rgb });
+  add('light.sdb_plafond', 'off', { friendly_name: 'Plafonnier', ...dimmable });
+  add('light.miroir', 'off', { friendly_name: 'Miroir', ...ct });
+  add('light.facade', 'on', { friendly_name: 'Façade', brightness: 140, ...dimmable });
+  add('light.jardin', 'off', { friendly_name: 'Jardin', supported_color_modes: ['onoff'] });
+
+  // Ouvertures, sécurité
+  add('lock.porte_entree', 'locked', { friendly_name: "Porte d'entrée" });
+  add('lock.garage', 'unlocked', { friendly_name: 'Porte du garage' }, 12);
+  add('lock.portail', 'locked', { friendly_name: 'Portail' });
+  add('cover.baie_vitree', 'open', { friendly_name: 'Baie vitrée', current_position: 100 });
+  add('cover.volet_chambre', 'closed', { friendly_name: 'Volet chambre', current_position: 0 });
+  add('cover.garage', 'closed', { friendly_name: 'Garage', device_class: 'garage' });
+  add('binary_sensor.mouvement_salon', 'on', { friendly_name: 'Mouvement salon', device_class: 'motion' }, 2);
+  add('binary_sensor.mouvement_jardin', 'off', { friendly_name: 'Jardin', device_class: 'motion' });
+  add('binary_sensor.fenetre_chambre', 'off', { friendly_name: 'Fenêtre chambre', device_class: 'window' });
+  add('binary_sensor.fuite_cuisine', 'off', { friendly_name: 'Sous l’évier', device_class: 'moisture' });
+  add('binary_sensor.fuite_sdb', 'off', { friendly_name: 'Lave-linge', device_class: 'moisture' });
+  add('binary_sensor.fumee_couloir', 'off', { friendly_name: 'Détecteur de fumée', device_class: 'smoke' });
+
+  // Climat
+  const climate = { hvac_modes: ['off', 'heat', 'auto'], preset_modes: ['comfort', 'eco', 'away', 'boost'], target_temp_step: 0.5, min_temp: 7, max_temp: 30 };
+  add('climate.salon', 'heat', { friendly_name: 'Thermostat salon', hvac_action: 'heating', current_temperature: 20.4, current_humidity: 48, temperature: 21, preset_mode: 'comfort', ...climate });
+  add('climate.chambre', 'heat', { friendly_name: 'Radiateur chambre', hvac_action: 'idle', current_temperature: 19.2, temperature: 18.5, preset_mode: 'eco', ...climate });
+  [['salon', 21.4, 48], ['cuisine', 22.1, 52], ['chambre', 19.2, 55], ['sdb', 23.0, 68]].forEach(([r, t, h]) => {
+    sensor(`sensor.temperature_${r}`, t, '°C', 'temperature', 'Température');
+    sensor(`sensor.humidite_${r}`, h, '%', 'humidity', 'Humidité');
+  });
+  sensor('sensor.temperature_exterieure', 6.2, '°C', 'temperature', 'Température extérieure');
+  sensor('sensor.humidite_exterieure', 71, '%', 'humidity', 'Humidité extérieure');
+  sensor('sensor.co2_salon', 640, 'ppm', 'carbon_dioxide', 'CO₂ salon');
+  sensor('sensor.co2_chambre', 820, 'ppm', 'carbon_dioxide', 'CO₂ chambre');
+  sensor('sensor.temperature_frigo', 4.1, '°C', 'temperature', 'Réfrigérateur');
+  sensor('sensor.pluie', 0.4, 'mm', 'precipitation', 'Pluie');
+
+  // Appareils
+  add('fan.salon', 'off', { friendly_name: 'Ventilateur', percentage: 40, oscillating: false, preset_modes: ['normal', 'nature', 'sleep'], preset_mode: 'normal' });
+  add('fan.hotte', 'off', { friendly_name: 'Hotte', percentage: 33 });
+  add('fan.extracteur', 'off', { friendly_name: 'Extracteur', percentage: 50 });
+  add('switch.cafetiere', 'on', { friendly_name: 'Cafetière', device_class: 'outlet' }, 8);
+  add('switch.seche_serviettes', 'off', { friendly_name: 'Sèche-serviettes' });
+  add('switch.purificateur', 'on', { friendly_name: 'Purificateur' });
+  add('switch.arrosage', 'off', { friendly_name: 'Arrosage pelouse' });
+  add('switch.prise_bureau', 'on', { friendly_name: 'Prise bureau', device_class: 'outlet' });
+  add('switch.prise_tv', 'on', { friendly_name: 'Prise TV', device_class: 'outlet' });
+  add('switch.chauffe_eau', 'off', { friendly_name: 'Chauffe-eau' });
+  add('switch.borne_recharge', 'on', { friendly_name: 'Borne de recharge' });
+  add('sensor.lave_vaisselle', 'Lavage · 42 min', { friendly_name: 'Lave-vaisselle' });
+  add('sensor.four', 'Éteint', { friendly_name: 'Four' });
+  add('sensor.machine_a_laver', 'Terminé', { friendly_name: 'Lave-linge' });
+  add('sensor.seche_linge', 'Séchage · 25 min', { friendly_name: 'Sèche-linge' });
+  sensor('sensor.eau_chaude', 58, '°C', 'temperature', 'Ballon eau chaude');
+  add('sensor.boite_aux_lettres', 'Courrier reçu', { friendly_name: 'Boîte aux lettres' }, 140);
+  add('vacuum.robot', 'docked', { friendly_name: 'Robot aspirateur', battery_level: 100 });
+  sensor('sensor.batterie_detecteur_salon', 12, '%', 'battery', 'Détecteur de mouvement salon');
+  sensor('sensor.batterie_poignee_chambre', 64, '%', 'battery', 'Capteur fenêtre chambre');
+
+  // Média
+  add('media_player.salon', 'playing', { friendly_name: 'Enceinte salon', media_title: 'Lo-fi Beats', media_artist: 'Chill Station', volume_level: 0.4, is_volume_muted: false, source: 'Spotify', source_list: ['Spotify', 'Radio France', 'AirPlay'] });
+  add('media_player.tv_salon', 'off', { friendly_name: 'TV salon', device_class: 'tv', volume_level: 0.2, source_list: ['TF1', 'Netflix', 'YouTube', 'Console'] });
+  add('media_player.cuisine', 'paused', { friendly_name: 'Radio cuisine', media_title: 'Le 7/9', media_artist: 'France Inter', volume_level: 0.3 });
+  add('media_player.chambre', 'off', { friendly_name: 'Enceinte chambre', volume_level: 0.15 });
+
+  // Présence, scènes
+  add('person.masiwan', 'home', { friendly_name: 'Masiwan' });
+  add('person.invite', 'home', { friendly_name: 'Invité' });
+  [['bonjour', 'Bonjour'], ['bonsoir', 'Bonsoir'], ['film', 'Film'], ['nuit', 'Nuit'], ['absent', 'Absent'], ['lecture', 'Lecture'], ['diner', 'Dîner'],
+    ['salon_off', 'Tout éteindre'], ['lecture_lit', 'Lecture au lit']].forEach(([k, n]) => add(`scene.${k}`, '2026-12-11T18:00:00', { friendly_name: n }));
+  add('script.reveil_doux', 'off', { friendly_name: 'Réveil doux' });
+
+  // Énergie
+  sensor('sensor.puissance', 1240, 'W', 'power', 'Consommation');
+  sensor('sensor.production_solaire', 0, 'W', 'power', 'Production solaire');
+  sensor('sensor.energie_jour', 8.6, 'kWh', 'energy', "Aujourd'hui");
+  sensor('sensor.production_jour', 3.1, 'kWh', 'energy', 'Production du jour');
+  sensor('sensor.energie_mois', 214, 'kWh', 'energy', 'Ce mois-ci');
+  sensor('sensor.cout_jour', 1.83, '€', 'monetary', 'Coût du jour');
+  sensor('sensor.autoconsommation', 36, '%', null, 'Autoconsommation');
+  sensor('sensor.batterie_maison', 62, '%', 'battery', 'Batterie');
+  sensor('sensor.reseau', 1240, 'W', 'power', 'Réseau');
+  sensor('sensor.voiture_charge', 78, '%', 'battery', 'Voiture');
+  sensor('sensor.eau_jour', 186, 'L', 'water', 'Eau du jour');
+
+  /* ---------------------------------------------------------------- */
+  const toast = (msg) => {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800);
+  };
+  const set = (id, patch) => {
+    const o = S[id];
+    S[id] = { ...o, ...patch, attributes: { ...o.attributes, ...(patch.attributes || {}) }, last_changed: patch.state && patch.state !== o.state ? new Date().toISOString() : o.last_changed };
+  };
+
+  const forecast = (type) => {
+    const cond = S['weather.maison'].state;
+    const base = S['weather.maison'].attributes.temperature;
+    if (type === 'hourly') {
+      const h = new Date(); h.setMinutes(0, 0, 0);
+      return Array.from({ length: 12 }, (_, i) => ({
+        datetime: new Date(+h + i * 2 * 3600e3).toISOString(), condition: i < 2 ? cond : i < 5 ? 'cloudy' : 'partlycloudy',
+        temperature: Math.round(base - Math.sin(i / 2.2) * 3),
+      }));
+    }
+    const conds = [cond, 'rainy', 'sunny', 'partlycloudy', 'cloudy', 'snowy', 'sunny'];
+    return conds.map((c, i) => ({ datetime: new Date(now + i * 86400e3).toISOString(), condition: c, temperature: base + 2 + (i % 3), templow: base - 4 + (i % 2) }));
+  };
+  const fcSubs = new Set();
+
+  const history = (id, start, end) => {
+    const st = S[id];
+    const d = id.split('.')[0];
+    const n = Math.min(400, Math.round((end - start) / 900e3));
+    const step = (end - start) / n;
+    if (d === 'binary_sensor' && st.attributes.device_class !== 'motion') return [{ s: st.state, lu: start / 1000 }];
+    if (d === 'binary_sensor') {
+      const pts = [{ s: 'off', lu: start / 1000 }];
+      for (let i = 1; i < 9; i++) { const t = start + ((i * 0.11 + ((i * 7) % 5) * 0.01) * (end - start)); pts.push({ s: 'on', lu: t / 1000 }, { s: 'off', lu: (t + 12 * 60e3) / 1000 }); }
+      if (st.state === 'on') pts.push({ s: 'on', lu: (end - 120e3) / 1000 });
+      return pts;
+    }
+    const cur = d === 'climate' ? st.attributes.current_temperature : Number(st.state);
+    return Array.from({ length: n }, (_, i) => {
+      const t = start + i * step;
+      const hr = new Date(t).getHours() + new Date(t).getMinutes() / 60;
+      let v;
+      if (id === 'sensor.puissance' || id === 'sensor.reseau') v = 250 + 900 * Math.exp(-((hr - 8) ** 2) / 3) + 1300 * Math.exp(-((hr - 19.5) ** 2) / 4) + ((i * 37) % 11) * 15;
+      else if (id === 'sensor.production_solaire') v = Math.max(0, 2600 * Math.sin(((hr - 8) / 9) * Math.PI));
+      else if (id.includes('co2')) v = cur * (0.75 + 0.35 * Math.exp(-((hr - 3) ** 2) / 8)) + ((i * 13) % 7) * 5;
+      else if (id === 'sensor.pluie') v = Math.max(0, Math.sin(hr / 3)) * 0.8;
+      else v = cur + Math.sin((hr / 24) * Math.PI * 2 - 2) * Math.max(0.6, Math.abs(cur) * 0.06) + (((i * 17) % 9) - 4) * 0.05;
+      return { s: String(Math.round(v * 10) / 10), lu: t / 1000 };
+    });
+  };
+
+  const hass = () => ({
+    states: { ...S },
+    user: { name: 'Masiwan' },
+    language: 'fr',
+    themes: { darkMode: document.body.dataset.dark === '1' },
+    callService(domain, service, data = {}) {
+      const id = data.entity_id;
+      const st = S[id];
+      const d = id ? id.split('.')[0] : domain;
+      const a = st ? st.attributes : {};
+      if (domain === 'homeassistant' && service === 'toggle' && st) {
+        const on = st.state === 'on';
+        set(id, { state: on ? 'off' : 'on', attributes: d === 'light' && !on && a.supported_color_modes && a.supported_color_modes[0] !== 'onoff' ? { brightness: a.brightness || 204 } : {} });
+      } else if (domain === 'light') {
+        if (service === 'turn_off') set(id, { state: 'off' });
+        else {
+          const p = { state: 'on', attributes: { brightness: a.brightness || 204 } };
+          if (data.brightness_pct != null) p.attributes.brightness = Math.round(data.brightness_pct * 2.55);
+          if (data.color_temp_kelvin) Object.assign(p.attributes, { color_temp_kelvin: data.color_temp_kelvin, rgb_color: null });
+          if (data.rgb_color) p.attributes.rgb_color = data.rgb_color;
+          set(id, p);
+        }
+      } else if (domain === 'lock') set(id, { state: service === 'lock' ? 'locked' : 'unlocked' });
+      else if (domain === 'cover') {
+        const pos = service === 'toggle' ? (st.state === 'open' ? 0 : 100) : service === 'open_cover' ? 100 : service === 'close_cover' ? 0 : service === 'set_cover_position' ? data.position : a.current_position;
+        clearInterval((window.__mv = window.__mv || {})[id]);
+        if (service !== 'stop_cover') {
+          // Comme un vrai volet : la position remonte pas à pas pendant le mouvement (~3 s pour une course complète)
+          const from = a.current_position ?? (st.state === 'open' ? 100 : 0);
+          const dir = pos > from ? 1 : -1;
+          if (pos !== from) {
+            set(id, { state: dir > 0 ? 'opening' : 'closing' });
+            let cur = from;
+            window.__mv[id] = setInterval(() => {
+              cur = dir > 0 ? Math.min(pos, cur + 5) : Math.max(pos, cur - 5);
+              const done = cur === pos;
+              set(id, { state: done ? (pos > 0 ? 'open' : 'closed') : dir > 0 ? 'opening' : 'closing', attributes: a.current_position != null ? { current_position: cur } : {} });
+              if (done) clearInterval(window.__mv[id]);
+              push();
+            }, 150);
+          }
+        } else set(id, { state: (a.current_position ?? 0) > 0 ? 'open' : 'closed' });
+      } else if (domain === 'climate') {
+        if (service === 'set_temperature') set(id, { attributes: { temperature: data.temperature, hvac_action: st.state === 'off' ? 'off' : data.temperature > a.current_temperature ? 'heating' : 'idle' } });
+        if (service === 'set_hvac_mode') set(id, { state: data.hvac_mode, attributes: { hvac_action: data.hvac_mode === 'off' ? 'off' : a.temperature > a.current_temperature ? 'heating' : 'idle' } });
+        if (service === 'set_preset_mode') set(id, { attributes: { preset_mode: data.preset_mode } });
+      } else if (domain === 'fan') {
+        if (service === 'set_percentage') set(id, { state: data.percentage > 0 ? 'on' : 'off', attributes: { percentage: data.percentage } });
+        if (service === 'oscillate') set(id, { attributes: { oscillating: data.oscillating } });
+        if (service === 'set_preset_mode') set(id, { attributes: { preset_mode: data.preset_mode } });
+      } else if (domain === 'media_player') {
+        if (service === 'media_play_pause') set(id, { state: st.state === 'playing' ? 'paused' : 'playing' });
+        if (service === 'volume_set') set(id, { attributes: { volume_level: data.volume_level } });
+        if (service === 'volume_mute') set(id, { attributes: { is_volume_muted: data.is_volume_muted } });
+        if (service === 'select_source') set(id, { attributes: { source: data.source } });
+        if (service === 'turn_on') set(id, { state: 'idle' });
+        if (service === 'turn_off') set(id, { state: 'off' });
+        if (service === 'media_next_track' || service === 'media_previous_track') {
+          const titles = ['Lo-fi Beats', 'Jazz du soir', 'Ambient Rain', 'Piano Focus'];
+          const i = titles.indexOf(a.media_title);
+          set(id, { state: 'playing', attributes: { media_title: titles[(i + (service === 'media_next_track' ? 1 : 3)) % titles.length] } });
+        }
+      } else if (domain === 'vacuum') {
+        set(id, { state: service === 'start' ? 'cleaning' : service === 'pause' ? 'paused' : 'returning' });
+        if (service === 'return_to_base') setTimeout(() => { set(id, { state: 'docked' }); push(); }, 2500);
+      } else if (domain === 'scene' || domain === 'script') toast(`« ${st ? st.attributes.friendly_name : id} » lancé`);
+      else toast(`Service ${domain}.${service}`);
+      push();
+      return Promise.resolve();
+    },
+    callWS(msg) {
+      if (msg.type === 'history/history_during_period') {
+        const id = msg.entity_ids[0];
+        return Promise.resolve({ [id]: S[id] ? history(id, new Date(msg.start_time).getTime(), new Date(msg.end_time).getTime()) : [] });
+      }
+      return Promise.resolve({});
+    },
+    connection: {
+      subscribeMessage(cb, msg) {
+        const sub = () => cb({ type: msg.forecast_type, forecast: forecast(msg.forecast_type) });
+        fcSubs.add(sub); setTimeout(sub, 0);
+        return Promise.resolve(() => fcSubs.delete(sub));
+      },
+    },
+  });
+
+  let H = hass();
+  const push = () => {
+    H = hass();
+    document.querySelectorAll('.view > *').forEach((el) => { el.hass = H; });
+    fcSubs.forEach((f) => f());
+  };
+
+  /* Navigation entre les vues */
+  const DASH = window.GLASS_DASHBOARD;
+  const render = () => {
+    const path = window.__glassDemo.path.split('/').pop();
+    const v = DASH.views.find((x) => x.path === path) || DASH.views[0];
+    const host = document.querySelector('.view');
+    host.innerHTML = '';
+    v.cards.forEach((cfg) => {
+      const el = document.createElement(cfg.type.replace(/^custom:/, ''));
+      el.setConfig(cfg);
+      host.appendChild(el);
+      el.hass = H;
+    });
+    document.title = `${v.title} · Glass Cards`;
+    window.scrollTo(0, 0);
+  };
+  window.__glassDemo = {
+    path: '/maison/accueil',
+    navigate(p) { this.path = p; render(); window.dispatchEvent(new CustomEvent('location-changed')); },
+  };
+
+  const applyTheme = (name) => {
+    const vars = window.GLASS_THEMES[name];
+    const root = document.documentElement;
+    Object.entries(vars).forEach(([k, v]) => root.style.setProperty(`--${k}`, v));
+    document.body.dataset.dark = name === 'Glass Midnight' ? '1' : '0';
+    document.querySelectorAll('[data-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === name)));
+    push();
+  };
+
+  document.addEventListener('hass-more-info', (e) => toast('Ici s’ouvrirait la fenêtre avancée de Home Assistant'));
+  document.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', () => applyTheme(b.dataset.theme)));
+  document.querySelectorAll('[data-layout]').forEach((b) => b.addEventListener('click', () => {
+    document.body.dataset.layout = b.dataset.layout;
+    document.querySelectorAll('[data-layout]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+  document.getElementById('cond').addEventListener('change', (e) => { set('weather.maison', { state: e.target.value }); push(); });
+  document.getElementById('leak').addEventListener('change', (e) => { set('binary_sensor.fuite_cuisine', { state: e.target.checked ? 'on' : 'off' }); push(); });
+  document.getElementById('window').addEventListener('change', (e) => { set('binary_sensor.fenetre_chambre', { state: e.target.checked ? 'on' : 'off' }); push(); });
+  document.getElementById('night').addEventListener('change', (e) => { set('sun.sun', { state: e.target.checked ? 'below_horizon' : 'above_horizon' }); push(); });
+
+  render();
+  applyTheme('Glass Midnight');
+})();

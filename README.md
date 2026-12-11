@@ -37,6 +37,9 @@ Un seul fichier JavaScript, sans dépendance, et trois thèmes assortis.
 | `glass-alerts-card` | Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso |
 | `glass-layout-card` | Grille responsive : 2 colonnes sur mobile, 4 sur grand écran |
 
+**Tableau de bord complet prêt à l'emploi** : `dashboard/glass-dashboard.yaml` (7 vues, 90 cards).
+Guide pas à pas : [docs/INSTALLATION.md](docs/INSTALLATION.md).
+
 Partout : un appui court agit (allumer, verrouiller…), un appui long ouvre un **panneau de détails glass**
 adapté à l'appareil : variateur et couleur pour une lumière, consigne et modes pour un thermostat,
 position pour un volet, lecteur complet, historique pour un capteur, prévisions pour la météo.
@@ -152,9 +155,16 @@ items:
   - { icon: mdi:sofa-outline, path: /maison/salon, name: Salon }
 ```
 
+## Démo sans Home Assistant
+
+Ouvrir `demo/glass-cards-demo.html` dans un navigateur (aussi joint à chaque release) : fausses données,
+trois thèmes, affichage mobile ou desktop, et toutes les cards réagissent au toucher.
+
 ## Pour les développeurs
 
 Le code des cards est dans `src/` (un fichier par card). `npm run build` les assemble dans
-`dist/glass-cards.js` et régénère les thèmes ; les couleurs se modifient dans `scripts/build-themes.mjs`.
-`npm test` vérifie le résultat. Le circuit des modifications et des versions est décrit dans
+`dist/glass-cards.js`, puis régénère les thèmes, le tableau de bord YAML (depuis `dashboard/dashboard.mjs`)
+et la démo autonome. Les couleurs se modifient dans `scripts/build-themes.mjs`.
+`npm test` vérifie le résultat, puis ouvre la démo dans un navigateur pour tester chaque vue.
+Le circuit des modifications et des versions est décrit dans
 [CONTRIBUTING.md](CONTRIBUTING.md).

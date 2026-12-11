@@ -1,0 +1,91 @@
+# Installer le tableau de bord « Maison »
+
+Ce guide part d'un Home Assistant fraîchement installé. Comptez une trentaine de minutes.
+
+## 1. Copier les fichiers
+
+Il vous faut un accès aux fichiers de Home Assistant : installez l'add-on **File editor** ou **Samba share**
+(*Paramètres › Modules complémentaires › Boutique*).
+
+Les fichiers sont joints à chaque [release](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/releases/latest),
+dans *Assets* (ils sont aussi dans le dépôt, aux chemins ci-dessous).
+
+| Fichier | Où le copier dans Home Assistant |
+|---|---|
+| `dist/glass-cards.js` | `/config/www/glass-cards.js` (créez le dossier `www` s'il n'existe pas) |
+| `themes/glass-themes.yaml` | `/config/themes/glass-themes.yaml` (créez le dossier `themes`) |
+
+Puis ajoutez ces lignes à `/config/configuration.yaml` :
+
+```yaml
+frontend:
+  themes: !include_dir_merge_named themes
+```
+
+Redémarrez Home Assistant (*Paramètres › Système › Redémarrer*).
+
+## 2. Déclarer les cards
+
+*Paramètres › Tableaux de bord › ⋮ (en haut à droite) › Ressources › Ajouter une ressource*
+
+- URL : `/local/glass-cards.js`
+- Type : **Module JavaScript**
+
+> Le menu « Ressources » n'apparaît qu'avec le **mode avancé** activé dans votre profil.
+
+Après chaque mise à jour du fichier, ajoutez `?v=2`, `?v=3`… à la fin de l'URL pour forcer le rafraîchissement.
+
+## 3. Choisir le thème
+
+*Profil (en bas à gauche) › Thème* : **Glass Midnight**, **Glass Frost**, **Glass Pastel**,
+ou **Glass Auto** (Frost le jour, Midnight la nuit selon le mode de l'appareil).
+Le choix se fait par appareil : vous pouvez mettre Pastel sur la tablette murale et Midnight sur le téléphone.
+
+## 4. Créer le tableau de bord
+
+1. *Paramètres › Tableaux de bord › Ajouter un tableau de bord › Nouveau tableau de bord à partir de zéro*.
+2. Titre : **Maison**, icône `mdi:home`, et surtout **URL : `maison`** (la barre de navigation utilise `/maison/...`).
+3. Ouvrez-le, puis *⋮ › Modifier le tableau de bord › ⋮ › Éditeur de configuration brute*.
+4. Remplacez tout le contenu par celui de `dashboard/glass-dashboard.yaml`, puis **Enregistrer**.
+
+Les 7 vues apparaissent : Accueil, Salon, Cuisine, Chambre, Salle de bain, Extérieur, Énergie.
+
+## 5. Brancher vos appareils
+
+Le tableau de bord utilise des noms d'entités d'exemple (`light.salon_plafond`, `sensor.temperature_salon`…).
+La liste complète est dans `dashboard/entites.txt`.
+
+Pour chaque appareil :
+- retrouvez son identifiant dans *Paramètres › Appareils et services › Entités* ;
+- soit **renommez l'entité** dans Home Assistant pour qu'elle porte le nom d'exemple (le plus simple),
+- soit remplacez le nom d'exemple dans l'éditeur de configuration brute (*Ctrl+F* pour le trouver).
+
+Une card dont l'entité n'existe pas affiche « Introuvable » : rien ne casse, vous pouvez avancer pièce par pièce.
+Pour retirer un élément dont vous n'avez pas l'équivalent, supprimez simplement son bloc dans la configuration.
+
+## 6. Finitions (facultatif)
+
+- **Masquer la barre du haut de Home Assistant** pour un rendu plein écran : installez
+  [HACS](https://hacs.xyz) puis la card *kiosk-mode*, et ajoutez en tête de la configuration :
+  ```yaml
+  kiosk_mode:
+    hide_header: true
+  ```
+- **Vos propres images météo** : déposez des photos dans `/config/www/meteo/` et ajoutez à la card météo
+  `images: { sunny: /local/meteo/soleil.jpg, sunny-night: /local/meteo/nuit.jpg, rainy: /local/meteo/pluie.jpg }`.
+- **Visuels d'appareils** sur les tuiles : `image: /local/appareils/lampe.png` (PNG détouré conseillé).
+- **Fenêtre de détails native** : les panneaux glass remplacent la fenêtre standard. Le lien « Plus d'options »
+  en bas de chaque panneau ouvre celle de Home Assistant (historique complet, paramètres, renommage).
+
+## Pourquoi pas HACS ?
+
+HACS (intégré à Home Assistant sous le nom *Marketplace* depuis 2026.11) n'accepte que les dépôts GitHub publics.
+Ce dépôt étant privé, l'installation et les mises à jour se font à la main : un seul fichier à remplacer.
+
+## Mettre à jour
+
+1. Sur GitHub, ouvrez la [dernière release](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/releases/latest) :
+   ses notes listent les nouveautés, et `glass-cards.js` est joint en bas, dans *Assets*. Téléchargez-le.
+2. Avec l'add-on *File editor* (icône dossier › flèche d'import), remplacez `/config/www/glass-cards.js`.
+3. Dans *Ressources*, remplacez le numéro à la fin de l'URL par celui de la version, par exemple `/local/glass-cards.js?v=0.2.0` (il doit changer à chaque fois).
+4. Rechargez la page (sur mobile : *Paramètres de l'app › Débogage › Réinitialiser le cache du frontend*).

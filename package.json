@@ -5,7 +5,12 @@
   "description": "Cards Home Assistant au style verre dépoli, avec thèmes assortis",
   "type": "module",
   "scripts": {
-    "build": "node scripts/build-cards.mjs && node scripts/build-themes.mjs",
-    "test": "node scripts/check.mjs"
+    "build": "node scripts/build-cards.mjs && node scripts/build-themes.mjs && node scripts/build-dashboard.mjs && node scripts/build-demo.mjs",
+    "test": "node scripts/check.mjs && node scripts/smoke-test.mjs"
+  },
+  "devDependencies": {
+    "@mdi/js": "^7.4.47",
+    "js-yaml": "^4.1.0",
+    "playwright": "^1.66.0"
   }
 }

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glass Cards – démo</title>
+<meta name="claude:search" content="Démo interactive d’une bibliothèque de cards Home Assistant au style verre dépoli (glassmorphism). On y bascule entre trois thèmes (Midnight, Frost, Pastel), un affichage mobile ou desktop, et on touche les cards pour allumer des lumières, verrouiller une porte ou régler le thermostat avec des données fictives.">
+<style>
+html{background:var(--primary-background-color,#0c1322)}
+body{margin:0;min-height:100vh;background:var(--lovelace-background);background-attachment:fixed;font-family:Manrope,'Segoe UI',system-ui,sans-serif;color:var(--primary-text-color)}
+.bar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;padding:12px 16px;background:rgba(10,14,24,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#f4f6fb;font-size:13px}
+.bar strong{font-size:14px;letter-spacing:.2px}
+.grp{display:flex;gap:4px;align-items:center;background:rgba(255,255,255,.08);border-radius:999px;padding:4px}
+.grp button{font:inherit;font-weight:600;color:inherit;background:none;border:0;border-radius:999px;padding:8px 14px;min-height:36px;cursor:pointer}
+.grp button[aria-pressed="true"]{background:#f4f6fb;color:#0c1322}
+.bar select,.bar label{font:inherit;color:inherit}
+.bar select{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:7px 10px}
+.bar select option{color:#000}
+.view{margin:0 auto}
+body[data-layout="mobile"] .view{max-width:430px}
+#toast{position:fixed;left:50%;top:76px;transform:translate(-50%,-10px);opacity:0;transition:.25s;background:rgba(10,14,24,.85);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:20;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body data-layout="mobile">
+<div class="bar">
+  <strong>Glass Cards · démo</strong>
+  <div class="grp" role="group" aria-label="Thème">
+    <button type="button" data-theme="Glass Midnight" aria-pressed="true">Midnight</button>
+    <button type="button" data-theme="Glass Frost" aria-pressed="false">Frost</button>
+    <button type="button" data-theme="Glass Pastel" aria-pressed="false">Pastel</button>
+  </div>
+  <div class="grp" role="group" aria-label="Affichage">
+    <button type="button" data-layout="mobile" aria-pressed="true">Mobile</button>
+    <button type="button" data-layout="desktop" aria-pressed="false">Desktop</button>
+  </div>
+  <label>Météo
+    <select id="cond">
+      <option value="sunny">Ensoleillé</option>
+      <option value="partlycloudy" selected>Partiellement nuageux</option>
+      <option value="cloudy">Nuageux</option>
+      <option value="rainy">Pluvieux</option>
+      <option value="snowy">Neigeux</option>
+      <option value="lightning-rainy">Orageux</option>
+      <option value="fog">Brouillard</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="night" checked> Nuit</label>
+  <label><input type="checkbox" id="leak"> Simuler une fuite</label>
+  <label><input type="checkbox" id="window"> Ouvrir la fenêtre</label>
+</div>
+<div class="view"></div>
+<div id="toast" role="status"></div>
+<script src="icons.js"></script>
+<script src="themes.js"></script>
+<script src="../dist/glass-cards.js"></script>
+<script src="dashboard.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
