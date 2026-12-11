@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - uses: actions/checkout@v4
+        if: ${{ steps.release.outputs.release_created }}
+
+      - name: Joindre les fichiers à installer à la release
+        if: ${{ steps.release.outputs.release_created }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.release.outputs.tag_name }}
+        run: |
+          files=""
+          for f in dist/glass-cards.js themes/glass-themes.yaml dashboard/glass-dashboard.yaml demo/glass-cards-demo.html; do
+            [ -f "$f" ] && files="$files $f"
+          done
+          if [ -n "$files" ]; then
+            gh release upload "$TAG" $files --clobber
+          fi
