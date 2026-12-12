@@ -1834,6 +1834,12 @@
   ];
   window.customCards = window.customCards || [];
   CARDS.forEach(([tag, cls, name, description]) => {
+    /* Une card peut porter son propre éditeur (static get editeur) : c'est ce que crée « npm run nouvelle-card » */
+    if (cls.editeur && !EDITORS[tag]) {
+      const { libelles, ...def } = cls.editeur;
+      EDITORS[tag] = def;
+      Object.entries(libelles || {}).forEach(([k, v]) => { if (!LABELS[k]) LABELS[k] = v; });
+    }
     if (EDITORS[tag] && !cls.getConfigElement) {
       cls.getConfigElement = () => { const e = document.createElement('glass-card-editor'); e.cardType = tag; return e; };
     }
