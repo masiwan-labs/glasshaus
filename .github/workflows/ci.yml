@@ -101,3 +101,62 @@ jobs:
           else
             gh api -X POST "repos/$REPO/issues/$pr/comments" -F body=@commentaire.md > /dev/null
           fi
+
+  # Vrai Home Assistant (Docker, appareils fictifs) : le bouton « Installer la version », chaque card,
+  # la lisibilité dans chaque thème, de vraies actions, l'éditeur et l'assistant. Voir scripts/vrai-ha.mjs.
+  # Sur main, ses captures deviennent la référence de l'avant/après des PR (branche captures-ha).
+  vrai-ha:
+    name: Vrai Home Assistant
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write        # branche captures-ha
+      pull-requests: write   # commentaire « Vrai Home Assistant »
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Installer le navigateur de test
+        run: npx playwright install --with-deps chromium
+
+      - name: Télécharger Home Assistant
+        run: docker pull -q homeassistant/home-assistant:stable
+
+      - name: Construire le site (les fichiers que le bouton installe)
+        run: npm run site
+
+      - name: Tester dans un vrai Home Assistant
+        id: ha
+        run: node scripts/vrai-ha.mjs
+
+      - name: Résumé
+        if: always() && hashFiles('rapport-ha.md') != ''
+        run: cat rapport-ha.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publier les captures et commenter la PR
+        if: always() && hashFiles('captures-ha/captures.json') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          STATUT: ${{ steps.ha.outcome }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash .github/scripts/publier-vrai-ha.sh
+
+      - name: Garder les captures avec la vérification
+        if: always() && hashFiles('captures-ha/*.jpg') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-vrai-ha
+          path: |
+            captures-ha/
+            rapport-ha.md
+          retention-days: 30

@@ -12,7 +12,9 @@
     "coherence": "node scripts/check-coherence.mjs",
     "preimages": "npm run build",
     "images": "node scripts/build-images.mjs",
-    "nouvelle-card": "node scripts/nouvelle-card.mjs"
+    "nouvelle-card": "node scripts/nouvelle-card.mjs",
+    "vrai-ha": "node scripts/vrai-ha.mjs",
+    "comparer-captures": "node scripts/comparer-captures.mjs"
   },
   "devDependencies": {
     "@mdi/js": "^7.4.47",
