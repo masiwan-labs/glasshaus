@@ -313,6 +313,8 @@
     },
   });
 
+  /* Fausses entités propres à certaines cards (champ « demo » de leur fiche), ajoutées par scripts/build-demo.mjs */
+  (window.GLASS_DEMO_ENTITES || []).forEach(([id, etat, attributs]) => { if (!S[id]) add(id, etat, attributs); });
   let H = hass();
   const push = () => {
     H = hass();

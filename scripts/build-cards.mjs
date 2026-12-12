@@ -1,5 +1,6 @@
 // Assemble les modules de src/ en un seul fichier dist/glass-cards.js, sans dépendance.
-// L'ordre des modules est dans scripts/lib/bundle.mjs ; la liste des cards vient de src/catalogue.mjs.
+// Le socle est listé dans scripts/lib/bundle.mjs ; les cards sont trouvées dans src/cards/<nom>/ (src/catalogue.mjs).
+// dist/ n'est pas committé : la release joint ce fichier, et « npm run build » le produit en local.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { ORDRE, assembler } from './lib/bundle.mjs';
 

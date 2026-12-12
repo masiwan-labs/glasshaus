@@ -53,8 +53,6 @@
       ],
       "extra-files": [
         "src/version.js",
-        "dist/glass-cards.js",
-        "demo/glass-cards-demo.html",
         "README.md"
       ]
     }

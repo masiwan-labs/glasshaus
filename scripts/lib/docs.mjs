@@ -1,7 +1,9 @@
-// Documentation générée depuis le catalogue (src/catalogue.mjs) et les éditeurs visuels des cards :
-// les blocs « généré » du README et une page par card dans docs/cards/.
-// Utilisé par scripts/build-docs.mjs (écrit les fichiers) et scripts/check-coherence.mjs (vérifie qu'ils sont à jour).
+// Documentation générée depuis les fiches des cards (src/cards/<nom>/fiche.mjs) et leurs éditeurs visuels :
+// une page par card sur le site (cards/<nom>/), la galerie et le configurateur du site.
+// Rien de tout cela n'est committé : c'est construit par « npm run site » (Cloudflare) à chaque déploiement.
+// Utilisé par scripts/build-site.mjs (écrit les pages) et scripts/check-coherence.mjs (vérifie les fiches).
 import { readFileSync } from 'node:fs';
+import { marked } from 'marked';
 import catalogue from '../../src/catalogue.mjs';
 import dash from '../../dashboard/dashboard.mjs';
 import { chargerCards } from './bundle.mjs';
@@ -9,7 +11,8 @@ import { chargerCards } from './bundle.mjs';
 const racine = new URL('../../', import.meta.url);
 const lire = (p) => readFileSync(new URL(p, racine), 'utf8');
 export const slugDe = (tag) => tag.replace(/^glass-/, '').replace(/-card$/, '');
-export const pageDe = (tag) => `docs/cards/${slugDe(tag)}.md`;
+export const pageDe = (tag) => `cards/${slugDe(tag)}/`;
+export const DEPOT = 'https://github.com/masiwanaitahmed-glitch/ha-glass-cards';
 export const imagesVitrine = () => catalogue.flatMap((c) => (c.images || []).map((i) => ({ ...i, card: c })));
 
 /* Le tableau de bord « Maison » : nombre de vues et de cards */
@@ -85,9 +88,8 @@ Chaque élément de la liste accepte :
 |---|---|---|---|
 ${o.sous.map((s) => `| \`${s.nom}\`${s.requis ? ' (requis)' : ''} | ${cell(s.label || '')} | ${cell(decrireSelecteur(s.selecteur))} | ${val(s.default ?? s.defaut)} |`).join('\n')}
 `);
-  const images = (c.images || []).map((i) => `<img src="../images/cards/${i.fichier}.png" alt="${i.legende}" width="${Math.min(i.largeur || 380, 380)}">`).join(' ');
-  return `<!-- Page générée par « npm run build » depuis src/catalogue.mjs et l'éditeur visuel de la card : ne pas modifier à la main. -->
-# Glass · ${c.nom}
+  const images = (c.images || []).map((i) => `<img src="../../images/cards/${i.fichier}.png" alt="${i.legende}" width="${Math.min(i.largeur || 380, 380)}">`).join(' ');
+  return `# Glass · ${c.nom}
 
 ${c.description}.
 ${images ? `\n${images}\n` : ''}
@@ -105,40 +107,43 @@ ${lignes.join('\n')}
 ${listes.length ? `\n${listes.join('\n')}` : ''}
 Tout se règle aussi dans l'éditeur visuel de Home Assistant : *Modifier le tableau de bord › Ajouter une carte › Glass · ${c.nom}*.
 Les actions (\`tap_action\`, \`hold_action\`) acceptent les actions habituelles de Home Assistant.
-
-[← Toutes les cards](../../README.md#les-cards)
 `;
 };
 
-/* ---------- Blocs générés du README ---------- */
-const BLOCS = {
-  'tableau-cards': () => `| Card | Rôle |
-|---|---|
-${catalogue.map((c) => `| [\`${c.tag}\`](${pageDe(c.tag)}) | ${c.description} |`).join('\n')}`,
-  galerie: () => {
-    const imgs = imagesVitrine();
-    const rangs = [];
-    for (let i = 0; i < imgs.length; i += 2) {
-      const paire = imgs.slice(i, i + 2);
-      rangs.push(`<tr>${paire.map((x) => `<td align="center" ${paire.length === 1 ? 'colspan="2"' : 'width="50%"'}><img src="docs/images/cards/${x.fichier}.png" alt="${x.legende}" width="380"><br><sub>${x.legende}</sub></td>`).join('')}</tr>`);
-    }
-    return `<table>\n${rangs.join('\n')}\n</table>`;
-  },
-  'tableau-de-bord': () => {
-    const r = resumeDashboard();
-    return `**Tableau de bord complet prêt à l'emploi** : \`dashboard/glass-dashboard.yaml\` (${r.vues} vues, ${r.cards} cards).`;
-  },
-  exemples: () => catalogue.map((c) => `\`\`\`yaml\n${c.exemple}\n\`\`\`${c.notes ? `\n${c.notes.replace(/\]\(\.\.\//g, '](docs/')}` : ''}`).join('\n\n'),
+/* Liens des notes : « /… » mène à une page du site, un chemin du dépôt (docs/INSTALLATION.md) à GitHub */
+export const liensNotes = (texte = '') => [...texte.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]);
+const lienSite = (cible) => {
+  if (/^(https?:|mailto:|#)/.test(cible)) return cible;
+  if (cible.startsWith('/')) return `../..${cible}`;
+  return `${DEPOT}/blob/main/${cible}`;
 };
 
-export const remplirBlocs = (texte, fichier = 'README.md') => texte.replace(/(<!-- généré:([a-z-]+)[^>]*-->\n)[\s\S]*?(\n<!-- \/généré:\2 -->)/g, (m, debut, nom, fin) => {
-  if (!BLOCS[nom]) throw new Error(`${fichier} : bloc « ${nom} » inconnu (voir scripts/lib/docs.mjs)`);
-  return `${debut}${BLOCS[nom]()}${fin}`;
-});
+/* Page HTML d'une card pour le site : le Markdown de la fiche, dans le gabarit site/card.html */
+export const pageHtml = (c, gabarit, version) => {
+  const rendu = new marked.Renderer();
+  const lien = rendu.link.bind(rendu);
+  rendu.link = (t) => lien({ ...t, href: lienSite(t.href) });
+  const html = marked.parse(pageCard(c), { renderer: rendu });
+  const esc = (v) => String(v).replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+  const remplacer = { TITRE: esc(`Glass · ${c.nom}`), DESCRIPTION: esc(c.description), TAG: c.tag, VERSION: version, CONTENU: html };
+  return gabarit.replace(/\{\{([A-Z]+)\}\}/g, (m, k) => (k in remplacer ? remplacer[k] : m));
+};
 
-/* Tous les fichiers de documentation générés : { chemin: contenu } */
-export const genererDocs = () => {
-  const out = { 'README.md': remplirBlocs(lire('README.md')) };
-  for (const c of catalogue) out[pageDe(c.tag)] = pageCard(c);
-  return out;
+/* Les pages de toutes les cards : { 'cards/<nom>/index.html': html } */
+export const genererPages = (gabarit, version) => Object.fromEntries(catalogue.map((c) => [`${pageDe(c.tag)}index.html`, pageHtml(c, gabarit, version)]));
+
+/* Le fichier catalogue.js du site : galerie, liste des cards et configurateur, tirés des fiches */
+export const catalogueSite = () => {
+  const galerie = imagesVitrine().filter((i) => i.vitrine !== false).map((i) => ({
+    nom: i.legende, tag: i.card.tag, img: i.fichier, etroit: !!i.etroit, texte: i.accroche || i.card.description, yaml: i.exemple || i.card.exemple, page: pageDe(i.card.tag),
+  }));
+  const cartes = catalogue.map((c) => ({ nom: c.nom, tag: c.tag, texte: c.description, page: pageDe(c.tag) }));
+  const config = catalogue.filter((c) => c.configurateur).map((c) => `  [${JSON.stringify(c.tag)}, ${JSON.stringify(c.nom)}, ${c.configurateur.toString()}],`);
+  return `// Généré par scripts/build-site.mjs depuis les fiches des cards (src/cards/<nom>/fiche.mjs)
+window.GLASS_CATALOGUE = ${JSON.stringify({ galerie, cartes }, null, 1)};
+// Réglages du configurateur, mis en forme par configurateur.js : [balise, nom, fonction de la fiche]
+window.GLASS_CONFIGURATEUR_CARDS = [
+${config.join('\n')}
+];
+`;
 };

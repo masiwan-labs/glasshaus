@@ -1,48 +1,35 @@
-// Assemblage de dist/glass-cards.js, partagé par scripts/build-cards.mjs et les scripts de documentation.
+// Assemblage de dist/glass-cards.js (non versionné : construit par npm run build, à la release et pour le site), partagé par scripts/build-cards.mjs et les scripts de documentation.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import catalogue from '../../src/catalogue.mjs';
 
 // L'ordre compte : chaque module utilise ce qui est défini avant lui.
-// « catalogue » est la liste des cards, générée depuis src/catalogue.mjs.
-export const ORDRE = [
+// Le socle d'abord, puis les cards trouvées dans src/cards/<nom>/ (aucune liste à tenir à jour : voir src/catalogue.mjs),
+// puis l'éditeur visuel, la liste des cards (« catalogue », générée depuis les fiches) et l'enregistrement.
+export const SOCLE = [
   'version.js',
   'socle/police.js',
   'socle/outils.js',
   'socle/styles.js',
   'socle/base.js',
-  'cards/header.js',
-  'cards/chips.js',
-  'cards/weather.js',
-  'cards/media.js',
-  'cards/tile.js',
-  'cards/room.js',
-  'cards/graph.js',
-  'cards/nav.js',
   'details/historique.js',
   'details/popup.js',
-  'cards/layout.js',
-  'cards/alerts.js',
-  'cards/transport.js',
-  'assistant/generateur.js',
-  'assistant/assistant.js',
-  'socle/editeur.js',
-  'catalogue',
-  'enregistrement.js',
 ];
+export const FIN = ['socle/editeur.js', 'catalogue', 'enregistrement.js'];
+export const ORDRE = [...SOCLE, ...catalogue.flatMap((c) => c.modules), ...FIN];
 
 const ENTETE = `/*!
  * Glass Cards for Home Assistant
  * Bibliothèque de cards "glass" élégantes et minimalistes.
  * Un seul fichier, sans dépendance. Thèmes : Glass Midnight, Glass Frost, Glass Pastel.
- * Fichier généré par scripts/build-cards.mjs depuis src/ : ne pas modifier à la main.
+ * Fichier généré par scripts/build-cards.mjs depuis src/.
  */
 (() => {
 `;
 
 /* La liste des cards enregistrées dans Home Assistant, écrite depuis le catalogue */
 export const listeCards = () => `  /* ------------------------------------------------------------------ */
-  /* Liste des cards : générée depuis src/catalogue.mjs                  */
+  /* Liste des cards : générée depuis les fiches src/cards/<nom>/       */
   /* ------------------------------------------------------------------ */
   const CARDS = [
 ${catalogue.map((c) => `    [${JSON.stringify(c.tag)}, ${c.classe}, ${JSON.stringify(`Glass · ${c.nom}`)}, ${JSON.stringify(c.resume)}${c.apercu === false ? ', false' : ''}],`).join('\n')}

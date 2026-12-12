@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITRE}} · Glass Cards pour Home Assistant</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<meta name="theme-color" content="#0b111e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='16' fill='%237cc4ff' fill-opacity='.35' stroke='%23f4f6fb' stroke-opacity='.6' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='7' fill='%23f2c46d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<!-- Gabarit des pages de cards (cards/<nom>/), rempli par scripts/build-site.mjs depuis la fiche et l'éditeur visuel de chaque card. -->
+<body data-theme-demo="Midnight">
+<div class="fond" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<header class="nav">
+  <a class="logo" href="../../"><span class="pastille" aria-hidden="true"></span>Glass Cards</a>
+  <nav aria-label="Sections">
+    <a href="../../#cards">Cards</a>
+    <a href="../../#configurateur">Configurateur</a>
+    <a href="../../#installation">Installation</a>
+  </nav>
+  <a class="btn petit" href="../../demo/index.html">Démo</a>
+</header>
+
+<main class="bloc doc-page">
+  <p class="retour"><a href="../../#toutes-les-cards">← Toutes les cards</a></p>
+  <article class="doc verre-panneau">
+    <p class="sur-titre"><code>{{TAG}}</code></p>
+{{CONTENU}}
+  </article>
+</main>
+
+<footer class="pied">
+  <span>Glass Cards · v{{VERSION}}</span>
+  <span>Cards personnalisées pour <a href="https://www.home-assistant.io/">Home Assistant</a>, projet indépendant.</span>
+  <a href="https://github.com/masiwanaitahmed-glitch/ha-glass-cards/issues/new/choose">Signaler un bug ou proposer une idée</a>
+</footer>
+</body>
+</html>

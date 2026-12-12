@@ -1,6 +1,6 @@
 // Simulation de l'éditeur visuel hors Home Assistant : une imitation simple des composants de
 // Home Assistant (ha-form et ses sélecteurs, éditeur de cards imbriquées), un faux « hass » avec
-// ses registres (pièces, appareils, entités), et l'éditeur réel des cards (dist/glass-cards.js).
+// ses registres (pièces, appareils, entités), et l'éditeur réel des cards (dist/glass-cards.js, construit par npm run build).
 // Sert d'aperçu et de test (scripts/smoke-test.mjs) ; l'apparence n'est qu'approximative.
 (() => {
   const now = Date.now();

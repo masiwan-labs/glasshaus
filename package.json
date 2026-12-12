@@ -5,16 +5,19 @@
   "description": "Cards Home Assistant au style verre dépoli, avec thèmes assortis",
   "type": "module",
   "scripts": {
-    "build": "node scripts/build-cards.mjs && node scripts/build-themes.mjs && node scripts/build-dashboard.mjs && node scripts/build-demo.mjs && node scripts/build-docs.mjs",
+    "build": "node scripts/build-cards.mjs && node scripts/build-themes.mjs && node scripts/build-dashboard.mjs && node scripts/build-demo.mjs",
+    "pretest": "npm run build",
     "test": "node scripts/check.mjs && node scripts/check-coherence.mjs && node scripts/smoke-test.mjs && node scripts/test-cards.mjs && node scripts/test-gabarit.mjs",
-    "site": "node scripts/build-site.mjs",
+    "site": "npm run build && node scripts/build-site.mjs",
     "coherence": "node scripts/check-coherence.mjs",
+    "preimages": "npm run build",
     "images": "node scripts/build-images.mjs",
     "nouvelle-card": "node scripts/nouvelle-card.mjs"
   },
   "devDependencies": {
     "@mdi/js": "^7.4.47",
     "js-yaml": "^4.1.0",
+    "marked": "^18.4.1",
     "playwright": "^1.66.0"
   }
 }

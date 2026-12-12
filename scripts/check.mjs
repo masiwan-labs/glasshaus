@@ -1,4 +1,4 @@
-// Vérifications rapides sans navigateur : syntaxe, modules tous assemblés, version présente.
+// Vérifications rapides sans navigateur : syntaxe, modules tous assemblés, version présente (après npm run build).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { ORDRE } from './lib/bundle.mjs';
@@ -10,7 +10,8 @@ execFileSync(process.execPath, ['--check', new URL('dist/glass-cards.js', racine
 
 const lister = (dir, pre = '') => readdirSync(new URL(dir, racine)).flatMap((f) =>
   statSync(new URL(dir + f, racine)).isDirectory() ? lister(`${dir}${f}/`, `${pre}${f}/`) : [pre + f]);
-for (const f of lister('src/')) if (f !== 'catalogue.mjs' && !ORDRE.includes(f)) erreurs.push(`src/${f} n'est pas listé dans scripts/lib/bundle.mjs (ORDRE)`);
+// Les cards (src/cards/<nom>/) sont trouvées toutes seules ; un autre fichier .js de src/ doit être dans le socle (SOCLE ou FIN)
+for (const f of lister('src/')) if (f.endsWith('.js') && !ORDRE.includes(f)) erreurs.push(`src/${f} n'est pas assemblé : ajoutez-le au socle (scripts/lib/bundle.mjs) ou mettez-le dans le dossier d'une card`);
 
 const dist = readFileSync(new URL('dist/glass-cards.js', racine), 'utf8');
 const pkg = JSON.parse(readFileSync(new URL('package.json', racine), 'utf8'));
