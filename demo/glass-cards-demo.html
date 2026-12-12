@@ -18,11 +18,13 @@ body{margin:0;min-height:100vh;background:var(--lovelace-background);background-
 .bar select option{color:#000}
 .view{margin:0 auto}
 body[data-layout="mobile"] .view{max-width:430px}
+body[data-single] .view{padding:20px 16px}
 #toast{position:fixed;left:50%;top:76px;transform:translate(-50%,-10px);opacity:0;transition:.25s;background:rgba(10,14,24,.85);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:20;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body data-layout="mobile">
+<script>if (/[?&]card/.test(location.search)) document.body.dataset.single = "1";</script>
 <div class="bar">
   <strong>Glass Cards · démo</strong>
   <div class="grp" role="group" aria-label="Thème">
@@ -2348,7 +2350,22 @@ window.GLASS_DASHBOARD = {"title":"Maison","views":[{"title":"Accueil","path":"a
 
   /* Navigation entre les vues */
   const DASH = window.GLASS_DASHBOARD;
+  let single = params.has('card') ? { type: '' } : null; // configurateur du site (?card) : une seule card à afficher
   const render = () => {
+    if (single) {
+      const host = document.querySelector('.view');
+      host.innerHTML = '';
+      if (!single.type) return;
+      try {
+        const el = document.createElement(single.type.replace(/^custom:/, ''));
+        el.setConfig(single);
+        host.appendChild(el);
+        el.hass = H;
+      } catch (err) {
+        host.innerHTML = `<p style="padding:16px;opacity:.7">${String(err.message || err).replace(/</g, '&lt;')}</p>`;
+      }
+      return;
+    }
     const path = window.__glassDemo.path.split('/').pop();
     const v = DASH.views.find((x) => x.path === path) || DASH.views[0];
     const host = document.querySelector('.view');
@@ -2394,8 +2411,15 @@ window.GLASS_DASHBOARD = {"title":"Maison","views":[{"title":"Accueil","path":"a
   // Le site vitrine change le thème sans recharger la démo
   window.addEventListener('message', (e) => {
     const name = e.data && e.data.glassTheme;
-    if (e.source === window.parent && window.GLASS_THEMES[name]) applyTheme(name);
+    if (e.source !== window.parent) return;
+    if (window.GLASS_THEMES[name]) applyTheme(name);
+    if (e.data && e.data.glassCard) { single = e.data.glassCard; document.body.dataset.single = '1'; render(); }
   });
+  // Le configurateur du site reçoit la liste des fausses entités
+  if (embed && window.parent !== window) {
+    const entities = Object.values(S).map((x) => [x.entity_id, x.attributes.friendly_name || x.entity_id, x.attributes.device_class || '']);
+    window.parent.postMessage({ glassEntities: entities }, '*');
+  }
 
   render();
   const asked = `Glass ${params.get('theme') || ''}`;

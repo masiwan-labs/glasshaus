@@ -155,6 +155,40 @@ svg.i { width: 1.15em; height: 1.15em; fill: currentColor; flex: none; }
 
 .pied { max-width: 1180px; margin: 90px auto 0; padding: 28px 24px 40px; border-top: 1px solid var(--trait); display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: space-between; color: var(--doux); font-size: 14px; }
 
+/* Configurateur */
+.config { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.config-form { padding: 24px; }
+.types { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 22px; }
+.types button { font: inherit; font-weight: 700; font-size: 13px; color: var(--doux); background: var(--verre); border: 1px solid var(--trait); border-radius: 999px; padding: 0 14px; min-height: 38px; cursor: pointer; }
+.types button[aria-pressed="true"] { background: var(--texte); color: #0c1322; border-color: transparent; }
+#champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.champ { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--doux); }
+.champ.plein { grid-column: 1 / -1; }
+.champ input:not([type="checkbox"]), .champ select {
+  font: inherit; font-size: 16px; font-weight: 500; color: var(--texte); background: rgba(5, 8, 14, .4);
+  border: 1px solid var(--trait); border-radius: 12px; padding: 0 12px; min-height: 44px; width: 100%;
+}
+.champ select option { color: #000; }
+.interrupteur { flex-direction: row; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; color: var(--texte); }
+.interrupteur input { appearance: none; width: 42px; height: 24px; border-radius: 999px; background: var(--verre-fort); border: 1px solid var(--trait); position: relative; cursor: pointer; flex: none; margin: 0; transition: background .2s; }
+.interrupteur input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--doux); transition: transform .2s, background .2s; }
+.interrupteur input:checked { background: var(--bleu); }
+.interrupteur input:checked::after { transform: translateX(18px); background: #fff; }
+.liste { max-height: 190px; overflow: auto; border: 1px solid var(--trait); border-radius: 12px; padding: 6px; background: rgba(5, 8, 14, .4); }
+.liste label { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 8px; border-radius: 8px; color: var(--texte); font-weight: 500; cursor: pointer; }
+.liste label:hover { background: var(--verre-fort); }
+.liste input { accent-color: var(--bleu); width: 16px; height: 16px; }
+.liste small { color: var(--doux); margin-left: auto; font-size: 11.5px; }
+.lien { margin-top: 20px; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 700; color: var(--bleu); background: none; border: 0; padding: 8px 0; cursor: pointer; }
+.config-sortie { display: flex; flex-direction: column; gap: 14px; }
+.config-apercu { padding: 0; overflow: hidden; }
+.ecran-card { height: 460px; overflow: hidden; border-radius: var(--rayon); }
+.ecran-card iframe { width: 100%; height: 460px; border: 0; display: block; transform-origin: 0 0; }
+.config-sortie .code pre { max-height: 320px; }
+.config-sortie .legende { margin: 0; }
+@media (max-width: 960px) { .config { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { #champs { grid-template-columns: minmax(0, 1fr); } .ecran-card { height: 400px; } }
+
 /* Apparition douce au défilement */
 .anime { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; }
 .anime.vu { opacity: 1; transform: none; }

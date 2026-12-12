@@ -18,11 +18,13 @@ body{margin:0;min-height:100vh;background:var(--lovelace-background);background-
 .bar select option{color:#000}
 .view{margin:0 auto}
 body[data-layout="mobile"] .view{max-width:430px}
+body[data-single] .view{padding:20px 16px}
 #toast{position:fixed;left:50%;top:76px;transform:translate(-50%,-10px);opacity:0;transition:.25s;background:rgba(10,14,24,.85);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:20;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body data-layout="mobile">
+<script>if (/[?&]card/.test(location.search)) document.body.dataset.single = "1";</script>
 <div class="bar">
   <strong>Glass Cards · démo</strong>
   <div class="grp" role="group" aria-label="Thème">

@@ -24,6 +24,7 @@
   <nav aria-label="Sections">
     <a href="#fonctions">Fonctions</a>
     <a href="#cards">Cards</a>
+    <a href="#configurateur">Configurateur</a>
     <a href="#themes">Thèmes</a>
     <a href="#installation">Installation</a>
   </nav>
@@ -116,6 +117,25 @@
     <h2>Une card pour chaque pièce.</h2>
     <p class="chapo">Lumières, chauffage, volets, musique, météo, transports : tout partage le même verre. Touchez « YAML » pour voir la configuration.</p>
     <div class="galerie" id="galerie"></div>
+  </section>
+
+  <section id="configurateur" class="bloc">
+    <h2>Composez votre card, copiez le YAML.</h2>
+    <p class="chapo">Choisissez une card et ses réglages : l’aperçu réagit en direct, avec de fausses entités, et le YAML est prêt à coller dans Home Assistant.</p>
+    <div class="config">
+      <div class="verre-panneau config-form">
+        <div class="types" id="types" role="group" aria-label="Card à composer"></div>
+        <form id="champs" autocomplete="off"></form>
+        <button type="button" class="lien" id="reinit"><i data-i="restore"></i>Revenir aux réglages d’origine</button>
+      </div>
+      <div class="config-sortie">
+        <div class="verre-panneau config-apercu">
+          <div class="ecran-card"><iframe id="apercu" title="Aperçu de la card composée" src="demo/index.html?embed&amp;card&amp;theme=Midnight" loading="lazy"></iframe></div>
+        </div>
+        <div class="code" id="yaml-config"><button type="button" class="copier" aria-label="Copier le YAML"><i data-i="copy"></i></button><pre><code></code></pre></div>
+        <p class="legende">Remplacez les noms d’entités par les vôtres. Appui long dans l’aperçu : panneau de détails.</p>
+      </div>
+    </div>
   </section>
 
   <section id="themes" class="bloc">
