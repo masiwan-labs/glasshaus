@@ -10,7 +10,7 @@ Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un table
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-cards-41bdf5?logo=homeassistant&logoColor=white)
 ![Sans dépendance](https://img.shields.io/badge/d%C3%A9pendances-aucune-success)
 
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev"><img alt="Essayer la démo en ligne" src="https://img.shields.io/badge/%E2%96%B6%20Essayer%20la%20d%C3%A9mo%20en%20ligne-0d1322?style=for-the-badge"></a>
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/"><img alt="Essayer la démo en ligne" src="https://img.shields.io/badge/%E2%96%B6%20Essayer%20la%20d%C3%A9mo%20en%20ligne-0d1322?style=for-the-badge"></a>
 
 <img src="docs/images/apercu-themes.png" alt="L'accueil sur téléphone dans les thèmes Midnight, Frost et Pastel" width="100%">
 
@@ -32,7 +32,7 @@ consigne et modes pour un thermostat, position pour un volet, historique pour un
 **Micro-animations discrètes** : halo doux sur ce qui est allumé, ventilateur qui tourne, volet dont le tablier
 suit la position, pluie et nuages dans la météo. Rien de voyant.
 
-[**▶ Essayer la démo en ligne**](https://ha-glass-cards.masiwan-aitahmed.workers.dev) : fausses données, trois thèmes, tout réagit au toucher.
+[**▶ Essayer la démo en ligne**](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/) : fausses données, trois thèmes, tout réagit au toucher.
 
 </td>
 </tr>
@@ -226,7 +226,7 @@ items:
 
 ## Démo sans Home Assistant
 
-[En ligne](https://ha-glass-cards.masiwan-aitahmed.workers.dev), ou en ouvrant `demo/glass-cards-demo.html` dans un navigateur (aussi joint à chaque release) : fausses données,
+[En ligne](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/), ou en ouvrant `demo/glass-cards-demo.html` dans un navigateur (aussi joint à chaque release) : fausses données,
 trois thèmes, affichage mobile ou desktop, et toutes les cards réagissent au toucher.
 
 ## Contribuer

@@ -1,7 +1,23 @@
-// Prépare le site de démo publié sur Cloudflare : la démo autonome devient la page d'accueil.
-import { copyFileSync, mkdirSync } from 'node:fs';
+// Prépare le site publié (Cloudflare, ou tout hébergeur statique comme GitHub Pages) dans _site/ :
+//   /        site vitrine (site/), avec la version courante
+//   /demo/   démo autonome (demo/glass-cards-demo.html)
+//   /images/ captures du README (docs/images/)
+// Aucune dépendance : ne fait que copier des fichiers.
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 const racine = new URL('../', import.meta.url);
-mkdirSync(new URL('_site/', racine), { recursive: true });
-copyFileSync(new URL('demo/glass-cards-demo.html', racine), new URL('_site/index.html', racine));
-console.log('_site/index.html prêt');
+const site = new URL('_site/', racine);
+const lire = (p) => readFileSync(new URL(p, racine), 'utf8');
+
+rmSync(site, { recursive: true, force: true });
+mkdirSync(new URL('demo/', site), { recursive: true });
+
+const version = lire('src/version.js').match(/VERSION = '([^']+)'/)[1];
+cpSync(new URL('site/', racine), site, { recursive: true });
+writeFileSync(new URL('index.html', site), lire('site/index.html').replaceAll('{{VERSION}}', version));
+cpSync(new URL('demo/glass-cards-demo.html', racine), new URL('demo/index.html', site));
+cpSync(new URL('docs/images/', racine), new URL('images/', site), {
+  recursive: true,
+  filter: (src) => !src.endsWith('.txt'),
+});
+console.log(`_site/ prêt (v${version}) : vitrine, démo dans /demo/, images`);

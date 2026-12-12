@@ -1,5 +1,8 @@
 // Démo hors Home Assistant : faux "hass", fausses entités, tableau de bord complet (dashboard/dashboard.mjs).
 (() => {
+  // Intégration au site vitrine : ?embed masque la barre d'outils, ?theme=Frost (ou Midnight, Pastel) choisit le thème.
+  const params = new URLSearchParams(location.search);
+  const embed = params.has('embed');
   const now = Date.now();
   const S = {};
   const ago = (min) => new Date(now - min * 60e3).toISOString();
@@ -186,7 +189,7 @@
 
   const hass = () => ({
     states: { ...S },
-    user: { name: 'Masiwan' },
+    user: { name: embed ? 'Alex' : 'Masiwan' },
     language: 'fr',
     themes: { darkMode: document.body.dataset.dark === '1' },
     callService(domain, service, data = {}) {
@@ -279,7 +282,22 @@
 
   /* Navigation entre les vues */
   const DASH = window.GLASS_DASHBOARD;
+  let single = params.has('card') ? { type: '' } : null; // configurateur du site (?card) : une seule card à afficher
   const render = () => {
+    if (single) {
+      const host = document.querySelector('.view');
+      host.innerHTML = '';
+      if (!single.type) return;
+      try {
+        const el = document.createElement(single.type.replace(/^custom:/, ''));
+        el.setConfig(single);
+        host.appendChild(el);
+        el.hass = H;
+      } catch (err) {
+        host.innerHTML = `<p style="padding:16px;opacity:.7">${String(err.message || err).replace(/</g, '&lt;')}</p>`;
+      }
+      return;
+    }
     const path = window.__glassDemo.path.split('/').pop();
     const v = DASH.views.find((x) => x.path === path) || DASH.views[0];
     const host = document.querySelector('.view');
@@ -321,6 +339,21 @@
   document.getElementById('trafic').addEventListener('change', (e) => { trafic(e.target.checked); push(); });
   setInterval(() => { transports(); push(); }, 15e3);
 
+  if (embed) document.querySelector('.bar')?.remove();
+  // Le site vitrine change le thème sans recharger la démo
+  window.addEventListener('message', (e) => {
+    const name = e.data && e.data.glassTheme;
+    if (e.source !== window.parent) return;
+    if (window.GLASS_THEMES[name]) applyTheme(name);
+    if (e.data && e.data.glassCard) { single = e.data.glassCard; document.body.dataset.single = '1'; render(); }
+  });
+  // Le configurateur du site reçoit la liste des fausses entités
+  if (embed && window.parent !== window) {
+    const entities = Object.values(S).map((x) => [x.entity_id, x.attributes.friendly_name || x.entity_id, x.attributes.device_class || '']);
+    window.parent.postMessage({ glassEntities: entities }, '*');
+  }
+
   render();
-  applyTheme('Glass Midnight');
+  const asked = `Glass ${params.get('theme') || ''}`;
+  applyTheme(window.GLASS_THEMES[asked] ? asked : 'Glass Midnight');
 })();
