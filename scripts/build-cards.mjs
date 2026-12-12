@@ -21,6 +21,7 @@ const ORDRE = [
   'details/popup.js',
   'cards/layout.js',
   'cards/alerts.js',
+  'cards/transport.js',
   'socle/editeur.js',
   'enregistrement.js',
 ];

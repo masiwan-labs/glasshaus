@@ -26,7 +26,9 @@
         Object.values(h.states).forEach((st) => {
           const id = st.entity_id; if (excl.has(id)) return;
           const d = domainOf(id); const dc = st.attributes.device_class;
-          if (d === 'binary_sensor' && st.state === 'on' && ALERT_BIN[dc]) {
+          if (d === 'binary_sensor' && st.state === 'on' && id.startsWith('binary_sensor.idfm_')) {
+            out.push({ id, sev: 'warning', icon: 'mdi:train-variant', title: `${name(st)} : trafic perturbé`, sub: st.attributes.description || since(st.last_changed) });
+          } else if (d === 'binary_sensor' && st.state === 'on' && ALERT_BIN[dc]) {
             const [sev, msg, ic] = ALERT_BIN[dc];
             out.push({ id, sev, icon: ic, title: msg, sub: `${name(st)} · ${since(st.last_changed)}` });
           } else if (d === 'binary_sensor' && st.state === 'on' && OPENING.has(dc) && age(st) >= mins) {

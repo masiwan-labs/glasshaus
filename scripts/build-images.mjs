@@ -133,6 +133,7 @@ const GALERIE = [
   ['scenes', premiere('scenes'), 420],
   ['graph', premiere('graph'), 420],
   ['alerts', premiere('alerts'), 420],
+  ['transport', premiere('transport'), 420],
   ['nav', { ...premiere('nav'), floating: false }, 420],
 ];
 {

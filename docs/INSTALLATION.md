@@ -77,6 +77,74 @@ Pour retirer un élément dont vous n'avez pas l'équivalent, supprimez simpleme
 - **Fenêtre de détails native** : les panneaux glass remplacent la fenêtre standard. Le lien « Plus d'options »
   en bas de chaque panneau ouvre celle de Home Assistant (historique complet, paramètres, renommage).
 
+## 7. Horaires des transports (Île-de-France Mobilités)
+
+La card **Transports** de l'accueil affiche le temps avant le prochain métro, RER, train, tram ou bus.
+Les horaires en temps réel viennent d'Île-de-France Mobilités, par son portail gratuit **PRIM**.
+Trois étapes, à faire une seule fois.
+
+### a. Obtenir votre clé d'accès PRIM (gratuit)
+
+1. Créez un compte sur [prim.iledefrance-mobilites.fr](https://prim.iledefrance-mobilites.fr) (*Se connecter › Créer un compte*).
+2. Une fois connecté, ouvrez [Mon jeton API](https://prim.iledefrance-mobilites.fr/fr/mon-jeton-api) et générez votre jeton.
+   Copiez-le et gardez-le pour vous : c'est un mot de passe.
+3. Si le site vous propose de vous abonner aux API, choisissez « Prochains passages (requête unitaire) »
+   et « Messages Info Trafic ».
+
+### b. Installer l'intégration « Ile de france Mobilite »
+
+C'est une intégration de la communauté, gratuite, qui transforme vos lignes en capteurs Home Assistant.
+
+1. *Paramètres › Marketplace* (l'ancien HACS), acceptez l'avertissement la première fois.
+2. Cherchez **Ile de france Mobilite** (auteur *droso-hass*), puis **Installer**. Redémarrez Home Assistant.
+3. *Paramètres › Appareils et services › Ajouter une intégration › Ile de france Mobilite*.
+4. Collez votre jeton, puis choisissez dans les listes : le type de transport, la ligne, l'arrêt et la direction.
+   La première ouverture prend quelques secondes (les listes sont téléchargées).
+5. Recommencez l'étape 3 pour chaque ligne et chaque direction qui vous intéressent.
+
+Chaque ligne crée 4 capteurs, un par départ (`sensor.idfm_…_0`, `_1`, `_2`, `_3`), et un capteur de
+perturbations (`binary_sensor.idfm_…`). Les horaires se mettent à jour toutes les 3 minutes, sauf la nuit
+(1 h 30 – 5 h 30) ; entre deux, la card décompte elle-même les minutes. Pour retrouver les noms :
+*Paramètres › Appareils et services › Entités*, cherchez `idfm`.
+
+### c. Régler la card
+
+Dans l'éditeur de configuration brute, cherchez `glass-transport-card` et remplacez les capteurs d'exemple
+par les vôtres. Il suffit du **premier capteur** de chaque ligne (celui qui finit par `_0`) : les suivants sont
+trouvés tout seuls. Le numéro de ligne (`line: "14"`, `"A"`, `"T3a"`, `"91"`…) choisit la couleur et la forme du badge.
+`walk_minutes` est votre temps de marche jusqu'à l'arrêt : la card affiche alors « Partir dans 3 min » et grise
+les départs que vous ne pouvez plus attraper. Pour une nouvelle carte, *Ajouter une carte › Glass · Transports*
+ouvre un formulaire pour une ligne ; plusieurs lignes dans la même carte se règlent en YAML (voir le README).
+
+<details>
+<summary>Variante avancée, sans intégration : un capteur REST branché directement sur PRIM</summary>
+
+Utile si vous ne voulez pas d'intégration de la communauté. Il faut l'identifiant de l'arrêt (colonne *ZdA*
+du jeu de données [arrets-lignes](https://data.iledefrance-mobilites.fr/explore/dataset/arrets-lignes/table)).
+Dans `/config/secrets.yaml` : `prim_api_key: votre-jeton`, puis dans `configuration.yaml` :
+
+```yaml
+rest:
+  # 43135 : exemple, remplacez-le par l'identifiant de votre arrêt
+  - resource: https://prim.iledefrance-mobilites.fr/marketplace/stop-monitoring?MonitoringRef=STIF:StopArea:SP:43135:
+    headers:
+      apikey: !secret prim_api_key
+    scan_interval: 120
+    sensor:
+      - name: PRIM Gare de Lyon
+        value_template: "{{ value_json.Siri.ServiceDelivery.StopMonitoringDelivery[0].MonitoredStopVisit | count }}"
+        json_attributes_path: "$.Siri.ServiceDelivery.StopMonitoringDelivery[0]"
+        json_attributes: [MonitoredStopVisit]
+recorder:
+  exclude:
+    entities: [sensor.prim_gare_de_lyon]   # la liste des départs est trop grosse pour l'historique
+```
+
+Dans la card : `entity: sensor.prim_gare_de_lyon`, plus `line_ref: C01742` (identifiant de la ligne, colonne *ID_Line*
+du [référentiel des lignes](https://data.iledefrance-mobilites.fr/explore/dataset/referentiel-des-lignes/table)) et
+`destinations: [Marne-la-Vallée, Boissy]` pour ne garder qu'une ligne et une direction.
+</details>
+
 ## Pourquoi pas HACS ?
 
 HACS (intégré à Home Assistant sous le nom *Marketplace* depuis 2026.11) n'accepte que les dépôts GitHub publics.

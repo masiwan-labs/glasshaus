@@ -45,6 +45,10 @@ export default {
       ] },
       { type: 'custom:glass-weather-card', entity: 'weather.maison', span: 2, row_span: 2, show_daily: true, days: 3 },
       { type: 'custom:glass-media-card', entity: 'media_player.salon', span: 2 },
+      { type: 'custom:glass-transport-card', span: 2, title: 'Gare de Lyon', walk_minutes: 4, lines: [
+        { line: '14', entity: 'sensor.idfm_gare_de_lyon_saint_denis_pleyel_0', traffic: 'binary_sensor.idfm_14_gare_de_lyon' },
+        { line: 'A', entity: 'sensor.idfm_gare_de_lyon_marne_la_vallee_chessy_0' },
+        { line: '87', entity: 'sensor.idfm_gare_de_lyon_diderot_champ_de_mars_0', stop: 'Diderot' }] },
       tile('lock.porte_entree'),
       tile('climate.salon'),
       tile('light.couloir'),
