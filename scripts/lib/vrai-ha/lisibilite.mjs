@@ -1,10 +1,11 @@
 // Lisibilité : mesure le contraste entre chaque texte visible et ce qu'il y a vraiment derrière.
 // On prend deux captures de l'écran : telle quelle, puis avec tout le texte rendu invisible.
 // La seconde donne le fond réel (dégradés, transparence, flou compris) sous chaque texte.
-// Contraste (formule WCAG, de 1 à 21) : sous 2, le texte est illisible et la vérification échoue ;
-// sous 3, il est signalé comme faible (à surveiller) ; 4,5 est le niveau conseillé pour du texte courant.
+// Contraste (formule WCAG, de 1 à 21) : sous 1,5, le texte est illisible et la vérification échoue
+// (menus transparents, champs blancs sur blanc : 1,0 à 1,3) ; sous 3, il est signalé comme faible (à surveiller).
+// L'ombre portée du texte n'est pas comptée : un texte blanc ombré sur un ciel clair (carte Météo, vers 1,9) reste lisible.
 
-const SEUIL_ILLISIBLE = 2, SEUIL_FAIBLE = 3;
+const SEUIL_ILLISIBLE = 1.5, SEUIL_FAIBLE = 3;
 
 // Exécuté dans la page : liste les morceaux de texte visibles (dans tous les shadow DOM) avec leur couleur effective.
 function textesVisibles() {

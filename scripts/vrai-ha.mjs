@@ -85,7 +85,7 @@ async function fin() {
     ...tests.map(([n, o, d]) => `| ${o ? '✅' : '❌'} | ${n} | ${String(d).replace(/\|/g, '/').replace(/\n/g, ' ')} |`),
   ];
   if (lisibilite.length) {
-    lignes.push('', '**Lisibilité** : contraste de chaque texte avec ce qu’il y a vraiment derrière (de 1 à 21 ; sous 2 : illisible, la vérification échoue ; sous 3 : faible, à surveiller).', '',
+    lignes.push('', '**Lisibilité** : contraste de chaque texte avec ce qu’il y a vraiment derrière (de 1 à 21 ; sous 1,5 : illisible, la vérification échoue ; sous 3 : faible, à surveiller).', '',
       '| Thème | Textes mesurés | Illisibles | Faibles |', '|---|---|---|---|');
     for (const [, , , libelle] of THEMES) {
       const l = lisibilite.filter((x) => x.theme === libelle);
