@@ -13,6 +13,7 @@
     ['glass-nav-card', GlassNavCard, 'Glass · Navigation', 'Barre de navigation flottante entre les vues'],
     ['glass-alerts-card', GlassAlertsCard, 'Glass · Alertes', "Bandeau d'alertes : fuites, fumée, portes ouvertes, batteries faibles…"],
     ['glass-transport-card', GlassTransportCard, 'Glass · Transports', 'Prochains départs : métro, RER, train, tram et bus (Île-de-France Mobilités)'],
+    ['glass-setup-card', GlassSetupCard, 'Glass · Assistant de démarrage', 'Détecte tes pièces et appareils, puis crée un tableau de bord complet en quelques clics'],
   ];
   window.customCards = window.customCards || [];
   CARDS.forEach(([tag, cls, name, description]) => {

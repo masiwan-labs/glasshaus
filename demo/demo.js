@@ -135,6 +135,32 @@
   });
   trafic(false);
 
+  /* Pièces, étages et appareils fictifs (registres de Home Assistant), pour l'assistant de démarrage */
+  const floors = { rdc: { floor_id: 'rdc', name: 'Rez-de-chaussée', level: 0 }, etage: { floor_id: 'etage', name: 'Étage', level: 1 } };
+  const areas = {};
+  [['salon', 'Salon', 'rdc'], ['cuisine', 'Cuisine', 'rdc'], ['entree', 'Entrée', 'rdc'], ['chambre', 'Chambre', 'etage'],
+    ['salle_de_bain', 'Salle de bain', 'etage'], ['bureau', 'Bureau', 'etage'], ['exterieur', 'Extérieur', null]]
+    .forEach(([area_id, name, floor_id]) => { areas[area_id] = { area_id, name, floor_id, icon: null }; });
+  const PIECE_DE = [
+    [/salon|tv_salon|baie_vitree|ruban/, 'salon'], [/cuisine|ilot|cafetiere|hotte|frigo|four|lave_vaisselle/, 'cuisine'],
+    [/chambre|chevet|purificateur/, 'chambre'], [/sdb|miroir|extracteur|seche_serviettes|machine_a_laver|seche_linge|eau_chaude/, 'salle_de_bain'],
+    [/couloir|porte_entree|fumee/, 'entree'], [/bureau/, 'bureau'],
+    [/jardin|facade|portail|garage|arrosage|exterieure|pluie|boite/, 'exterieur'],
+  ];
+  const devices = {};
+  const registre = () => {
+    const entities = {};
+    Object.keys(S).forEach((id) => {
+      const t = PIECE_DE.find(([re]) => re.test(id));
+      const device_id = `dev_${id.replace('.', '_')}`;
+      devices[device_id] = { id: device_id, area_id: t ? t[1] : null, name: S[id].attributes.friendly_name };
+      entities[id] = { entity_id: id, device_id, area_id: null, hidden: false, entity_category: /batterie_(detecteur|poignee)/.test(id) ? 'diagnostic' : null };
+    });
+    return entities;
+  };
+  const entities = registre();
+  const dashboards = [];
+
   /* ---------------------------------------------------------------- */
   const toast = (msg) => {
     const t = document.getElementById('toast');
@@ -189,9 +215,10 @@
 
   const hass = () => ({
     states: { ...S },
-    user: { name: embed ? 'Alex' : 'Masiwan' },
+    user: { name: embed ? 'Alex' : 'Masiwan', is_admin: true },
     language: 'fr',
-    themes: { darkMode: document.body.dataset.dark === '1' },
+    themes: { darkMode: document.body.dataset.dark === '1', themes: window.GLASS_THEMES ? { ...window.GLASS_THEMES, 'Glass Auto': {} } : {} },
+    areas, floors, devices, entities,
     callService(domain, service, data = {}) {
       const id = data.entity_id;
       const st = S[id];
@@ -262,6 +289,19 @@
         const id = msg.entity_ids[0];
         return Promise.resolve({ [id]: S[id] ? history(id, new Date(msg.start_time).getTime(), new Date(msg.end_time).getTime()) : [] });
       }
+      if (msg.type === 'lovelace/dashboards/list') return Promise.resolve(dashboards);
+      if (msg.type === 'lovelace/dashboards/create') {
+        const { type, ...d } = msg;
+        dashboards.push({ id: d.url_path, ...d });
+        return new Promise((ok) => setTimeout(() => ok(d), 700));
+      }
+      if (msg.type === 'lovelace/config/save') {
+        // La démo affiche ensuite le tableau de bord généré, avec le thème choisi
+        DASH = msg.config;
+        const th = msg.config.views[0].theme;
+        const nom = th === 'Glass Auto' ? (S['sun.sun'].state === 'below_horizon' ? 'Glass Midnight' : 'Glass Frost') : th;
+        return new Promise((ok) => setTimeout(() => { if (window.GLASS_THEMES[nom]) setTimeout(() => applyTheme(nom), 900); ok(null); }, 500));
+      }
       return Promise.resolve({});
     },
     connection: {
@@ -281,9 +321,21 @@
   };
 
   /* Navigation entre les vues */
-  const DASH = window.GLASS_DASHBOARD;
+  let DASH = window.GLASS_DASHBOARD;
   let single = params.has('card') ? { type: '' } : null; // configurateur du site (?card) : une seule card à afficher
+  let assistant = params.has('assistant') || window.__glassAssistant === true; // ?assistant : assistant de démarrage
   const render = () => {
+    if (assistant) {
+      const host = document.querySelector('.view');
+      host.innerHTML = '';
+      const el = document.createElement('glass-setup-card');
+      el.setConfig({});
+      el.style.cssText = 'max-width:460px;margin:24px auto;padding:0 16px';
+      host.appendChild(el);
+      el.hass = H;
+      document.title = 'Assistant de démarrage · Glass Cards';
+      return;
+    }
     if (single) {
       const host = document.querySelector('.view');
       host.innerHTML = '';
@@ -313,7 +365,7 @@
   };
   window.__glassDemo = {
     path: '/maison/accueil',
-    navigate(p) { this.path = p; render(); window.dispatchEvent(new CustomEvent('location-changed')); },
+    navigate(p) { this.path = p; assistant = false; syncAssistant(); render(); window.dispatchEvent(new CustomEvent('location-changed')); },
   };
 
   const applyTheme = (name) => {
@@ -325,6 +377,9 @@
     push();
   };
 
+  const syncAssistant = () => { const b = document.getElementById('assistant'); if (b) b.setAttribute('aria-pressed', String(assistant)); };
+  document.getElementById('assistant')?.addEventListener('click', () => { assistant = !assistant; syncAssistant(); render(); window.scrollTo(0, 0); });
+  syncAssistant();
   document.addEventListener('hass-more-info', (e) => toast('Ici s’ouvrirait la fenêtre avancée de Home Assistant'));
   document.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', () => applyTheme(b.dataset.theme)));
   document.querySelectorAll('[data-layout]').forEach((b) => b.addEventListener('click', () => {
