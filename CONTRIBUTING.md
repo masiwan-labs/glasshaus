@@ -172,6 +172,14 @@ pour un utilisateur (« feat: carte personnes avec photo et lieu »).
   éditeur visuel, les exemples et le configurateur n'utilisent que des options qui existent, les captures existent,
   aucun texte ne parle d'une card disparue ni d'un mauvais nombre de cards ou de vues, et aucun lien vers un
   fichier du dépôt n'est cassé ni ne vise un fichier généré. Le message dit quoi corriger.
+- **Vrai Home Assistant** (`npm run site && npm run vrai-ha`, avec Docker) : un Home Assistant neuf avec des appareils
+  fictifs installe votre version par son bouton « Installer la version », affiche chaque card sans erreur, mesure la
+  **lisibilité** de chaque texte (cards, fenêtres, menus, réglages, éditeur) dans 7 thèmes (Glass, et celui de Home Assistant,
+  clair et sombre), en mobile et sur PC, fait de **vraies actions** (appui, glisser, +/−, lecture, appui long, navigation)
+  et vérifie leur effet, retrouve toutes les cards en cherchant « Glass », ouvre et enregistre l'éditeur visuel de chacune,
+  et déroule l'assistant de démarrage. Le commentaire « Vrai Home Assistant » de la PR montre le résultat, les captures
+  qui ont **changé par rapport à `main`** (avant | après, zones changées voilées de rouge) et toutes les autres.
+  Chaque lundi, le même test tourne sur la **bêta** de Home Assistant et ouvre une issue si quelque chose casse.
 - **Aperçu Cloudflare** : un commentaire avec une adresse (*Preview URL*) qui ouvre la démo de votre
   branche, mise à jour à chaque push. Pratique pour juger le rendu sur téléphone.
 

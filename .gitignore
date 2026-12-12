@@ -18,3 +18,8 @@ demo/themes.js
 demo/dashboard.js
 demo/entites-cards.js
 docs/cards/
+
+# Vérification dans un vrai Home Assistant (npm run vrai-ha)
+.vrai-ha/
+captures-ha/
+rapport-ha.md

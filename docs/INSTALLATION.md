@@ -190,3 +190,36 @@ Ce dépôt étant privé, l'installation et les mises à jour se font à la main
 2. Avec l'add-on *File editor* (icône dossier › flèche d'import), remplacez `/config/www/glass-cards.js`.
 3. Dans *Ressources*, remplacez le numéro à la fin de l'URL par celui de la version, par exemple `/local/glass-cards.js?v=0.2.0` (il doit changer à chaque fois).
 4. Rechargez la page (sur mobile : *Paramètres de l'app › Débogage › Réinitialiser le cache du frontend*).
+
+## Installer en un appui, et essayer une version avant sa sortie
+
+Un bouton dans Home Assistant télécharge `glass-cards.js` et les thèmes depuis le site, puis recharge les thèmes :
+plus de fichier à copier ni de `?v=` à changer. Le même bouton installe la version d'une pull request pour l'essayer chez vous.
+
+**Une seule fois, pour l'installer :**
+
+1. Avec *File editor*, créez le dossier `/homeassistant/packages`, puis dedans un fichier `glass_cards.yaml`,
+   et collez-y le contenu de [ha/glass_cards.yaml](../ha/glass_cards.yaml).
+2. Dans `/homeassistant/configuration.yaml`, ajoutez sous `homeassistant:` (créez la ligne si elle n'existe pas) :
+   ```yaml
+   homeassistant:
+     packages: !include_dir_named packages
+   ```
+3. Redémarrez Home Assistant (*Paramètres › Système › Redémarrer*).
+4. Ajoutez sur un tableau de bord une carte *Entités* avec ces trois lignes :
+   ```yaml
+   type: entities
+   title: Glass Cards
+   entities:
+     - input_text.glass_cards_adresse
+     - script.glass_cards_installer
+     - script.glass_cards_principale
+   ```
+5. Appuyez sur **Glass Cards · installer la version** en laissant l'adresse vide : la version principale s'installe,
+   avec un petit fichier « chargeur ». Une notification confirme la version installée.
+6. Dans *Ressources*, remplacez l'adresse `/local/glass-cards.js?v=…` par `/local/glass-cards-chargeur.js`.
+   Le chargeur prend toujours la version installée : vous n'aurez plus jamais à changer cette adresse.
+
+**Essayer une pull request :** copiez l'adresse *Preview* du commentaire de Cloudflare sur la PR, collez-la dans
+**Glass Cards · adresse de la version**, appuyez sur **installer la version**, puis rechargez la page.
+Pour revenir : **Glass Cards · revenir à la version principale** (la version de `main`, celle du site).
