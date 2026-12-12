@@ -103,6 +103,35 @@
   sensor('sensor.voiture_charge', 78, '%', 'battery', 'Voiture');
   sensor('sensor.eau_jour', 186, 'L', 'water', 'Eau du jour');
 
+  // Transports : capteurs comme ceux de l'intégration « Île-de-France Mobilités » (un capteur horodaté par départ).
+  // Les horaires suivent l'horloge : la démo « roule » toute seule.
+  const LIGNES = [
+    { base: 'sensor.idfm_gare_de_lyon_saint_denis_pleyel', every: 2.5, shift: 0.7, dest: ['Saint-Denis Pleyel'], platform: '' },
+    { base: 'sensor.idfm_gare_de_lyon_marne_la_vallee_chessy', every: 6, shift: 2.2, dest: ['Marne-la-Vallée Chessy', 'Boissy-Saint-Léger'], notes: ['QIKY', 'ZEUS'], platform: 'A', delayed: 0 },
+    { base: 'sensor.idfm_gare_de_lyon_diderot_champ_de_mars', every: 9, shift: 4.6, dest: ['Champ de Mars'], platform: '', cancelled: 1 },
+  ];
+  const transports = () => {
+    const m = Date.now() / 60e3;
+    LIGNES.forEach((l) => {
+      const n0 = Math.ceil((m - l.shift) / l.every);
+      for (let i = 0; i < 4; i++) {
+        const n = n0 + i;
+        const t = (l.shift + n * l.every + (l.delayed === i ? 3 : 0)) * 60e3;
+        add(`${l.base}_${i}`, new Date(t).toISOString(), {
+          friendly_name: `Départ ${i + 1}`, device_class: 'timestamp', destination: l.dest[n % l.dest.length], direction: l.dest[0],
+          at_stop: t - Date.now() < 30e3, platform: l.platform, details: l.notes ? l.notes[n % l.notes.length] : '',
+          status: l.delayed === i ? 'delayed' : l.cancelled === i ? 'cancelled' : 'onTime',
+        });
+      }
+    });
+  };
+  transports();
+  const trafic = (on) => add('binary_sensor.idfm_14_gare_de_lyon', on ? 'on' : 'off', {
+    friendly_name: 'Métro 14', device_class: 'problem', severity: on ? 3 : 0,
+    description: on ? 'Trafic ralenti entre Gare de Lyon et Olympiades en raison d’un incident technique. Reprise estimée vers 8 h 30.' : '',
+  });
+  trafic(false);
+
   /* ---------------------------------------------------------------- */
   const toast = (msg) => {
     const t = document.getElementById('toast');
@@ -288,6 +317,9 @@
   document.getElementById('leak').addEventListener('change', (e) => { set('binary_sensor.fuite_cuisine', { state: e.target.checked ? 'on' : 'off' }); push(); });
   document.getElementById('window').addEventListener('change', (e) => { set('binary_sensor.fenetre_chambre', { state: e.target.checked ? 'on' : 'off' }); push(); });
   document.getElementById('night').addEventListener('change', (e) => { set('sun.sun', { state: e.target.checked ? 'below_horizon' : 'above_horizon' }); push(); });
+
+  document.getElementById('trafic').addEventListener('change', (e) => { trafic(e.target.checked); push(); });
+  setInterval(() => { transports(); push(); }, 15e3);
 
   render();
   applyTheme('Glass Midnight');

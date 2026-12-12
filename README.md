@@ -35,9 +35,10 @@ Un seul fichier JavaScript, sans dépendance, et trois thèmes assortis.
 | `glass-graph-card` | Valeur + historique en barres (consommation, température…) |
 | `glass-nav-card` | Barre de navigation flottante entre les vues |
 | `glass-alerts-card` | Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso |
+| `glass-transport-card` | Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche |
 | `glass-layout-card` | Grille responsive : 2 colonnes sur mobile, 4 sur grand écran |
 
-**Tableau de bord complet prêt à l'emploi** : `dashboard/glass-dashboard.yaml` (7 vues, 90 cards).
+**Tableau de bord complet prêt à l'emploi** : `dashboard/glass-dashboard.yaml` (7 vues, 91 cards).
 Guide pas à pas : [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
 Partout : un appui court agit (allumer, verrouiller…), un appui long ouvre un **panneau de détails glass**
@@ -147,6 +148,22 @@ alerts:                   # règles personnalisées
       target: { entity_id: climate.chambre }
       data: { hvac_mode: "off" }
 ```
+
+```yaml
+type: custom:glass-transport-card     # données : intégration « Ile de france Mobilite » (voir docs/INSTALLATION.md)
+title: Gare de Lyon
+walk_minutes: 4         # facultatif : temps de marche, « Partir dans 2 min » et départs « trop tard » grisés
+lines:
+  - line: "14"          # couleur et forme du badge trouvées toutes seules (métro, RER, Transilien)
+    entity: sensor.idfm_gare_de_lyon_saint_denis_pleyel_0   # le premier capteur suffit : _1, _2… sont trouvés
+    traffic: binary_sensor.idfm_14_gare_de_lyon             # facultatif : perturbations
+  - line: "87"
+    mode: bus           # metro, rer, transilien, tram ou bus (deviné si absent)
+    color: "#00A88F"    # facultatif, utile pour les trams et bus
+    entity: sensor.idfm_gare_de_lyon_diderot_champ_de_mars_0
+```
+Une seule ligne ? Les options de la ligne peuvent aussi se mettre directement dans la carte (`line`, `entity`…),
+c'est ce que propose l'éditeur visuel. Toucher une ligne déplie les départs suivants et le message de perturbation.
 
 ```yaml
 type: custom:glass-nav-card

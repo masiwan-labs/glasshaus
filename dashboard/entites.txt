@@ -2,6 +2,7 @@ binary_sensor.fenetre_chambre
 binary_sensor.fuite_cuisine
 binary_sensor.fuite_sdb
 binary_sensor.fumee_couloir
+binary_sensor.idfm_14_gare_de_lyon
 binary_sensor.mouvement_jardin
 binary_sensor.mouvement_salon
 climate.chambre
@@ -58,6 +59,9 @@ sensor.humidite_cuisine
 sensor.humidite_exterieure
 sensor.humidite_salon
 sensor.humidite_sdb
+sensor.idfm_gare_de_lyon_diderot_champ_de_mars_0
+sensor.idfm_gare_de_lyon_marne_la_vallee_chessy_0
+sensor.idfm_gare_de_lyon_saint_denis_pleyel_0
 sensor.lave_vaisselle
 sensor.machine_a_laver
 sensor.pluie

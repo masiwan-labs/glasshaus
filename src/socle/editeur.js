@@ -21,7 +21,10 @@
     scroll: 'Défilement horizontal', auto: 'Détection automatique', open_minutes: 'Alerte ouverture après (min)', battery_threshold: 'Seuil batterie faible (%)',
     batteries: 'Surveiller les batteries', show_empty: 'Afficher « Tout va bien » sans alerte', max: 'Alertes visibles avant « + autres »', exclude: 'Entités à ignorer',
     tap_action: 'Action au toucher', hold_action: "Action à l'appui long", floating: 'Barre flottante',
+    line: 'Ligne (14, A, T3a, 91…)', mode: 'Type de transport', stop: 'Arrêt (affiché)', direction: 'Direction (sinon celle du capteur)',
+    traffic: 'Capteur de perturbations (facultatif)', walk_minutes: "Temps de marche jusqu'à l'arrêt", count: 'Départs affichés par ligne', color: 'Couleur de la ligne (#RRGGBB)',
   };
+  const MODE_OPTS = [['metro', 'Métro'], ['rer', 'RER'], ['transilien', 'Train Transilien'], ['tram', 'Tram'], ['bus', 'Bus']].map(([value, label]) => ({ value, label }));
   const DOMAIN_OPTS = [['light', 'Lumières allumées'], ['person', 'Personnes présentes'], ['media_player', 'Médias en lecture'], ['lock', 'Serrures ouvertes'],
     ['cover', 'Volets ouverts'], ['switch', 'Prises allumées'], ['climate', 'Chauffages actifs'], ['fan', 'Ventilateurs en marche']].map(([value, label]) => ({ value, label }));
 
@@ -65,6 +68,13 @@
     },
     'glass-alerts-card': { schema: [G([B('auto'), B('batteries')]), G([N('open_minutes', 0, 240, 1, 'min'), N('battery_threshold', 5, 50, 5, '%')]), G([B('show_empty'), N('max', 1, 10)]), { name: 'exclude', selector: { entity: { multiple: true } } }],
       note: 'Alertes personnalisées : à ajouter dans l’éditeur YAML (voir README).' },
+    'glass-transport-card': {
+      schema: [T('title'), G([T('line'), { name: 'mode', selector: { select: { mode: 'dropdown', options: MODE_OPTS } } }]),
+        E('entity', 'sensor'), G([T('stop'), T('direction')]), E('traffic', 'binary_sensor'), G([N('walk_minutes', 0, 30, 1, 'min'), N('count', 1, 5)]), T('color')],
+      /* Carte à plusieurs lignes (« lines: ») : seuls les réglages communs restent dans le formulaire */
+      schemaFor: (c) => (c.lines ? [T('title'), G([N('walk_minutes', 0, 30, 1, 'min'), N('count', 1, 5)])] : null),
+      note: 'Choisissez le premier capteur de la ligne (…_0) : les suivants sont trouvés tout seuls. Plusieurs lignes dans une même carte : éditeur YAML (voir README).',
+    },
     'glass-nav-card': { schema: [B('floating')], note: 'Les boutons de navigation se règlent dans l’éditeur YAML.' },
   };
 
@@ -112,7 +122,7 @@
         this.appendChild(this._form);
       }
       this._form.hass = this._hass;
-      this._form.schema = def.schema;
+      this._form.schema = (def.schemaFor && def.schemaFor(this._config)) || def.schema;
       this._form.data = def.toForm ? def.toForm(this._config) : this._config;
     }
   }
