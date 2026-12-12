@@ -10,6 +10,7 @@ Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un table
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-cards-41bdf5?logo=homeassistant&logoColor=white)
 ![Sans dépendance](https://img.shields.io/badge/d%C3%A9pendances-aucune-success)
 
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev"><img alt="Découvrir le site" src="https://img.shields.io/badge/D%C3%A9couvrir%20le%20site-f4f6fb?style=for-the-badge"></a>
 <a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/"><img alt="Essayer la démo en ligne" src="https://img.shields.io/badge/%E2%96%B6%20Essayer%20la%20d%C3%A9mo%20en%20ligne-0d1322?style=for-the-badge"></a>
 
 <img src="docs/images/apercu-themes.png" alt="L'accueil sur téléphone dans les thèmes Midnight, Frost et Pastel" width="100%">
@@ -234,6 +235,14 @@ items:
 
 [En ligne](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/), ou en ouvrant `demo/glass-cards-demo.html` dans un navigateur (aussi joint à chaque release) : fausses données,
 trois thèmes, affichage mobile ou desktop, et toutes les cards réagissent au toucher.
+[L'assistant de démarrage](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/?assistant) s'essaie aussi en ligne, sur une maison fictive.
+
+## Site vitrine
+
+[Le site](https://ha-glass-cards.masiwan-aitahmed.workers.dev) présente la bibliothèque : démo en direct dans un téléphone,
+galerie des cards avec leur YAML, et un **configurateur** qui compose une card réglage par réglage, avec aperçu en direct
+et YAML prêt à copier. Il est construit par `npm run site` (dossier `_site/`, sources dans `site/`) et publié
+automatiquement sur Cloudflare à chaque fusion dans `main` ; chaque PR reçoit sa propre adresse d'aperçu.
 
 ## Contribuer
 
@@ -243,3 +252,5 @@ explique tout le circuit, de la branche à la release, et le style à respecter.
 
 Le code des cards est dans `src/` (un fichier par card). `npm run build` les assemble dans
 `dist/glass-cards.js`, puis régénère les thèmes, le tableau de bord YAML et la démo ; `npm test` vérifie le tout, et `npm run images` régénère les images de ce README.
+Pour ajouter une card, `npm run nouvelle-card` crée d'un coup son fichier, son éditeur visuel, sa place dans la démo,
+le configurateur du site et ses tests (détails dans [CONTRIBUTING.md](CONTRIBUTING.md)).
