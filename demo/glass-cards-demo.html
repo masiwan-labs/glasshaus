@@ -2066,6 +2066,9 @@ window.GLASS_DASHBOARD = {"title":"Maison","views":[{"title":"Accueil","path":"a
 <script>
 // Démo hors Home Assistant : faux "hass", fausses entités, tableau de bord complet (dashboard/dashboard.mjs).
 (() => {
+  // Intégration au site vitrine : ?embed masque la barre d'outils, ?theme=Frost (ou Midnight, Pastel) choisit le thème.
+  const params = new URLSearchParams(location.search);
+  const embed = params.has('embed');
   const now = Date.now();
   const S = {};
   const ago = (min) => new Date(now - min * 60e3).toISOString();
@@ -2252,7 +2255,7 @@ window.GLASS_DASHBOARD = {"title":"Maison","views":[{"title":"Accueil","path":"a
 
   const hass = () => ({
     states: { ...S },
-    user: { name: 'Masiwan' },
+    user: { name: embed ? 'Alex' : 'Masiwan' },
     language: 'fr',
     themes: { darkMode: document.body.dataset.dark === '1' },
     callService(domain, service, data = {}) {
@@ -2387,8 +2390,16 @@ window.GLASS_DASHBOARD = {"title":"Maison","views":[{"title":"Accueil","path":"a
   document.getElementById('trafic').addEventListener('change', (e) => { trafic(e.target.checked); push(); });
   setInterval(() => { transports(); push(); }, 15e3);
 
+  if (embed) document.querySelector('.bar')?.remove();
+  // Le site vitrine change le thème sans recharger la démo
+  window.addEventListener('message', (e) => {
+    const name = e.data && e.data.glassTheme;
+    if (e.source === window.parent && window.GLASS_THEMES[name]) applyTheme(name);
+  });
+
   render();
-  applyTheme('Glass Midnight');
+  const asked = `Glass ${params.get('theme') || ''}`;
+  applyTheme(window.GLASS_THEMES[asked] ? asked : 'Glass Midnight');
 })();
 
 </script>
