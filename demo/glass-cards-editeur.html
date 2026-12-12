@@ -2694,22 +2694,27 @@ window.GLASS_THEMES = {
   }
   customElements.get('glass-card-editor') || customElements.define('glass-card-editor', GlassCardEditor);
   /* ------------------------------------------------------------------ */
-  /* Enregistrement                                                      */
+  /* Liste des cards : générée depuis src/catalogue.mjs                  */
   /* ------------------------------------------------------------------ */
   const CARDS = [
-    ['glass-header-card', GlassHeaderCard, 'Glass · En-tête', "Salutation, titre et badges d'alerte"],
-    ['glass-chips-card', GlassChipsCard, 'Glass · Pastilles', "Résumés rapides : lumières allumées, présence, climat…"],
-    ['glass-weather-card', GlassWeatherCard, 'Glass · Météo', 'Météo illustrée avec prévisions horaires et journalières'],
-    ['glass-media-card', GlassMediaCard, 'Glass · Média', 'Lecteur multimédia avec pochette et volume'],
-    ['glass-tile-card', GlassTileCard, 'Glass · Tuile', 'Lumière, serrure, thermostat, volet, prise ou capteur'],
-    ['glass-room-card', GlassRoomCard, 'Glass · Pièce', 'Pièce avec température, humidité et boutons rapides'],
-    ['glass-graph-card', GlassGraphCard, 'Glass · Graphique', 'Valeur et historique en barres (énergie, température…)'],
-    ['glass-nav-card', GlassNavCard, 'Glass · Navigation', 'Barre de navigation flottante entre les vues'],
-    ['glass-alerts-card', GlassAlertsCard, 'Glass · Alertes', "Bandeau d'alertes : fuites, fumée, portes ouvertes, batteries faibles…"],
-    ['glass-transport-card', GlassTransportCard, 'Glass · Transports', 'Prochains départs : métro, RER, train, tram et bus (Île-de-France Mobilités)'],
-    ['glass-setup-card', GlassSetupCard, 'Glass · Assistant de démarrage', 'Détecte tes pièces et appareils, puis crée un tableau de bord complet en quelques clics'],
-    ['glass-layout-card', GlassLayoutCard, 'Glass · Mise en page', 'Grille responsive (mobile / desktop) pour composer une vue complète', false],
+    ["glass-header-card", GlassHeaderCard, "Glass · En-tête", "Salutation, titre et badges d'alerte"],
+    ["glass-chips-card", GlassChipsCard, "Glass · Pastilles", "Résumés rapides : lumières allumées, présence, climat…"],
+    ["glass-weather-card", GlassWeatherCard, "Glass · Météo", "Météo illustrée avec prévisions horaires et journalières"],
+    ["glass-media-card", GlassMediaCard, "Glass · Média", "Lecteur multimédia avec pochette et volume"],
+    ["glass-tile-card", GlassTileCard, "Glass · Tuile", "Lumière, serrure, thermostat, volet, prise ou capteur"],
+    ["glass-room-card", GlassRoomCard, "Glass · Pièce", "Pièce avec température, humidité et boutons rapides"],
+    ["glass-graph-card", GlassGraphCard, "Glass · Graphique", "Valeur et historique en barres (énergie, température…)"],
+    ["glass-alerts-card", GlassAlertsCard, "Glass · Alertes", "Bandeau d'alertes : fuites, fumée, portes ouvertes, batteries faibles…"],
+    ["glass-transport-card", GlassTransportCard, "Glass · Transports", "Prochains départs : métro, RER, train, tram et bus (Île-de-France Mobilités)"],
+    ["glass-nav-card", GlassNavCard, "Glass · Navigation", "Barre de navigation flottante entre les vues"],
+    ["glass-setup-card", GlassSetupCard, "Glass · Assistant de démarrage", "Détecte tes pièces et appareils, puis crée un tableau de bord complet en quelques clics"],
+    ["glass-layout-card", GlassLayoutCard, "Glass · Mise en page", "Grille responsive (mobile / desktop) pour composer une vue complète", false],
   ];
+
+  /* ------------------------------------------------------------------ */
+  /* Enregistrement                                                      */
+  /* ------------------------------------------------------------------ */
+  /* CARDS (la liste des cards) est générée juste avant ce module depuis src/catalogue.mjs */
   if (!GlassLayoutCard.getStubConfig) GlassLayoutCard.getStubConfig = () => ({ columns: 4, mobile_columns: 2, cards: [] });
   window.customCards = window.customCards || [];
   CARDS.forEach(([tag, cls, name, description, preview = true]) => {

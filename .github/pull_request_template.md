@@ -12,4 +12,4 @@
 - [ ] `npm run build` a été lancé et les fichiers générés sont committés
 - [ ] `npm test` passe
 - [ ] Le rendu est vérifié dans les trois thèmes, sur mobile et sur grand écran
-- [ ] Le README est à jour si une card ou une option change
+- [ ] Doc et site à jour : fiche de la card dans `src/catalogue.mjs`, et textes écrits à la main (présentation du README, site, `docs/INSTALLATION.md`, `CONTRIBUTING.md`) relus si une card, une option ou un comportement change

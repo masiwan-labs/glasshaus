@@ -39,6 +39,9 @@ jobs:
             exit 1
           fi
 
+      - name: Documentation, site et code d'accord
+        run: node scripts/check-coherence.mjs
+
       - name: Installer le navigateur de test
         if: hashFiles('scripts/smoke-test.mjs') != ''
         run: npx playwright install --with-deps chromium

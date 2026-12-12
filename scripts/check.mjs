@@ -1,16 +1,16 @@
 // Vérifications rapides sans navigateur : syntaxe, modules tous assemblés, version présente.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { ORDRE } from './lib/bundle.mjs';
 
 const racine = new URL('../', import.meta.url);
 const erreurs = [];
 
 execFileSync(process.execPath, ['--check', new URL('dist/glass-cards.js', racine).pathname], { stdio: 'inherit' });
 
-const build = readFileSync(new URL('scripts/build-cards.mjs', racine), 'utf8');
 const lister = (dir, pre = '') => readdirSync(new URL(dir, racine)).flatMap((f) =>
   statSync(new URL(dir + f, racine)).isDirectory() ? lister(`${dir}${f}/`, `${pre}${f}/`) : [pre + f]);
-for (const f of lister('src/')) if (!build.includes(`'${f}'`)) erreurs.push(`src/${f} n'est pas listé dans scripts/build-cards.mjs`);
+for (const f of lister('src/')) if (f !== 'catalogue.mjs' && !ORDRE.includes(f)) erreurs.push(`src/${f} n'est pas listé dans scripts/lib/bundle.mjs (ORDRE)`);
 
 const dist = readFileSync(new URL('dist/glass-cards.js', racine), 'utf8');
 const pkg = JSON.parse(readFileSync(new URL('package.json', racine), 'utf8'));

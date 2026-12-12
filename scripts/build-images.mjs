@@ -4,6 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { imagesVitrine, slugDe } from './lib/docs.mjs';
 
 const racine = new URL('../', import.meta.url);
 const sortie = new URL('docs/images/', racine);
@@ -122,19 +123,12 @@ for (const [theme, nom] of THEMES) {
 const dash = JSON.parse(readFileSync(new URL('demo/dashboard.js', racine), 'utf8').replace(/^[\s\S]*?window\.GLASS_DASHBOARD = /, '').replace(/;\s*$/, ''));
 const toutes = dash.views.flatMap((v) => v.cards[0].cards);
 const premiere = (type, test = () => true) => toutes.find((c) => c.type === `custom:glass-${type}-card` && test(c));
-const GALERIE = [
-  ['header', premiere('header'), 400],
-  ['chips', premiere('chips'), 420],
-  ['weather', premiere('weather'), 420],
-  ['media', premiere('media'), 420],
-  ['tile', { type: 'custom:glass-tile-card', entity: 'light.lampe_salon', icon: 'mdi:floor-lamp-outline' }, 200],
-  ['tile-thermostat', { type: 'custom:glass-tile-card', entity: 'climate.salon' }, 200],
-  ['room', premiere('room'), 420],
-  ['graph', premiere('graph'), 420],
-  ['alerts', premiere('alerts'), 420],
-  ['transport', premiere('transport'), 420],
-  ['nav', { ...premiere('nav'), floating: false }, 420],
-];
+// Les captures à faire viennent du catalogue (src/catalogue.mjs, champ « images » de chaque card)
+const GALERIE = imagesVitrine().map((i) => {
+  const cfg = i.config && i.config.type ? i.config : { ...premiere(slugDe(i.card.tag)), ...(i.config || {}) };
+  if (!cfg.type) throw new Error(`${i.fichier} : aucune card ${i.card.tag} dans le tableau de bord, donnez une « config » complète dans src/catalogue.mjs`);
+  return [i.fichier, cfg, i.largeur || 420];
+});
 {
   const { page, context } = await ouvrir({ width: 900, height: 900 });
   await page.evaluate(() => window.__glassDemo.navigate('/maison/accueil'));

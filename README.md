@@ -66,23 +66,26 @@ suit la position, pluie et nuages dans la météo. Rien de voyant.
 
 ## Les cards
 
+<!-- généré:tableau-cards : bloc écrit par « npm run build » depuis src/catalogue.mjs, ne pas modifier à la main -->
 | Card | Rôle |
 |---|---|
-| `glass-header-card` | Salutation selon l'heure, titre, badges d'alerte |
-| `glass-chips-card` | Pastilles de résumé (lumières allumées, présence, températures…) |
-| `glass-weather-card` | Météo illustrée (paysage qui change selon le temps et l'heure), prévisions |
-| `glass-media-card` | Lecteur multimédia : titre, pochette, commandes, volume |
-| `glass-tile-card` | Tuile pour lumière, serrure, thermostat, volet, prise, capteur… |
-| `glass-room-card` | Pièce : température, humidité et boutons rapides |
-| `glass-graph-card` | Valeur + historique en barres (consommation, température…) |
-| `glass-nav-card` | Barre de navigation flottante entre les vues |
-| `glass-alerts-card` | Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso |
-| `glass-transport-card` | Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche |
-| `glass-setup-card` | Assistant de démarrage : détecte pièces et appareils, puis crée un tableau de bord complet (accueil + une page par pièce) |
-| `glass-layout-card` | Grille responsive : 2 colonnes sur mobile, 4 sur grand écran |
+| [`glass-header-card`](docs/cards/header.md) | Salutation selon l'heure, titre, badges d'alerte |
+| [`glass-chips-card`](docs/cards/chips.md) | Pastilles de résumé (lumières allumées, présence, températures…) |
+| [`glass-weather-card`](docs/cards/weather.md) | Météo illustrée (paysage qui change selon le temps et l'heure), prévisions |
+| [`glass-media-card`](docs/cards/media.md) | Lecteur multimédia : titre, pochette, commandes, volume |
+| [`glass-tile-card`](docs/cards/tile.md) | Tuile pour lumière, serrure, thermostat, volet, prise, capteur… |
+| [`glass-room-card`](docs/cards/room.md) | Pièce : température, humidité et boutons rapides |
+| [`glass-graph-card`](docs/cards/graph.md) | Valeur + historique en barres (consommation, température…) |
+| [`glass-alerts-card`](docs/cards/alerts.md) | Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso |
+| [`glass-transport-card`](docs/cards/transport.md) | Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche |
+| [`glass-nav-card`](docs/cards/nav.md) | Barre de navigation flottante entre les vues |
+| [`glass-setup-card`](docs/cards/setup.md) | Assistant de démarrage : détecte pièces et appareils, puis crée un tableau de bord complet (accueil + une page par pièce) |
+| [`glass-layout-card`](docs/cards/layout.md) | Grille responsive : 2 colonnes sur mobile, 4 sur grand écran |
+<!-- /généré:tableau-cards -->
 
 ### Galerie
 
+<!-- généré:galerie : bloc écrit par « npm run build » depuis src/catalogue.mjs, ne pas modifier à la main -->
 <table>
 <tr><td align="center" width="50%"><img src="docs/images/cards/header.png" alt="En-tête" width="380"><br><sub>En-tête</sub></td><td align="center" width="50%"><img src="docs/images/cards/chips.png" alt="Pastilles" width="380"><br><sub>Pastilles</sub></td></tr>
 <tr><td align="center" width="50%"><img src="docs/images/cards/weather.png" alt="Météo" width="380"><br><sub>Météo</sub></td><td align="center" width="50%"><img src="docs/images/cards/media.png" alt="Média" width="380"><br><sub>Média</sub></td></tr>
@@ -91,8 +94,11 @@ suit la position, pluie et nuages dans la météo. Rien de voyant.
 <tr><td align="center" width="50%"><img src="docs/images/cards/alerts.png" alt="Alertes" width="380"><br><sub>Alertes</sub></td><td align="center" width="50%"><img src="docs/images/cards/transport.png" alt="Transports" width="380"><br><sub>Transports</sub></td></tr>
 <tr><td align="center" colspan="2"><img src="docs/images/cards/nav.png" alt="Navigation" width="380"><br><sub>Navigation</sub></td></tr>
 </table>
+<!-- /généré:galerie -->
 
+<!-- généré:tableau-de-bord : bloc écrit par « npm run build » depuis src/catalogue.mjs, ne pas modifier à la main -->
 **Tableau de bord complet prêt à l'emploi** : `dashboard/glass-dashboard.yaml` (7 vues, 88 cards).
+<!-- /généré:tableau-de-bord -->
 Guide pas à pas : [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
 Partout : un appui court agit (allumer, verrouiller…), un appui long ouvre un **panneau de détails glass**
@@ -120,6 +126,7 @@ dans « Ajouter une carte » quand on part d'une entité. Simulation hors Home A
 
 ### Exemples
 
+<!-- généré:exemples : bloc écrit par « npm run build » depuis src/catalogue.mjs, ne pas modifier à la main -->
 ```yaml
 type: custom:glass-header-card
 title: Maison
@@ -172,6 +179,7 @@ buttons:
   - media_player.tv_salon
   - fan.salon
 ```
+Dans l’éditeur visuel, choisir la pièce Home Assistant (`area`) remplit le nom, l’icône, les capteurs de température et d’humidité, la présence et les boutons.
 
 ```yaml
 type: custom:glass-graph-card
@@ -179,6 +187,7 @@ entity: sensor.puissance
 secondary_entity: sensor.energie_jour
 hours: 24
 ```
+Dans l’éditeur visuel, un capteur de puissance propose l’énergie du même appareil, et inversement.
 
 ```yaml
 type: custom:glass-alerts-card
@@ -198,6 +207,7 @@ alerts:                   # règles personnalisées
       target: { entity_id: climate.chambre }
       data: { hvac_mode: "off" }
 ```
+Le bouton d’une alerte personnalisée s’écrit `action: { label, action, … }` en YAML ; l’éditeur visuel le présente en deux champs (libellé et action).
 
 ```yaml
 type: custom:glass-transport-card     # données : intégration « Ile de france Mobilite » (voir docs/INSTALLATION.md)
@@ -214,6 +224,7 @@ lines:
 ```
 Une seule ligne ? Les options de la ligne peuvent aussi se mettre directement dans la carte (`line`, `entity`…),
 c'est ce que propose l'éditeur visuel. Toucher une ligne déplie les départs suivants et le message de perturbation.
+Installer la source des données : [guide d'installation, section 7](docs/INSTALLATION.md).
 
 ```yaml
 type: custom:glass-nav-card
@@ -221,6 +232,26 @@ items:
   - { icon: mdi:home, path: /maison/accueil, name: Accueil }
   - { icon: mdi:sofa-outline, path: /maison/salon, name: Salon }
 ```
+
+```yaml
+type: custom:glass-setup-card
+title: Maison       # nom proposé pour le tableau de bord
+url_path: maison    # adresse proposée
+theme: Glass Midnight
+```
+Ajoutez-la sur n’importe quel tableau de bord : trois étapes (pièces, style, récapitulatif), sans écrire de YAML. Démo hors Home Assistant : `demo/index.html?assistant`.
+
+```yaml
+type: custom:glass-layout-card
+columns: 4          # grand écran
+mobile_columns: 2
+cards:
+  - type: custom:glass-header-card
+    title: Maison
+    span: 4         # largeur dans la grille, réglable dans chaque card Glass
+    mobile_span: 2
+```
+<!-- /généré:exemples -->
 
 ## Démo sans Home Assistant
 
@@ -241,7 +272,8 @@ Les idées et corrections sont les bienvenues : signalez un bug ou proposez une 
 [issues](../../issues/new/choose). Pour modifier le code, le guide [CONTRIBUTING.md](CONTRIBUTING.md)
 explique tout le circuit, de la branche à la release, et le style à respecter.
 
-Le code des cards est dans `src/` (un fichier par card). `npm run build` les assemble dans
+Le code des cards est dans `src/` (un fichier par card), leur liste et leur documentation dans `src/catalogue.mjs` :
+le tableau des cards, la galerie et les exemples ci-dessus, ainsi que les pages de [docs/cards](docs/cards/), en sont générés. `npm run build` les assemble dans
 `dist/glass-cards.js`, puis régénère les thèmes, le tableau de bord YAML et la démo ; `npm test` vérifie le tout, et `npm run images` régénère les images de ce README.
 Pour ajouter une card, `npm run nouvelle-card` crée d'un coup son fichier, son éditeur visuel, sa place dans la démo,
 le configurateur du site et ses tests (détails dans [CONTRIBUTING.md](CONTRIBUTING.md)).

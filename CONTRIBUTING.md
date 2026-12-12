@@ -60,14 +60,17 @@ Personne ne pousse directement sur `main`.
 | le tableau de bord « Maison » | `dashboard/dashboard.mjs` | |
 | les fausses données de la démo | `demo/demo.js` | |
 | les tests d'une card | `test/cards/<card>.mjs` | cas affichés dans les 3 thèmes |
-| la documentation d'une card | `docs/cards/<card>.md` | |
+| la description, l'exemple ou la capture d'une card | `src/catalogue.mjs` | README, `docs/cards/` et site en sont générés |
+| les options d'une card | son éditeur visuel | leur documentation en est générée |
+| le configurateur du site | `site/configurateur.js` | |
 
 Ouvrez `demo/index.html` dans un navigateur : elle charge directement `dist/glass-cards.js`.
 Après chaque modification, lancez `npm run build`, puis rechargez la page.
 
 **Ne modifiez jamais à la main** les fichiers générés : `dist/glass-cards.js`, `themes/glass-themes.yaml`,
 `dashboard/glass-dashboard.yaml`, `dashboard/entites.txt` et `demo/glass-cards-demo.html`, `demo/themes.js`,
-`demo/dashboard.js`, `demo/icons.js`. `npm run build` les régénère ; ils sont committés, et la
+`demo/dashboard.js`, `demo/icons.js`, les pages `docs/cards/*.md` et les blocs du README marqués
+`<!-- généré:… -->`. `npm run build` les régénère ; ils sont committés, et la
 vérification automatique échoue s'ils ne correspondent pas aux sources.
 
 ### 4. Ajouter une nouvelle card
@@ -84,16 +87,15 @@ npm run nouvelle-card -- personnes --nom "Personnes" --description "Qui est à l
 |---|---|
 | `src/cards/personnes.js` | la card, qui fonctionne déjà : icône, nom et état d'une entité, appui court et appui long ; son éditeur visuel est dedans (`static get editeur`) |
 | `test/cards/personnes.mjs` | ses cas de test, affichés dans les 3 thèmes par `npm test` |
-| `docs/cards/personnes.md` | sa page de documentation : exemple YAML et tableau des options |
-| `scripts/build-cards.mjs`, `src/enregistrement.js` | son ajout dans `dist/glass-cards.js` et dans la liste des cards de Home Assistant |
-| `site/site.js` | sa place dans le configurateur du site vitrine |
-| `README.md` | sa ligne dans le tableau des cards |
+| `src/catalogue.mjs` | sa fiche : nom, description, exemple ; d'elle viennent sa place dans Home Assistant (« Ajouter une carte »), sa ligne dans le README et sa page `docs/cards/personnes.md` |
+| `scripts/lib/bundle.mjs` | son ajout dans `dist/glass-cards.js` |
+| `site/configurateur.js` | sa place dans le configurateur du site vitrine |
 | `demo/demo.js` | une fausse entité, seulement si la démo n'en a aucune du type choisi |
 
-La commande reconstruit ensuite `dist/` et la démo. Il reste à :
+La commande reconstruit ensuite `dist/`, la démo et la documentation. Il reste à :
 
 1. dessiner la card dans `src/cards/personnes.js` (les endroits à revoir sont marqués « À FAIRE ») ;
-2. compléter ses cas de test et sa documentation ;
+2. compléter ses cas de test, et sa fiche dans `src/catalogue.mjs` (description, exemple, notes, capture) ;
 3. si besoin, la placer dans `dashboard/dashboard.mjs` (tableau de bord « Maison »), ce qui la fait
    aussi entrer dans le test des vues et dans la galerie du README (`scripts/build-images.mjs`).
 
@@ -119,7 +121,8 @@ automatique « chore: images du README à jour » propose les nouvelles images.
 
 ```bash
 npm run build
-npm test   # syntaxe, modules, version, la démo dans Chrome (7 vues × 3 thèmes × mobile et desktop),
+npm run coherence   # en quelques secondes : documentation, site et code d'accord
+npm test   # syntaxe, modules, version, cohérence, la démo dans Chrome (7 vues × 3 thèmes × mobile et desktop),
            # chaque card seule et ses cas de test, et la commande « nouvelle-card »
 ```
 
@@ -159,8 +162,26 @@ pour un utilisateur (« feat: carte personnes avec photo et lieu »).
   ni card vide, et un panneau de détails ouvert ; puis chaque card seule, avec sa configuration par défaut
   et les cas de `test/cards/`, dans les 3 thèmes ; enfin la commande `nouvelle-card`, essayée sur une copie du projet. Le résumé s'affiche sur la page de la vérification ;
   les **44 captures d'écran** et la démo sont téléchargeables dans *Artifacts*.
+- **Cohérence documentation ↔ code** (`npm run coherence`) : chaque card du code est au catalogue et a son
+  éditeur visuel, les exemples et le configurateur n'utilisent que des options qui existent, les captures existent,
+  le README et `docs/cards/` sont à jour, aucun texte ne parle d'une card disparue ni d'un mauvais nombre de cards
+  ou de vues, et aucun lien vers un fichier du dépôt n'est cassé. Le message dit quoi corriger.
 - **Aperçu Cloudflare** : un commentaire avec une adresse (*Preview URL*) qui ouvre la démo de votre
   branche, mise à jour à chaque push. Pratique pour juger le rendu sur téléphone.
+
+## Une documentation toujours à jour
+
+La documentation ne se recopie pas : elle se génère.
+
+- **Une seule source de vérité.** `src/catalogue.mjs` liste les cards (nom, description, exemple, captures) et
+  l'éditeur visuel de chaque card décrit ses options. `npm run build` en tire la liste « Ajouter une carte » de
+  Home Assistant, le tableau, la galerie et les exemples du README, une page par card dans `docs/cards/` avec le
+  tableau complet de ses options, la galerie et le nombre de cards du site, et la liste des captures (`npm run images`).
+- **Un contrôle sur chaque pull request** : la vérification de cohérence ci-dessus bloque la PR au moindre écart.
+- **Une case dans le modèle de PR** pour ce qui ne se génère pas : textes de présentation du README et du site,
+  guide d'installation, ce guide-ci.
+- **Une relecture quotidienne par Claude** compare README, site, guides et fonctionnalités. S'il trouve un écart,
+  il le signale dans le projet avec la correction proposée, et n'ouvre une PR qu'après accord.
 
 ## Le style Glass Cards
 
