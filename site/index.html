@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glass Cards pour Home Assistant</title>
-<meta name="claude:search" content="Site de présentation d’une bibliothèque de cards Home Assistant au style verre dépoli (glassmorphism). On y essaie une démo en direct dans un téléphone, on change de thème (Midnight, Frost, Pastel), on parcourt la galerie des cards avec leur YAML et on suit l’installation en quatre étapes. Fond nuit, panneaux de verre translucides, typographie Manrope.">
+<meta name="claude:search" content="Site de présentation d’une bibliothèque de cards Home Assistant au style verre dépoli (glassmorphism). On y essaie une démo en direct dans un téléphone, on change de thème (Midnight, Frost, Pastel), on parcourt la galerie des cards avec leur YAML et on compose une card dans un configurateur avec aperçu en direct et on suit l’installation. Fond nuit, panneaux de verre translucides, typographie Manrope.">
 <meta name="description" content="Des cards Home Assistant au style verre dépoli : élégantes, minimalistes, prêtes à l’emploi. Un seul fichier JavaScript, trois thèmes assortis et un tableau de bord complet.">
 <meta property="og:title" content="Glass Cards pour Home Assistant">
 <meta property="og:description" content="Des tableaux de bord Home Assistant en verre dépoli, élégants et minimalistes.">
@@ -95,7 +95,7 @@
       <article class="verre-panneau anime">
         <i data-i="editor" class="ico"></i>
         <h3>Éditeur visuel</h3>
-        <p>Ajoutez une card depuis Home Assistant et réglez-la dans un formulaire, avec sélecteurs d’entités. Le YAML reste là pour aller plus loin.</p>
+        <p>Chaque option se règle dans un formulaire, listes comprises : plus besoin de YAML. Choisir une pièce remplit tout seul son nom, ses capteurs et ses boutons.</p>
       </article>
       <article class="verre-panneau large anime">
         <div>
@@ -153,10 +153,13 @@
     <div class="verre-panneau tableau-panneau anime">
       <i data-i="dashboard" class="ico"></i>
       <div>
-        <h2>Un tableau de bord complet, déjà prêt.</h2>
-        <p>Sept vues au format YAML : accueil, salon, cuisine, chambre, salle de bain, extérieur et énergie. Remplacez les noms d’entités par les vôtres et c’est en place.</p>
+        <h2>Tout le tableau de bord, en trois étapes.</h2>
+        <p>L’assistant de démarrage détecte vos pièces et vos appareils, vous laisse choisir le thème, puis crée un accueil et une page par pièce. Sans écrire une ligne de YAML.</p>
       </div>
-      <a class="btn verre" href="https://github.com/masiwanaitahmed-glitch/ha-glass-cards/blob/main/dashboard/glass-dashboard.yaml">Voir le YAML<i data-i="arrow"></i></a>
+      <div class="actions">
+        <a class="btn" href="demo/index.html?assistant"><i data-i="play"></i>Essayer l’assistant</a>
+        <a class="btn verre" href="https://github.com/masiwanaitahmed-glitch/ha-glass-cards/blob/main/dashboard/glass-dashboard.yaml">Exemple en YAML<i data-i="arrow"></i></a>
+      </div>
     </div>
   </section>
 
@@ -181,6 +184,10 @@
       <li class="verre-panneau anime">
         <h3>Choisir le thème</h3>
         <p>Redémarrez Home Assistant, puis choisissez <strong>Glass Midnight</strong>, <strong>Frost</strong>, <strong>Pastel</strong> ou <strong>Auto</strong> dans <em>Profil › Thème</em>.</p>
+      </li>
+      <li class="verre-panneau anime">
+        <h3>Lancer l’assistant</h3>
+        <p>Ajoutez la card <strong>Glass · Assistant de démarrage</strong> sur n’importe quel tableau de bord : elle crée le vôtre, complet, en trois étapes.</p>
       </li>
     </ol>
     <p class="suite"><a href="https://github.com/masiwanaitahmed-glitch/ha-glass-cards/blob/main/docs/INSTALLATION.md">Lire le guide d’installation complet<i data-i="arrow"></i></a></p>

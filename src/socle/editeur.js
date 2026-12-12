@@ -32,7 +32,7 @@
     show_curve: 'Courbe de température', compact: 'Version compacte', large_art: 'Grande pochette',
     area: 'Pièce Home Assistant (remplit le reste)', temperature: 'Capteur de température', humidity: "Capteur d'humidité",
     active_entity: 'Entité qui teinte la carte (présence…)', navigation_path: 'Vue de la pièce (ex. /maison/salon)', buttons: 'Boutons rapides',
-    info: 'Infos supplémentaires', scenes: 'Scènes et scripts', secondary_entity: 'Entité secondaire', secondary_name: 'Nom secondaire', bars: 'Nombre de barres',
+    info: 'Infos supplémentaires', secondary_entity: 'Entité secondaire', secondary_name: 'Nom secondaire', bars: 'Nombre de barres',
     graph_height: 'Hauteur du graphique (px)', chips: 'Pastilles', scroll: 'Défilement horizontal', badges: 'Badges',
     auto: 'Détection automatique', open_minutes: 'Alerte ouverture après (min)', battery_threshold: 'Seuil batterie faible (%)',
     batteries: 'Surveiller les batteries', battery_exclude: 'Batteries à ignorer', show_empty: 'Afficher « Tout va bien » sans alerte',
@@ -183,17 +183,6 @@
         X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
       toForm: (c) => ({ ...c, buttons: asObjects(c.buttons), info: [].concat(c.info || []) }),
       fromForm: (v) => ({ ...v, buttons: asCompact(v.buttons) }),
-    },
-    'glass-scenes-card': {
-      schema: [T('title'),
-        LIST('scenes', {
-          entity: F('Scène ou script', { entity: { domain: ['scene', 'script', 'button', 'input_button'] } }, { required: true }),
-          name: F('Nom', { text: {} }),
-          icon: F('Icône', { icon: {} }),
-          tap_action: ACTION_FIELDS.tap_action,
-        }, { label_field: 'entity', description_field: 'name' }), SPAN],
-      toForm: (c) => ({ ...c, scenes: asObjects(c.scenes) }),
-      fromForm: (v) => ({ ...v, scenes: asCompact(v.scenes) }),
     },
     'glass-graph-card': {
       schema: [E('entity', 'sensor'), G([T('name'), I('icon')]), G([E('secondary_entity', 'sensor'), T('secondary_name')]),

@@ -10,6 +10,7 @@ Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un table
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-cards-41bdf5?logo=homeassistant&logoColor=white)
 ![Sans dépendance](https://img.shields.io/badge/d%C3%A9pendances-aucune-success)
 
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev"><img alt="Découvrir le site" src="https://img.shields.io/badge/D%C3%A9couvrir%20le%20site-f4f6fb?style=for-the-badge"></a>
 <a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/"><img alt="Essayer la démo en ligne" src="https://img.shields.io/badge/%E2%96%B6%20Essayer%20la%20d%C3%A9mo%20en%20ligne-0d1322?style=for-the-badge"></a>
 
 <img src="docs/images/apercu-themes.png" alt="L'accueil sur téléphone dans les thèmes Midnight, Frost et Pastel" width="100%">
@@ -74,7 +75,6 @@ suit la position, pluie et nuages dans la météo. Rien de voyant.
 | [`glass-media-card`](docs/cards/media.md) | Lecteur multimédia : titre, pochette, commandes, volume |
 | [`glass-tile-card`](docs/cards/tile.md) | Tuile pour lumière, serrure, thermostat, volet, prise, capteur… |
 | [`glass-room-card`](docs/cards/room.md) | Pièce : température, humidité et boutons rapides |
-| [`glass-scenes-card`](docs/cards/scenes.md) | Raccourcis vers des scènes ou scripts |
 | [`glass-graph-card`](docs/cards/graph.md) | Valeur + historique en barres (consommation, température…) |
 | [`glass-alerts-card`](docs/cards/alerts.md) | Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso |
 | [`glass-transport-card`](docs/cards/transport.md) | Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche |
@@ -90,14 +90,14 @@ suit la position, pluie et nuages dans la météo. Rien de voyant.
 <tr><td align="center" width="50%"><img src="docs/images/cards/header.png" alt="En-tête" width="380"><br><sub>En-tête</sub></td><td align="center" width="50%"><img src="docs/images/cards/chips.png" alt="Pastilles" width="380"><br><sub>Pastilles</sub></td></tr>
 <tr><td align="center" width="50%"><img src="docs/images/cards/weather.png" alt="Météo" width="380"><br><sub>Météo</sub></td><td align="center" width="50%"><img src="docs/images/cards/media.png" alt="Média" width="380"><br><sub>Média</sub></td></tr>
 <tr><td align="center" width="50%"><img src="docs/images/cards/tile.png" alt="Tuile · lumière" width="380"><br><sub>Tuile · lumière</sub></td><td align="center" width="50%"><img src="docs/images/cards/tile-thermostat.png" alt="Tuile · thermostat" width="380"><br><sub>Tuile · thermostat</sub></td></tr>
-<tr><td align="center" width="50%"><img src="docs/images/cards/room.png" alt="Pièce" width="380"><br><sub>Pièce</sub></td><td align="center" width="50%"><img src="docs/images/cards/scenes.png" alt="Scènes" width="380"><br><sub>Scènes</sub></td></tr>
-<tr><td align="center" width="50%"><img src="docs/images/cards/graph.png" alt="Graphique" width="380"><br><sub>Graphique</sub></td><td align="center" width="50%"><img src="docs/images/cards/alerts.png" alt="Alertes" width="380"><br><sub>Alertes</sub></td></tr>
-<tr><td align="center" width="50%"><img src="docs/images/cards/transport.png" alt="Transports" width="380"><br><sub>Transports</sub></td><td align="center" width="50%"><img src="docs/images/cards/nav.png" alt="Navigation" width="380"><br><sub>Navigation</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/images/cards/room.png" alt="Pièce" width="380"><br><sub>Pièce</sub></td><td align="center" width="50%"><img src="docs/images/cards/graph.png" alt="Graphique" width="380"><br><sub>Graphique</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/images/cards/alerts.png" alt="Alertes" width="380"><br><sub>Alertes</sub></td><td align="center" width="50%"><img src="docs/images/cards/transport.png" alt="Transports" width="380"><br><sub>Transports</sub></td></tr>
+<tr><td align="center" colspan="2"><img src="docs/images/cards/nav.png" alt="Navigation" width="380"><br><sub>Navigation</sub></td></tr>
 </table>
 <!-- /généré:galerie -->
 
 <!-- généré:tableau-de-bord : bloc écrit par « npm run build » depuis src/catalogue.mjs, ne pas modifier à la main -->
-**Tableau de bord complet prêt à l'emploi** : `dashboard/glass-dashboard.yaml` (7 vues, 91 cards).
+**Tableau de bord complet prêt à l'emploi** : `dashboard/glass-dashboard.yaml` (7 vues, 88 cards).
 <!-- /généré:tableau-de-bord -->
 Guide pas à pas : [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
@@ -182,14 +182,6 @@ buttons:
 Dans l’éditeur visuel, choisir la pièce Home Assistant (`area`) remplit le nom, l’icône, les capteurs de température et d’humidité, la présence et les boutons.
 
 ```yaml
-type: custom:glass-scenes-card
-scenes:
-  - entity: scene.bonjour
-    icon: mdi:weather-sunset-up
-  - scene.film
-```
-
-```yaml
 type: custom:glass-graph-card
 entity: sensor.puissance
 secondary_entity: sensor.energie_jour
@@ -265,6 +257,14 @@ cards:
 
 [En ligne](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/), ou en ouvrant `demo/glass-cards-demo.html` dans un navigateur (aussi joint à chaque release) : fausses données,
 trois thèmes, affichage mobile ou desktop, et toutes les cards réagissent au toucher.
+[L'assistant de démarrage](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/?assistant) s'essaie aussi en ligne, sur une maison fictive.
+
+## Site vitrine
+
+[Le site](https://ha-glass-cards.masiwan-aitahmed.workers.dev) présente la bibliothèque : démo en direct dans un téléphone,
+galerie des cards avec leur YAML, et un **configurateur** qui compose une card réglage par réglage, avec aperçu en direct
+et YAML prêt à copier. Il est construit par `npm run site` (dossier `_site/`, sources dans `site/`) et publié
+automatiquement sur Cloudflare à chaque fusion dans `main` ; chaque PR reçoit sa propre adresse d'aperçu.
 
 ## Contribuer
 
@@ -275,3 +275,5 @@ explique tout le circuit, de la branche à la release, et le style à respecter.
 Le code des cards est dans `src/` (un fichier par card), leur liste et leur documentation dans `src/catalogue.mjs` :
 le tableau des cards, la galerie et les exemples ci-dessus, ainsi que les pages de [docs/cards](docs/cards/), en sont générés. `npm run build` les assemble dans
 `dist/glass-cards.js`, puis régénère les thèmes, le tableau de bord YAML et la démo ; `npm test` vérifie le tout, et `npm run images` régénère les images de ce README.
+Pour ajouter une card, `npm run nouvelle-card` crée d'un coup son fichier, son éditeur visuel, sa place dans la démo,
+le configurateur du site et ses tests (détails dans [CONTRIBUTING.md](CONTRIBUTING.md)).

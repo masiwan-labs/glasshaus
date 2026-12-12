@@ -119,7 +119,8 @@ ${catalogue.map((c) => `| [\`${c.tag}\`](${pageDe(c.tag)}) | ${c.description} |`
     const imgs = imagesVitrine();
     const rangs = [];
     for (let i = 0; i < imgs.length; i += 2) {
-      rangs.push(`<tr>${imgs.slice(i, i + 2).map((x) => `<td align="center" width="50%"><img src="docs/images/cards/${x.fichier}.png" alt="${x.legende}" width="380"><br><sub>${x.legende}</sub></td>`).join('')}</tr>`);
+      const paire = imgs.slice(i, i + 2);
+      rangs.push(`<tr>${paire.map((x) => `<td align="center" ${paire.length === 1 ? 'colspan="2"' : 'width="50%"'}><img src="docs/images/cards/${x.fichier}.png" alt="${x.legende}" width="380"><br><sub>${x.legende}</sub></td>`).join('')}</tr>`);
     }
     return `<table>\n${rangs.join('\n')}\n</table>`;
   },

@@ -137,18 +137,6 @@ buttons:
     }],
   },
   {
-    tag: 'glass-scenes-card', classe: 'GlassScenesCard', source: 'src/cards/scenes.js',
-    nom: 'Scènes',
-    resume: 'Raccourcis de scènes et scripts',
-    description: 'Raccourcis vers des scènes ou scripts',
-    exemple: `type: custom:glass-scenes-card
-scenes:
-  - entity: scene.bonjour
-    icon: mdi:weather-sunset-up
-  - scene.film`,
-    images: [{ fichier: 'scenes', legende: 'Scènes', largeur: 420, vitrine: false }],
-  },
-  {
     tag: 'glass-graph-card', classe: 'GlassGraphCard', source: 'src/cards/graph.js',
     nom: 'Graphique',
     resume: 'Valeur et historique en barres (énergie, température…)',

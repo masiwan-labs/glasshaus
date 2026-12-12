@@ -33,16 +33,6 @@ media_player.chambre
 media_player.cuisine
 media_player.salon
 media_player.tv_salon
-scene.absent
-scene.bonjour
-scene.bonsoir
-scene.diner
-scene.film
-scene.lecture
-scene.lecture_lit
-scene.nuit
-scene.salon_off
-script.reveil_doux
 sensor.autoconsommation
 sensor.batterie_maison
 sensor.boite_aux_lettres

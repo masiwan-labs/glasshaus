@@ -873,42 +873,6 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* 7. Scènes                                                           */
-  /* ------------------------------------------------------------------ */
-  class GlassScenesCard extends GlassBase {
-    static getStubConfig() { return { scenes: [] }; }
-    validate(c) { if (!Array.isArray(c.scenes)) throw new Error('"scenes" doit être une liste'); }
-    watched() { return this._config.scenes.map((s) => (typeof s === 'string' ? s : s.entity)); }
-    css() {
-      return `.card{padding:12px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-radius:calc(var(--_r) - 4px)}
-      .t{flex:1;min-width:90px}.s{padding:9px 14px;background:var(--_chip);border:1px solid var(--_stroke);font-size:13px;font-weight:600;color:var(--_text);font-family:inherit}
-      .s ha-icon{--mdc-icon-size:16px}.s.done{background:var(--_on);color:var(--_onT)}`;
-    }
-    template() {
-      const c = this._config;
-      const n = c.scenes.length;
-      return `<div class="card"><div class="t"><div class="lbl m">${n} scène${n > 1 ? 's' : ''}</div><div class="name">${esc(c.title || 'Scènes')}</div></div>
-        ${c.scenes.map((s, i) => {
-          const cfg = typeof s === 'string' ? { entity: s } : s;
-          const st = this.st(cfg.entity);
-          return `<button class="pill s press" data-i="${i}">${icon(cfg.icon || 'mdi:play')}${esc(cfg.name || (st && st.attributes.friendly_name) || cfg.entity)}</button>`;
-        }).join('')}</div>`;
-    }
-    bind() {
-      this.shadowRoot.querySelectorAll('.s').forEach((el) => {
-        const s = this._config.scenes[Number(el.dataset.i)];
-        const cfg = typeof s === 'string' ? { entity: s } : s;
-        bindPress(el, () => {
-          runAction(this, this._hass, cfg.tap_action || { action: 'toggle' }, cfg.entity);
-          el.classList.add('done');
-          setTimeout(() => el.classList.remove('done'), 1200);
-        }, () => runAction(this, this._hass, { action: 'more-info' }, cfg.entity));
-      });
-    }
-    getCardSize() { return 1; }
-  }
-
-  /* ------------------------------------------------------------------ */
   /* 8. Graphique / énergie                                              */
   /* ------------------------------------------------------------------ */
   class GlassGraphCard extends GlassBase {
@@ -2166,7 +2130,7 @@
     show_curve: 'Courbe de température', compact: 'Version compacte', large_art: 'Grande pochette',
     area: 'Pièce Home Assistant (remplit le reste)', temperature: 'Capteur de température', humidity: "Capteur d'humidité",
     active_entity: 'Entité qui teinte la carte (présence…)', navigation_path: 'Vue de la pièce (ex. /maison/salon)', buttons: 'Boutons rapides',
-    info: 'Infos supplémentaires', scenes: 'Scènes et scripts', secondary_entity: 'Entité secondaire', secondary_name: 'Nom secondaire', bars: 'Nombre de barres',
+    info: 'Infos supplémentaires', secondary_entity: 'Entité secondaire', secondary_name: 'Nom secondaire', bars: 'Nombre de barres',
     graph_height: 'Hauteur du graphique (px)', chips: 'Pastilles', scroll: 'Défilement horizontal', badges: 'Badges',
     auto: 'Détection automatique', open_minutes: 'Alerte ouverture après (min)', battery_threshold: 'Seuil batterie faible (%)',
     batteries: 'Surveiller les batteries', battery_exclude: 'Batteries à ignorer', show_empty: 'Afficher « Tout va bien » sans alerte',
@@ -2317,17 +2281,6 @@
         X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
       toForm: (c) => ({ ...c, buttons: asObjects(c.buttons), info: [].concat(c.info || []) }),
       fromForm: (v) => ({ ...v, buttons: asCompact(v.buttons) }),
-    },
-    'glass-scenes-card': {
-      schema: [T('title'),
-        LIST('scenes', {
-          entity: F('Scène ou script', { entity: { domain: ['scene', 'script', 'button', 'input_button'] } }, { required: true }),
-          name: F('Nom', { text: {} }),
-          icon: F('Icône', { icon: {} }),
-          tap_action: ACTION_FIELDS.tap_action,
-        }, { label_field: 'entity', description_field: 'name' }), SPAN],
-      toForm: (c) => ({ ...c, scenes: asObjects(c.scenes) }),
-      fromForm: (v) => ({ ...v, scenes: asCompact(v.scenes) }),
     },
     'glass-graph-card': {
       schema: [E('entity', 'sensor'), G([T('name'), I('icon')]), G([E('secondary_entity', 'sensor'), T('secondary_name')]),
@@ -2523,7 +2476,6 @@
     ["glass-media-card", GlassMediaCard, "Glass · Média", "Lecteur multimédia avec pochette et volume"],
     ["glass-tile-card", GlassTileCard, "Glass · Tuile", "Lumière, serrure, thermostat, volet, prise ou capteur"],
     ["glass-room-card", GlassRoomCard, "Glass · Pièce", "Pièce avec température, humidité et boutons rapides"],
-    ["glass-scenes-card", GlassScenesCard, "Glass · Scènes", "Raccourcis de scènes et scripts"],
     ["glass-graph-card", GlassGraphCard, "Glass · Graphique", "Valeur et historique en barres (énergie, température…)"],
     ["glass-alerts-card", GlassAlertsCard, "Glass · Alertes", "Bandeau d'alertes : fuites, fumée, portes ouvertes, batteries faibles…"],
     ["glass-transport-card", GlassTransportCard, "Glass · Transports", "Prochains départs : métro, RER, train, tram et bus (Île-de-France Mobilités)"],

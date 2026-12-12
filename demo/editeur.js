@@ -265,7 +265,7 @@
     'glass-transport-card': { type: 'custom:glass-transport-card', title: 'Gare de Lyon', walk_minutes: 4, line: '14', entity: 'sensor.idfm_gare_de_lyon_saint_denis_pleyel_0' },
     'glass-layout-card': { type: 'custom:glass-layout-card', columns: 4, mobile_columns: 2, cards: [{ type: 'custom:glass-tile-card', entity: 'light.lampe_salon' }, { type: 'custom:glass-tile-card', entity: 'climate.salon' }] },
   };
-  const TYPES = window.customCards.filter((c) => c.type !== 'glass-scenes-card');
+  const TYPES = window.customCards;
   const tabs = document.getElementById('types');
   const editorHost = document.getElementById('editor');
   const previewHost = document.getElementById('preview');
