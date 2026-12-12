@@ -130,7 +130,6 @@ const GALERIE = [
   ['tile', { type: 'custom:glass-tile-card', entity: 'light.lampe_salon', icon: 'mdi:floor-lamp-outline' }, 200],
   ['tile-thermostat', { type: 'custom:glass-tile-card', entity: 'climate.salon' }, 200],
   ['room', premiere('room'), 420],
-  ['scenes', premiere('scenes'), 420],
   ['graph', premiere('graph'), 420],
   ['alerts', premiere('alerts'), 420],
   ['transport', premiere('transport'), 420],

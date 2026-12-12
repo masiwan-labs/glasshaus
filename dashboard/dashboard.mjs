@@ -64,9 +64,6 @@ export default {
         navigation_path: `${BASE}/salle-de-bain`, buttons: [{ entity: 'light.miroir', icon: 'mdi:mirror' }, 'fan.extracteur', { entity: 'switch.seche_serviettes', icon: 'mdi:radiator' }] },
       graph('sensor.puissance', { name: 'Consommation', secondary_entity: 'sensor.energie_jour', secondary_name: "Aujourd'hui", icon: 'mdi:flash',
         tap_action: { action: 'navigate', navigation_path: `${BASE}/energie` } }),
-      { type: 'custom:glass-scenes-card', span: 2, scenes: [
-        { entity: 'scene.bonjour', icon: 'mdi:weather-sunset-up' }, { entity: 'scene.bonsoir', icon: 'mdi:weather-sunset-down' },
-        { entity: 'scene.film', icon: 'mdi:movie-open-outline' }, { entity: 'scene.nuit', icon: 'mdi:weather-night' }, { entity: 'scene.absent', icon: 'mdi:exit-run' }] },
     ]),
 
     view('salon', 'Salon', 'mdi:sofa-outline', [
@@ -83,8 +80,6 @@ export default {
       tile('climate.salon'),
       tile('fan.salon'),
       graph('sensor.temperature_salon', { name: 'Température', icon: 'mdi:thermometer', secondary_entity: 'sensor.humidite_salon', secondary_name: 'Humidité' }),
-      { type: 'custom:glass-scenes-card', span: 4, mobile_span: 2, title: 'Ambiances', scenes: [
-        { entity: 'scene.film', icon: 'mdi:movie-open-outline' }, { entity: 'scene.lecture', icon: 'mdi:book-open-variant' }, { entity: 'scene.diner', icon: 'mdi:candle' }, { entity: 'scene.salon_off', icon: 'mdi:power' }] },
     ]),
 
     view('cuisine', 'Cuisine', 'mdi:silverware-fork-knife', [
@@ -112,8 +107,6 @@ export default {
       tile('switch.purificateur', { icon: 'mdi:air-purifier' }),
       tile('media_player.chambre'),
       graph('sensor.co2_chambre', { name: 'CO₂ (24 h)', icon: 'mdi:molecule-co2' }),
-      { type: 'custom:glass-scenes-card', span: 2, title: 'Routines', scenes: [
-        { entity: 'scene.nuit', icon: 'mdi:weather-night' }, { entity: 'script.reveil_doux', icon: 'mdi:alarm' }, { entity: 'scene.lecture_lit', icon: 'mdi:book-open-variant' }] },
     ]),
 
     view('salle-de-bain', 'Salle de bain', 'mdi:shower-head', [
