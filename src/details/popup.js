@@ -12,10 +12,15 @@
       this.attachShadow({ mode: 'open' });
       this._range = 24;
       this._key = (e) => { if (e.key === 'Escape') this.close(); };
+      /* Garde-fou : un clic qui arrive juste après l'ouverture vient du geste
+         qui a ouvert le panneau, il ne doit ni le fermer ni appuyer sur un bouton. */
+      this.shadowRoot.addEventListener('click', (e) => {
+        if (performance.now() - (this._openedAt || 0) < 350) { e.stopPropagation(); e.preventDefault(); }
+      }, true);
     }
     get isOpen() { return !!this._id; }
     open(hass, entityId, node) {
-      this._hass = hass; this._id = entityId; this._node = node; this._hist = null; this._fc = {}; this._range = 24; this._lastState = undefined;
+      this._openedAt = performance.now(); this._hass = hass; this._id = entityId; this._node = node; this._hist = null; this._fc = {}; this._range = 24; this._lastState = undefined;
       document.addEventListener('keydown', this._key);
       this._render(true);
       this._loadExtra();
