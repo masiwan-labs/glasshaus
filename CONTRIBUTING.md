@@ -78,14 +78,20 @@ vérification automatique échoue s'ils ne correspondent pas aux sources.
 5. L'utiliser dans `dashboard/dashboard.mjs` et, si besoin, ajouter les entités factices dans `demo/demo.js`.
 6. La documenter dans le README (tableau des cards et un exemple YAML).
 
-### 5. Vérifier
+### 5. Les images du README
+
+Elles sont générées depuis la démo par `npm run images` (`scripts/build-images.mjs`, il faut `ffmpeg`
+pour l'animation) : ne les modifiez pas à la main. Après chaque fusion qui change le rendu, une PR
+automatique « chore: images du README à jour » propose les nouvelles images.
+
+### 6. Vérifier
 
 ```bash
 npm run build
 npm test   # syntaxe, modules, version, puis la démo dans Chrome : 7 vues × 3 thèmes × mobile et desktop
 ```
 
-### 6. Proposer la pull request
+### 7. Proposer la pull request
 
 ```bash
 git add -A
