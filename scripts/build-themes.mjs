@@ -7,6 +7,8 @@ const THEMES = {
     dark: true,
     wall: 'radial-gradient(circle at 15% 8%, #2c4f86 0, transparent 45%), radial-gradient(circle at 95% 42%, #7a4a2e 0, transparent 40%), radial-gradient(circle at 10% 80%, #1d5a5a 0, transparent 45%), #0c1322',
     base: '#0c1322',
+    // Surfaces natives de HA (menus, fenêtres, listes, réglages) : opaques pour rester lisibles.
+    surface: '#172036', divider: 'rgba(255,255,255,.12)', header: 'rgba(12,19,34,.86)',
     gc: {
       glass: 'rgba(255,255,255,.07)', stroke: 'rgba(255,255,255,.14)', highlight: 'rgba(255,255,255,.18)', shadow: 'rgba(0,0,0,.35)',
       text: '#f4f6fb', muted: 'rgba(236,240,250,.68)', chip: 'rgba(255,255,255,.12)', button: 'rgba(255,255,255,.10)', 'button-text': '#f4f6fb',
@@ -19,6 +21,7 @@ const THEMES = {
     dark: false,
     wall: 'radial-gradient(circle at 10% 5%, #cfe0f5 0, transparent 45%), radial-gradient(circle at 95% 45%, #f3dccb 0, transparent 42%), radial-gradient(circle at 15% 85%, #d4ece6 0, transparent 45%), #eef1f6',
     base: '#eef1f6',
+    surface: '#fbfcfe', divider: 'rgba(27,34,51,.12)', header: 'rgba(238,241,246,.88)',
     gc: {
       glass: 'rgba(255,255,255,.55)', stroke: 'rgba(255,255,255,.85)', highlight: 'rgba(255,255,255,.9)', shadow: 'rgba(60,80,120,.12)',
       text: '#1b2233', muted: '#55607a', chip: 'rgba(255,255,255,.75)', button: 'rgba(255,255,255,.8)', 'button-text': '#1b2233',
@@ -31,6 +34,7 @@ const THEMES = {
     dark: false,
     wall: 'radial-gradient(circle at 20% 10%, #e6e9f8 0, transparent 45%), radial-gradient(circle at 90% 50%, #c9c3ee 0, transparent 45%), radial-gradient(circle at 20% 90%, #b9c6f0 0, transparent 50%), #dcdcf2',
     base: '#dcdcf2',
+    surface: '#eeeefa', divider: 'rgba(58,61,85,.14)', header: 'rgba(220,220,242,.88)',
     gc: {
       glass: 'rgba(150,150,190,.28)', stroke: 'rgba(255,255,255,.45)', highlight: 'rgba(255,255,255,.5)', shadow: 'rgba(70,70,130,.12)',
       text: '#3a3d55', muted: '#5f6280', chip: 'rgba(255,255,255,.6)', button: '#2e3040', 'button-text': '#f2f2f8',
@@ -41,25 +45,31 @@ const THEMES = {
   },
 };
 
+// La transparence « glass » reste réservée aux cartes du tableau de bord (ha-card-background et --gc-*).
+// Tout ce que HA dessine lui-même (fenêtres, menus déroulants, listes, barre latérale, éditeurs)
+// s'appuie sur card-background-color : il reçoit une couleur opaque pour rester lisible.
 const haVars = (t) => ({
   'lovelace-background': t.wall,
   'primary-background-color': t.base,
   'secondary-background-color': t.base,
-  'card-background-color': t.gc.glass,
+  'card-background-color': t.surface,
   'ha-card-background': t.gc.glass,
   'ha-card-border-radius': '28px',
   'ha-card-border-color': t.gc.stroke,
   'ha-card-box-shadow': 'none',
+  'ha-dialog-surface-background': t.surface,
   'primary-text-color': t.gc.text,
   'secondary-text-color': t.gc.muted,
   'primary-color': t.gc.accent,
   'accent-color': t.gc.on,
-  'app-header-background-color': 'transparent',
+  'app-header-background-color': t.header,
+  'app-header-backdrop-filter': 'blur(20px) saturate(160%)',
   'app-header-text-color': t.gc.text,
+  'app-theme-color': t.base,
   'sidebar-background-color': t.base,
   'sidebar-text-color': t.gc.text,
   'sidebar-icon-color': t.gc.muted,
-  'divider-color': t.gc.stroke,
+  'divider-color': t.divider,
   'state-icon-color': t.gc.text,
   'paper-item-icon-color': t.gc.text,
   ...Object.fromEntries(Object.entries(t.gc).map(([k, v]) => [`gc-${k}`, v])),
@@ -68,8 +78,14 @@ const haVars = (t) => ({
 const q = (v) => `"${String(v).replace(/"/g, '\\"')}"`;
 const block = (vars, indent) => Object.entries(vars).map(([k, v]) => `${indent}${k}: ${q(v)}`).join('\n');
 
+// Chaque thème déclare son mode (clair ou sombre) : HA règle alors aussi ses propres éléments
+// (champs, interrupteurs, éditeur de code…) dans le bon mode, au lieu de les laisser en clair sous Midnight.
+// Les variables restent au premier niveau pour que le thème marche aussi quand il est choisi pour une seule vue.
+const mode = (t) => (t.dark ? 'dark' : 'light');
 let yaml = `# Thèmes Glass Cards pour Home Assistant\n# Fichier généré par scripts/build-themes.mjs (joint à chaque release).\n\n`;
-for (const [name, t] of Object.entries(THEMES)) yaml += `${name}:\n${block(haVars(t), '  ')}\n\n`;
+for (const [name, t] of Object.entries(THEMES)) {
+  yaml += `${name}:\n${block(haVars(t), '  ')}\n  modes:\n    ${mode(t)}:\n      primary-background-color: ${q(t.base)}\n\n`;
+}
 yaml += `# Bascule automatique : Frost le jour, Midnight la nuit (selon le mode clair/sombre de l'appareil)\nGlass Auto:\n  modes:\n    light:\n${block(haVars(THEMES['Glass Frost']), '      ')}\n    dark:\n${block(haVars(THEMES['Glass Midnight']), '      ')}\n`;
 mkdirSync(new URL('../themes/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../themes/glass-themes.yaml', import.meta.url), yaml);

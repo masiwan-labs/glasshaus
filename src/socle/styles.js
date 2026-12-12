@@ -3,14 +3,19 @@
   /* ------------------------------------------------------------------ */
   const BASE_CSS = `
   :host{display:block;
-    --_glass:var(--gc-glass,rgba(255,255,255,.07));--_stroke:var(--gc-stroke,rgba(255,255,255,.14));
-    --_hl:var(--gc-highlight,rgba(255,255,255,.18));--_shadow:var(--gc-shadow,rgba(0,0,0,.35));
-    --_text:var(--gc-text,#f4f6fb);--_muted:var(--gc-muted,rgba(236,240,250,.68));--_chip:var(--gc-chip,rgba(255,255,255,.12));
-    --_btn:var(--gc-button,rgba(255,255,255,.10));--_btnT:var(--gc-button-text,#f4f6fb);
+    /* Sans thème Glass (thème HA par défaut, clair ou sombre), chaque couleur retombe sur celles de HA :
+       la card reste lisible au lieu d'afficher du texte clair sur fond clair. */
+    --_fg:var(--rgb-primary-text-color,244,246,251);
+    --_glass:var(--gc-glass,var(--ha-card-background,var(--card-background-color,rgba(255,255,255,.07))));
+    --_stroke:var(--gc-stroke,var(--divider-color,rgba(255,255,255,.14)));
+    --_hl:var(--gc-highlight,rgba(var(--_fg),.10));--_shadow:var(--gc-shadow,rgba(0,0,0,.18));
+    --_text:var(--gc-text,var(--primary-text-color,#f4f6fb));--_muted:var(--gc-muted,var(--secondary-text-color,rgba(236,240,250,.68)));
+    --_chip:var(--gc-chip,rgba(var(--_fg),.07));
+    --_btn:var(--gc-button,rgba(var(--_fg),.08));--_btnT:var(--gc-button-text,var(--primary-text-color,#f4f6fb));
     --_on:var(--gc-on,#f2c46d);--_onT:var(--gc-on-text,#2a1d05);--_warm:var(--gc-warm,rgba(242,180,90,.28));
-    --_ok:var(--gc-ok,rgba(70,190,130,.30));--_okI:var(--gc-ok-icon,#7be3a6);--_heat:var(--gc-heat,rgba(240,110,70,.30));
-    --_heatI:var(--gc-heat-icon,#ff9c78);--_cool:var(--gc-cool,rgba(90,160,240,.30));--_coolI:var(--gc-cool-icon,#8cc4ff);
-    --_accent:var(--gc-accent,#7cc4ff);--_accentT:var(--gc-accent-text,#0c1322);--_glow:var(--gc-media-glow,rgba(242,160,90,.35));
+    --_ok:var(--gc-ok,rgba(70,190,130,.22));--_okI:var(--gc-ok-icon,var(--success-color,#43a047));--_heat:var(--gc-heat,rgba(240,110,70,.22));
+    --_heatI:var(--gc-heat-icon,var(--state-climate-heat-color,#ff8100));--_cool:var(--gc-cool,rgba(90,160,240,.22));--_coolI:var(--gc-cool-icon,var(--state-climate-cool-color,#2b9af9));
+    --_accent:var(--gc-accent,var(--primary-color,#7cc4ff));--_accentT:var(--gc-accent-text,var(--text-primary-color,#ffffff));--_glow:var(--gc-media-glow,rgba(242,160,90,.35));
     --_blur:var(--gc-blur,24px);--_r:var(--gc-radius,28px);
     font-family:var(--gc-font,Manrope,'Segoe UI',system-ui,sans-serif);color:var(--_text)}
   *{box-sizing:border-box}
