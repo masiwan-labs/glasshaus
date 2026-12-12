@@ -6,9 +6,10 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build-cards.mjs && node scripts/build-themes.mjs && node scripts/build-dashboard.mjs && node scripts/build-demo.mjs",
-    "test": "node scripts/check.mjs && node scripts/smoke-test.mjs",
+    "test": "node scripts/check.mjs && node scripts/smoke-test.mjs && node scripts/test-cards.mjs && node scripts/test-gabarit.mjs",
     "site": "node scripts/build-site.mjs",
-    "images": "node scripts/build-images.mjs"
+    "images": "node scripts/build-images.mjs",
+    "nouvelle-card": "node scripts/nouvelle-card.mjs"
   },
   "devDependencies": {
     "@mdi/js": "^7.4.47",

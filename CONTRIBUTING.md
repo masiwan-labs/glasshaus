@@ -59,6 +59,8 @@ Personne ne pousse directement sur `main`.
 | les couleurs des thèmes | `scripts/build-themes.mjs` | |
 | le tableau de bord « Maison » | `dashboard/dashboard.mjs` | |
 | les fausses données de la démo | `demo/demo.js` | |
+| les tests d'une card | `test/cards/<card>.mjs` | cas affichés dans les 3 thèmes |
+| la documentation d'une card | `docs/cards/<card>.md` | |
 
 Ouvrez `demo/index.html` dans un navigateur : elle charge directement `dist/glass-cards.js`.
 Après chaque modification, lancez `npm run build`, puis rechargez la page.
@@ -70,13 +72,42 @@ vérification automatique échoue s'ils ne correspondent pas aux sources.
 
 ### 4. Ajouter une nouvelle card
 
-1. Créer `src/cards/ma-card.js` : une classe qui étend `GlassBase` (voir `src/cards/scenes.js`, la plus simple),
-   avec `getStubConfig`, `validate`, `watched`, `css`, `template` et `bind`.
-2. L'ajouter dans la liste `ORDRE` de `scripts/build-cards.mjs`, avant `socle/editeur.js`.
-3. L'enregistrer dans `CARDS` de `src/enregistrement.js` (balise `glass-…-card`, nom « Glass · … », description).
-4. Facultatif : son formulaire dans `EDITORS` de `src/socle/editeur.js`.
-5. L'utiliser dans `dashboard/dashboard.mjs` et, si besoin, ajouter les entités factices dans `demo/demo.js`.
-6. La documenter dans le README (tableau des cards et un exemple YAML).
+Une seule commande crée tout ce qu'il faut :
+
+```bash
+npm run nouvelle-card                     # pose quelques questions
+# ou directement :
+npm run nouvelle-card -- personnes --nom "Personnes" --description "Qui est à la maison" --domaine person
+```
+
+| Créé ou modifié | Pour quoi |
+|---|---|
+| `src/cards/personnes.js` | la card, qui fonctionne déjà : icône, nom et état d'une entité, appui court et appui long ; son éditeur visuel est dedans (`static get editeur`) |
+| `test/cards/personnes.mjs` | ses cas de test, affichés dans les 3 thèmes par `npm test` |
+| `docs/cards/personnes.md` | sa page de documentation : exemple YAML et tableau des options |
+| `scripts/build-cards.mjs`, `src/enregistrement.js` | son ajout dans `dist/glass-cards.js` et dans la liste des cards de Home Assistant |
+| `site/site.js` | sa place dans le configurateur du site vitrine |
+| `README.md` | sa ligne dans le tableau des cards |
+| `demo/demo.js` | une fausse entité, seulement si la démo n'en a aucune du type choisi |
+
+La commande reconstruit ensuite `dist/` et la démo. Il reste à :
+
+1. dessiner la card dans `src/cards/personnes.js` (les endroits à revoir sont marqués « À FAIRE ») ;
+2. compléter ses cas de test et sa documentation ;
+3. si besoin, la placer dans `dashboard/dashboard.mjs` (tableau de bord « Maison »), ce qui la fait
+   aussi entrer dans le test des vues et dans la galerie du README (`scripts/build-images.mjs`).
+
+Options : `--essai` montre ce qui serait fait sans rien écrire, `--sans-build` ne reconstruit pas,
+et `npm run nouvelle-card -- --retirer personnes` défait tout ce que la commande a fait.
+
+Un cas de test ressemble à ceci (les entités sont celles de `demo/demo.js`) :
+
+```js
+export default [
+  { nom: 'présent', config: { entity: 'person.masiwan' }, contient: ['Masiwan'] },
+  { nom: 'sans entité', config: {}, erreur: 'entité' },   // la configuration doit être refusée
+];
+```
 
 ### 5. Les images du README
 
@@ -88,7 +119,8 @@ automatique « chore: images du README à jour » propose les nouvelles images.
 
 ```bash
 npm run build
-npm test   # syntaxe, modules, version, puis la démo dans Chrome : 7 vues × 3 thèmes × mobile et desktop
+npm test   # syntaxe, modules, version, la démo dans Chrome (7 vues × 3 thèmes × mobile et desktop),
+           # chaque card seule et ses cas de test, et la commande « nouvelle-card »
 ```
 
 ### 7. Proposer la pull request
@@ -124,7 +156,8 @@ pour un utilisateur (« feat: carte personnes avec photo et lieu »).
 - **Titre de la PR** : format Conventional Commits.
 - **Build et tests** : installation propre, `npm run build` ne doit rien changer, syntaxe et version cohérentes,
   puis la démo ouverte dans Chrome en mobile et en desktop : 7 vues × 3 thèmes, sans erreur JavaScript
-  ni card vide, et un panneau de détails ouvert. Le résumé s'affiche sur la page de la vérification ;
+  ni card vide, et un panneau de détails ouvert ; puis chaque card seule, avec sa configuration par défaut
+  et les cas de `test/cards/`, dans les 3 thèmes ; enfin la commande `nouvelle-card`, essayée sur une copie du projet. Le résumé s'affiche sur la page de la vérification ;
   les **44 captures d'écran** et la démo sont téléchargeables dans *Artifacts*.
 - **Aperçu Cloudflare** : un commentaire avec une adresse (*Preview URL*) qui ouvre la démo de votre
   branche, mise à jour à chaque push. Pratique pour juger le rendu sur téléphone.
