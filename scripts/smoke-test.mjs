@@ -70,9 +70,18 @@ for (const [format, viewport] of FORMATS) {
     await page.locator('glass-setup-card [data-ouvrir]').waitFor({ timeout: 5000 });
     await etape('[data-ouvrir]');
     await page.waitForTimeout(400);
-    const genere = await page.evaluate(() => document.querySelectorAll('.view glass-layout-card').length);
-    if (!genere) erreurs.push(`${format} : le tableau de bord généré par l'assistant ne s'affiche pas`);
+    const genere = await page.evaluate(() => ({ sections: document.querySelectorAll('.view .sv .sec').length, nav: document.querySelectorAll('.view .pied glass-nav-card').length }));
+    if (!genere.sections) erreurs.push(`${format} : le tableau de bord généré par l'assistant ne s'affiche pas`);
+    else if (!genere.nav) erreurs.push(`${format} : la barre de navigation n'est pas dans le pied de page`);
     else if (captures) await page.screenshot({ path: `${captures}/${format}-assistant-tableau-genere.png`, fullPage: true });
+    // Conversion d'un tableau de bord fait avec l'ancienne Mise en page
+    await page.click('#assistant');
+    await page.locator('glass-setup-card [data-convertir]').click({ timeout: 5000 });
+    await page.locator('glass-setup-card [data-ouvrir-conv]').click({ timeout: 5000 });
+    await page.waitForTimeout(400);
+    const converti = await page.evaluate(() => document.querySelectorAll('.view .sv .sec').length);
+    if (!converti) erreurs.push(`${format} : le tableau de bord converti ne s'affiche pas`);
+    else if (captures) await page.screenshot({ path: `${captures}/${format}-assistant-tableau-converti.png`, fullPage: true });
   } catch (e) {
     erreurs.push(`${format} : assistant de démarrage bloqué (${e.message.split('\n')[0]})`);
   }

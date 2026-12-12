@@ -120,7 +120,7 @@ for (const [theme, nom] of THEMES) {
 }
 
 /* 4. Galerie : chaque card seule, avec la configuration du tableau de bord */
-const dash = JSON.parse(readFileSync(new URL('demo/dashboard.js', racine), 'utf8').replace(/^[\s\S]*?window\.GLASS_DASHBOARD = /, '').replace(/;\s*$/, ''));
+const { default: dash } = await import(new URL('dashboard/dashboard.mjs', racine).href); // source, en grille Mise en page
 const toutes = dash.views.flatMap((v) => v.cards[0].cards);
 const premiere = (type, test = () => true) => toutes.find((c) => c.type === `custom:glass-${type}-card` && test(c));
 // Les captures à faire viennent des fiches des cards (champ « images » de src/cards/<nom>/fiche.mjs)

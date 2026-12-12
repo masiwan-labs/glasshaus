@@ -5,6 +5,7 @@ export default {
   nom: 'Mise en page',
   resume: 'Grille responsive (mobile / desktop) pour composer une vue complète',
   description: 'Grille responsive : 2 colonnes sur mobile, 4 sur grand écran',
+  notes: 'Pour une vue complète, préférez une vue en sections de Home Assistant (celle que crée l’assistant) : chaque card s’y déplace et se modifie directement. La Mise en page reste utile pour regrouper quelques cards dans un bloc.',
   apercu: false,
   exemple: `type: custom:glass-layout-card
 columns: 4          # grand écran

@@ -28,6 +28,9 @@
     }
     st(id) { return id && this._hass ? this._hass.states[id] : undefined; }
     getCardSize() { return 2; }
+    /* Taille par défaut dans une vue en sections (grille de 12 colonnes) : pleine largeur,
+       sauf les petites cards (static colonnes = 6). Réglable ensuite dans l'onglet Disposition. */
+    getGridOptions() { return { columns: this.constructor.colonnes || 12 }; }
     css() { return ''; }
     _render() {
       if (!this._config || !this._hass) return;

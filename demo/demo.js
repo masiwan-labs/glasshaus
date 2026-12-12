@@ -159,7 +159,8 @@
     return entities;
   };
   const entities = registre();
-  const dashboards = [];
+  /* Un tableau de bord « Ma maison » fait avec l'ancienne Mise en page : l'assistant propose de le convertir */
+  const dashboards = [{ id: 'ma-maison', url_path: 'ma-maison', title: 'Ma maison', mode: 'storage' }];
 
   /* ---------------------------------------------------------------- */
   const toast = (msg) => {
@@ -290,6 +291,9 @@
         return Promise.resolve({ [id]: S[id] ? history(id, new Date(msg.start_time).getTime(), new Date(msg.end_time).getTime()) : [] });
       }
       if (msg.type === 'lovelace/dashboards/list') return Promise.resolve(dashboards);
+      if (msg.type === 'lovelace/config') {
+        return msg.url_path === 'ma-maison' ? Promise.resolve(window.GLASS_DASHBOARD_ANCIEN) : Promise.reject({ code: 'config_not_found', message: 'Aucune configuration' });
+      }
       if (msg.type === 'lovelace/dashboards/create') {
         const { type, ...d } = msg;
         dashboards.push({ id: d.url_path, ...d });
@@ -298,7 +302,7 @@
       if (msg.type === 'lovelace/config/save') {
         // La démo affiche ensuite le tableau de bord généré, avec le thème choisi
         DASH = msg.config;
-        const th = msg.config.views[0].theme;
+        const th = msg.config.views[0].theme || 'Glass Midnight';
         const nom = th === 'Glass Auto' ? (S['sun.sun'].state === 'below_horizon' ? 'Glass Midnight' : 'Glass Frost') : th;
         return new Promise((ok) => setTimeout(() => { if (window.GLASS_THEMES[nom]) setTimeout(() => applyTheme(nom), 900); ok(null); }, 500));
       }
@@ -318,15 +322,53 @@
   let H = hass();
   const push = () => {
     H = hass();
-    document.querySelectorAll('.view > *').forEach((el) => { el.hass = H; });
+    rendus.forEach((el) => { el.hass = H; });
     fcSubs.forEach((f) => f());
   };
 
   /* Navigation entre les vues */
   let DASH = window.GLASS_DASHBOARD;
+  let rendus = []; // cards affichées, à tenir à jour
+  const creerCard = (cfg) => {
+    let el;
+    if (cfg.type === 'heading') {
+      el = document.createElement('div');
+      el.className = 'hd'; el.textContent = cfg.heading || '';
+      return el;
+    }
+    el = document.createElement(cfg.type.replace(/^custom:/, ''));
+    el.setConfig(cfg);
+    el.hass = H;
+    rendus.push(el);
+    return el;
+  };
+  /* Vue en sections, comme Home Assistant : sections côte à côte, grille de 12 colonnes dans chaque section, barre en pied de page */
+  const rendreSections = (v, host) => {
+    const vue = document.createElement('div');
+    vue.className = 'sv';
+    (v.sections || []).forEach((sec) => {
+      const div = document.createElement('div');
+      div.className = 'sec'; div.dataset.cs = String(sec.column_span || 1);
+      (sec.cards || []).forEach((cfg) => {
+        const el = creerCard(cfg);
+        const col = (cfg.grid_options && cfg.grid_options.columns) || (el.getGridOptions ? el.getGridOptions().columns : 12);
+        el.style.gridColumn = `span ${col === 'full' ? 12 : col}`;
+        div.appendChild(el);
+      });
+      vue.appendChild(div);
+    });
+    host.appendChild(vue);
+    if (v.footer && v.footer.card) {
+      const pied = document.createElement('div');
+      pied.className = 'pied';
+      pied.appendChild(creerCard(v.footer.card));
+      host.appendChild(pied);
+    }
+  };
   let single = params.has('card') ? { type: '' } : null; // configurateur du site (?card) : une seule card à afficher
   let assistant = params.has('assistant') || window.__glassAssistant === true; // ?assistant : assistant de démarrage
   const render = () => {
+    rendus = [];
     if (assistant) {
       const host = document.querySelector('.view');
       host.innerHTML = '';
@@ -335,6 +377,7 @@
       el.style.cssText = 'max-width:460px;margin:24px auto;padding:0 16px';
       host.appendChild(el);
       el.hass = H;
+      rendus.push(el);
       document.title = 'Assistant de démarrage · Glass Cards';
       return;
     }
@@ -347,6 +390,7 @@
         el.setConfig(single);
         host.appendChild(el);
         el.hass = H;
+        rendus.push(el);
       } catch (err) {
         host.innerHTML = `<p style="padding:16px;opacity:.7">${String(err.message || err).replace(/</g, '&lt;')}</p>`;
       }
@@ -356,12 +400,8 @@
     const v = DASH.views.find((x) => x.path === path) || DASH.views[0];
     const host = document.querySelector('.view');
     host.innerHTML = '';
-    v.cards.forEach((cfg) => {
-      const el = document.createElement(cfg.type.replace(/^custom:/, ''));
-      el.setConfig(cfg);
-      host.appendChild(el);
-      el.hass = H;
-    });
+    if (v.type === 'sections') rendreSections(v, host);
+    else v.cards.forEach((cfg) => host.appendChild(creerCard(cfg)));
     document.title = `${v.title} · Glass Cards`;
     window.scrollTo(0, 0);
   };

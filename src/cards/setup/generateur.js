@@ -102,6 +102,82 @@
       pl(p.capteurs.length + (p.temperature ? 1 : 0) + (p.humidite ? 1 : 0) + p.autres.length, 'capteur', 'capteurs')].filter(Boolean).slice(0, 3).join(' · ') || 'Aucun appareil';
   };
 
+  /* ------------------------------------------------------------------ */
+  /* Vues en sections : chaque card est une vraie card de Home Assistant  */
+  /* ------------------------------------------------------------------ */
+  /* Home Assistant sait alors tout faire nativement : glisser-déposer, toucher une card pour la modifier,
+     onglet Disposition pour la taille. La barre de navigation va dans le pied de page de la vue (toujours visible). */
+  const typeCourt = (c) => String((c && c.type) || '').replace(/^custom:/, '');
+  const EN_TETE = new Set(['glass-header-card', 'glass-alerts-card', 'glass-chips-card']);
+  const TITRES_DOMAINE = {
+    light: 'Lumières', cover: 'Volets', climate: 'Climat', humidifier: 'Climat', water_heater: 'Climat', fan: 'Ventilation', switch: 'Prises',
+    lock: 'Serrures', vacuum: 'Aspirateurs', media_player: 'Médias', binary_sensor: 'Capteurs', sensor: 'Capteurs',
+  };
+  const titreTuile = (c) => (c.entity ? TITRES_DOMAINE[domainOf(c.entity)] || 'Appareils' : 'Appareils');
+  const sansTaille = ({ span, mobile_span: ms, row_span: rs, ...c }) => c;
+  const titre = (heading) => ({ type: 'heading', heading, heading_style: 'subtitle' });
+
+  /* Range une liste de cards (celles d'une ancienne « Mise en page ») en sections */
+  const sectionsDepuisCards = (cards) => {
+    const sections = [];
+    let footer = null;
+    let courante = null; // section de tuiles ou de pièces en cours de remplissage
+    cards.forEach((c) => {
+      const t = typeCourt(c);
+      if (t === 'glass-nav-card' && !footer) { footer = { card: { ...sansTaille(c), floating: false } }; courante = null; return; }
+      if (t === 'glass-layout-card' && Array.isArray(c.cards)) {
+        const sous = sectionsDepuisCards(c.cards);
+        sections.push(...sous.sections); footer = footer || sous.footer; courante = null; return;
+      }
+      const card = sansTaille(c);
+      if (EN_TETE.has(t) || (c.span || 1) >= 4) {
+        const d = sections[sections.length - 1];
+        if (d && d._entete) d.cards.push(card); else sections.push({ type: 'grid', column_span: 4, cards: [card], _entete: true });
+        courante = null; return;
+      }
+      const cle = t === 'glass-tile-card' ? `tuile:${titreTuile(c)}` : t === 'glass-room-card' ? 'pieces' : null;
+      if (cle && courante && courante._cle === cle) { courante.cards.push(card); return; }
+      if (cle === 'pieces') { courante = { type: 'grid', column_span: 2, cards: [titre('Pièces'), card], _cle: cle }; sections.push(courante); return; }
+      if (cle) { courante = { type: 'grid', cards: [titre(titreTuile(c)), card], _cle: cle }; sections.push(courante); return; }
+      courante = null;
+      sections.push({ type: 'grid', ...(c.span >= 2 ? { column_span: Math.min(c.span, 4) } : {}), cards: [card] });
+    });
+    /* Une tuile seule sous son titre fait un trou : les tuiles isolées voisines se regroupent sous « Appareils » */
+    const ranges = [];
+    sections.forEach((x) => {
+      const seule = x._cle && x._cle.startsWith('tuile:') && x.cards.length === 2;
+      const prec = ranges[ranges.length - 1];
+      if (seule && prec && prec._seules) { prec.cards.push(x.cards[1]); prec.cards[0] = titre('Appareils'); return; }
+      if (seule) x._seules = true;
+      ranges.push(x);
+    });
+    ranges.forEach((x) => { delete x._cle; delete x._entete; delete x._seules; });
+    return { sections: ranges, footer };
+  };
+
+  const vueEnSections = (base, cards) => {
+    const { sections, footer } = sectionsDepuisCards(cards);
+    return { ...base, type: 'sections', max_columns: 4, dense_section_placement: true, sections, ...(footer ? { footer } : {}) };
+  };
+
+  /* Une vue faite avec l'ancienne « Mise en page » (une seule card glass-layout-card) ? */
+  const estAncienneVue = (v) => v && !v.strategy && Array.isArray(v.cards) && v.cards.some((c) => typeCourt(c) === 'glass-layout-card')
+    && !(v.sections && v.sections.length);
+  const aConvertir = (config) => !!(config && Array.isArray(config.views) && config.views.some(estAncienneVue));
+
+  /* Convertit un tableau de bord existant, en gardant ses cards et leurs réglages */
+  const convertirTableau = (config) => ({
+    ...config,
+    views: config.views.map((v) => {
+      if (!estAncienneVue(v)) return v;
+      const { cards, type, ...reste } = v;
+      return vueEnSections(reste, cards);
+    }),
+  });
+
+  /* Nombre de cards d'un tableau de bord (titres de section et barre de navigation exclus) */
+  const compterCards = (config) => config.views.reduce((n, v) => n + (v.sections || []).reduce((m, s) => m + (s.cards || []).filter((c) => c.type !== 'heading').length, 0), 0);
+
   /* Compose le tableau de bord. choix = { titre, url, theme, pieces: [ids dans l'ordre] } */
   const genererTableau = (hass, choix) => {
     const { pieces: toutes, sansPiece } = detecterPieces(hass);
@@ -118,10 +194,7 @@
       type: 'custom:glass-nav-card', span: 4, mobile_span: 2,
       items: [{ icon: 'mdi:home', path: `${base}/accueil`, name: 'Accueil' }, ...pieces.map((p) => ({ icon: p.icone, path: `${base}/${p.chemin}`, name: p.nom }))],
     };
-    const vue = (path, title, icon, cards) => ({
-      title, path, icon, type: 'panel', theme,
-      cards: [{ type: 'custom:glass-layout-card', columns: 4, mobile_columns: 2, cards: [...cards, nav] }],
-    });
+    const vue = (path, title, icon, cards) => vueEnSections({ title, path, icon, theme }, [...cards, nav]);
     const tuile = (entity) => ({ type: 'custom:glass-tile-card', entity });
 
     /* Accueil */
