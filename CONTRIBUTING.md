@@ -16,9 +16,12 @@
 
    Un changement incompatible (une option renommée, par exemple) s'écrit `feat!:` ;
    tant que le projet est en 0.x, il donne une version mineure.
-3. **Les vérifications automatiques** tournent sur chaque PR : titre de la PR, build,
+3. **La démo de la PR en un clic** : Cloudflare commente la PR avec une adresse d'aperçu
+   (*Preview URL*) qui ouvre la démo telle que la PR la modifie. Elle est mise à jour à chaque push.
+   La démo de `main` a son adresse fixe.
+4. **Les vérifications automatiques** tournent sur chaque PR : titre de la PR, build,
    fichiers générés à jour, syntaxe JavaScript et test de la démo dans un vrai navigateur.
-4. **Validation et fusion** par le propriétaire du dépôt, en *Squash and merge* :
+5. **Validation et fusion** par le propriétaire du dépôt, en *Squash and merge* :
    la PR devient un seul commit sur `main`, avec le titre de la PR.
 
 ## Les versions

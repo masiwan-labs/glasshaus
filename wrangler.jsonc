@@ -1,0 +1,10 @@
+// Démo en ligne sur Cloudflare (Workers Builds) : main → ha-glass-cards.<compte>.workers.dev,
+// et une adresse d'aperçu commentée sur chaque PR. Le site est préparé par « npm run site ».
+{
+  "name": "ha-glass-cards",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./_site"
+  },
+  "previews": {}
+}
