@@ -292,7 +292,7 @@
       }
       if (msg.type === 'lovelace/dashboards/list') return Promise.resolve(dashboards);
       if (msg.type === 'lovelace/config') {
-        return msg.url_path === 'ma-maison' ? Promise.resolve(window.GLASS_DASHBOARD) : Promise.reject({ code: 'config_not_found', message: 'Aucune configuration' });
+        return msg.url_path === 'ma-maison' ? Promise.resolve(window.GLASS_DASHBOARD_ANCIEN) : Promise.reject({ code: 'config_not_found', message: 'Aucune configuration' });
       }
       if (msg.type === 'lovelace/dashboards/create') {
         const { type, ...d } = msg;

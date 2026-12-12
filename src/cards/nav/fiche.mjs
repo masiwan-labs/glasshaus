@@ -5,6 +5,7 @@ export default {
   nom: 'Navigation',
   resume: 'Barre de navigation flottante entre les vues',
   description: 'Barre de navigation flottante entre les vues',
+  notes: 'Dans une vue en sections, placez-la dans le pied de page de la vue (*Ajouter un pied de page*) avec `floating: false` : elle reste visible en bas de l’écran, comme dans les tableaux de bord créés par l’assistant.',
   exemple: `type: custom:glass-nav-card
 items:
   - { icon: mdi:home, path: /maison/accueil, name: Accueil }

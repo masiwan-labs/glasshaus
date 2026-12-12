@@ -67,7 +67,7 @@ suit la position, pluie et nuages dans la météo. Rien de voyant.
 ## Les cards
 
 En-tête, pastilles de résumé, météo illustrée, lecteur multimédia, tuiles (lumière, volet, thermostat, serrure…),
-pièces, graphiques, alertes, horaires des transports, barre de navigation, grille responsive et un assistant
+pièces, graphiques, alertes, horaires des transports, barre de navigation, grille « Mise en page » et un assistant
 de démarrage qui crée le tableau de bord pour vous.
 
 **[Voir toutes les cards, leurs exemples et toutes leurs options sur le site](https://ha-glass-cards.masiwan-aitahmed.workers.dev/#toutes-les-cards)** :
@@ -75,6 +75,11 @@ une page par card, toujours à jour, générée depuis le code.
 
 **Tableau de bord complet prêt à l'emploi** : `glass-dashboard.yaml`, joint à chaque [release](../../releases/latest).
 Guide pas à pas : [docs/INSTALLATION.md](docs/INSTALLATION.md).
+
+**Simple à réorganiser** : les tableaux de bord créés par l'assistant (et celui d'exemple) sont des vues en sections
+de Home Assistant. En mode modification, on glisse une card pour la déplacer, on la touche pour la modifier,
+et l'onglet *Disposition* règle sa largeur. La barre de navigation reste en pied de page. Un tableau de bord
+fait avec l'ancienne « Mise en page » se convertit en un clic depuis l'assistant.
 
 Partout : un appui court agit (allumer, verrouiller…), un appui long ouvre un **panneau de détails glass**
 adapté à l'appareil : variateur et couleur pour une lumière, consigne et modes pour un thermostat,

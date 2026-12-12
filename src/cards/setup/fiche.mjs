@@ -11,6 +11,6 @@ export default {
 title: Maison       # nom proposé pour le tableau de bord
 url_path: maison    # adresse proposée
 theme: Glass Midnight`,
-  notes: 'Ajoutez-la sur n’importe quel tableau de bord : trois étapes (pièces, style, récapitulatif), sans écrire de YAML. [Essayer l’assistant](/demo/?assistant) sur une maison fictive.',
+  notes: 'Ajoutez-la sur n’importe quel tableau de bord : trois étapes (pièces, style, récapitulatif), sans écrire de YAML. Chaque page créée est une vue en sections : en mode modification, on glisse les cards pour les déplacer et on les touche pour les modifier. Un tableau de bord fait avec l’ancienne Mise en page se convertit depuis le premier écran (bouton **Convertir**). [Essayer l’assistant](/demo/?assistant) sur une maison fictive.',
   images: [],
 };

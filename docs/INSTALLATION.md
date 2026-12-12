@@ -63,6 +63,26 @@ Une fois le tableau de bord créé, vous pouvez retirer la card de l'assistant.
 
 Les 7 vues apparaissent : Accueil, Salon, Cuisine, Chambre, Salle de bain, Extérieur, Énergie.
 
+### Ranger, modifier et redimensionner les cards
+
+Chaque page est une **vue en sections** de Home Assistant : chaque card Glass y est une card à part entière.
+Passez en mode modification (crayon en haut à droite), puis :
+
+- **déplacer une card** : maintenez-la appuyée (ou attrapez-la à la souris) et glissez-la où vous voulez, même dans une autre section ;
+- **la modifier** : touchez-la, l'éditeur visuel Glass s'ouvre ;
+- **changer sa largeur** : onglet **Disposition** de la card ;
+- **déplacer une section entière** : poignée en haut à droite de la section ;
+- **nombre de colonnes** : crayon à côté du nom de la page, réglage du nombre maximal de sections côte à côte
+  (une colonne sur téléphone, jusqu'à quatre sur grand écran).
+
+La barre de navigation est dans le **pied de page** de chaque vue : elle reste visible en bas de l'écran.
+
+### Un tableau de bord fait avant ? Le convertir
+
+Les tableaux de bord créés avec une version précédente rangeaient toutes les cards dans une seule card « Mise en page »,
+qu'on ne pouvait pas réorganiser card par card. L'assistant de démarrage les repère : sur son premier écran,
+touchez **Convertir**. Vos cards et leurs réglages sont gardés, seule leur disposition passe en sections.
+
 ## 5. Brancher vos appareils (tableau de bord d'exemple seulement)
 
 Le tableau de bord utilise des noms d'entités d'exemple (`light.salon_plafond`, `sensor.temperature_salon`…).
