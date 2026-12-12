@@ -13,6 +13,13 @@
 
   class GlassSetupCard extends GlassBase {
     static getStubConfig() { return {}; }
+    /* Éditeur visuel : les valeurs proposées au départ de l'assistant (toutes facultatives) */
+    static get editeur() {
+      return {
+        schema: [G([T('title'), T('url_path')]), sel('theme', SELECT(THEMES_ASSISTANT.map(([value, label]) => ({ value, label }))))],
+        libelles: { title: 'Nom proposé', url_path: 'Adresse proposée (ex. maison)', theme: 'Thème proposé' },
+      };
+    }
     constructor() {
       super();
       this._etape = 0;
