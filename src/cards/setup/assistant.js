@@ -41,6 +41,39 @@
         theme: this._config.theme || 'Glass Auto',
         actives: new Set(avecPieces.length ? avecPieces.map((p) => p.id) : (nbAppareils(det.sansPiece) ? ['_autres'] : [])),
       };
+      this._chercherAnciens();
+    }
+    /* Tableaux de bord faits avec l'ancienne « Mise en page » : on propose de les convertir */
+    async _chercherAnciens() {
+      const h = this._hass;
+      if (!h.callWS || (h.user && h.user.is_admin === false)) return;
+      try {
+        const liste = ((await h.callWS({ type: 'lovelace/dashboards/list' })) || []).filter((d) => d.mode !== 'yaml');
+        const tous = [{ url_path: null, title: 'Vue d’ensemble' }, ...liste];
+        const trouves = [];
+        for (const d of tous) {
+          try {
+            const config = await h.callWS({ type: 'lovelace/config', url_path: d.url_path });
+            if (aConvertir(config)) trouves.push({ url: d.url_path, titre: d.title || config.title || d.url_path, config });
+          } catch (err) { /* tableau de bord vide ou automatique : rien à convertir */ }
+        }
+        this._anciens = trouves;
+        if (trouves.length && !this._etape && !this._statut) this._render();
+      } catch (err) { /* liste indisponible : on n'insiste pas */ }
+    }
+    async convertir(i) {
+      const a = this._anciens[i];
+      this._converti = a;
+      this._statut = 'travail'; this._render();
+      try {
+        await this._hass.callWS({ type: 'lovelace/config/save', url_path: a.url, config: convertirTableau(a.config) });
+        this._anciens.splice(i, 1);
+        this._statut = 'ok';
+      } catch (err) {
+        this._statut = 'erreur';
+        this._erreur = (err && (err.message || err.code)) || 'Erreur inconnue';
+      }
+      this._render();
     }
     _liste() {
       const det = this._det;
@@ -104,7 +137,8 @@
       .check{width:64px;height:64px}.check circle{fill:none;stroke:var(--_accent);stroke-width:2.5;stroke-dasharray:180;stroke-dashoffset:180;animation:as-draw .7s ease-out forwards}
       .check path{fill:none;stroke:var(--_accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:as-draw .45s .45s ease-out forwards}
       @keyframes as-draw{to{stroke-dashoffset:0}}
-      .err{color:var(--_heatI)}`;
+      .err{color:var(--_heatI)}
+      .conv{display:flex;flex-direction:column;gap:10px;align-items:flex-start}`;
     }
 
     template() {
@@ -135,6 +169,8 @@
           vide ? "Je n'ai trouvé aucun appareil pour l'instant. Ajoute tes appareils dans Home Assistant, puis reviens ici."
             : `J'ai trouvé <b>${this._det.total} appareils</b>${pieces.length ? ` répartis dans <b>${pieces.length} ${pieces.length > 1 ? 'pièces' : 'pièce'}</b>` : ''}. En trois choix, ton tableau de bord Glass sera prêt.`)}
         ${vide ? '' : `<div class="stats">${stats.map(([ic, n, l]) => `<div class="stat"><div class="ic">${icon(ic)}</div><div><b>${n}</b><span class="m">${l}</span></div></div>`).join('')}</div>`}
+        ${(this._anciens || []).map((a, i) => `<div class="conv"><div class="hint">${icon('mdi:cursor-move')}<span class="m">Ton tableau de bord <b>${esc(a.titre)}</b> utilise l’ancienne mise en page : ses cards ne se déplacent pas une par une. Convertis-le pour les déplacer et les modifier simplement, en gardant tout leur contenu.</span></div>
+          <button class="btn" data-convertir="${i}">${icon('mdi:auto-fix')}Convertir « ${esc(a.titre)} »</button></div>`).join('')}
         ${this.acts('', `<button class="btn p" data-go="1" ${vide ? 'disabled' : ''}>Commencer ${icon('mdi:arrow-right')}</button>`)}`;
     }
 
@@ -174,7 +210,7 @@
     /* 4. Récapitulatif */
     t3() {
       const cfg = this._config2();
-      const nbCards = cfg.views.reduce((n, v) => n + v.cards[0].cards.length - 1, 0);
+      const nbCards = compterCards(cfg);
       const theme = THEMES_ASSISTANT.find(([id]) => id === this._choix.theme);
       const admin = !this._hass.user || this._hass.user.is_admin !== false;
       return `${this.titre('Étape 3 sur 3', 'Tout est prêt', `Le tableau de bord <b>${esc(this._choix.titre)}</b> aura ${cfg.views.length} pages et ${nbCards} cartes, avec le thème ${esc(theme ? theme[1] : this._choix.theme)}.`)}
@@ -186,14 +222,19 @@
 
     tStatut() {
       const s = this._statut;
-      if (s === 'travail') return `<div class="step center"><div class="spin8"></div><p class="m">Création de ton tableau de bord…</p></div>`;
+      if (s === 'travail') return `<div class="step center"><div class="spin8"></div><p class="m">${this._converti ? 'Conversion' : 'Création'} de ton tableau de bord…</p></div>`;
+      if (s === 'ok' && this._converti) {
+        return `<div class="step center"><svg class="check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M21 33l7 7 15-16"/></svg>
+          <div><h2>C’est converti</h2></div><p class="m">En mode modification (crayon), maintiens une card pour la déplacer, touche-la pour la modifier, et règle sa taille dans l’onglet Disposition.</p>
+          <div class="acts"><button class="btn g" data-go="0">Retour</button><div class="r"><button class="btn p" data-ouvrir-conv>Ouvrir ${icon('mdi:arrow-right')}</button></div></div></div>`;
+      }
       if (s === 'conflit') {
         return `${this.titre('Adresse déjà prise', 'Ce tableau de bord existe déjà', `Un tableau de bord utilise déjà l’adresse <b>/${esc(this._choix.url)}</b>. Tu peux remplacer son contenu ou choisir un autre nom.`)}
           ${this.acts('<button class="btn g" data-go="2">Changer le nom</button>', '<button class="btn p" data-remplacer>Remplacer</button>')}`;
       }
       if (s === 'erreur') {
         return `${this.titre('Oups', 'La création n’a pas abouti', `<span class="err">${esc(this._erreur)}</span>`)}
-          ${this.acts('<button class="btn g" data-go="3">Retour</button>', `<button class="btn" data-copier>${icon('mdi:content-copy')}<span>Copier le YAML</span></button>`)}`;
+          ${this.acts(`<button class="btn g" data-go="${this._converti ? 0 : 3}">Retour</button>`, this._converti ? '' : `<button class="btn" data-copier>${icon('mdi:content-copy')}<span>Copier le YAML</span></button>`)}`;
       }
       return `<div class="step center"><svg class="check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M21 33l7 7 15-16"/></svg>
         <div><h2>Ton tableau de bord est prêt</h2></div><p class="m">Il apparaît aussi dans la barre latérale, sous le nom « ${esc(this._choix.titre)} ».</p>
@@ -202,7 +243,9 @@
 
     bind() {
       const $ = (s) => this.shadowRoot.querySelectorAll(s);
-      const aller = (e) => { this._etape = e; this._statut = null; this._render(); };
+      const aller = (e) => { this._etape = e; this._statut = null; this._converti = null; this._render(); };
+      $('[data-convertir]').forEach((b) => b.addEventListener('click', () => this.convertir(Number(b.dataset.convertir))));
+      $('[data-ouvrir-conv]').forEach((b) => b.addEventListener('click', () => navigate(`/${this._converti.url || 'lovelace'}`)));
       $('[data-go]').forEach((b) => b.addEventListener('click', () => aller(Number(b.dataset.go))));
       $('[data-p]').forEach((b) => b.addEventListener('click', () => {
         const a = this._choix.actives; const id = b.dataset.p;

@@ -2,6 +2,7 @@
   /* 6. Pièce                                                            */
   /* ------------------------------------------------------------------ */
   class GlassRoomCard extends GlassBase {
+    static get colonnes() { return 6; }
     static getStubConfig() { return { name: 'Salon', icon: 'mdi:sofa-outline', buttons: [] }; }
     validate(c) { if (!c.name) throw new Error('"name" est requis'); }
     watched() {

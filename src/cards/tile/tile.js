@@ -2,6 +2,7 @@
   /* 5. Tuile (lumière, serrure, thermostat, volet, capteur…)            */
   /* ------------------------------------------------------------------ */
   class GlassTileCard extends GlassBase {
+    static get colonnes() { return 6; }
     static getStubConfig(hass) { return { entity: Object.keys(hass.states).find((id) => id.startsWith('light.')) || 'light.salon' }; }
     validate(c) { if (!c.entity) throw new Error('"entity" est requis'); }
     watched() { return [this._config.entity]; }
