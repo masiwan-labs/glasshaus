@@ -8,7 +8,6 @@
     ['glass-media-card', GlassMediaCard, 'Glass · Média', 'Lecteur multimédia avec pochette et volume'],
     ['glass-tile-card', GlassTileCard, 'Glass · Tuile', 'Lumière, serrure, thermostat, volet, prise ou capteur'],
     ['glass-room-card', GlassRoomCard, 'Glass · Pièce', 'Pièce avec température, humidité et boutons rapides'],
-    ['glass-scenes-card', GlassScenesCard, 'Glass · Scènes', 'Raccourcis de scènes et scripts'],
     ['glass-graph-card', GlassGraphCard, 'Glass · Graphique', 'Valeur et historique en barres (énergie, température…)'],
     ['glass-nav-card', GlassNavCard, 'Glass · Navigation', 'Barre de navigation flottante entre les vues'],
     ['glass-alerts-card', GlassAlertsCard, 'Glass · Alertes', "Bandeau d'alertes : fuites, fumée, portes ouvertes, batteries faibles…"],

@@ -14,7 +14,6 @@ const ORDRE = [
   'cards/media.js',
   'cards/tile.js',
   'cards/room.js',
-  'cards/scenes.js',
   'cards/graph.js',
   'cards/nav.js',
   'details/historique.js',

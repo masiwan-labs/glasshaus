@@ -74,7 +74,6 @@ suit la position, pluie et nuages dans la météo. Rien de voyant.
 | `glass-media-card` | Lecteur multimédia : titre, pochette, commandes, volume |
 | `glass-tile-card` | Tuile pour lumière, serrure, thermostat, volet, prise, capteur… |
 | `glass-room-card` | Pièce : température, humidité et boutons rapides |
-| `glass-scenes-card` | Raccourcis vers des scènes ou scripts |
 | `glass-graph-card` | Valeur + historique en barres (consommation, température…) |
 | `glass-nav-card` | Barre de navigation flottante entre les vues |
 | `glass-alerts-card` | Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso |
@@ -88,12 +87,12 @@ suit la position, pluie et nuages dans la météo. Rien de voyant.
 <tr><td align="center" width="50%"><img src="docs/images/cards/header.png" alt="En-tête" width="380"><br><sub>En-tête</sub></td><td align="center" width="50%"><img src="docs/images/cards/chips.png" alt="Pastilles" width="380"><br><sub>Pastilles</sub></td></tr>
 <tr><td align="center" width="50%"><img src="docs/images/cards/weather.png" alt="Météo" width="380"><br><sub>Météo</sub></td><td align="center" width="50%"><img src="docs/images/cards/media.png" alt="Média" width="380"><br><sub>Média</sub></td></tr>
 <tr><td align="center" width="50%"><img src="docs/images/cards/tile.png" alt="Tuile · lumière" width="380"><br><sub>Tuile · lumière</sub></td><td align="center" width="50%"><img src="docs/images/cards/tile-thermostat.png" alt="Tuile · thermostat" width="380"><br><sub>Tuile · thermostat</sub></td></tr>
-<tr><td align="center" width="50%"><img src="docs/images/cards/room.png" alt="Pièce" width="380"><br><sub>Pièce</sub></td><td align="center" width="50%"><img src="docs/images/cards/scenes.png" alt="Scènes" width="380"><br><sub>Scènes</sub></td></tr>
-<tr><td align="center" width="50%"><img src="docs/images/cards/graph.png" alt="Graphique" width="380"><br><sub>Graphique</sub></td><td align="center" width="50%"><img src="docs/images/cards/alerts.png" alt="Alertes" width="380"><br><sub>Alertes</sub></td></tr>
-<tr><td align="center" width="50%"><img src="docs/images/cards/transport.png" alt="Transports" width="380"><br><sub>Transports</sub></td><td align="center" width="50%"><img src="docs/images/cards/nav.png" alt="Navigation" width="380"><br><sub>Navigation</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/images/cards/room.png" alt="Pièce" width="380"><br><sub>Pièce</sub></td><td align="center" width="50%"><img src="docs/images/cards/graph.png" alt="Graphique" width="380"><br><sub>Graphique</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/images/cards/alerts.png" alt="Alertes" width="380"><br><sub>Alertes</sub></td><td align="center" width="50%"><img src="docs/images/cards/transport.png" alt="Transports" width="380"><br><sub>Transports</sub></td></tr>
+<tr><td align="center" colspan="2"><img src="docs/images/cards/nav.png" alt="Navigation" width="380"><br><sub>Navigation</sub></td></tr>
 </table>
 
-**Tableau de bord complet prêt à l'emploi** : `dashboard/glass-dashboard.yaml` (7 vues, 91 cards).
+**Tableau de bord complet prêt à l'emploi** : `dashboard/glass-dashboard.yaml` (7 vues, 88 cards).
 Guide pas à pas : [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
 Partout : un appui court agit (allumer, verrouiller…), un appui long ouvre un **panneau de détails glass**
@@ -172,14 +171,6 @@ buttons:
     icon: mdi:floor-lamp-outline
   - media_player.tv_salon
   - fan.salon
-```
-
-```yaml
-type: custom:glass-scenes-card
-scenes:
-  - entity: scene.bonjour
-    icon: mdi:weather-sunset-up
-  - scene.film
 ```
 
 ```yaml
