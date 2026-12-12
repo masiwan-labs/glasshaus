@@ -43,6 +43,19 @@ Le choix se fait par appareil : vous pouvez mettre Pastel sur la tablette murale
 
 ## 4. Créer le tableau de bord
 
+### Le plus simple : l'assistant de démarrage
+
+1. Ouvrez n'importe quel tableau de bord, puis *⋮ › Modifier le tableau de bord › Ajouter une carte*.
+2. Choisissez **Glass · Assistant de démarrage** et enregistrez.
+3. Suivez les trois étapes : les pièces à afficher, le style, puis **Créer**.
+
+L'assistant utilise vos pièces et appareils déclarés dans *Paramètres › Zones et pièces* : il crée un accueil
+(météo, alertes, pastilles, une carte par pièce) et une page par pièce, avec la barre de navigation.
+Vous devez être administrateur. Sinon, le bouton **YAML** copie la configuration pour la coller à la main.
+Une fois le tableau de bord créé, vous pouvez retirer la card de l'assistant.
+
+### À la main : le tableau de bord d'exemple
+
 1. *Paramètres › Tableaux de bord › Ajouter un tableau de bord › Nouveau tableau de bord à partir de zéro*.
 2. Titre : **Maison**, icône `mdi:home`, et surtout **URL : `maison`** (la barre de navigation utilise `/maison/...`).
 3. Ouvrez-le, puis *⋮ › Modifier le tableau de bord › ⋮ › Éditeur de configuration brute*.
@@ -50,7 +63,7 @@ Le choix se fait par appareil : vous pouvez mettre Pastel sur la tablette murale
 
 Les 7 vues apparaissent : Accueil, Salon, Cuisine, Chambre, Salle de bain, Extérieur, Énergie.
 
-## 5. Brancher vos appareils
+## 5. Brancher vos appareils (tableau de bord d'exemple seulement)
 
 Le tableau de bord utilise des noms d'entités d'exemple (`light.salon_plafond`, `sensor.temperature_salon`…).
 La liste complète est dans `dashboard/entites.txt`.

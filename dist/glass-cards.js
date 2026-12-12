@@ -1687,6 +1687,452 @@
     getCardSize() { return 1 + this.lines().length * 1.5; }
   }
   /* ------------------------------------------------------------------ */
+  /* Assistant de démarrage : détection des pièces et génération         */
+  /* ------------------------------------------------------------------ */
+  /* Lit les pièces (areas), appareils et entités de Home Assistant, puis
+     compose un tableau de bord complet avec les cards Glass. Fonctions pures :
+     elles ne touchent ni au DOM ni à Home Assistant. */
+
+  const sansAccent = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const slug = (s) => sansAccent(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'piece';
+
+  /* Icône devinée d'après le nom de la pièce, quand Home Assistant n'en donne pas */
+  const ICONES_PIECE = [
+    [/salon|sejour|living|lounge/, 'mdi:sofa-outline'],
+    [/cuisine|kitchen/, 'mdi:silverware-fork-knife'],
+    [/salle a manger|dining/, 'mdi:table-chair'],
+    [/salle de bain|sdb|bain|douche|bath|shower/, 'mdi:shower-head'],
+    [/toilette|wc/, 'mdi:toilet'],
+    [/enfant|bebe|kid|nursery/, 'mdi:teddy-bear'],
+    [/chambre|bedroom|dortoir/, 'mdi:bed-outline'],
+    [/bureau|office|study/, 'mdi:desk'],
+    [/garage/, 'mdi:garage-variant'],
+    [/jardin|exterieur|terrasse|balcon|cour|garden|outdoor|patio/, 'mdi:pine-tree'],
+    [/entree|couloir|hall|palier|escalier|entrance|hallway/, 'mdi:door'],
+    [/buanderie|cellier|laundry/, 'mdi:washing-machine'],
+    [/cave|grenier|sous-sol|basement|attic/, 'mdi:stairs-down'],
+    [/dressing/, 'mdi:hanger'],
+  ];
+  const iconePiece = (nom) => {
+    const n = sansAccent(nom).toLowerCase();
+    const t = ICONES_PIECE.find(([re]) => re.test(n));
+    return t ? t[1] : 'mdi:home-outline';
+  };
+
+  /* Ce qui mérite une place sur le tableau de bord, par domaine */
+  const DOMAINES_UTILES = new Set(['light', 'switch', 'fan', 'cover', 'climate', 'media_player', 'lock', 'vacuum', 'binary_sensor', 'sensor', 'humidifier', 'water_heater']);
+  const BIN_UTILES = new Set(['door', 'window', 'garage_door', 'opening', 'motion', 'occupancy', 'presence', 'moisture', 'smoke', 'gas', 'carbon_monoxide']);
+  const SENS_UTILES = new Set(['temperature', 'humidity', 'co2', 'carbon_dioxide', 'pm25']);
+  const ORDRE_TUILES = ['light', 'cover', 'climate', 'fan', 'humidifier', 'switch', 'lock', 'vacuum', 'water_heater', 'binary_sensor', 'sensor'];
+
+  /* Regroupe les entités par pièce. Renvoie { pieces: [...], sansPiece, total } */
+  const detecterPieces = (hass) => {
+    const areas = hass.areas || {};
+    const devices = hass.devices || {};
+    const entities = hass.entities || {};
+    const floors = hass.floors || {};
+    const pieces = new Map();
+    const nouvelle = (id, a) => ({
+      id, nom: a ? a.name : 'Autres appareils', icone: (a && a.icon) || (a ? iconePiece(a.name) : 'mdi:devices'),
+      etage: a && a.floor_id && floors[a.floor_id] ? floors[a.floor_id] : null,
+      lumieres: [], volets: [], climat: [], ventilation: [], medias: [], prises: [], serrures: [], aspirateurs: [], capteurs: [],
+      temperature: null, humidite: null, mouvement: null, autres: [],
+    });
+    Object.values(areas).forEach((a) => pieces.set(a.area_id, nouvelle(a.area_id, a)));
+    const sansPiece = nouvelle('_autres', null);
+    let total = 0;
+
+    Object.keys(hass.states).sort().forEach((id) => {
+      const st = hass.states[id];
+      const d = domainOf(id);
+      if (!DOMAINES_UTILES.has(d)) return;
+      const e = entities[id];
+      if (e && (e.hidden || e.entity_category)) return;
+      const dc = st.attributes.device_class;
+      if (d === 'binary_sensor' && !BIN_UTILES.has(dc)) return;
+      if (d === 'sensor' && !SENS_UTILES.has(dc)) return;
+      const areaId = e && (e.area_id || (e.device_id && devices[e.device_id] && devices[e.device_id].area_id));
+      const p = (areaId && pieces.get(areaId)) || sansPiece;
+      total += 1;
+      if (d === 'sensor' && (dc === 'temperature' || dc === 'humidity')) { (p[dc === 'temperature' ? '_temps' : '_hums'] ||= []).push(id); return; }
+      if (d === 'binary_sensor' && ['motion', 'occupancy', 'presence'].includes(dc) && !p.mouvement) p.mouvement = id;
+      ({
+        light: p.lumieres, cover: p.volets, climate: p.climat, humidifier: p.climat, water_heater: p.climat, fan: p.ventilation,
+        media_player: p.medias, switch: p.prises, lock: p.serrures, vacuum: p.aspirateurs,
+      }[d] || p.capteurs).push(id);
+    });
+
+    /* Température et humidité de la pièce : on préfère un capteur d'ambiance (valeur plausible, nom « température ») à celui d'un appareil (frigo, ballon…) */
+    const ambiance = (id, min, max) => {
+      const v = Number(hass.states[id].state);
+      return (Number.isFinite(v) && v >= min && v <= max ? 2 : 0) + (/temp|humid|ambian|climat/.test(id) ? 1 : 0);
+    };
+    [...pieces.values(), sansPiece].forEach((p) => {
+      [['_temps', 'temperature', 5, 35], ['_hums', 'humidite', 10, 95]].forEach(([k, cible, min, max]) => {
+        const ids = (p[k] || []).sort((a, b) => ambiance(b, min, max) - ambiance(a, min, max));
+        if (ids.length) { [p[cible]] = ids; p.autres.push(...ids.slice(1)); }
+        delete p[k];
+      });
+    });
+
+    const liste = [...pieces.values()].sort((a, b) => ((a.etage && a.etage.level) ?? 99) - ((b.etage && b.etage.level) ?? 99) || a.nom.localeCompare(b.nom, 'fr'));
+    return { pieces: liste, sansPiece, total };
+  };
+
+  const nbAppareils = (p) => p.lumieres.length + p.volets.length + p.climat.length + p.ventilation.length + p.medias.length + p.prises.length
+    + p.serrures.length + p.aspirateurs.length + p.capteurs.length + (p.temperature ? 1 : 0) + (p.humidite ? 1 : 0) + p.autres.length;
+
+  /* Résumé court d'une pièce : « 3 lumières · 2 volets · 1 média » */
+  const resumePiece = (p) => {
+    const pl = (n, un, plusieurs) => (n ? `${n} ${n > 1 ? plusieurs : un}` : '');
+    return [pl(p.lumieres.length, 'lumière', 'lumières'), pl(p.volets.length, 'volet', 'volets'), pl(p.climat.length, 'thermostat', 'thermostats'),
+      pl(p.medias.length, 'média', 'médias'), pl(p.prises.length, 'prise', 'prises'), pl(p.serrures.length, 'serrure', 'serrures'), pl(p.aspirateurs.length, 'aspirateur', 'aspirateurs'),
+      pl(p.capteurs.length + (p.temperature ? 1 : 0) + (p.humidite ? 1 : 0) + p.autres.length, 'capteur', 'capteurs')].filter(Boolean).slice(0, 3).join(' · ') || 'Aucun appareil';
+  };
+
+  /* Compose le tableau de bord. choix = { titre, url, theme, pieces: [ids dans l'ordre] } */
+  const genererTableau = (hass, choix) => {
+    const { pieces: toutes, sansPiece } = detecterPieces(hass);
+    const index = new Map([...toutes, sansPiece].map((p) => [p.id, p]));
+    const pieces = (choix.pieces || []).map((id) => index.get(id)).filter((p) => p && nbAppareils(p));
+    const base = `/${choix.url}`;
+    const theme = choix.theme || 'Glass Auto';
+    const etats = Object.keys(hass.states);
+    const deDomaine = (d) => etats.filter((id) => domainOf(id) === d).sort();
+    const chemins = new Set(['accueil']);
+    pieces.forEach((p) => { let s = slug(p.nom); while (chemins.has(s)) s += '-2'; chemins.add(s); p.chemin = s; });
+
+    const nav = {
+      type: 'custom:glass-nav-card', span: 4, mobile_span: 2,
+      items: [{ icon: 'mdi:home', path: `${base}/accueil`, name: 'Accueil' }, ...pieces.map((p) => ({ icon: p.icone, path: `${base}/${p.chemin}`, name: p.nom }))],
+    };
+    const vue = (path, title, icon, cards) => ({
+      title, path, icon, type: 'panel', theme,
+      cards: [{ type: 'custom:glass-layout-card', columns: 4, mobile_columns: 2, cards: [...cards, nav] }],
+    });
+    const tuile = (entity) => ({ type: 'custom:glass-tile-card', entity });
+
+    /* Accueil */
+    const temps = pieces.map((p) => p.temperature).filter(Boolean);
+    const verrous = deDomaine('lock');
+    const accueil = [
+      { type: 'custom:glass-header-card', span: 4, mobile_span: 2, title: choix.titre || 'Maison', home_path: `${base}/accueil`,
+        badges: verrous.length ? [{ domain: 'lock', icon: 'mdi:lock-open-variant' }] : [] },
+      { type: 'custom:glass-alerts-card', span: 4, mobile_span: 2, auto: true },
+    ];
+    const chips = [];
+    if (temps.length) chips.push({ name: 'Climat', temperature: temps });
+    [['light'], ['person'], ['media_player'], ['cover', 'Volets']].forEach(([d, name]) => {
+      if (deDomaine(d).length) chips.push(name ? { domain: d, name } : { domain: d });
+    });
+    if (chips.length) accueil.push({ type: 'custom:glass-chips-card', span: 4, mobile_span: 2, chips });
+    const meteo = deDomaine('weather')[0];
+    if (meteo) accueil.push({ type: 'custom:glass-weather-card', entity: meteo, span: 2, row_span: 2, show_daily: true, days: 3 });
+    const medias = pieces.flatMap((p) => p.medias);
+    if (medias.length) accueil.push({ type: 'custom:glass-media-card', entity: medias[0], span: 2 });
+    verrous.slice(0, 2).forEach((id) => accueil.push(tuile(id)));
+    pieces.forEach((p) => {
+      const boutons = [...p.lumieres, ...p.volets, ...p.ventilation, ...p.medias, ...p.prises].slice(0, 4);
+      const carte = { type: 'custom:glass-room-card', name: p.nom, icon: p.icone, navigation_path: `${base}/${p.chemin}`, buttons: boutons };
+      if (p.temperature) carte.temperature = p.temperature;
+      if (p.humidite) carte.humidity = p.humidite;
+      if (p.mouvement) carte.active_entity = p.mouvement;
+      accueil.push(carte);
+    });
+    const puissance = etats.find((id) => domainOf(id) === 'sensor' && hass.states[id].attributes.device_class === 'power');
+    if (puissance) accueil.push({ type: 'custom:glass-graph-card', entity: puissance, name: 'Consommation', icon: 'mdi:flash', span: 2 });
+
+    /* Une vue par pièce */
+    const vues = pieces.map((p) => {
+      const cards = [{
+        type: 'custom:glass-header-card', span: 4, mobile_span: 2, title: p.nom, subtitle: choix.titre || 'Maison', icon: 'mdi:chevron-left',
+        home_path: `${base}/accueil`, badges: [p.temperature && { entity: p.temperature }, p.humidite && { entity: p.humidite }].filter(Boolean),
+      }];
+      p.medias.forEach((id) => cards.push({ type: 'custom:glass-media-card', entity: id, span: 2 }));
+      const parDomaine = [...p.lumieres, ...p.volets, ...p.climat, ...p.ventilation, ...p.prises, ...p.serrures, ...p.aspirateurs, ...p.capteurs, ...p.autres]
+        .sort((a, b) => ORDRE_TUILES.indexOf(domainOf(a)) - ORDRE_TUILES.indexOf(domainOf(b)));
+      parDomaine.forEach((id) => cards.push(tuile(id)));
+      if (p.temperature) {
+        const g = { type: 'custom:glass-graph-card', entity: p.temperature, name: 'Température', icon: 'mdi:thermometer', span: 2 };
+        if (p.humidite) Object.assign(g, { secondary_entity: p.humidite, secondary_name: 'Humidité' });
+        cards.push(g);
+      }
+      return vue(p.chemin, p.nom, p.icone, cards);
+    });
+
+    return { title: choix.titre || 'Maison', views: [vue('accueil', 'Accueil', 'mdi:home', accueil), ...vues] };
+  };
+
+  /* YAML minimal (sans dépendance) pour la copie manuelle */
+  const versYaml = (v, ind = '') => {
+    const scal = (x) => (typeof x === 'string' ? (/^[\w./-]+$/.test(x) && !/^(true|false|null|yes|no|on|off|\d.*)$/i.test(x) ? x : JSON.stringify(x)) : String(x));
+    if (Array.isArray(v)) {
+      if (!v.length) return ' []';
+      return v.map((x) => (x && typeof x === 'object' ? `\n${ind}- ${versYaml(x, `${ind}  `).trimStart()}` : `\n${ind}- ${scal(x)}`)).join('');
+    }
+    if (v && typeof v === 'object') {
+      if (!Object.keys(v).length) return ' {}';
+      return Object.entries(v).map(([k, x]) => (x && typeof x === 'object' ? `\n${ind}${k}:${versYaml(x, `${ind}  `)}` : `\n${ind}${k}: ${scal(x)}`)).join('');
+    }
+    return ` ${scal(v)}`;
+  };
+  const tableauEnYaml = (config) => `${versYaml(config).trimStart()}\n`;
+
+  /* ------------------------------------------------------------------ */
+  /* 13. Assistant de démarrage                                          */
+  /* ------------------------------------------------------------------ */
+  /* Une card qui détecte les pièces et appareils, puis crée un tableau de
+     bord Glass complet en quatre étapes, sans écrire de YAML. */
+  const THEMES_ASSISTANT = [
+    ['Glass Auto', 'Auto', 'Clair le jour, sombre la nuit', 'linear-gradient(135deg,#e9eef7 0 50%,#101a2e 50% 100%)'],
+    ['Glass Midnight', 'Midnight', 'Sombre et profond', 'radial-gradient(circle at 20% 15%,#2c4f86 0,transparent 55%),radial-gradient(circle at 90% 70%,#7a4a2e 0,transparent 50%),#0c1322'],
+    ['Glass Frost', 'Frost', 'Clair et lumineux', 'radial-gradient(circle at 20% 20%,#ffffff 0,transparent 55%),radial-gradient(circle at 85% 80%,#c9d8ee 0,transparent 55%),#e4ebf5'],
+    ['Glass Pastel', 'Pastel', 'Doux et coloré', 'radial-gradient(circle at 15% 20%,#f8c8dc 0,transparent 55%),radial-gradient(circle at 85% 30%,#c8d8ff 0,transparent 55%),radial-gradient(circle at 50% 95%,#d4f2e2 0,transparent 55%),#f3eef8'],
+  ];
+  const ETAPES = ['Bienvenue', 'Pièces', 'Style', 'Récapitulatif'];
+
+  class GlassSetupCard extends GlassBase {
+    static getStubConfig() { return {}; }
+    /* Éditeur visuel : les valeurs proposées au départ de l'assistant (toutes facultatives) */
+    static get editeur() {
+      return {
+        schema: [G([T('title'), T('url_path')]), sel('theme', SELECT(THEMES_ASSISTANT.map(([value, label]) => ({ value, label }))))],
+        libelles: { title: 'Nom proposé', url_path: 'Adresse proposée (ex. maison)', theme: 'Thème proposé' },
+      };
+    }
+    constructor() {
+      super();
+      this._etape = 0;
+      this._choix = null;
+      this._statut = null; // null | 'travail' | 'conflit' | 'ok' | 'erreur'
+    }
+    shouldUpdate(o, n) { return !this._choix || super.shouldUpdate(o, n); }
+    getCardSize() { return 8; }
+
+    _init() {
+      if (this._choix || !this._hass) return;
+      const det = detecterPieces(this._hass);
+      this._det = det;
+      const avecPieces = det.pieces.filter((p) => nbAppareils(p));
+      const titre = this._config.title || 'Maison';
+      this._choix = {
+        titre,
+        url: this._config.url_path || slug(titre),
+        theme: this._config.theme || 'Glass Auto',
+        actives: new Set(avecPieces.length ? avecPieces.map((p) => p.id) : (nbAppareils(det.sansPiece) ? ['_autres'] : [])),
+      };
+    }
+    _liste() {
+      const det = this._det;
+      return [...det.pieces.filter((p) => nbAppareils(p)), ...(nbAppareils(det.sansPiece) ? [det.sansPiece] : [])];
+    }
+    _config2() {
+      const ids = this._liste().map((p) => p.id).filter((id) => this._choix.actives.has(id));
+      return genererTableau(this._hass, { ...this._choix, pieces: ids });
+    }
+
+    css() {
+      return `.card{padding:22px;display:flex;flex-direction:column;gap:20px}
+      .prog{display:flex;gap:6px}.prog i{flex:1;height:4px;border-radius:4px;background:var(--_chip);overflow:hidden;position:relative}
+      .prog i::after{content:'';position:absolute;inset:0;background:var(--_accent);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+      .prog i.on::after{transform:scaleX(1)}
+      .step{display:flex;flex-direction:column;gap:18px;animation:as-in .4s cubic-bezier(.2,.8,.2,1)}
+      @keyframes as-in{from{opacity:0;transform:translateY(6px)}}
+      .eyebrow{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--_muted)}
+      h2{margin:4px 0 0;font-size:22px;line-height:1.2;font-weight:700}
+      p{margin:0;font-size:14px;line-height:1.5}
+      .hero{width:64px;height:64px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:var(--_chip);color:var(--_accent);border:1px solid var(--_stroke)}
+      .hero ha-icon{--mdc-icon-size:30px}
+      .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+      .stat{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:var(--_chip)}
+      .stat .ic{width:34px;height:34px}.stat .ic ha-icon{--mdc-icon-size:18px}
+      .stat b{display:block;font-size:16px;line-height:1.1}.stat span{font-size:12px}
+      .rows{display:flex;flex-direction:column;gap:8px}
+      .row{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;border-radius:20px;background:var(--_chip);cursor:pointer;
+        border:1px solid transparent;transition:opacity .25s,border-color .25s,background .25s;font:inherit;color:inherit;text-align:left;width:100%}
+      .row.off{opacity:.55}.row:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}
+      .row .ic{width:40px;height:40px}.row .t{flex:1;min-width:0}
+      .sw{width:44px;height:26px;border-radius:999px;background:var(--_btn);border:1px solid var(--_stroke);position:relative;flex:none;transition:background .25s}
+      .sw::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--_text);opacity:.8;transition:transform .3s cubic-bezier(.2,.8,.2,1),background .25s}
+      .row:not(.off) .sw{background:var(--_accent);border-color:transparent}.row:not(.off) .sw::after{transform:translateX(18px);background:#fff;opacity:1}
+      .hint{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;padding:12px 14px;border-radius:18px;border:1px dashed var(--_stroke)}
+      .hint ha-icon{--mdc-icon-size:18px;flex:none;margin-top:1px;color:var(--_accent)}
+      .themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      .th{display:flex;flex-direction:column;gap:8px;padding:8px 8px 12px;border-radius:22px;background:var(--_chip);border:1.5px solid transparent;cursor:pointer;font:inherit;color:inherit;text-align:left;transition:border-color .25s,transform .15s}
+      .th[aria-pressed="true"]{border-color:var(--_accent)}.th:active{transform:scale(.98)}.th:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}
+      .sample{height:64px;border-radius:15px;position:relative;overflow:hidden;border:1px solid var(--_stroke)}
+      .sample::after{content:'';position:absolute;left:10px;right:34%;bottom:10px;height:16px;border-radius:8px;background:rgba(255,255,255,.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.35)}
+      .th b{font-size:14px;padding:0 4px}.th span{font-size:12px;padding:0 4px;line-height:1.3}
+      .rec{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--_accent);color:var(--_accentT);margin-left:4px;vertical-align:1px}
+      label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--_muted)}
+      input{font:inherit;font-size:15px;font-weight:600;color:var(--_text);background:var(--_chip);border:1px solid var(--_stroke);border-radius:16px;padding:12px 14px;outline:none;transition:border-color .2s}
+      input:focus{border-color:var(--_accent)}
+      .url{font-size:12px;font-weight:600}
+      .views{display:flex;flex-wrap:wrap;gap:6px}
+      .views span{display:flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;background:var(--_chip);font-size:13px;font-weight:600}
+      .views ha-icon{--mdc-icon-size:16px}
+      .acts{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+      .acts .r{display:flex;gap:8px;margin-left:auto}
+      .btn{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--_stroke);border-radius:999px;padding:12px 20px;cursor:pointer;background:var(--_btn);color:var(--_btnT);
+        display:inline-flex;align-items:center;gap:8px;transition:transform .15s,background .25s,opacity .25s}
+      .btn ha-icon{--mdc-icon-size:18px}.btn:active{transform:scale(.97)}.btn:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}
+      .btn.p{background:var(--_accent);color:var(--_accentT);border-color:transparent;box-shadow:0 8px 24px -10px var(--_accent)}
+      .btn.g{background:none;border-color:transparent;padding-left:6px;padding-right:6px;color:var(--_muted)}
+      .btn[disabled]{opacity:.45;pointer-events:none}
+      .center{align-items:center;text-align:center}
+      .spin8{width:42px;height:42px;border-radius:50%;border:3px solid var(--_chip);border-top-color:var(--_accent);animation:gc-spin 1s linear infinite}
+      .check{width:64px;height:64px}.check circle{fill:none;stroke:var(--_accent);stroke-width:2.5;stroke-dasharray:180;stroke-dashoffset:180;animation:as-draw .7s ease-out forwards}
+      .check path{fill:none;stroke:var(--_accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:as-draw .45s .45s ease-out forwards}
+      @keyframes as-draw{to{stroke-dashoffset:0}}
+      .err{color:var(--_heatI)}`;
+    }
+
+    template() {
+      this._init();
+      const e = this._etape;
+      const prog = e ? `<div class="prog" aria-hidden="true">${ETAPES.slice(1).map((_, i) => `<i class="${i < e ? 'on' : ''}"></i>`).join('')}</div>` : '';
+      const corps = this._statut ? this.tStatut() : [this.t0, this.t1, this.t2, this.t3][e].call(this);
+      return `<div class="card">${this._statut === 'ok' ? '' : prog}<div class="step" role="group" aria-label="${esc(this._statut ? 'Création' : `Étape ${e + 1} sur 4 : ${ETAPES[e]}`)}">${corps}</div></div>`;
+    }
+    titre(eyebrow, h, p) { return `<div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(h)}</h2></div>${p ? `<p class="m">${p}</p>` : ''}`; }
+    acts(gauche, droite) { return `<div class="acts">${gauche || '<span></span>'}<div class="r">${droite}</div></div>`; }
+
+    /* 1. Bienvenue */
+    t0() {
+      const liste = this._liste();
+      const pieces = liste.filter((p) => p.id !== '_autres');
+      const somme = (k) => liste.reduce((n, p) => n + p[k].length, 0);
+      const stats = [
+        ['mdi:floor-plan', pieces.length, pieces.length > 1 ? 'pièces' : 'pièce'],
+        ['mdi:lightbulb-group-outline', somme('lumieres'), 'lumières'],
+        ['mdi:window-shutter', somme('volets'), 'volets'],
+        ['mdi:thermometer', liste.reduce((n, p) => n + p.capteurs.length + p.autres.length + (p.temperature ? 1 : 0) + (p.humidite ? 1 : 0) + p.climat.length, 0), 'capteurs'],
+      ].filter(([, n], i) => n || i === 0);
+      const nom = this._hass.user && this._hass.user.name;
+      const vide = !liste.length;
+      return `<div class="hero">${icon('mdi:creation-outline')}</div>
+        ${this.titre('Assistant de démarrage', nom ? `Bonjour ${nom}, créons ton tableau de bord` : 'Créons ton tableau de bord',
+          vide ? "Je n'ai trouvé aucun appareil pour l'instant. Ajoute tes appareils dans Home Assistant, puis reviens ici."
+            : `J'ai trouvé <b>${this._det.total} appareils</b>${pieces.length ? ` répartis dans <b>${pieces.length} ${pieces.length > 1 ? 'pièces' : 'pièce'}</b>` : ''}. En trois choix, ton tableau de bord Glass sera prêt.`)}
+        ${vide ? '' : `<div class="stats">${stats.map(([ic, n, l]) => `<div class="stat"><div class="ic">${icon(ic)}</div><div><b>${n}</b><span class="m">${l}</span></div></div>`).join('')}</div>`}
+        ${this.acts('', `<button class="btn p" data-go="1" ${vide ? 'disabled' : ''}>Commencer ${icon('mdi:arrow-right')}</button>`)}`;
+    }
+
+    /* 2. Pièces */
+    t1() {
+      const liste = this._liste();
+      const act = this._choix.actives;
+      const rows = liste.map((p) => {
+        const on = act.has(p.id);
+        const t = p.temperature && this.st(p.temperature);
+        const info = [resumePiece(p), t && `${num(t.state, 1)}°`].filter(Boolean).join(' · ');
+        return `<button class="row ${on ? '' : 'off'}" data-p="${esc(p.id)}" role="switch" aria-checked="${on}">
+          <div class="ic">${icon(p.icone)}</div><div class="t"><div class="name">${esc(p.nom)}</div><div class="lbl m">${esc(info)}</div></div><span class="sw"></span></button>`;
+      }).join('');
+      const n = liste.filter((p) => act.has(p.id)).length;
+      const sans = this._det.pieces.length && nbAppareils(this._det.sansPiece);
+      return `${this.titre('Étape 1 sur 3', 'Quelles pièces afficher ?', 'Chaque pièce aura sa propre page, et une carte sur l’accueil.')}
+        <div class="rows">${rows}</div>
+        ${sans ? `<div class="hint">${icon('mdi:information-outline')}<span class="m">${nbAppareils(this._det.sansPiece)} appareils n’ont pas de pièce. Attribue-leur une pièce dans Paramètres › Zones et pièces pour mieux les ranger.</span></div>` : ''}
+        ${this.acts('<button class="btn g" data-go="0">Retour</button>', `<button class="btn p" data-go="2" ${n ? '' : 'disabled'}>Continuer ${icon('mdi:arrow-right')}</button>`)}`;
+    }
+
+    /* 3. Style */
+    t2() {
+      const c = this._choix;
+      const installes = this._hass.themes && this._hass.themes.themes;
+      const manque = installes && !installes[c.theme];
+      return `${this.titre('Étape 2 sur 3', 'Choisis ton style', '')}
+        <div class="themes" role="group" aria-label="Thème">${THEMES_ASSISTANT.map(([id, nom, desc, bg]) => `<button class="th" data-th="${id}" aria-pressed="${c.theme === id}">
+          <div class="sample" style="background:${bg}"></div><b>${nom}${id === 'Glass Auto' ? '<span class="rec">Conseillé</span>' : ''}</b><span class="m">${desc}</span></button>`).join('')}</div>
+        ${manque ? `<div class="hint">${icon('mdi:palette-outline')}<span class="m">Les thèmes Glass ne sont pas encore installés : le tableau de bord gardera ton thème actuel jusqu’à leur installation (voir le guide).</span></div>` : ''}
+        <label class="f">Nom du tableau de bord<input id="titre" value="${esc(c.titre)}" maxlength="40" autocomplete="off"></label>
+        <div class="url m">Adresse : /<span id="url">${esc(c.url)}</span></div>
+        ${this.acts('<button class="btn g" data-go="1">Retour</button>', `<button class="btn p" data-go="3">Continuer ${icon('mdi:arrow-right')}</button>`)}`;
+    }
+
+    /* 4. Récapitulatif */
+    t3() {
+      const cfg = this._config2();
+      const nbCards = cfg.views.reduce((n, v) => n + v.cards[0].cards.length - 1, 0);
+      const theme = THEMES_ASSISTANT.find(([id]) => id === this._choix.theme);
+      const admin = !this._hass.user || this._hass.user.is_admin !== false;
+      return `${this.titre('Étape 3 sur 3', 'Tout est prêt', `Le tableau de bord <b>${esc(this._choix.titre)}</b> aura ${cfg.views.length} pages et ${nbCards} cartes, avec le thème ${esc(theme ? theme[1] : this._choix.theme)}.`)}
+        <div class="views">${cfg.views.map((v) => `<span>${icon(v.icon)}${esc(v.title)}</span>`).join('')}</div>
+        ${admin ? '' : `<div class="hint">${icon('mdi:shield-account-outline')}<span class="m">Seul un administrateur peut créer un tableau de bord. Tu peux copier sa configuration et la transmettre.</span></div>`}
+        ${this.acts('<button class="btn g" data-go="2">Retour</button>', `<button class="btn" data-copier>${icon('mdi:content-copy')}<span>YAML</span></button>
+          <button class="btn p" data-creer ${admin ? '' : 'disabled'}>Créer ${icon('mdi:check')}</button>`)}`;
+    }
+
+    tStatut() {
+      const s = this._statut;
+      if (s === 'travail') return `<div class="step center"><div class="spin8"></div><p class="m">Création de ton tableau de bord…</p></div>`;
+      if (s === 'conflit') {
+        return `${this.titre('Adresse déjà prise', 'Ce tableau de bord existe déjà', `Un tableau de bord utilise déjà l’adresse <b>/${esc(this._choix.url)}</b>. Tu peux remplacer son contenu ou choisir un autre nom.`)}
+          ${this.acts('<button class="btn g" data-go="2">Changer le nom</button>', '<button class="btn p" data-remplacer>Remplacer</button>')}`;
+      }
+      if (s === 'erreur') {
+        return `${this.titre('Oups', 'La création n’a pas abouti', `<span class="err">${esc(this._erreur)}</span>`)}
+          ${this.acts('<button class="btn g" data-go="3">Retour</button>', `<button class="btn" data-copier>${icon('mdi:content-copy')}<span>Copier le YAML</span></button>`)}`;
+      }
+      return `<div class="step center"><svg class="check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M21 33l7 7 15-16"/></svg>
+        <div><h2>Ton tableau de bord est prêt</h2></div><p class="m">Il apparaît aussi dans la barre latérale, sous le nom « ${esc(this._choix.titre)} ».</p>
+        <button class="btn p" data-ouvrir>Ouvrir ${icon('mdi:arrow-right')}</button></div>`;
+    }
+
+    bind() {
+      const $ = (s) => this.shadowRoot.querySelectorAll(s);
+      const aller = (e) => { this._etape = e; this._statut = null; this._render(); };
+      $('[data-go]').forEach((b) => b.addEventListener('click', () => aller(Number(b.dataset.go))));
+      $('[data-p]').forEach((b) => b.addEventListener('click', () => {
+        const a = this._choix.actives; const id = b.dataset.p;
+        if (a.has(id)) a.delete(id); else a.add(id);
+        const on = a.has(id);
+        b.classList.toggle('off', !on); b.setAttribute('aria-checked', String(on));
+        const n = this._liste().filter((p) => a.has(p.id)).length;
+        const suiv = this.shadowRoot.querySelector('[data-go="2"]'); if (suiv) suiv.disabled = !n;
+      }));
+      $('[data-th]').forEach((b) => b.addEventListener('click', () => { this._choix.theme = b.dataset.th; this._render(); }));
+      const titre = this.shadowRoot.getElementById('titre');
+      if (titre) {
+        titre.addEventListener('input', () => {
+          this._choix.titre = titre.value.trim() || 'Maison';
+          this._choix.url = slug(this._choix.titre);
+          this.shadowRoot.getElementById('url').textContent = this._choix.url;
+        });
+      }
+      $('[data-copier]').forEach((b) => b.addEventListener('click', async () => {
+        const lbl = b.querySelector('span');
+        try { await navigator.clipboard.writeText(tableauEnYaml(this._config2())); if (lbl) lbl.textContent = 'Copié'; } catch (err) { if (lbl) lbl.textContent = 'Copie impossible'; }
+      }));
+      $('[data-creer]').forEach((b) => b.addEventListener('click', () => this.creer(false)));
+      $('[data-remplacer]').forEach((b) => b.addEventListener('click', () => this.creer(true)));
+      $('[data-ouvrir]').forEach((b) => b.addEventListener('click', () => navigate(`/${this._choix.url}/accueil`)));
+    }
+
+    async creer(remplacer) {
+      const h = this._hass; const url = this._choix.url;
+      this._statut = 'travail'; this._render();
+      try {
+        const liste = await h.callWS({ type: 'lovelace/dashboards/list' });
+        const existant = (liste || []).find((d) => d.url_path === url);
+        if (existant && existant.mode === 'yaml') throw new Error(`Le tableau de bord /${url} est géré en YAML : choisis un autre nom.`);
+        if (existant && !remplacer) { this._statut = 'conflit'; this._render(); return; }
+        if (!existant) {
+          await h.callWS({ type: 'lovelace/dashboards/create', url_path: url, title: this._choix.titre, icon: 'mdi:home-variant-outline',
+            show_in_sidebar: true, require_admin: false, mode: 'storage', ...(url.includes('-') ? {} : { allow_single_word: true }) });
+        }
+        await h.callWS({ type: 'lovelace/config/save', url_path: url, config: this._config2() });
+        this._statut = 'ok';
+      } catch (err) {
+        this._statut = 'erreur';
+        this._erreur = (err && (err.message || err.code)) || 'Erreur inconnue';
+      }
+      this._render();
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Éditeur visuel                                                      */
   /* ------------------------------------------------------------------ */
   /* Chaque card a un formulaire Home Assistant (ha-form) qui couvre toutes ses options :
@@ -2082,6 +2528,7 @@
     ['glass-nav-card', GlassNavCard, 'Glass · Navigation', 'Barre de navigation flottante entre les vues'],
     ['glass-alerts-card', GlassAlertsCard, 'Glass · Alertes', "Bandeau d'alertes : fuites, fumée, portes ouvertes, batteries faibles…"],
     ['glass-transport-card', GlassTransportCard, 'Glass · Transports', 'Prochains départs : métro, RER, train, tram et bus (Île-de-France Mobilités)'],
+    ['glass-setup-card', GlassSetupCard, 'Glass · Assistant de démarrage', 'Détecte tes pièces et appareils, puis crée un tableau de bord complet en quelques clics'],
     ['glass-layout-card', GlassLayoutCard, 'Glass · Mise en page', 'Grille responsive (mobile / desktop) pour composer une vue complète', false],
   ];
   if (!GlassLayoutCard.getStubConfig) GlassLayoutCard.getStubConfig = () => ({ columns: 4, mobile_columns: 2, cards: [] });

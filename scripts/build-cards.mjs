@@ -22,6 +22,8 @@ const ORDRE = [
   'cards/layout.js',
   'cards/alerts.js',
   'cards/transport.js',
+  'assistant/generateur.js',
+  'assistant/assistant.js',
   'socle/editeur.js',
   'enregistrement.js',
 ];

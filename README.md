@@ -61,6 +61,7 @@ suit la position, pluie et nuages dans la météo. Rien de voyant.
      themes: !include_dir_merge_named themes
    ```
 4. Redémarrer Home Assistant, puis choisir le thème dans *Profil › Thème*.
+5. Le plus simple ensuite : ajouter la card **Glass · Assistant de démarrage** sur n'importe quel tableau de bord. Elle détecte vos pièces et appareils et crée un tableau de bord complet en trois étapes, sans écrire de YAML.
 
 ## Les cards
 
@@ -77,6 +78,7 @@ suit la position, pluie et nuages dans la météo. Rien de voyant.
 | `glass-nav-card` | Barre de navigation flottante entre les vues |
 | `glass-alerts-card` | Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso |
 | `glass-transport-card` | Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche |
+| `glass-setup-card` | Assistant de démarrage : détecte pièces et appareils, puis crée un tableau de bord complet (accueil + une page par pièce) |
 | `glass-layout-card` | Grille responsive : 2 colonnes sur mobile, 4 sur grand écran |
 
 ### Galerie

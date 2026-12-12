@@ -57,6 +57,25 @@ for (const [format, viewport] of FORMATS) {
   const popup = await page.evaluate(() => !!document.querySelector('glass-popup')?.shadowRoot?.innerHTML.trim());
   if (!popup) erreurs.push(`${format} : le panneau de détails ne s'ouvre pas`);
   else if (captures) await page.screenshot({ path: `${captures}/${format}-midnight-panneau-lumiere.png` });
+
+  // Assistant de démarrage : les trois étapes, la création, puis le tableau de bord généré s'affiche
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(500);
+  await page.click('#assistant');
+  const etape = (sel) => page.locator(`glass-setup-card ${sel}`).click();
+  try {
+    await etape('[data-go="1"]'); await etape('[data-go="2"]');
+    if (captures) await page.screenshot({ path: `${captures}/${format}-midnight-assistant-style.png`, fullPage: true });
+    await etape('[data-go="3"]'); await etape('[data-creer]');
+    await page.locator('glass-setup-card [data-ouvrir]').waitFor({ timeout: 5000 });
+    await etape('[data-ouvrir]');
+    await page.waitForTimeout(400);
+    const genere = await page.evaluate(() => document.querySelectorAll('.view glass-layout-card').length);
+    if (!genere) erreurs.push(`${format} : le tableau de bord généré par l'assistant ne s'affiche pas`);
+    else if (captures) await page.screenshot({ path: `${captures}/${format}-assistant-tableau-genere.png`, fullPage: true });
+  } catch (e) {
+    erreurs.push(`${format} : assistant de démarrage bloqué (${e.message.split('\n')[0]})`);
+  }
   await page.close();
 }
 
@@ -92,6 +111,7 @@ if (process.env.RAPPORT) {
     '',
     `- ${vues.length} vues × ${THEMES.length} thèmes × ${FORMATS.length} formats (mobile, desktop) = **${vuesTestees} affichages** (${nbCards} cards au total par format et par thème)`,
     `- Panneau de détails d'une lumière : ${erreurs.some((e) => e.includes('panneau')) ? 'ne s\'ouvre pas' : 'ouvert'} en mobile et en desktop`,
+    `- Assistant de démarrage (pièces, style, création, tableau de bord généré) : ${erreurs.some((e) => e.includes('assistant')) ? 'en échec' : 'OK'} en mobile et en desktop`,
     `- Éditeur visuel : **${editeurs} formulaires** ouverts, remplissage automatique de la card Pièce vérifié`,
     `- Erreurs JavaScript ou cards vides : **${erreurs.length}**`,
     ...erreurs.map((e) => `  - ${e}`),
@@ -99,4 +119,4 @@ if (process.env.RAPPORT) {
   ].join('\n'));
 }
 if (erreurs.length) { erreurs.forEach((e) => console.error(`✗ ${e}`)); process.exit(1); }
-console.log(`✓ Démo : ${vuesTestees} affichages (vues × thèmes × formats) sans erreur, panneau de détails OK, ${editeurs} éditeurs visuels OK`);
+console.log(`✓ Démo : ${vuesTestees} affichages (vues × thèmes × formats) sans erreur, panneau de détails et assistant OK, ${editeurs} éditeurs visuels OK`);
