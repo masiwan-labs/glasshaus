@@ -7,7 +7,8 @@
   "scripts": {
     "build": "node scripts/build-cards.mjs && node scripts/build-themes.mjs && node scripts/build-dashboard.mjs && node scripts/build-demo.mjs",
     "test": "node scripts/check.mjs && node scripts/smoke-test.mjs",
-    "site": "node scripts/build-site.mjs"
+    "site": "node scripts/build-site.mjs",
+    "images": "node scripts/build-images.mjs"
   },
   "devDependencies": {
     "@mdi/js": "^7.4.47",
