@@ -1,7 +1,48 @@
+<div align="center">
+
 # Glass Cards pour Home Assistant
 
-Bibliothèque de cards au style « verre dépoli » : élégantes, minimalistes, prêtes à l'emploi.
-Un seul fichier JavaScript, sans dépendance, et trois thèmes assortis.
+**Des cards au style « verre dépoli » : élégantes, minimalistes, prêtes à l'emploi.**<br>
+Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un tableau de bord complet.
+
+![Version](https://img.shields.io/badge/version-0.1.0-7cc4ff) <!-- x-release-please-version -->
+[![Vérifications](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/actions/workflows/ci.yml/badge.svg)](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/actions/workflows/ci.yml)
+![Home Assistant](https://img.shields.io/badge/Home%20Assistant-cards-41bdf5?logo=homeassistant&logoColor=white)
+![Sans dépendance](https://img.shields.io/badge/d%C3%A9pendances-aucune-success)
+
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev"><img alt="Essayer la démo en ligne" src="https://img.shields.io/badge/%E2%96%B6%20Essayer%20la%20d%C3%A9mo%20en%20ligne-0d1322?style=for-the-badge"></a>
+
+<img src="docs/images/apercu-themes.png" alt="L'accueil sur téléphone dans les thèmes Midnight, Frost et Pastel" width="100%">
+
+</div>
+
+## En action
+
+<table>
+<tr>
+<td width="34%" align="center"><img src="docs/images/demo-interactions.gif" alt="Glisser pour régler une lumière, puis appui long pour ouvrir son panneau de détails" width="300"></td>
+<td>
+
+**Glisser pour régler** : sur une lumière, un volet, un ventilateur ou une enceinte, le doigt glisse sur la tuile
+pour régler l'intensité, la position, la vitesse ou le volume.
+
+**Appui long** : un panneau de détails glass adapté à l'appareil s'ouvre, avec variateur et couleurs pour une lumière,
+consigne et modes pour un thermostat, position pour un volet, historique pour un capteur.
+
+**Micro-animations discrètes** : halo doux sur ce qui est allumé, ventilateur qui tourne, volet dont le tablier
+suit la position, pluie et nuages dans la météo. Rien de voyant.
+
+[**▶ Essayer la démo en ligne**](https://ha-glass-cards.masiwan-aitahmed.workers.dev) : fausses données, trois thèmes, tout réagit au toucher.
+
+</td>
+</tr>
+</table>
+
+**Sur grand écran**, la même vue passe à quatre colonnes :
+
+<img src="docs/images/apercu-desktop.png" alt="Le tableau de bord sur ordinateur" width="100%">
+
+## Les thèmes
 
 | Thème | Ambiance |
 |---|---|
@@ -36,6 +77,17 @@ Un seul fichier JavaScript, sans dépendance, et trois thèmes assortis.
 | `glass-nav-card` | Barre de navigation flottante entre les vues |
 | `glass-alerts-card` | Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso |
 | `glass-layout-card` | Grille responsive : 2 colonnes sur mobile, 4 sur grand écran |
+
+### Galerie
+
+<table>
+<tr><td align="center" width="50%"><img src="docs/images/cards/header.png" alt="En-tête" width="380"><br><sub>En-tête</sub></td><td align="center" width="50%"><img src="docs/images/cards/chips.png" alt="Pastilles" width="380"><br><sub>Pastilles</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/images/cards/weather.png" alt="Météo" width="380"><br><sub>Météo</sub></td><td align="center" width="50%"><img src="docs/images/cards/media.png" alt="Média" width="380"><br><sub>Média</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/images/cards/tile.png" alt="Tuile · lumière" width="380"><br><sub>Tuile · lumière</sub></td><td align="center" width="50%"><img src="docs/images/cards/tile-thermostat.png" alt="Tuile · thermostat" width="380"><br><sub>Tuile · thermostat</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/images/cards/room.png" alt="Pièce" width="380"><br><sub>Pièce</sub></td><td align="center" width="50%"><img src="docs/images/cards/scenes.png" alt="Scènes" width="380"><br><sub>Scènes</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/images/cards/graph.png" alt="Graphique" width="380"><br><sub>Graphique</sub></td><td align="center" width="50%"><img src="docs/images/cards/alerts.png" alt="Alertes" width="380"><br><sub>Alertes</sub></td></tr>
+<tr><td align="center" width="50%"><img src="docs/images/cards/nav.png" alt="Navigation" width="380"><br><sub>Navigation</sub></td></tr>
+</table>
 
 **Tableau de bord complet prêt à l'emploi** : `dashboard/glass-dashboard.yaml` (7 vues, 90 cards).
 Guide pas à pas : [docs/INSTALLATION.md](docs/INSTALLATION.md).
@@ -157,7 +209,7 @@ items:
 
 ## Démo sans Home Assistant
 
-Ouvrir `demo/glass-cards-demo.html` dans un navigateur (aussi joint à chaque release) : fausses données,
+[En ligne](https://ha-glass-cards.masiwan-aitahmed.workers.dev), ou en ouvrant `demo/glass-cards-demo.html` dans un navigateur (aussi joint à chaque release) : fausses données,
 trois thèmes, affichage mobile ou desktop, et toutes les cards réagissent au toucher.
 
 ## Contribuer
@@ -167,4 +219,4 @@ Les idées et corrections sont les bienvenues : signalez un bug ou proposez une 
 explique tout le circuit, de la branche à la release, et le style à respecter.
 
 Le code des cards est dans `src/` (un fichier par card). `npm run build` les assemble dans
-`dist/glass-cards.js`, puis régénère les thèmes, le tableau de bord YAML et la démo ; `npm test` vérifie le tout.
+`dist/glass-cards.js`, puis régénère les thèmes, le tableau de bord YAML et la démo ; `npm test` vérifie le tout, et `npm run images` régénère les images de ce README.
