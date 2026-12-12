@@ -1,6 +1,6 @@
 // Site vitrine Glass Cards : galerie, thème de la démo intégrée, copie du YAML, apparition au défilement.
 {
-  // Galerie : générée depuis src/catalogue.mjs par scripts/build-site.mjs (catalogue.js)
+  // Galerie et liste des cards : générées depuis les fiches des cards par scripts/build-site.mjs (catalogue.js)
   const CARDS = window.GLASS_CATALOGUE.galerie;
 
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -14,7 +14,10 @@
       <p>${esc(c.texte)}</p>
       <button type="button" class="bascule" aria-expanded="false" aria-controls="yaml-${i}">YAML</button>
       <div id="yaml-${i}" hidden>${bloc(c.yaml)}</div>
+      <a class="doc-lien" href="${c.page}">Toutes les options →</a>
     </article>`).join('');
+  document.getElementById('liste-cards').innerHTML = window.GLASS_CATALOGUE.cartes.map((c) => `
+    <li><a href="${c.page}"><strong>Glass · ${esc(c.nom)}</strong><span>${esc(c.texte)}</span></a></li>`).join('');
 
   // Icônes déclarées dans le HTML
   document.querySelectorAll('i[data-i]').forEach((el) => { el.outerHTML = el.className ? `<span class="${el.className}">${icone(el.dataset.i)}</span>` : icone(el.dataset.i); });

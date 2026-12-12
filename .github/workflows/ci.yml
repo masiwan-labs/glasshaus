@@ -29,15 +29,13 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
-      - name: Régénérer les fichiers construits
-        run: npm run build --if-present
+      # Les fichiers construits (glass-cards.js, thèmes, tableau de bord, démo) ne sont pas committés :
+      # ils sont construits ici, à la release et par Cloudflare. Aucune PR n'a donc à les régénérer.
+      - name: Construire
+        run: npm run build
 
-      - name: Les fichiers générés sont à jour
-        run: |
-          if ! git diff --exit-code; then
-            echo "::error::Des fichiers générés ne sont pas à jour. Lancez « npm run build » et committez le résultat."
-            exit 1
-          fi
+      - name: Construire le site
+        run: node scripts/build-site.mjs
 
       - name: Documentation, site et code d'accord
         run: node scripts/check-coherence.mjs
@@ -90,7 +88,7 @@ jobs:
             echo
             echo "Vérifié sur le commit \`${GITHUB_SHA:0:7}\`, exactement ce que contiendra la release."
             echo
-            echo "- Build reproduit à l'identique depuis les sources, syntaxe et numéro de version cohérents"
+            echo "- Construit depuis les sources, syntaxe et numéro de version cohérents"
             [ -f rapport.md ] && tail -n +3 rapport.md
             echo
             [ -n "$APERCU" ] && echo "📸 **[Télécharger les captures d'écran et la démo]($APERCU)** : chaque vue, dans chaque thème, en mobile et en desktop, et \`glass-cards-demo.html\` à ouvrir dans un navigateur."

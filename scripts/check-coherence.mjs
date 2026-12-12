@@ -1,20 +1,22 @@
 // Vérifie que la documentation, le site et le code disent la même chose, sans navigateur (quelques secondes).
-// Source de vérité : src/catalogue.mjs (la liste des cards) et l'éditeur visuel de chaque card (ses options).
-//   1. chaque card du code est au catalogue, et inversement ; chacune a son éditeur visuel ;
+// Source de vérité : la fiche de chaque card (src/cards/<nom>/fiche.mjs) et son éditeur visuel (ses options).
+//   1. chaque card du code a sa fiche, et inversement ; chacune a son éditeur visuel ;
 //   2. les captures citées existent, et aucune capture n'est orpheline ;
 //   3. les exemples YAML n'utilisent que des options qui existent ;
 //   4. le configurateur du site ne propose que des options qui existent ;
-//   5. README et docs/cards/ sont à jour (sinon : npm run build) ;
+//   5. les liens des fiches mènent quelque part ;
 //   6. aucun texte ne parle d'une card qui n'existe pas, et les nombres de cards et de vues sont justes ;
-//   7. les liens vers des fichiers du dépôt ne sont pas cassés.
+//   7. les liens vers des fichiers du dépôt ne sont pas cassés, et ne visent pas un fichier généré (absent de GitHub).
+// Rien ici ne dépend de fichiers générés : pas besoin de « npm run build » avant.
 // Lancer : npm run coherence (fait aussi partie de npm test).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { dirname, join, normalize, relative } from 'node:path';
 import vm from 'node:vm';
 import yaml from 'js-yaml';
 import catalogue from '../src/catalogue.mjs';
 import { chargerCards } from './lib/bundle.mjs';
-import { genererDocs, nomsOptions, pageDe, resumeDashboard } from './lib/docs.mjs';
+import { catalogueSite, liensNotes, nomsOptions, resumeDashboard } from './lib/docs.mjs';
 
 const racine = new URL('../', import.meta.url).pathname;
 const lire = (p) => readFileSync(join(racine, p), 'utf8');
@@ -26,44 +28,51 @@ const lister = (dir, test = () => true) => (existe(dir) ? readdirSync(join(racin
   return statSync(join(racine, p)).isDirectory() ? lister(p, test) : test(p) ? [p] : [];
 }) : []);
 
+/* Fichiers générés (ignorés par git) : ils n'existent pas sur GitHub */
+const genere = (p) => { try { execFileSync('git', ['check-ignore', '-q', p], { cwd: racine, stdio: 'ignore' }); return true; } catch { return false; } };
+
 const tags = new Set(catalogue.map((c) => c.tag));
 const { definies } = chargerCards();
 const INTERNES = new Set(['glass-popup', 'glass-card-editor']); // éléments internes, pas des cards
 
-/* 1. Le catalogue et le code */
+const fiche = (c) => `${c.dossier}/fiche.mjs`;
+
+/* 1. Les fiches et le code */
 const vus = new Set();
 for (const c of catalogue) {
-  const q = `src/catalogue.mjs › ${c.tag || '?'}`;
+  const q = `${fiche(c)} › ${c.tag || '?'}`;
   if (!/^glass-[a-z0-9-]+-card$/.test(c.tag || '')) erreur(q, 'balise invalide (glass-…-card)');
+  else if (c.tag !== `glass-${c.dossier.split('/').pop()}-card`) erreur(q, `le dossier doit s'appeler src/cards/${c.tag.replace(/^glass-|-card$/g, '')}/`);
   if (vus.has(c.tag)) erreur(q, 'card présente deux fois');
   vus.add(c.tag);
-  for (const k of ['classe', 'source', 'nom', 'resume', 'description', 'exemple']) if (!c[k]) erreur(q, `champ « ${k} » manquant`);
-  if (c.source && !existe(c.source)) erreur(q, `le fichier ${c.source} n'existe pas`);
-  else if (c.source && !new RegExp(`class ${c.classe} `).test(lire(c.source))) erreur(q, `la classe ${c.classe} n'est pas dans ${c.source}`);
+  for (const k of ['classe', 'nom', 'resume', 'description', 'exemple']) if (!c[k]) erreur(q, `champ « ${k} » manquant`);
+  if (c.ordre !== undefined && typeof c.ordre !== 'number') erreur(q, '« ordre » doit être un nombre');
+  if (!c.modules.length) erreur(q, `aucun fichier .js dans ${c.dossier}/`);
+  for (const m of c.modules) if (!existe(`src/${m}`)) erreur(q, `le fichier src/${m} (« modules ») n'existe pas`);
+  if (c.classe && !c.modules.some((m) => existe(`src/${m}`) && new RegExp(`class ${c.classe} `).test(lire(`src/${m}`)))) erreur(q, `la classe ${c.classe} n'est dans aucun fichier .js de ${c.dossier}/`);
   const cls = definies.get(c.tag);
-  if (!cls) erreur(q, "la card n'est pas enregistrée dans dist/glass-cards.js");
+  if (!cls) erreur(q, "la card n'est pas enregistrée dans glass-cards.js");
   else if (!cls.getConfigElement) erreur(q, "pas d'éditeur visuel (EDITORS dans src/socle/editeur.js, ou « static get editeur » dans la card)");
+  for (const e of c.demo || []) if (!Array.isArray(e) || !/^[a-z_]+\.[a-z0-9_]+$/.test(e[0] || '') || typeof e[1] !== 'string') erreur(q, `entité de démo invalide : ${JSON.stringify(e)} (attendu : ['domaine.nom', 'état', { attributs }])`);
 }
-for (const tag of definies.keys()) if (!INTERNES.has(tag) && !tags.has(tag)) erreur(tag, 'enregistrée dans le code mais absente de src/catalogue.mjs');
-const sources = new Set(catalogue.map((c) => c.source));
-for (const f of lister('src/cards', (p) => p.endsWith('.js'))) if (!sources.has(f)) erreur(f, 'aucune card du catalogue ne vient de ce fichier');
+for (const tag of definies.keys()) if (!INTERNES.has(tag) && !tags.has(tag)) erreur(tag, "enregistrée dans le code mais sans fiche (src/cards/<nom>/fiche.mjs)");
 
 /* 2. Captures de la galerie */
 const images = new Set();
 for (const c of catalogue) {
   for (const i of c.images || []) {
     images.add(`${i.fichier}.png`);
-    if (!existe(`docs/images/cards/${i.fichier}.png`)) erreur(`src/catalogue.mjs › ${c.tag}`, `capture docs/images/cards/${i.fichier}.png introuvable (npm run images)`);
+    if (!existe(`docs/images/cards/${i.fichier}.png`)) erreur(`${fiche(c)}`, `capture docs/images/cards/${i.fichier}.png introuvable (npm run images)`);
     if (i.exemple) verifierYaml(c.tag, i.exemple, `capture ${i.fichier}`);
   }
 }
 for (const f of lister('docs/images/cards', (p) => p.endsWith('.png'))) {
-  if (!images.has(f.split('/').pop())) erreur(f, "capture orpheline : aucune card du catalogue ne l'utilise (à supprimer, ou à citer dans src/catalogue.mjs)");
+  if (!images.has(f.split('/').pop())) erreur(f, "capture orpheline : aucune card du catalogue ne l'utilise (à supprimer, ou à citer dans la fiche d'une card)");
 }
 
 /* 3. Exemples YAML : seulement des options connues de l'éditeur visuel */
 function verifierYaml(tag, texte, ou) {
-  const q = `src/catalogue.mjs › ${tag} (${ou})`;
+  const q = `${fiche(catalogue.find((c) => c.tag === tag))} (${ou})`;
   let cfg;
   try { cfg = yaml.load(texte); } catch (e) { erreur(q, `YAML invalide : ${e.message.split('\n')[0]}`); return; }
   if (!cfg || cfg.type !== `custom:${tag}`) erreur(q, `le type doit être custom:${tag}`);
@@ -83,30 +92,36 @@ for (const c of catalogue) if (c.exemple) verifierYaml(c.tag, c.exemple, 'exempl
 {
   const ctx = { window: {} };
   vm.createContext(ctx);
-  vm.runInContext(lire('site/configurateur.js'), ctx);
+  try {
+    vm.runInContext(catalogueSite(), ctx);
+    vm.runInContext(lire('site/configurateur.js'), ctx);
+  } catch (e) { erreur('configurateur du site', `ne se charge pas : ${e.message}`); }
   for (const conf of ctx.window.GLASS_CONFIGURATEUR || []) {
-    const q = `site/configurateur.js › ${conf.type}`;
-    if (!tags.has(conf.type)) { erreur(q, "cette card n'existe pas"); continue; }
+    const q = `${fiche(catalogue.find((c) => c.tag === conf.type))} › configurateur`;
+    if (!Array.isArray(conf.champs)) { erreur(q, '« champs » doit être une liste'); continue; }
     const { noms } = nomsOptions(conf.type);
     const cles = conf.vers ? Object.keys(conf.vers(structuredClone(conf.init))) : [...conf.champs.map((f) => f.n), ...Object.keys(conf.init)];
     for (const k of new Set(cles)) if (!noms.has(k)) erreur(q, `option « ${k} » inconnue de l'éditeur visuel`);
   }
 }
 
-/* 5. Documentation générée à jour */
-const docs = genererDocs();
-for (const [f, contenu] of Object.entries(docs)) {
-  if (!existe(f) || lire(f) !== contenu) erreur(f, "pas à jour avec src/catalogue.mjs : lancez « npm run build » et committez");
+/* 5. Liens des fiches (notes) : « /… » pour une page du site, sinon un fichier du dépôt */
+const PAGES_SITE = /^\/(demo\/|cards\/|$|#)/;
+for (const c of catalogue) {
+  for (const cible of liensNotes(c.notes)) {
+    if (/^(https?:|mailto:|#)/.test(cible)) continue;
+    if (cible.startsWith('/')) { if (!PAGES_SITE.test(cible)) erreur(fiche(c), `lien ${cible} : page du site inconnue`); continue; }
+    if (!existe(cible.split('#')[0])) erreur(fiche(c), `lien cassé vers ${cible} (chemin depuis la racine du dépôt)`);
+  }
 }
-for (const f of lister('docs/cards', (p) => p.endsWith('.md'))) if (!docs[f]) erreur(f, 'page d’une card absente du catalogue (npm run build la supprime)');
 
 /* 6. Les textes : cards citées et nombres */
 const TEXTES = [
   'README.md', 'CONTRIBUTING.md', '.github/pull_request_template.md',
   ...lister('docs', (p) => p.endsWith('.md')), ...lister('.github/ISSUE_TEMPLATE'),
   ...lister('site', (p) => /\.(html|js)$/.test(p)), 'dashboard/dashboard.mjs',
-  ...lister('demo', (p) => p.endsWith('.js') && !['demo/dashboard.js', 'demo/icons.js', 'demo/themes.js'].includes(p)),
-  ...lister('test', (p) => p.endsWith('.mjs')),
+  ...lister('demo', (p) => p.endsWith('.js') && !genere(p)),
+  ...lister('src/cards', (p) => p.endsWith('.mjs')),
 ];
 const dash = resumeDashboard();
 for (const f of TEXTES) {
@@ -129,6 +144,7 @@ const verifierLien = (f, cible) => {
   const p = chemin ? normalize(join(dirname(f), chemin.split('?')[0])) : f;
   if (p.startsWith('..')) return; // pages GitHub (../../releases, ../../issues…)
   if (!existe(p)) { erreur(f, `lien cassé vers ${cible}`); return; }
+  if (genere(p)) { erreur(f, `lien vers ${cible} : fichier généré, absent de GitHub (pointer vers la release ou le site)`); return; }
   if (ancre && p.endsWith('.md') && !ancres(p).has(decodeURIComponent(ancre))) erreur(f, `lien vers ${cible} : la section #${ancre} n'existe pas`);
 };
 for (const f of [...lister('docs', (p) => p.endsWith('.md')), 'README.md', 'CONTRIBUTING.md', '.github/pull_request_template.md']) {
@@ -141,13 +157,13 @@ for (const f of [...lister('docs', (p) => p.endsWith('.md')), 'README.md', 'CONT
 }
 const DEPOT = /https:\/\/github\.com\/masiwanaitahmed-glitch\/ha-glass-cards\/(?:blob|tree)\/main\/([^\s"')#?]+)/g;
 for (const f of TEXTES) {
-  for (const m of lire(f).matchAll(DEPOT)) if (!existe(m[1])) erreur(f, `lien cassé vers ${m[1]} sur GitHub`);
+  for (const m of lire(f).matchAll(DEPOT)) if (!existe(m[1]) || genere(m[1])) erreur(f, `lien cassé vers ${m[1]} sur GitHub`);
 }
 
 if (erreurs.length) {
   console.error(`✗ Documentation et code ne sont pas d'accord (${erreurs.length}) :`);
   erreurs.forEach((e) => console.error(`  - ${e}`));
-  console.error('Source de vérité : src/catalogue.mjs et les éditeurs visuels. Après correction : npm run build && npm run coherence');
+  console.error('Source de vérité : les fiches src/cards/<nom>/fiche.mjs et les éditeurs visuels. Après correction : npm run coherence');
   process.exit(1);
 }
-console.log(`✓ Cohérence : ${catalogue.length} cards, leurs éditeurs, exemples, captures, configurateur, README, docs/cards et liens d'accord`);
+console.log(`✓ Cohérence : ${catalogue.length} cards, leurs fiches, éditeurs, exemples, captures, configurateur et liens d'accord`);

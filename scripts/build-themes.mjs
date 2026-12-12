@@ -1,6 +1,6 @@
 // Génère themes/glass-themes.yaml (pour Home Assistant) et demo/themes.js (pour la page de démo)
 // à partir d'une seule source. Lancer : node scripts/build-themes.mjs
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 
 const THEMES = {
   'Glass Midnight': {
@@ -68,9 +68,10 @@ const haVars = (t) => ({
 const q = (v) => `"${String(v).replace(/"/g, '\\"')}"`;
 const block = (vars, indent) => Object.entries(vars).map(([k, v]) => `${indent}${k}: ${q(v)}`).join('\n');
 
-let yaml = `# Thèmes Glass Cards pour Home Assistant\n# Fichier généré par scripts/build-themes.mjs : ne pas modifier à la main.\n\n`;
+let yaml = `# Thèmes Glass Cards pour Home Assistant\n# Fichier généré par scripts/build-themes.mjs (joint à chaque release).\n\n`;
 for (const [name, t] of Object.entries(THEMES)) yaml += `${name}:\n${block(haVars(t), '  ')}\n\n`;
 yaml += `# Bascule automatique : Frost le jour, Midnight la nuit (selon le mode clair/sombre de l'appareil)\nGlass Auto:\n  modes:\n    light:\n${block(haVars(THEMES['Glass Frost']), '      ')}\n    dark:\n${block(haVars(THEMES['Glass Midnight']), '      ')}\n`;
+mkdirSync(new URL('../themes/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../themes/glass-themes.yaml', import.meta.url), yaml);
 
 const demo = Object.fromEntries(Object.entries(THEMES).map(([n, t]) => [n, haVars(t)]));

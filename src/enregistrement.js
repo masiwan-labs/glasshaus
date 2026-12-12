@@ -1,7 +1,7 @@
   /* ------------------------------------------------------------------ */
   /* Enregistrement                                                      */
   /* ------------------------------------------------------------------ */
-  /* CARDS (la liste des cards) est générée juste avant ce module depuis src/catalogue.mjs */
+  /* CARDS (la liste des cards) est générée juste avant ce module depuis les fiches src/cards/<nom>/fiche.mjs */
   if (!GlassLayoutCard.getStubConfig) GlassLayoutCard.getStubConfig = () => ({ columns: 4, mobile_columns: 2, cards: [] });
   window.customCards = window.customCards || [];
   CARDS.forEach(([tag, cls, name, description, preview = true]) => {

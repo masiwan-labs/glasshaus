@@ -123,10 +123,10 @@ for (const [theme, nom] of THEMES) {
 const dash = JSON.parse(readFileSync(new URL('demo/dashboard.js', racine), 'utf8').replace(/^[\s\S]*?window\.GLASS_DASHBOARD = /, '').replace(/;\s*$/, ''));
 const toutes = dash.views.flatMap((v) => v.cards[0].cards);
 const premiere = (type, test = () => true) => toutes.find((c) => c.type === `custom:glass-${type}-card` && test(c));
-// Les captures à faire viennent du catalogue (src/catalogue.mjs, champ « images » de chaque card)
+// Les captures à faire viennent des fiches des cards (champ « images » de src/cards/<nom>/fiche.mjs)
 const GALERIE = imagesVitrine().map((i) => {
   const cfg = i.config && i.config.type ? i.config : { ...premiere(slugDe(i.card.tag)), ...(i.config || {}) };
-  if (!cfg.type) throw new Error(`${i.fichier} : aucune card ${i.card.tag} dans le tableau de bord, donnez une « config » complète dans src/catalogue.mjs`);
+  if (!cfg.type) throw new Error(`${i.fichier} : aucune card ${i.card.tag} dans le tableau de bord, donnez une « config » complète dans sa fiche`);
   return [i.fichier, cfg, i.largeur || 420];
 });
 {

@@ -7,7 +7,7 @@ vérifiée, et comment elle finit dans une version publiée.
 
 ```mermaid
 flowchart TD
-    A["Branche depuis main<br/>feat/…, fix/…, docs/…"] --> B["Modifier les sources<br/>puis npm run build"]
+    A["Branche depuis main<br/>feat/…, fix/…, docs/…"] --> B["Modifier les sources<br/>puis npm test"]
     B --> C["Pull request vers main<br/>titre feat: / fix: / docs: …"]
     C --> D{"Vérifications automatiques<br/>titre · build · test navigateur<br/>+ lien d'aperçu Cloudflare"}
     D -- "❌ échec" --> B
@@ -20,7 +20,7 @@ flowchart TD
 
 | Étape | Qui | Quoi |
 |---|---|---|
-| 1. Modifier | contributeur | une branche, les sources, `npm run build`, `npm test` |
+| 1. Modifier | contributeur | une branche, les sources, `npm test` |
 | 2. Proposer | contributeur | une pull request vers `main`, titre au bon format |
 | 3. Vérifier | automatique | titre, build, test de la démo dans Chrome, lien d'aperçu |
 | 4. Valider | propriétaire | regarde l'aperçu, relit, *Squash and merge* |
@@ -52,30 +52,32 @@ Personne ne pousse directement sur `main`.
 
 | Pour changer… | Modifier | |
 |---|---|---|
-| une card | `src/cards/<card>.js` | un fichier par card |
+| une card | `src/cards/<card>/` | un dossier par card : son code (`.js`), sa fiche (`fiche.mjs`), ses tests (`test.mjs`) |
+| la description, l'exemple, la capture d'une card | `src/cards/<card>/fiche.mjs` | sa page et sa vignette sur le site en sont générées |
+| sa place dans le configurateur du site | `src/cards/<card>/fiche.mjs` | champ `configurateur` |
+| les tests d'une card | `src/cards/<card>/test.mjs` | cas affichés dans les 3 thèmes |
+| les options d'une card | son éditeur visuel | leur documentation en est générée |
 | un panneau de détails | `src/details/popup.js` | |
 | les styles communs, animations | `src/socle/styles.js` | |
 | l'éditeur visuel | `src/socle/editeur.js` | schémas `ha-form` et libellés |
 | les couleurs des thèmes | `scripts/build-themes.mjs` | |
 | le tableau de bord « Maison » | `dashboard/dashboard.mjs` | |
-| les fausses données de la démo | `demo/demo.js` | |
-| les tests d'une card | `test/cards/<card>.mjs` | cas affichés dans les 3 thèmes |
-| la description, l'exemple ou la capture d'une card | `src/catalogue.mjs` | README, `docs/cards/` et site en sont générés |
-| les options d'une card | son éditeur visuel | leur documentation en est générée |
-| le configurateur du site | `site/configurateur.js` | |
+| les fausses données de la démo | `demo/demo.js` | ou le champ `demo` de la fiche d'une card |
+| le site vitrine | `site/` | `card.html` : le gabarit des pages de cards |
 
-Ouvrez `demo/index.html` dans un navigateur : elle charge directement `dist/glass-cards.js`.
-Après chaque modification, lancez `npm run build`, puis rechargez la page.
+Lancez `npm run build`, puis ouvrez `demo/index.html` dans un navigateur. Après chaque modification,
+relancez `npm run build` et rechargez la page. `npm run site` construit aussi le site complet dans `_site/`.
 
-**Ne modifiez jamais à la main** les fichiers générés : `dist/glass-cards.js`, `themes/glass-themes.yaml`,
-`dashboard/glass-dashboard.yaml`, `dashboard/entites.txt` et `demo/glass-cards-demo.html`, `demo/themes.js`,
-`demo/dashboard.js`, `demo/icons.js`, les pages `docs/cards/*.md` et les blocs du README marqués
-`<!-- généré:… -->`. `npm run build` les régénère ; ils sont committés, et la
-vérification automatique échoue s'ils ne correspondent pas aux sources.
+**Les fichiers construits ne sont jamais committés** : `dist/glass-cards.js`, `themes/glass-themes.yaml`,
+`dashboard/glass-dashboard.yaml`, `dashboard/entites.txt`, la démo en un fichier (`demo/glass-cards-demo.html`,
+`demo/glass-cards-editeur.html`, `demo/icons.js`, `demo/themes.js`, `demo/dashboard.js`, `demo/entites-cards.js`)
+et les pages des cards du site. Ils sont ignorés par git (`.gitignore`) et construits là où il faut :
+en local par `npm run build`, à chaque vérification de PR, à la release (fichiers joints) et par Cloudflare pour le site.
+Ainsi, deux pull requests ne se marchent jamais dessus à cause d'un fichier généré.
 
 ### 4. Ajouter une nouvelle card
 
-Une seule commande crée tout ce qu'il faut :
+Une seule commande crée tout ce qu'il faut, dans un seul dossier :
 
 ```bash
 npm run nouvelle-card                     # pose quelques questions
@@ -83,26 +85,31 @@ npm run nouvelle-card                     # pose quelques questions
 npm run nouvelle-card -- personnes --nom "Personnes" --description "Qui est à la maison" --domaine person
 ```
 
-| Créé ou modifié | Pour quoi |
+| Créé | Pour quoi |
 |---|---|
-| `src/cards/personnes.js` | la card, qui fonctionne déjà : icône, nom et état d'une entité, appui court et appui long ; son éditeur visuel est dedans (`static get editeur`) |
-| `test/cards/personnes.mjs` | ses cas de test, affichés dans les 3 thèmes par `npm test` |
-| `src/catalogue.mjs` | sa fiche : nom, description, exemple ; d'elle viennent sa place dans Home Assistant (« Ajouter une carte »), sa ligne dans le README et sa page `docs/cards/personnes.md` |
-| `scripts/lib/bundle.mjs` | son ajout dans `dist/glass-cards.js` |
-| `site/configurateur.js` | sa place dans le configurateur du site vitrine |
-| `demo/demo.js` | une fausse entité, seulement si la démo n'en a aucune du type choisi |
+| `src/cards/personnes/personnes.js` | la card, qui fonctionne déjà : icône, nom et état d'une entité, appui court et appui long ; son éditeur visuel est dedans (`static get editeur`) |
+| `src/cards/personnes/fiche.mjs` | sa fiche : nom, description, exemple, captures, réglages du configurateur du site, et une fausse entité pour la démo si elle n'en a aucune du type choisi |
+| `src/cards/personnes/test.mjs` | ses cas de test, affichés dans les 3 thèmes par `npm test` |
 
-La commande reconstruit ensuite `dist/`, la démo et la documentation. Il reste à :
+**Aucun fichier commun n'est modifié** : au build, chaque dossier de `src/cards/` est trouvé tout seul
+(voir `src/catalogue.mjs`). Sa fiche lui donne sa place dans Home Assistant (« Ajouter une carte »),
+sa page avec toutes ses options et sa vignette sur le site, et sa place dans le configurateur.
+Deux pull requests qui ajoutent chacune une card peuvent donc être fusionnées dans n'importe quel ordre.
 
-1. dessiner la card dans `src/cards/personnes.js` (les endroits à revoir sont marqués « À FAIRE ») ;
-2. compléter ses cas de test, et sa fiche dans `src/catalogue.mjs` (description, exemple, notes, capture) ;
+Il reste à :
+
+1. dessiner la card dans `src/cards/personnes/personnes.js` (les endroits à revoir sont marqués « À FAIRE ») ;
+2. compléter ses cas de test, et sa fiche (description, exemple, notes, capture, `ordre` pour sa place dans les listes) ;
 3. si besoin, la placer dans `dashboard/dashboard.mjs` (tableau de bord « Maison »), ce qui la fait
-   aussi entrer dans le test des vues et dans la galerie du README (`scripts/build-images.mjs`).
+   aussi entrer dans le test des vues.
 
 Options : `--essai` montre ce qui serait fait sans rien écrire, `--sans-build` ne reconstruit pas,
-et `npm run nouvelle-card -- --retirer personnes` défait tout ce que la commande a fait.
+et `npm run nouvelle-card -- --retirer personnes` supprime le dossier de la card.
 
-Un cas de test ressemble à ceci (les entités sont celles de `demo/demo.js`) :
+Une card peut tenir en plusieurs fichiers `.js` dans son dossier : ils sont assemblés par ordre alphabétique,
+ou dans l'ordre du champ `modules` de sa fiche (voir `src/cards/setup/`).
+
+Un cas de test ressemble à ceci (les entités sont celles de `demo/demo.js` et du champ `demo` de la fiche) :
 
 ```js
 export default [
@@ -120,10 +127,9 @@ automatique « chore: images du README à jour » propose les nouvelles images.
 ### 6. Vérifier
 
 ```bash
-npm run build
 npm run coherence   # en quelques secondes : documentation, site et code d'accord
-npm test   # syntaxe, modules, version, cohérence, la démo dans Chrome (7 vues × 3 thèmes × mobile et desktop),
-           # chaque card seule et ses cas de test, et la commande « nouvelle-card »
+npm test   # construit tout, puis : syntaxe, modules, version, cohérence, la démo dans Chrome
+           # (7 vues × 3 thèmes × mobile et desktop), chaque card seule et ses cas de test, et « nouvelle-card »
 ```
 
 ### 7. Proposer la pull request
@@ -157,28 +163,36 @@ pour un utilisateur (« feat: carte personnes avec photo et lieu »).
 ## Ce qui est vérifié sur votre pull request
 
 - **Titre de la PR** : format Conventional Commits.
-- **Build et tests** : installation propre, `npm run build` ne doit rien changer, syntaxe et version cohérentes,
+- **Build et tests** : installation propre, construction de `glass-cards.js`, de la démo et du site, syntaxe et version cohérentes,
   puis la démo ouverte dans Chrome en mobile et en desktop : 7 vues × 3 thèmes, sans erreur JavaScript
   ni card vide, et un panneau de détails ouvert ; puis chaque card seule, avec sa configuration par défaut
-  et les cas de `test/cards/`, dans les 3 thèmes ; enfin la commande `nouvelle-card`, essayée sur une copie du projet. Le résumé s'affiche sur la page de la vérification ;
+  et les cas de `src/cards/<card>/test.mjs`, dans les 3 thèmes ; enfin la commande `nouvelle-card`, essayée sur une copie du projet. Le résumé s'affiche sur la page de la vérification ;
   les **44 captures d'écran** et la démo sont téléchargeables dans *Artifacts*.
-- **Cohérence documentation ↔ code** (`npm run coherence`) : chaque card du code est au catalogue et a son
+- **Cohérence documentation ↔ code** (`npm run coherence`) : chaque card du code a sa fiche et son
   éditeur visuel, les exemples et le configurateur n'utilisent que des options qui existent, les captures existent,
-  le README et `docs/cards/` sont à jour, aucun texte ne parle d'une card disparue ni d'un mauvais nombre de cards
-  ou de vues, et aucun lien vers un fichier du dépôt n'est cassé. Le message dit quoi corriger.
+  aucun texte ne parle d'une card disparue ni d'un mauvais nombre de cards ou de vues, et aucun lien vers un
+  fichier du dépôt n'est cassé ni ne vise un fichier généré. Le message dit quoi corriger.
 - **Aperçu Cloudflare** : un commentaire avec une adresse (*Preview URL*) qui ouvre la démo de votre
   branche, mise à jour à chaque push. Pratique pour juger le rendu sur téléphone.
+
+## Quand `main` a avancé pendant votre PR
+
+Rien à faire dans la plupart des cas : aucun fichier généré n'est committé et chaque card a son propre dossier,
+donc les pull requests se fusionnent dans n'importe quel ordre. Si deux PR modifient vraiment les mêmes lignes
+(le même fichier du socle, par exemple), GitHub affiche un bouton **Update branch** sur la PR : il ramène les
+nouveautés de `main` dans votre branche en un clic. Seul un vrai conflit de lignes demande une correction à la main.
 
 ## Une documentation toujours à jour
 
 La documentation ne se recopie pas : elle se génère.
 
-- **Une seule source de vérité.** `src/catalogue.mjs` liste les cards (nom, description, exemple, captures) et
-  l'éditeur visuel de chaque card décrit ses options. `npm run build` en tire la liste « Ajouter une carte » de
-  Home Assistant, le tableau, la galerie et les exemples du README, une page par card dans `docs/cards/` avec le
-  tableau complet de ses options, la galerie et le nombre de cards du site, et la liste des captures (`npm run images`).
+- **Une seule source de vérité.** La fiche de chaque card (`src/cards/<card>/fiche.mjs` : nom, description,
+  exemple, captures) et son éditeur visuel, qui décrit ses options. On en tire la liste « Ajouter une carte » de
+  Home Assistant, une page par card sur le site avec le tableau complet de ses options, la galerie, la liste et le
+  nombre de cards du site, le configurateur et la liste des captures (`npm run images`). Ces pages sont construites
+  à chaque déploiement du site : rien de généré n'est committé, le README ne contient que du texte écrit à la main.
 - **Un contrôle sur chaque pull request** : la vérification de cohérence ci-dessus bloque la PR au moindre écart.
-- **Une case dans le modèle de PR** pour ce qui ne se génère pas : textes de présentation du README et du site,
+- **Une case dans le modèle de PR** pour ce qui ne se génère pas : README, textes de présentation du site,
   guide d'installation, ce guide-ci.
 - **Une relecture quotidienne par Claude** compare README, site, guides et fonctionnalités. S'il trouve un écart,
   il le signale dans le projet avec la correction proposée, et n'ouvre une PR qu'après accord.
@@ -202,11 +216,12 @@ Ce qui fait l'identité du projet, à respecter dans chaque contribution :
 Les releases sont préparées par [Release Please](https://github.com/googleapis/release-please).
 À chaque fusion sur `main`, une PR « chore(main): release x.y.z » est créée ou mise à jour :
 elle calcule la prochaine version et le `CHANGELOG.md` à partir des titres des PR fusionnées,
-et met à jour le numéro dans `package.json`, `src/version.js`, `dist/glass-cards.js` et la démo
+et met à jour le numéro dans `package.json`, `src/version.js` et le badge du README
 (lignes marquées `x-release-please-version`).
 
 La version sort **quand cette PR de release est fusionnée** : tag `vx.y.z`, release GitHub
-avec ses notes, et les fichiers à installer joints (`glass-cards.js`, thèmes, tableau de bord, démo).
+avec ses notes, et les fichiers à installer, construits à ce moment-là depuis le commit de la release et joints
+(`glass-cards.js`, `glass-themes.yaml`, `glass-dashboard.yaml`, `entites.txt`, `glass-cards-demo.html`).
 On la fusionne quand on juge la version stable ; d'ici là, elle se met à jour toute seule.
 
 ### Vérifier une version avant de la publier

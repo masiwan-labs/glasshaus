@@ -7,13 +7,13 @@ Ce guide part d'un Home Assistant fraîchement installé. Comptez une trentaine 
 Il vous faut un accès aux fichiers de Home Assistant : installez l'add-on **File editor** ou **Samba share**
 (*Paramètres › Modules complémentaires › Boutique*).
 
-Les fichiers sont joints à chaque [release](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/releases/latest),
-dans *Assets* (ils sont aussi dans le dépôt, aux chemins ci-dessous).
+Téléchargez les fichiers depuis la [dernière release](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/releases/latest),
+en bas de la page, dans *Assets*. Ils n'existent que là : le dépôt contient les sources, pas ces fichiers construits.
 
-| Fichier | Où le copier dans Home Assistant |
+| Fichier (dans *Assets*) | Où le copier dans Home Assistant |
 |---|---|
-| `dist/glass-cards.js` | `/config/www/glass-cards.js` (créez le dossier `www` s'il n'existe pas) |
-| `themes/glass-themes.yaml` | `/config/themes/glass-themes.yaml` (créez le dossier `themes`) |
+| `glass-cards.js` | `/config/www/glass-cards.js` (créez le dossier `www` s'il n'existe pas) |
+| `glass-themes.yaml` | `/config/themes/glass-themes.yaml` (créez le dossier `themes`) |
 
 Puis ajoutez ces lignes à `/config/configuration.yaml` :
 
@@ -59,14 +59,14 @@ Une fois le tableau de bord créé, vous pouvez retirer la card de l'assistant.
 1. *Paramètres › Tableaux de bord › Ajouter un tableau de bord › Nouveau tableau de bord à partir de zéro*.
 2. Titre : **Maison**, icône `mdi:home`, et surtout **URL : `maison`** (la barre de navigation utilise `/maison/...`).
 3. Ouvrez-le, puis *⋮ › Modifier le tableau de bord › ⋮ › Éditeur de configuration brute*.
-4. Remplacez tout le contenu par celui de `dashboard/glass-dashboard.yaml`, puis **Enregistrer**.
+4. Remplacez tout le contenu par celui de `glass-dashboard.yaml` (joint à la release, dans *Assets*), puis **Enregistrer**.
 
 Les 7 vues apparaissent : Accueil, Salon, Cuisine, Chambre, Salle de bain, Extérieur, Énergie.
 
 ## 5. Brancher vos appareils (tableau de bord d'exemple seulement)
 
 Le tableau de bord utilise des noms d'entités d'exemple (`light.salon_plafond`, `sensor.temperature_salon`…).
-La liste complète est dans `dashboard/entites.txt`.
+La liste complète est dans `entites.txt`, joint à la release.
 
 Pour chaque appareil :
 - retrouvez son identifiant dans *Paramètres › Appareils et services › Entités* ;

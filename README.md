@@ -54,9 +54,9 @@ suit la position, pluie et nuages dans la météo. Rien de voyant.
 
 ## Installation
 
-1. Télécharger `glass-cards.js` depuis la [dernière release](../../releases/latest) (ou `dist/glass-cards.js`) et le copier dans le dossier `/config/www/` de Home Assistant.
+1. Télécharger `glass-cards.js` depuis la [dernière release](../../releases/latest) (dans *Assets*) et le copier dans le dossier `/config/www/` de Home Assistant.
 2. *Paramètres › Tableaux de bord › ⋮ › Ressources › Ajouter* : URL `/local/glass-cards.js`, type **Module JavaScript**.
-3. Copier `themes/glass-themes.yaml` dans `/config/themes/`, puis ajouter dans `configuration.yaml` :
+3. Copier `glass-themes.yaml` (même release) dans `/config/themes/`, puis ajouter dans `configuration.yaml` :
    ```yaml
    frontend:
      themes: !include_dir_merge_named themes
@@ -66,39 +66,14 @@ suit la position, pluie et nuages dans la météo. Rien de voyant.
 
 ## Les cards
 
-<!-- généré:tableau-cards : bloc écrit par « npm run build » depuis src/catalogue.mjs, ne pas modifier à la main -->
-| Card | Rôle |
-|---|---|
-| [`glass-header-card`](docs/cards/header.md) | Salutation selon l'heure, titre, badges d'alerte |
-| [`glass-chips-card`](docs/cards/chips.md) | Pastilles de résumé (lumières allumées, présence, températures…) |
-| [`glass-weather-card`](docs/cards/weather.md) | Météo illustrée (paysage qui change selon le temps et l'heure), prévisions |
-| [`glass-media-card`](docs/cards/media.md) | Lecteur multimédia : titre, pochette, commandes, volume |
-| [`glass-tile-card`](docs/cards/tile.md) | Tuile pour lumière, serrure, thermostat, volet, prise, capteur… |
-| [`glass-room-card`](docs/cards/room.md) | Pièce : température, humidité et boutons rapides |
-| [`glass-graph-card`](docs/cards/graph.md) | Valeur + historique en barres (consommation, température…) |
-| [`glass-alerts-card`](docs/cards/alerts.md) | Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso |
-| [`glass-transport-card`](docs/cards/transport.md) | Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche |
-| [`glass-nav-card`](docs/cards/nav.md) | Barre de navigation flottante entre les vues |
-| [`glass-setup-card`](docs/cards/setup.md) | Assistant de démarrage : détecte pièces et appareils, puis crée un tableau de bord complet (accueil + une page par pièce) |
-| [`glass-layout-card`](docs/cards/layout.md) | Grille responsive : 2 colonnes sur mobile, 4 sur grand écran |
-<!-- /généré:tableau-cards -->
+En-tête, pastilles de résumé, météo illustrée, lecteur multimédia, tuiles (lumière, volet, thermostat, serrure…),
+pièces, graphiques, alertes, horaires des transports, barre de navigation, grille responsive et un assistant
+de démarrage qui crée le tableau de bord pour vous.
 
-### Galerie
+**[Voir toutes les cards, leurs exemples et toutes leurs options sur le site](https://ha-glass-cards.masiwan-aitahmed.workers.dev/#toutes-les-cards)** :
+une page par card, toujours à jour, générée depuis le code.
 
-<!-- généré:galerie : bloc écrit par « npm run build » depuis src/catalogue.mjs, ne pas modifier à la main -->
-<table>
-<tr><td align="center" width="50%"><img src="docs/images/cards/header.png" alt="En-tête" width="380"><br><sub>En-tête</sub></td><td align="center" width="50%"><img src="docs/images/cards/chips.png" alt="Pastilles" width="380"><br><sub>Pastilles</sub></td></tr>
-<tr><td align="center" width="50%"><img src="docs/images/cards/weather.png" alt="Météo" width="380"><br><sub>Météo</sub></td><td align="center" width="50%"><img src="docs/images/cards/media.png" alt="Média" width="380"><br><sub>Média</sub></td></tr>
-<tr><td align="center" width="50%"><img src="docs/images/cards/tile.png" alt="Tuile · lumière" width="380"><br><sub>Tuile · lumière</sub></td><td align="center" width="50%"><img src="docs/images/cards/tile-thermostat.png" alt="Tuile · thermostat" width="380"><br><sub>Tuile · thermostat</sub></td></tr>
-<tr><td align="center" width="50%"><img src="docs/images/cards/room.png" alt="Pièce" width="380"><br><sub>Pièce</sub></td><td align="center" width="50%"><img src="docs/images/cards/graph.png" alt="Graphique" width="380"><br><sub>Graphique</sub></td></tr>
-<tr><td align="center" width="50%"><img src="docs/images/cards/alerts.png" alt="Alertes" width="380"><br><sub>Alertes</sub></td><td align="center" width="50%"><img src="docs/images/cards/transport.png" alt="Transports" width="380"><br><sub>Transports</sub></td></tr>
-<tr><td align="center" colspan="2"><img src="docs/images/cards/nav.png" alt="Navigation" width="380"><br><sub>Navigation</sub></td></tr>
-</table>
-<!-- /généré:galerie -->
-
-<!-- généré:tableau-de-bord : bloc écrit par « npm run build » depuis src/catalogue.mjs, ne pas modifier à la main -->
-**Tableau de bord complet prêt à l'emploi** : `dashboard/glass-dashboard.yaml` (7 vues, 88 cards).
-<!-- /généré:tableau-de-bord -->
+**Tableau de bord complet prêt à l'emploi** : `glass-dashboard.yaml`, joint à chaque [release](../../releases/latest).
 Guide pas à pas : [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
 Partout : un appui court agit (allumer, verrouiller…), un appui long ouvre un **panneau de détails glass**
@@ -120,149 +95,22 @@ lignes de transport, alertes personnalisées, boutons de navigation, cards d'une
 Il propose aussi des valeurs par défaut : choisir la pièce Home Assistant d'une card Pièce remplit son nom, son icône,
 ses capteurs de température et d'humidité, sa présence et ses boutons ; un capteur de puissance propose l'énergie
 du même appareil ; une ligne IDFM trouve son capteur de perturbations. Les cards Glass sont aussi proposées
-dans « Ajouter une carte » quand on part d'une entité. Simulation hors Home Assistant : `demo/glass-cards-editeur.html`.
+dans « Ajouter une carte » quand on part d'une entité.
 `tap_action` et `hold_action` acceptent les actions habituelles de Home Assistant
 (`toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`).
 
-### Exemples
-
-<!-- généré:exemples : bloc écrit par « npm run build » depuis src/catalogue.mjs, ne pas modifier à la main -->
-```yaml
-type: custom:glass-header-card
-title: Maison
-badges:
-  - domain: lock            # nombre de serrures déverrouillées (masqué si 0)
-    icon: mdi:lock-open-variant
-```
-
-```yaml
-type: custom:glass-chips-card
-chips:
-  - temperature: [sensor.temperature_salon, sensor.temperature_chambre]
-  - domain: light
-  - domain: person
-  - entity: sensor.puissance
-```
-
-```yaml
-type: custom:glass-weather-card
-entity: weather.maison
-show_daily: true        # prévisions sur plusieurs jours (masquées sur petit écran)
-days: 3
-images:                 # optionnel : vos propres photos par condition
-  sunny: /local/meteo/soleil.jpg
-  sunny-night: /local/meteo/nuit.jpg
-```
-
-```yaml
-type: custom:glass-media-card
-entity: media_player.salon
-```
-
-```yaml
-type: custom:glass-tile-card
-entity: climate.salon      # + et − pour régler la consigne
-image: /local/appareils/thermostat.png   # optionnel : visuel d'appareil
-```
-
-```yaml
-type: custom:glass-room-card
-name: Salon
-icon: mdi:sofa-outline
-temperature: sensor.temperature_salon
-humidity: sensor.humidite_salon
-active_entity: binary_sensor.mouvement_salon   # teinte la carte quand c'est actif
-navigation_path: /maison/salon
-buttons:
-  - entity: light.lampe_salon
-    icon: mdi:floor-lamp-outline
-  - media_player.tv_salon
-  - fan.salon
-```
-Dans l’éditeur visuel, choisir la pièce Home Assistant (`area`) remplit le nom, l’icône, les capteurs de température et d’humidité, la présence et les boutons.
-
-```yaml
-type: custom:glass-graph-card
-entity: sensor.puissance
-secondary_entity: sensor.energie_jour
-hours: 24
-```
-Dans l’éditeur visuel, un capteur de puissance propose l’énergie du même appareil, et inversement.
-
-```yaml
-type: custom:glass-alerts-card
-open_minutes: 10          # porte/fenêtre ouverte ou serrure déverrouillée depuis 10 min
-battery_threshold: 20     # batteries sous 20 %
-exclude: [binary_sensor.porte_cave]
-alerts:                   # règles personnalisées
-  - entity: binary_sensor.fenetre_chambre
-    state: "on"
-    condition_entity: climate.chambre
-    condition_state: heat
-    message: Fenêtre ouverte, chauffage allumé
-    action:
-      label: Couper
-      action: perform-action
-      perform_action: climate.set_hvac_mode
-      target: { entity_id: climate.chambre }
-      data: { hvac_mode: "off" }
-```
-Le bouton d’une alerte personnalisée s’écrit `action: { label, action, … }` en YAML ; l’éditeur visuel le présente en deux champs (libellé et action).
-
-```yaml
-type: custom:glass-transport-card     # données : intégration « Ile de france Mobilite » (voir docs/INSTALLATION.md)
-title: Gare de Lyon
-walk_minutes: 4         # facultatif : temps de marche, « Partir dans 2 min » et départs « trop tard » grisés
-lines:
-  - line: "14"          # couleur et forme du badge trouvées toutes seules (métro, RER, Transilien)
-    entity: sensor.idfm_gare_de_lyon_saint_denis_pleyel_0   # le premier capteur suffit : _1, _2… sont trouvés
-    traffic: binary_sensor.idfm_14_gare_de_lyon             # facultatif : perturbations
-  - line: "87"
-    mode: bus           # metro, rer, transilien, tram ou bus (deviné si absent)
-    color: "#00A88F"    # facultatif, utile pour les trams et bus
-    entity: sensor.idfm_gare_de_lyon_diderot_champ_de_mars_0
-```
-Une seule ligne ? Les options de la ligne peuvent aussi se mettre directement dans la carte (`line`, `entity`…),
-c'est ce que propose l'éditeur visuel. Toucher une ligne déplie les départs suivants et le message de perturbation.
-Installer la source des données : [guide d'installation, section 7](docs/INSTALLATION.md).
-
-```yaml
-type: custom:glass-nav-card
-items:
-  - { icon: mdi:home, path: /maison/accueil, name: Accueil }
-  - { icon: mdi:sofa-outline, path: /maison/salon, name: Salon }
-```
-
-```yaml
-type: custom:glass-setup-card
-title: Maison       # nom proposé pour le tableau de bord
-url_path: maison    # adresse proposée
-theme: Glass Midnight
-```
-Ajoutez-la sur n’importe quel tableau de bord : trois étapes (pièces, style, récapitulatif), sans écrire de YAML. Démo hors Home Assistant : `demo/index.html?assistant`.
-
-```yaml
-type: custom:glass-layout-card
-columns: 4          # grand écran
-mobile_columns: 2
-cards:
-  - type: custom:glass-header-card
-    title: Maison
-    span: 4         # largeur dans la grille, réglable dans chaque card Glass
-    mobile_span: 2
-```
-<!-- /généré:exemples -->
+Exemples de YAML et tableau des options de chaque card : [sur le site](https://ha-glass-cards.masiwan-aitahmed.workers.dev/#toutes-les-cards).
 
 ## Démo sans Home Assistant
 
-[En ligne](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/), ou en ouvrant `demo/glass-cards-demo.html` dans un navigateur (aussi joint à chaque release) : fausses données,
+[En ligne](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/), ou en ouvrant `glass-cards-demo.html` (joint à chaque release) dans un navigateur : fausses données,
 trois thèmes, affichage mobile ou desktop, et toutes les cards réagissent au toucher.
 [L'assistant de démarrage](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/?assistant) s'essaie aussi en ligne, sur une maison fictive.
 
 ## Site vitrine
 
 [Le site](https://ha-glass-cards.masiwan-aitahmed.workers.dev) présente la bibliothèque : démo en direct dans un téléphone,
-galerie des cards avec leur YAML, et un **configurateur** qui compose une card réglage par réglage, avec aperçu en direct
+galerie des cards avec leur YAML, une page par card avec toutes ses options, et un **configurateur** qui compose une card réglage par réglage, avec aperçu en direct
 et YAML prêt à copier. Il est construit par `npm run site` (dossier `_site/`, sources dans `site/`) et publié
 automatiquement sur Cloudflare à chaque fusion dans `main` ; chaque PR reçoit sa propre adresse d'aperçu.
 
@@ -272,8 +120,8 @@ Les idées et corrections sont les bienvenues : signalez un bug ou proposez une 
 [issues](../../issues/new/choose). Pour modifier le code, le guide [CONTRIBUTING.md](CONTRIBUTING.md)
 explique tout le circuit, de la branche à la release, et le style à respecter.
 
-Le code des cards est dans `src/` (un fichier par card), leur liste et leur documentation dans `src/catalogue.mjs` :
-le tableau des cards, la galerie et les exemples ci-dessus, ainsi que les pages de [docs/cards](docs/cards/), en sont générés. `npm run build` les assemble dans
-`dist/glass-cards.js`, puis régénère les thèmes, le tableau de bord YAML et la démo ; `npm test` vérifie le tout, et `npm run images` régénère les images de ce README.
-Pour ajouter une card, `npm run nouvelle-card` crée d'un coup son fichier, son éditeur visuel, sa place dans la démo,
-le configurateur du site et ses tests (détails dans [CONTRIBUTING.md](CONTRIBUTING.md)).
+Chaque card vit dans son propre dossier, `src/cards/<nom>/` : son code et sa fiche (nom, description, exemple),
+d'où sont générées sa place dans Home Assistant, sa page et sa vignette sur le site. Aucune liste centrale à modifier :
+`npm run nouvelle-card` crée le dossier d'une nouvelle card, et deux pull requests ne se marchent pas dessus.
+Les fichiers construits (`glass-cards.js`, thèmes, tableau de bord, démo) ne sont pas dans le dépôt : `npm run build`
+les produit en local, la release les joint, et le site est construit par Cloudflare. Détails dans [CONTRIBUTING.md](CONTRIBUTING.md).

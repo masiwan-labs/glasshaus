@@ -1,10 +1,11 @@
 // Test de chaque card seule, dans la démo, dans les 3 thèmes :
 // - toutes les cards enregistrées s'affichent avec leur configuration par défaut (getStubConfig) ;
-// - les cas de test/cards/<card>.mjs s'affichent (ou sont refusés) comme prévu.
+// - les cas de src/cards/<nom>/test.mjs s'affichent (ou sont refusés) comme prévu.
 // Options : CHROME_PATH (navigateur), CAPTURES (dossier des captures des cas), RAPPORT (résumé Markdown, ajouté à la fin),
 // CARTES=glass-x-card,glass-y-card (ne tester que ces cards).
-import { appendFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
+import catalogue from '../src/catalogue.mjs';
 
 const racine = new URL('../', import.meta.url);
 const demo = new URL('demo/glass-cards-demo.html', racine).href;
@@ -12,14 +13,9 @@ const filtre = process.env.CARTES ? process.env.CARTES.split(',') : null;
 const captures = process.env.CAPTURES;
 if (captures) mkdirSync(captures, { recursive: true });
 
-/* Cas de test : test/cards/<slug>.mjs → glass-<slug>-card */
-const dossier = new URL('test/cards/', racine);
+/* Cas de test : src/cards/<nom>/test.mjs, à côté de la card */
 const cas = {};
-if (existsSync(dossier)) {
-  for (const f of readdirSync(dossier).filter((x) => x.endsWith('.mjs')).sort()) {
-    cas[`glass-${f.replace(/\.mjs$/, '')}-card`] = (await import(new URL(f, dossier))).default;
-  }
-}
+for (const c of catalogue) if (c.test) cas[c.tag] = (await import(new URL(c.test, racine))).default;
 
 const THEMES = ['Glass Midnight', 'Glass Frost', 'Glass Pastel'];
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
@@ -93,7 +89,7 @@ if (process.env.RAPPORT) {
   appendFileSync(process.env.RAPPORT, [
     `### ${erreurs.length ? '❌' : '✅'} Test de chaque card seule`,
     '',
-    `- ${cards.length} cards avec leur configuration par défaut, plus ${nbCas} cas de \`test/cards/\`, dans ${THEMES.length} thèmes = **${affichages} affichages**`,
+    `- ${cards.length} cards avec leur configuration par défaut, plus ${nbCas} cas de \`src/cards/*/test.mjs\`, dans ${THEMES.length} thèmes = **${affichages} affichages**`,
     `- Erreurs : **${erreurs.length}**`,
     ...erreurs.map((e) => `  - ${e}`),
     '',
