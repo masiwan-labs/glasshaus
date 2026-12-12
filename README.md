@@ -160,11 +160,11 @@ items:
 Ouvrir `demo/glass-cards-demo.html` dans un navigateur (aussi joint à chaque release) : fausses données,
 trois thèmes, affichage mobile ou desktop, et toutes les cards réagissent au toucher.
 
-## Pour les développeurs
+## Contribuer
+
+Les idées et corrections sont les bienvenues : signalez un bug ou proposez une idée dans les
+[issues](../../issues/new/choose). Pour modifier le code, le guide [CONTRIBUTING.md](CONTRIBUTING.md)
+explique tout le circuit, de la branche à la release, et le style à respecter.
 
 Le code des cards est dans `src/` (un fichier par card). `npm run build` les assemble dans
-`dist/glass-cards.js`, puis régénère les thèmes, le tableau de bord YAML (depuis `dashboard/dashboard.mjs`)
-et la démo autonome. Les couleurs se modifient dans `scripts/build-themes.mjs`.
-`npm test` vérifie le résultat, puis ouvre la démo dans un navigateur pour tester chaque vue.
-Le circuit des modifications et des versions est décrit dans
-[CONTRIBUTING.md](CONTRIBUTING.md).
+`dist/glass-cards.js`, puis régénère les thèmes, le tableau de bord YAML et la démo ; `npm test` vérifie le tout.

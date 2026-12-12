@@ -1,0 +1,55 @@
+name: Signaler un bug
+description: Quelque chose ne s'affiche pas ou ne fonctionne pas comme prévu
+title: "Bug : "
+labels: [bug]
+body:
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Que se passe-t-il ?
+      description: Ce que vous voyez, et ce que vous attendiez à la place.
+    validations:
+      required: true
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Comment le reproduire
+      placeholder: |
+        1. Ouvrir la vue Salon
+        2. Appui long sur la tuile Lampadaire
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: card
+    attributes:
+      label: Card concernée
+      placeholder: glass-tile-card
+  - type: input
+    id: version
+    attributes:
+      label: Version de Glass Cards
+      description: Affichée dans la console du navigateur (« GLASS-CARDS v… ») ou sur la release téléchargée.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Thème
+      options: [Glass Midnight, Glass Frost, Glass Pastel, Glass Auto, Autre]
+  - type: input
+    id: appareil
+    attributes:
+      label: Appareil et navigateur
+      placeholder: iPhone 15, app Home Assistant · PC, Chrome
+  - type: textarea
+    id: config
+    attributes:
+      label: Configuration YAML de la card
+      render: yaml
+  - type: textarea
+    id: captures
+    attributes:
+      label: Captures d'écran ou erreurs de la console
+      description: Glissez une image ici. Les erreurs se trouvent dans les outils de développement du navigateur (F12, onglet Console).

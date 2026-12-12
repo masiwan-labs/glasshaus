@@ -1,0 +1,26 @@
+name: Proposer une idée
+description: Une nouvelle card, une option, une amélioration du rendu
+title: "Idée : "
+labels: [idée]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Quel besoin ?
+      description: Ce que vous aimeriez pouvoir faire ou voir sur votre tableau de bord.
+    validations:
+      required: true
+  - type: textarea
+    id: proposition
+    attributes:
+      label: Votre idée
+      description: À quoi ça ressemblerait, comment on s'en servirait. Une image d'inspiration aide beaucoup.
+    validations:
+      required: true
+  - type: checkboxes
+    id: style
+    attributes:
+      label: Esprit Glass Cards
+      options:
+        - label: L'idée reste minimaliste et élégante, et n'ajoute pas d'animation voyante
+          required: true
