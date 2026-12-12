@@ -1,37 +1,152 @@
-# Contribuer
+# Contribuer à Glass Cards
 
-## Le circuit d'une modification
+Merci de votre intérêt ! Ce guide explique comment proposer une modification, comment elle est
+vérifiée, et comment elle finit dans une version publiée.
 
-1. **Une branche par sujet**, créée depuis `main` : `feat/carte-personnes`, `fix/volet-icone`, `docs/installation`…
-   Personne ne pousse directement sur `main`.
-2. **Une pull request** vers `main`. Son titre suit le format
-   [Conventional Commits](https://www.conventionalcommits.org/fr/) :
+## Le circuit en un coup d'œil
 
-   | Préfixe | Quand | Effet sur la version |
-   |---|---|---|
-   | `feat:` | nouvelle card, nouvelle option | version mineure (0.1.0 → 0.2.0) |
-   | `fix:` | correction de bug | correctif (0.1.0 → 0.1.1) |
-   | `perf:` `docs:` | performances, documentation | correctif ou rien |
-   | `refactor:` `style:` `test:` `ci:` `chore:` | interne | aucune release |
+```mermaid
+flowchart TD
+    A["Branche depuis main<br/>feat/…, fix/…, docs/…"] --> B["Modifier les sources<br/>puis npm run build"]
+    B --> C["Pull request vers main<br/>titre feat: / fix: / docs: …"]
+    C --> D{"Vérifications automatiques<br/>titre · build · test navigateur<br/>+ lien d'aperçu Cloudflare"}
+    D -- "❌ échec" --> B
+    D -- "✅ vert" --> E["Relecture et<br/>Squash and merge"]
+    E --> F["Release Please met à jour<br/>la PR « release x.y.z »<br/>+ commentaire ✅ prête à publier"]
+    E --> G["Démo de main<br/>mise à jour en ligne"]
+    F -- "quand la version est jugée stable" --> H["Fusion de la PR de release"]
+    H --> I["Tag vx.y.z + release GitHub<br/>glass-cards.js, thèmes, tableau de bord, démo"]
+```
 
-   Un changement incompatible (une option renommée, par exemple) s'écrit `feat!:` ;
-   tant que le projet est en 0.x, il donne une version mineure.
-3. **La démo de la PR en un clic** : Cloudflare commente la PR avec une adresse d'aperçu
-   (*Preview URL*) qui ouvre la démo telle que la PR la modifie. Elle est mise à jour à chaque push.
-   La démo de `main` a son adresse fixe.
-4. **Les vérifications automatiques** tournent sur chaque PR : titre de la PR, build,
-   fichiers générés à jour, syntaxe JavaScript et test de la démo dans un vrai navigateur.
-5. **Validation et fusion** par le propriétaire du dépôt, en *Squash and merge* :
-   la PR devient un seul commit sur `main`, avec le titre de la PR.
+| Étape | Qui | Quoi |
+|---|---|---|
+| 1. Modifier | contributeur | une branche, les sources, `npm run build`, `npm test` |
+| 2. Proposer | contributeur | une pull request vers `main`, titre au bon format |
+| 3. Vérifier | automatique | titre, build, test de la démo dans Chrome, lien d'aperçu |
+| 4. Valider | propriétaire | regarde l'aperçu, relit, *Squash and merge* |
+| 5. Préparer la version | automatique | PR de release : numéro, CHANGELOG, commentaire ✅ / ❌ |
+| 6. Publier | propriétaire | fusionne la PR de release : tag et release GitHub |
+
+## Votre première contribution, pas à pas
+
+### 1. Préparer son poste
+
+Il faut [Node.js](https://nodejs.org) 22 ou plus récent et Git.
+
+```bash
+git clone https://github.com/masiwanaitahmed-glitch/ha-glass-cards.git
+cd ha-glass-cards
+npm install
+npx playwright install chromium   # navigateur utilisé par les tests
+```
+
+### 2. Créer une branche
+
+```bash
+git switch -c feat/carte-personnes   # ou fix/…, docs/…
+```
+
+Personne ne pousse directement sur `main`.
+
+### 3. Modifier et voir le résultat
+
+| Pour changer… | Modifier | |
+|---|---|---|
+| une card | `src/cards/<card>.js` | un fichier par card |
+| un panneau de détails | `src/details/popup.js` | |
+| les styles communs, animations | `src/socle/styles.js` | |
+| l'éditeur visuel | `src/socle/editeur.js` | schémas `ha-form` et libellés |
+| les couleurs des thèmes | `scripts/build-themes.mjs` | |
+| le tableau de bord « Maison » | `dashboard/dashboard.mjs` | |
+| les fausses données de la démo | `demo/demo.js` | |
+
+Ouvrez `demo/index.html` dans un navigateur : elle charge directement `dist/glass-cards.js`.
+Après chaque modification, lancez `npm run build`, puis rechargez la page.
+
+**Ne modifiez jamais à la main** les fichiers générés : `dist/glass-cards.js`, `themes/glass-themes.yaml`,
+`dashboard/glass-dashboard.yaml`, `dashboard/entites.txt` et `demo/glass-cards-demo.html`, `demo/themes.js`,
+`demo/dashboard.js`, `demo/icons.js`. `npm run build` les régénère ; ils sont committés, et la
+vérification automatique échoue s'ils ne correspondent pas aux sources.
+
+### 4. Ajouter une nouvelle card
+
+1. Créer `src/cards/ma-card.js` : une classe qui étend `GlassBase` (voir `src/cards/scenes.js`, la plus simple),
+   avec `getStubConfig`, `validate`, `watched`, `css`, `template` et `bind`.
+2. L'ajouter dans la liste `ORDRE` de `scripts/build-cards.mjs`, avant `socle/editeur.js`.
+3. L'enregistrer dans `CARDS` de `src/enregistrement.js` (balise `glass-…-card`, nom « Glass · … », description).
+4. Facultatif : son formulaire dans `EDITORS` de `src/socle/editeur.js`.
+5. L'utiliser dans `dashboard/dashboard.mjs` et, si besoin, ajouter les entités factices dans `demo/demo.js`.
+6. La documenter dans le README (tableau des cards et un exemple YAML).
+
+### 5. Vérifier
+
+```bash
+npm run build
+npm test   # syntaxe, modules, version, puis la démo dans Chrome : 7 vues × 3 thèmes × mobile et desktop
+```
+
+### 6. Proposer la pull request
+
+```bash
+git add -A
+git commit -m "feat: carte personnes"
+git push -u origin feat/carte-personnes
+```
+
+Puis ouvrez la pull request vers `main` sur GitHub et remplissez le modèle proposé.
+
+## Le titre de la pull request
+
+Il suit le format [Conventional Commits](https://www.conventionalcommits.org/fr/) et décide du
+prochain numéro de version. Une vérification refuse un titre mal formé.
+
+| Préfixe | Quand | Effet sur la version |
+|---|---|---|
+| `feat:` | nouvelle card, nouvelle option | version mineure (0.1.0 → 0.2.0) |
+| `fix:` | correction de bug | correctif (0.1.0 → 0.1.1) |
+| `perf:` `docs:` | performances, documentation | correctif ou rien |
+| `refactor:` `style:` `test:` `ci:` `chore:` | interne | aucune release |
+
+Un changement incompatible (une option renommée, par exemple) s'écrit `feat!:` ;
+tant que le projet est en 0.x, il donne une version mineure.
+
+Le titre devient le message du commit sur `main` et une ligne du CHANGELOG : écrivez-le en français,
+pour un utilisateur (« feat: carte personnes avec photo et lieu »).
+
+## Ce qui est vérifié sur votre pull request
+
+- **Titre de la PR** : format Conventional Commits.
+- **Build et tests** : installation propre, `npm run build` ne doit rien changer, syntaxe et version cohérentes,
+  puis la démo ouverte dans Chrome en mobile et en desktop : 7 vues × 3 thèmes, sans erreur JavaScript
+  ni card vide, et un panneau de détails ouvert. Le résumé s'affiche sur la page de la vérification ;
+  les **44 captures d'écran** et la démo sont téléchargeables dans *Artifacts*.
+- **Aperçu Cloudflare** : un commentaire avec une adresse (*Preview URL*) qui ouvre la démo de votre
+  branche, mise à jour à chaque push. Pratique pour juger le rendu sur téléphone.
+
+## Le style Glass Cards
+
+Ce qui fait l'identité du projet, à respecter dans chaque contribution :
+
+- **Minimaliste et élégant avant tout.** En cas de doute, on enlève plutôt qu'on ajoute.
+- **Animations discrètes** : surtout au changement d'état, jamais en boucle voyante. Tout doit
+  s'arrêter avec « réduire les animations » (`prefers-reduced-motion`).
+- **Les trois thèmes** : vérifier le rendu en Midnight, Frost et Pastel. Utiliser les variables
+  `--gc-*` du thème, jamais de couleur en dur.
+- **Mobile d'abord** : tout doit être lisible et utilisable au doigt sur un téléphone.
+- **Textes en français**, dans l'interface comme dans la documentation.
+- **Sans dépendance** : `dist/glass-cards.js` reste un seul fichier autonome.
+- **Pas de card caméra** dans ce projet.
 
 ## Les versions
 
 Les releases sont préparées par [Release Please](https://github.com/googleapis/release-please).
 À chaque fusion sur `main`, une PR « chore(main): release x.y.z » est créée ou mise à jour :
-elle calcule la prochaine version et le `CHANGELOG.md` à partir des titres des PR fusionnées.
+elle calcule la prochaine version et le `CHANGELOG.md` à partir des titres des PR fusionnées,
+et met à jour le numéro dans `package.json`, `src/version.js`, `dist/glass-cards.js` et la démo
+(lignes marquées `x-release-please-version`).
 
 La version sort **quand cette PR de release est fusionnée** : tag `vx.y.z`, release GitHub
-avec ses notes, et les fichiers à installer joints (`glass-cards.js`, thèmes, tableau de bord).
+avec ses notes, et les fichiers à installer joints (`glass-cards.js`, thèmes, tableau de bord, démo).
 On la fusionne quand on juge la version stable ; d'ici là, elle se met à jour toute seule.
 
 ### Vérifier une version avant de la publier
@@ -40,20 +155,11 @@ On la fusionne quand on juge la version stable ; d'ici là, elle se met à jour 
 et un commentaire automatique sur la PR résume le résultat :
 
 - ✅ ou ❌ en titre : prête à publier, ou non ;
-- le build reproduit, puis la démo ouverte dans un vrai navigateur : chaque vue, dans chaque thème,
-  en mobile et en desktop, sans erreur JavaScript ni card vide, et un panneau de détails ouvert ;
-- un lien pour télécharger les **captures d'écran** de tous ces affichages et la **démo**
-  (`glass-cards-demo.html`, à ouvrir dans un navigateur), pour juger le rendu soi-même.
+- le résumé des tests ;
+- un lien pour télécharger les **captures d'écran** de tous les affichages et la **démo**,
+  pour juger le rendu soi-même.
 
-Les mêmes captures sont disponibles pour chaque PR, sur la page de ses vérifications (*Artifacts*).
+## Signaler un bug ou proposer une idée
 
-## Travailler en local
-
-```bash
-npm install
-npm run build   # régénère thèmes, tableau de bord YAML et démo
-npm test        # vérifications et test de la démo
-```
-
-Les fichiers générés (`dist/`, `themes/`, `dashboard/glass-dashboard.yaml`, `demo/`) sont committés :
-la vérification automatique échoue s'ils ne correspondent pas aux sources.
+Ouvrez une [issue](../../issues/new/choose) avec le modèle qui correspond : il demande les
+informations utiles (version, thème, appareil, capture d'écran).
