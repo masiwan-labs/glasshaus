@@ -79,7 +79,7 @@ url() { echo "https://github.com/$REPO/blob/$commit/$DOSSIER/$1?raw=true"; }
       console.log(c.changees.length + ' capture(s) ont changé par rapport à main, zones changées voilées de rouge (' + c.identiques + ' identiques) :\n');
       for (const x of c.changees) console.log('**' + x.theme + ' · ' + x.format + ' · ' + x.ecran + '** (' + x.part + ' % de l’image)\n\n<img src=\"' + url(x.image) + '\" width=\"720\">\n');
     }
-    if (c && c.nouvelles.length) console.log('\nNouvelles captures : ' + c.nouvelles.map((x) => x.fichier).join(', '));
+    if (c && c.reference && c.nouvelles.length) console.log('\nNouvelles captures : ' + c.nouvelles.map((x) => x.fichier).join(', '));
   "
   echo
   echo "<details><summary>Toutes les captures</summary>"

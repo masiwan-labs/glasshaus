@@ -262,8 +262,6 @@ try {
     }
   }
   test('Aucune card en erreur, dans chaque thème et format', !erreursParTheme.length, erreursParTheme.join(' ; ') || `${THEMES.length} thèmes × 2 formats`);
-  const nbIllisibles = lisibilite.reduce((s, x) => s + x.illisibles, 0);
-  test('Lisibilité : aucun texte illisible', !nbIllisibles, nbIllisibles ? `${nbIllisibles} textes illisibles (entourés en rouge sur les captures)` : `${lisibilite.reduce((s, x) => s + x.total, 0)} textes mesurés sur ${lisibilite.length} écrans`);
 
   // 5. Vraies actions (Midnight, mobile)
   await page.setViewportSize(FORMATS.mobile);
@@ -281,6 +279,8 @@ try {
     for (const [n, o, d] of resultat) test(n, o, d);
     if (resultat[0][1]) await photographier('frost', 'Frost', 'mobile', '6-assistant', 'tableau créé par l’assistant');
   }
+  const nbIllisibles = lisibilite.reduce((s, x) => s + x.illisibles, 0);
+  test('Lisibilité : aucun texte illisible', !nbIllisibles, nbIllisibles ? `${nbIllisibles} textes illisibles (entourés en rouge sur les captures)` : `${lisibilite.reduce((s, x) => s + x.total, 0)} textes mesurés sur ${lisibilite.length} écrans`);
   test('Console du navigateur sans erreur liée à Glass Cards', !erreursConsole.length, [...new Set(erreursConsole)].slice(0, 5).join(' ; '));
   await navigateur.close();
 } catch (e) {
