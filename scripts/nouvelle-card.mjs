@@ -1,5 +1,6 @@
-// Crée une nouvelle card d'un coup : le module, son éditeur visuel, son test, sa documentation,
-// sa place dans la démo et le configurateur du site, puis reconstruit dist/.
+// Crée une nouvelle card d'un coup : le module, son éditeur visuel, son test, sa fiche au catalogue
+// (src/catalogue.mjs, d'où sont générés README, docs/cards et site), sa place dans la démo et le configurateur du site,
+// puis reconstruit dist/ et la documentation.
 //
 //   npm run nouvelle-card                                    (pose les questions)
 //   npm run nouvelle-card -- personnes --nom "Personnes" --description "Qui est à la maison" --domaine person
@@ -36,22 +37,20 @@ const pascal = (slug) => slug.split('-').map((w) => w[0].toUpperCase() + w.slice
 
 /* ---------- Les endroits modifiés : chaque ajout tient sur une ligne qui contient la balise ---------- */
 const INSERTIONS = [
-  { fichier: 'scripts/build-cards.mjs', avant: /^ *'socle\/editeur\.js',$/m, ligne: (c) => `  'cards/${c.slug}.js',`, marque: (c) => `'cards/${c.slug}.js'` },
-  { fichier: 'src/enregistrement.js', apres: /const CARDS = \[[\s\S]*?\n(?=\s*\];)/, ligne: (c) => `    ['${c.tag}', ${c.classe}, ${q(`Glass · ${c.nom}`)}, ${q(c.description)}],` },
-  { fichier: 'README.md', avant: /^\| `glass-layout-card` \|.*$/m, ligne: (c) => `| \`${c.tag}\` | ${c.description} ([options](docs/cards/${c.slug}.md)) |` },
-  { fichier: 'site/site.js', apres: /const CONF = \[[\s\S]*?\n(?=\s*\];)/, ligne: (c) => `    { type: '${c.tag}', nom: ${q(c.nom)}, init: { entity: '${c.entite}' }, champs: [ent('entity', 'Entité', ['${c.domaine}'], { plein: true }), txt('name', 'Nom'), txt('icon', 'Icône', { ph: 'mdi:star' })] },` },
+  { fichier: 'scripts/lib/bundle.mjs', avant: /^ *'socle\/editeur\.js',$/m, ligne: (c) => `  'cards/${c.slug}.js',`, marque: (c) => `'cards/${c.slug}.js'` },
+  { fichier: 'src/catalogue.mjs', avant: /^\];\s*$/m, ligne: (c) => `  { tag: '${c.tag}', classe: '${c.classe}', source: 'src/cards/${c.slug}.js', nom: ${q(c.nom)}, resume: ${q(c.description)}, description: ${q(c.description)}, exemple: ${q(`type: custom:${c.tag}\nentity: ${c.entite}`).replace(/\n/g, '\\n')}, images: [] },` },
+  { fichier: 'site/configurateur.js', apres: /window\.GLASS_CONFIGURATEUR = \[[\s\S]*?\n(?=\s*\];)/, ligne: (c) => `    { type: '${c.tag}', nom: ${q(c.nom)}, init: { entity: '${c.entite}' }, champs: [ent('entity', 'Entité', ['${c.domaine}'], { plein: true }), txt('name', 'Nom'), txt('icon', 'Icône', { ph: 'mdi:star' })] },` },
 ];
 const FICHIERS = (c) => [
   [`src/cards/${c.slug}.js`, 'scripts/gabarit/card.js'],
   [`test/cards/${c.slug}.mjs`, 'scripts/gabarit/test.mjs'],
-  [`docs/cards/${c.slug}.md`, 'scripts/gabarit/doc.md'],
 ];
 const DEMO = 'demo/demo.js';
 const marqueDemo = (c) => `// nouvelle-card: ${c.tag}`;
 
 const construire = () => {
   console.log('\nReconstruction (npm run build)…');
-  for (const s of ['build-cards', 'build-themes', 'build-dashboard', 'build-demo']) {
+  for (const s of ['build-cards', 'build-themes', 'build-dashboard', 'build-demo', 'build-docs']) {
     execFileSync(process.execPath, [new URL(`${s}.mjs`, import.meta.url).pathname], { stdio: 'inherit', cwd: racine });
   }
 };
@@ -142,6 +141,7 @@ console.log(`
   1. Dessinez-la dans src/cards/${slug}.js (les endroits à revoir sont marqués « À FAIRE »).
   2. Ouvrez demo/index.html, ou la page du site (npm run site) : elle est dans le configurateur.
   3. Complétez ses cas de test dans test/cards/${slug}.mjs, puis : npm run build && npm test
-  4. Décrivez ses options dans docs/cards/${slug}.md.
+  4. Complétez sa fiche dans src/catalogue.mjs (description, exemple, notes, capture) : README, docs/cards/${slug}.md
+     et site en sont générés ; ses options viennent toutes seules de son éditeur visuel.
   5. Facultatif : placez-la dans le tableau de bord « Maison » (dashboard/dashboard.mjs).
 Vous vous êtes trompé ? npm run nouvelle-card -- --retirer ${slug}`);

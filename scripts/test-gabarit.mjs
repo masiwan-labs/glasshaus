@@ -1,5 +1,5 @@
 // Vérifie que « npm run nouvelle-card » marche toujours, sur une copie du projet :
-// la card créée se construit, s'affiche, passe ses tests et a son éditeur ; « --retirer » remet tout comme avant.
+// la card créée se construit, s'affiche, passe ses tests et la vérification de cohérence, et a son éditeur ; « --retirer » remet tout comme avant.
 // Utile quand un fichier modifié par la commande change (CARDS, ORDRE, README, configurateur du site…).
 import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -19,6 +19,7 @@ let ok = false;
 try {
   lancer('nouvelle-card.mjs', ['essai-gabarit', '--nom', "L'essai", '--description', 'Card créée par le test du gabarit', '--domaine', 'switch']);
   lancer('check.mjs');
+  lancer('check-coherence.mjs');
   const r = lancer('test-cards.mjs', [], { CARTES: 'glass-essai-gabarit-card', RAPPORT: '', CAPTURES: '' });
   lancer('nouvelle-card.mjs', ['--retirer', 'essai-gabarit']);
   const changes = fichiers.filter((f) => !readFileSync(join(copie, f)).equals(avant[f]));
