@@ -186,8 +186,11 @@
       timer = setTimeout(() => { held = true; if (onHold) onHold(); }, 500);
     });
     el._cancelHold = () => clearTimeout(timer);
-    el.addEventListener('pointerup', (e) => {
-      clearTimeout(timer);
+    el.addEventListener('pointerup', () => clearTimeout(timer));
+    /* Le clic court part sur « click », pas sur « pointerup » : sur mobile, le
+       navigateur envoie un « click » juste après « pointerup ». Si le panneau
+       s'ouvrait dès « pointerup », ce clic tombait sur son fond et le refermait. */
+    el.addEventListener('click', (e) => {
       if (!held && !el._slid && onTap) onTap(e);
     });
     ['pointerleave', 'pointercancel'].forEach((t) => el.addEventListener(t, () => clearTimeout(timer)));
