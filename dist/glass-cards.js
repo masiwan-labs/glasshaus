@@ -1689,82 +1689,294 @@
   /* ------------------------------------------------------------------ */
   /* Éditeur visuel                                                      */
   /* ------------------------------------------------------------------ */
-  const E = (name, domain, extra = {}) => ({ name, selector: { entity: domain ? { domain, ...extra } : { ...extra } } });
-  const T = (name) => ({ name, selector: { text: {} } });
-  const I = (name) => ({ name, selector: { icon: {} } });
-  const B = (name) => ({ name, selector: { boolean: {} } });
-  const N = (name, min, max, step = 1, unit) => ({ name, selector: { number: { min, max, step, mode: 'box', unit_of_measurement: unit } } });
+  /* Chaque card a un formulaire Home Assistant (ha-form) qui couvre toutes ses options :
+     plus besoin de l'éditeur YAML. Les listes (badges, lignes, boutons…) utilisent le
+     sélecteur « objet » de Home Assistant : une liste d'éléments qu'on ajoute, modifie,
+     réordonne et supprime. Les valeurs par défaut intelligentes (voir SUGGEST) remplissent
+     les champs encore vides à partir de la pièce ou de l'appareil choisi. */
+  const sel = (name, selector, extra = {}) => ({ name, selector, ...extra });
+  const E = (name, domain, extra = {}) => sel(name, { entity: domain ? { domain, ...extra } : { ...extra } });
+  const T = (name) => sel(name, { text: {} });
+  const I = (name) => sel(name, { icon: {} });
+  const B = (name) => sel(name, { boolean: {} });
+  const N = (name, min, max, step = 1, unit) => sel(name, { number: { min, max, step, mode: 'box', unit_of_measurement: unit } });
   const G = (fields) => ({ type: 'grid', name: '', schema: fields });
-  const ACTIONS = { name: 'tap_action', selector: { ui_action: {} } };
+  /* Section repliable ; flatten : ses champs restent au premier niveau de la configuration */
+  const X = (name, title, schema, icon) => ({ type: 'expandable', name, title, flatten: true, icon, schema });
+  const ACTIONS = [G([sel('tap_action', { ui_action: {} }), sel('hold_action', { ui_action: {} })])];
+  const SELECT = (options, extra = {}) => ({ select: { mode: 'dropdown', options, ...extra } });
+  /* Champ d'un élément de liste (sélecteur objet) */
+  const F = (label, selector, extra = {}) => ({ label, selector, ...extra });
+  const LIST = (name, fields, extra = {}) => sel(name, { object: { multiple: true, fields, ...extra } });
+  const ACTION_FIELDS = { tap_action: F('Action au toucher', { ui_action: {} }), hold_action: F("Action à l'appui long", { ui_action: {} }) };
+  /* Place de la card dans une grille glass-layout-card */
+  const SPAN = X('grille', 'Place dans la grille Glass', [G([N('span', 1, 6), N('mobile_span', 1, 4), N('row_span', 1, 6)])], 'mdi:view-grid-outline');
 
   const LABELS = {
     entity: 'Entité', name: 'Nom', icon: 'Icône', title: 'Titre', subtitle: 'Sous-titre (remplace la salutation)', home_path: "Lien de l'icône",
-    label: 'Libellé au-dessus du nom', image: "Image d'appareil (URL)", height: 'Hauteur (px)', slider: 'Glisser pour régler', controls: 'Boutons + / −',
+    greeting: 'Salutation fixe', label: 'Libellé au-dessus du nom', image: "Image d'appareil (URL)", height: 'Hauteur (px)', slider: 'Glisser pour régler',
+    controls: 'Boutons + / −', step: 'Pas de la consigne (°C)',
     show_hourly: 'Prévisions horaires', show_daily: 'Prévisions sur plusieurs jours', days: 'Nombre de jours', hours: 'Nombre d’heures',
     show_curve: 'Courbe de température', compact: 'Version compacte', large_art: 'Grande pochette',
-    temperature: 'Capteur de température', humidity: "Capteur d'humidité", active_entity: 'Entité qui teinte la carte (présence…)',
-    navigation_path: 'Vue de la pièce (ex. /maison/salon)', buttons: 'Boutons rapides', info: 'Infos supplémentaires',
-    scenes: 'Scènes et scripts', secondary_entity: 'Entité secondaire', secondary_name: 'Nom secondaire', bars: 'Nombre de barres',
-    graph_height: 'Hauteur du graphique (px)', domains: 'Résumés par type', temps: 'Températures (plage min–max)', entities: 'Entités',
-    scroll: 'Défilement horizontal', auto: 'Détection automatique', open_minutes: 'Alerte ouverture après (min)', battery_threshold: 'Seuil batterie faible (%)',
-    batteries: 'Surveiller les batteries', show_empty: 'Afficher « Tout va bien » sans alerte', max: 'Alertes visibles avant « + autres »', exclude: 'Entités à ignorer',
-    tap_action: 'Action au toucher', hold_action: "Action à l'appui long", floating: 'Barre flottante',
-    line: 'Ligne (14, A, T3a, 91…)', mode: 'Type de transport', stop: 'Arrêt (affiché)', direction: 'Direction (sinon celle du capteur)',
-    traffic: 'Capteur de perturbations (facultatif)', walk_minutes: "Temps de marche jusqu'à l'arrêt", count: 'Départs affichés par ligne', color: 'Couleur de la ligne (#RRGGBB)',
+    area: 'Pièce Home Assistant (remplit le reste)', temperature: 'Capteur de température', humidity: "Capteur d'humidité",
+    active_entity: 'Entité qui teinte la carte (présence…)', navigation_path: 'Vue de la pièce (ex. /maison/salon)', buttons: 'Boutons rapides',
+    info: 'Infos supplémentaires', scenes: 'Scènes et scripts', secondary_entity: 'Entité secondaire', secondary_name: 'Nom secondaire', bars: 'Nombre de barres',
+    graph_height: 'Hauteur du graphique (px)', chips: 'Pastilles', scroll: 'Défilement horizontal', badges: 'Badges',
+    auto: 'Détection automatique', open_minutes: 'Alerte ouverture après (min)', battery_threshold: 'Seuil batterie faible (%)',
+    batteries: 'Surveiller les batteries', battery_exclude: 'Batteries à ignorer', show_empty: 'Afficher « Tout va bien » sans alerte',
+    empty_message: 'Message quand tout va bien', max: 'Alertes visibles avant « + autres »', exclude: 'Entités à ignorer', alerts: 'Alertes personnalisées',
+    tap_action: 'Action au toucher', hold_action: "Action à l'appui long", floating: 'Barre flottante', items: 'Boutons de navigation',
+    lines: 'Lignes', walk_minutes: "Temps de marche jusqu'à l'arrêt", count: 'Départs affichés par ligne',
+    span: 'Largeur (colonnes)', mobile_span: 'Largeur sur mobile', row_span: 'Hauteur (rangées)',
+    columns: 'Colonnes (grand écran)', mobile_columns: 'Colonnes (mobile)', gap: 'Espacement (px)', breakpoint: 'Passage en mobile sous (px)',
+    max_width: 'Largeur maximale (px)', padding: 'Marges (CSS, ex. 16px 16px 110px)',
+    sunny: 'Ensoleillé', 'sunny-night': 'Nuit claire', partlycloudy: 'Partiellement nuageux', 'partlycloudy-night': 'Nuageux, la nuit', cloudy: 'Nuageux',
+    rainy: 'Pluie', pouring: 'Averses', snowy: 'Neige', fog: 'Brouillard', lightning: 'Orage', windy: 'Vent', default: 'Autres cas',
   };
-  const MODE_OPTS = [['metro', 'Métro'], ['rer', 'RER'], ['transilien', 'Train Transilien'], ['tram', 'Tram'], ['bus', 'Bus']].map(([value, label]) => ({ value, label }));
-  const DOMAIN_OPTS = [['light', 'Lumières allumées'], ['person', 'Personnes présentes'], ['media_player', 'Médias en lecture'], ['lock', 'Serrures ouvertes'],
-    ['cover', 'Volets ouverts'], ['switch', 'Prises allumées'], ['climate', 'Chauffages actifs'], ['fan', 'Ventilateurs en marche']].map(([value, label]) => ({ value, label }));
+  /* Retire les champs vides ; « items » (navigation) et « cards » (mise en page) restent, même vides, car ils sont obligatoires */
+  const clean = (o) => Object.fromEntries(Object.entries(o).filter(([k, x]) => x !== '' && x !== undefined && x !== null && !(Array.isArray(x) && !x.length && !['items', 'cards'].includes(k))));
+  const opts = (pairs) => pairs.map(([value, label]) => ({ value, label }));
+  const MODE_OPTS = opts([['metro', 'Métro'], ['rer', 'RER'], ['transilien', 'Train Transilien'], ['tram', 'Tram'], ['bus', 'Bus']]);
+  const DOMAIN_OPTS = opts([['light', 'Lumières allumées'], ['person', 'Personnes présentes'], ['media_player', 'Médias en lecture'], ['lock', 'Serrures ouvertes'],
+    ['cover', 'Volets ouverts'], ['switch', 'Prises allumées'], ['climate', 'Chauffages actifs'], ['fan', 'Ventilateurs en marche'],
+    ['binary_sensor', 'Capteurs actifs'], ['vacuum', 'Aspirateurs en marche']]);
+  const SEV_OPTS = opts([['critical', 'Critique (rouge)'], ['warning', 'Attention (orange)'], ['info', 'Information (bleu)']]);
+  const BADGE_COLOR_OPTS = opts([['warn', 'Orange (alerte)'], ['ok', 'Vert']]);
+  const WEATHER_IMAGES = ['sunny', 'sunny-night', 'partlycloudy', 'partlycloudy-night', 'cloudy', 'rainy', 'pouring', 'snowy', 'fog', 'lightning', 'windy', 'default'];
+  const BUTTON_DOMAINS = ['light', 'fan', 'media_player', 'cover', 'switch', 'lock', 'climate', 'vacuum', 'input_boolean', 'scene', 'script'];
 
-  /* Listes simples ⇄ listes d'objets : on garde les réglages (icônes…) des éléments déjà présents. */
-  const idsOf = (list) => (list || []).map((x) => (typeof x === 'string' ? x : x.entity)).filter(Boolean);
-  const mergeList = (old, ids) => ids.map((id) => (old || []).find((x) => (typeof x === 'string' ? x : x.entity) === id) || id);
+  /* Listes simples ⇄ listes d'objets : « light.x » devient { entity: light.x } dans le formulaire,
+     et redevient une simple chaîne s'il n'a aucun autre réglage (YAML plus court). */
+  const asObjects = (list) => (list || []).map((x) => (typeof x === 'string' ? { entity: x } : x));
+  const asCompact = (list) => (list || []).map((x) => (x && Object.keys(x).length === 1 && x.entity ? x.entity : x));
 
+  /* ------------------------------------------------------------------ */
+  /* Valeurs par défaut intelligentes                                     */
+  /* ------------------------------------------------------------------ */
+  /* Registres de Home Assistant (hass.entities, hass.devices, hass.areas) : pièce et appareil de chaque entité. */
+  const reg = (hass, id) => (hass.entities && hass.entities[id]) || {};
+  const areaOf = (hass, id) => { const e = reg(hass, id); return e.area_id || (e.device_id && hass.devices && hass.devices[e.device_id] || {}).area_id || null; };
+  const deviceOf = (hass, id) => reg(hass, id).device_id || null;
+  const visible = (hass, id) => { const e = reg(hass, id); return !e.hidden && !e.entity_category; };
+  const dcOf = (hass, id) => (hass.states[id] && hass.states[id].attributes.device_class) || '';
+  const find = (hass, test) => Object.keys(hass.states).filter((id) => visible(hass, id) && test(id));
+  const inArea = (hass, area) => (id) => areaOf(hass, id) === area;
+  const onDevice = (hass, dev) => (id) => !!dev && deviceOf(hass, id) === dev;
+  const sensorOf = (dc) => (hass, id) => domainOf(id) === 'sensor' && dcOf(hass, id) === dc;
+
+  const SUGGEST = {
+    /* Pièce : choisir la pièce Home Assistant remplit nom, icône, capteurs, présence et boutons */
+    'glass-room-card': (hass, next, old) => {
+      if (!next.area || next.area === old.area) return next;
+      const area = (hass.areas || {})[next.area] || {};
+      const here = inArea(hass, next.area);
+      const first = (test) => find(hass, (id) => here(id) && test(id))[0];
+      const out = { ...next };
+      if (!out.name && area.name) out.name = area.name;
+      if (!out.icon && area.icon) out.icon = area.icon;
+      if (!out.temperature) out.temperature = (area.temperature_entity_id) || first((id) => sensorOf('temperature')(hass, id));
+      if (!out.humidity) out.humidity = (area.humidity_entity_id) || first((id) => sensorOf('humidity')(hass, id));
+      if (!out.active_entity) out.active_entity = first((id) => domainOf(id) === 'binary_sensor' && ['occupancy', 'presence', 'motion'].includes(dcOf(hass, id)));
+      if (!(out.buttons || []).length) {
+        const rank = (id) => ['light', 'media_player', 'fan', 'cover', 'climate', 'switch'].indexOf(domainOf(id));
+        out.buttons = find(hass, (id) => here(id) && rank(id) >= 0).sort((a, b) => rank(a) - rank(b)).slice(0, 4).map((entity) => ({ entity }));
+      }
+      return out;
+    },
+    /* Tuile : le nom de la pièce de l'appareil devient le libellé (« Salon ») */
+    'glass-tile-card': (hass, next, old) => {
+      if (!next.entity || next.entity === old.entity || next.label) return next;
+      const area = (hass.areas || {})[areaOf(hass, next.entity)];
+      return area ? { ...next, label: area.name } : next;
+    },
+    /* Graphique : un capteur de puissance propose l'énergie du même appareil, et inversement */
+    'glass-graph-card': (hass, next, old) => {
+      if (!next.entity || next.entity === old.entity || next.secondary_entity) return next;
+      const want = { power: 'energy', energy: 'power', temperature: 'humidity', humidity: 'temperature' }[dcOf(hass, next.entity)];
+      if (!want) return next;
+      const dev = deviceOf(hass, next.entity);
+      const same = find(hass, (id) => id !== next.entity && onDevice(hass, dev)(id) && sensorOf(want)(hass, id))[0]
+        || (want === 'energy' ? find(hass, (id) => sensorOf('energy')(hass, id))[0] : null);
+      return same ? { ...next, secondary_entity: same } : next;
+    },
+    /* Transports : pour chaque ligne, le capteur de perturbations et le nom de l'arrêt viennent du même appareil IDFM */
+    'glass-transport-card': (hass, next, old) => {
+      const before = old.lines || [];
+      const lines = (next.lines || []).map((l, i) => {
+        if (!l.entity || (before[i] && before[i].entity === l.entity)) return l;
+        const out = { ...l };
+        const dev = deviceOf(hass, l.entity);
+        if (!out.traffic) out.traffic = find(hass, (id) => domainOf(id) === 'binary_sensor' && onDevice(hass, dev)(id))[0];
+        if (!out.stop && dev && hass.devices && hass.devices[dev]) out.stop = hass.devices[dev].name_by_user || hass.devices[dev].name;
+        return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
+      });
+      return { ...next, lines };
+    },
+  };
+
+  /* Propositions dans le sélecteur de cards de Home Assistant (« Communauté ») quand on choisit une entité */
+  const suggestCard = (hass, id) => {
+    const d = domainOf(id); const dc = dcOf(hass, id);
+    if (d === 'weather') return { config: { type: 'custom:glass-weather-card', entity: id } };
+    if (d === 'media_player') return [{ label: 'Lecteur', config: { type: 'custom:glass-media-card', entity: id } }, { label: 'Tuile', config: { type: 'custom:glass-tile-card', entity: id } }];
+    if (['light', 'switch', 'fan', 'cover', 'lock', 'climate', 'vacuum', 'input_boolean'].includes(d)) return { config: { type: 'custom:glass-tile-card', entity: id } };
+    if (d === 'sensor' && /^sensor\.idfm_.*_\d+$/.test(id)) return { config: { type: 'custom:glass-transport-card', lines: [{ entity: id }] } };
+    if (d === 'sensor' && ['power', 'energy', 'temperature', 'humidity', 'carbon_dioxide', 'water', 'gas'].includes(dc)) {
+      return [{ label: 'Graphique', config: { type: 'custom:glass-graph-card', entity: id } }, { label: 'Tuile', config: { type: 'custom:glass-tile-card', entity: id } }];
+    }
+    if (d === 'sensor' || d === 'binary_sensor') return { config: { type: 'custom:glass-tile-card', entity: id } };
+    return null;
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Formulaires                                                         */
+  /* ------------------------------------------------------------------ */
   const EDITORS = {
-    'glass-header-card': { schema: [G([T('title'), T('subtitle')]), G([I('icon'), T('home_path')])], note: 'Badges : à régler dans l’éditeur YAML.' },
-    'glass-weather-card': { schema: [E('entity', 'weather'), G([T('name'), N('height', 150, 600, 10, 'px')]), G([B('show_hourly'), B('show_curve'), B('show_daily'), B('compact')]), G([N('hours', 2, 12), N('days', 1, 7)])] },
-    'glass-media-card': { schema: [E('entity', 'media_player'), G([T('name'), I('icon')]), B('large_art')] },
-    'glass-tile-card': { schema: [E('entity'), G([T('name'), I('icon')]), G([T('label'), N('height', 90, 300, 5, 'px')]), T('image'), G([B('slider'), B('controls')]), ACTIONS] },
+    'glass-header-card': {
+      schema: [G([T('title'), I('icon')]), G([T('subtitle'), T('name')]), T('home_path'),
+        LIST('badges', {
+          domain: F('Compter un type (ou choisir une entité)', SELECT(DOMAIN_OPTS)),
+          entity: F('Entité', { entity: {} }),
+          icon: F('Icône', { icon: {} }),
+          color: F('Couleur du compteur', SELECT(BADGE_COLOR_OPTS)),
+          show_state: F("Afficher l'état de l'entité", { boolean: {} }, { default: true }),
+          hide_if_zero: F('Masquer à zéro', { boolean: {} }, { default: true }),
+          ...ACTION_FIELDS,
+        }),
+        X('actions', 'Action au toucher', [sel('tap_action', { ui_action: {} })], 'mdi:gesture-tap'), SPAN],
+    },
+    'glass-weather-card': {
+      schema: [E('entity', 'weather'), G([T('name'), N('height', 150, 600, 10, 'px')]), G([B('show_hourly'), B('show_curve'), B('show_daily'), B('compact')]),
+        G([N('hours', 2, 12), N('days', 1, 7)]),
+        { type: 'expandable', name: 'images', title: 'Vos propres photos par météo (URL, ex. /local/meteo/soleil.jpg)', icon: 'mdi:image-outline', schema: [G(WEATHER_IMAGES.map(T))] },
+        X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
+      fromForm: (v) => ({ ...v, images: v.images && Object.keys(v.images).filter((k) => v.images[k]).length ? Object.fromEntries(Object.entries(v.images).filter(([, x]) => x)) : undefined }),
+    },
+    'glass-media-card': { schema: [E('entity', 'media_player'), G([T('name'), I('icon')]), B('large_art'), X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN] },
+    'glass-tile-card': {
+      schema: [E('entity'), G([T('name'), I('icon')]), G([T('label'), N('height', 90, 300, 5, 'px')]), T('image'), G([B('slider'), B('controls')]), N('step', 0.1, 2, 0.1, '°C'),
+        X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
+    },
     'glass-room-card': {
-      schema: [G([T('name'), I('icon')]), G([E('temperature', 'sensor'), E('humidity', 'sensor')]), E('active_entity'), T('navigation_path'),
-        { name: 'buttons', selector: { entity: { multiple: true } } }, { name: 'info', selector: { entity: { multiple: true } } }],
-      toForm: (c) => ({ ...c, buttons: idsOf(c.buttons), info: [].concat(c.info || []) }),
-      fromForm: (v, old) => ({ ...v, buttons: mergeList(old.buttons, v.buttons || []) }),
+      schema: [sel('area', { area: {} }), G([T('name'), I('icon')]),
+        G([E('temperature', 'sensor', { device_class: 'temperature' }), E('humidity', 'sensor', { device_class: 'humidity' })]),
+        E('active_entity', 'binary_sensor'), T('navigation_path'),
+        LIST('buttons', {
+          entity: F('Appareil', { entity: { domain: BUTTON_DOMAINS } }, { required: true }),
+          name: F('Nom', { text: {} }),
+          icon: F('Icône', { icon: {} }),
+          ...ACTION_FIELDS,
+        }, { label_field: 'entity', description_field: 'name' }),
+        sel('info', { entity: { multiple: true } }),
+        X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
+      toForm: (c) => ({ ...c, buttons: asObjects(c.buttons), info: [].concat(c.info || []) }),
+      fromForm: (v) => ({ ...v, buttons: asCompact(v.buttons) }),
     },
     'glass-scenes-card': {
-      schema: [T('title'), { name: 'scenes', selector: { entity: { multiple: true, domain: ['scene', 'script', 'button', 'input_button'] } } }],
-      toForm: (c) => ({ ...c, scenes: idsOf(c.scenes) }),
-      fromForm: (v, old) => ({ ...v, scenes: mergeList(old.scenes, v.scenes || []) }),
+      schema: [T('title'),
+        LIST('scenes', {
+          entity: F('Scène ou script', { entity: { domain: ['scene', 'script', 'button', 'input_button'] } }, { required: true }),
+          name: F('Nom', { text: {} }),
+          icon: F('Icône', { icon: {} }),
+          tap_action: ACTION_FIELDS.tap_action,
+        }, { label_field: 'entity', description_field: 'name' }), SPAN],
+      toForm: (c) => ({ ...c, scenes: asObjects(c.scenes) }),
+      fromForm: (v) => ({ ...v, scenes: asCompact(v.scenes) }),
     },
-    'glass-graph-card': { schema: [E('entity', 'sensor'), G([T('name'), I('icon')]), G([E('secondary_entity', 'sensor'), T('secondary_name')]), G([N('hours', 1, 168, 1, 'h'), N('bars', 6, 96), N('graph_height', 30, 200, 5, 'px')])] },
+    'glass-graph-card': {
+      schema: [E('entity', 'sensor'), G([T('name'), I('icon')]), G([E('secondary_entity', 'sensor'), T('secondary_name')]),
+        G([N('hours', 1, 168, 1, 'h'), N('bars', 6, 96), N('graph_height', 30, 200, 5, 'px')]), X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
+    },
     'glass-chips-card': {
-      schema: [{ name: 'domains', selector: { select: { multiple: true, mode: 'list', options: DOMAIN_OPTS } } },
-        { name: 'temps', selector: { entity: { multiple: true, domain: 'sensor', device_class: 'temperature' } } },
-        { name: 'entities', selector: { entity: { multiple: true } } }, B('scroll')],
-      toForm: (c) => ({ scroll: c.scroll, domains: (c.chips || []).filter((x) => x.domain).map((x) => x.domain),
-        temps: [].concat(...(c.chips || []).filter((x) => x.temperature).map((x) => [].concat(x.temperature))), entities: (c.chips || []).filter((x) => x.entity).map((x) => x.entity) }),
-      fromForm: (v, old) => {
-        const prev = old.chips || [];
-        const tChip = prev.find((x) => x.temperature);
-        const chips = [];
-        if ((v.temps || []).length) chips.push({ ...(tChip || {}), temperature: v.temps });
-        (v.domains || []).forEach((d) => chips.push(prev.find((x) => x.domain === d) || { domain: d }));
-        (v.entities || []).forEach((e) => chips.push(prev.find((x) => x.entity === e) || { entity: e }));
-        const { domains, temps, entities, ...rest } = v;
-        return { ...rest, chips };
-      },
+      schema: [
+        LIST('chips', {
+          domain: F('Résumé par type', SELECT(DOMAIN_OPTS)),
+          temperature: F('Températures (plage min–max)', { entity: { multiple: true, domain: 'sensor', device_class: 'temperature' } }),
+          entity: F('Ou une entité', { entity: {} }),
+          name: F('Nom', { text: {} }),
+          icon: F('Icône', { icon: {} }),
+          none_label: F('Texte quand il y en a zéro', { text: {} }),
+          ...ACTION_FIELDS,
+        }),
+        B('scroll'), SPAN],
     },
-    'glass-alerts-card': { schema: [G([B('auto'), B('batteries')]), G([N('open_minutes', 0, 240, 1, 'min'), N('battery_threshold', 5, 50, 5, '%')]), G([B('show_empty'), N('max', 1, 10)]), { name: 'exclude', selector: { entity: { multiple: true } } }],
-      note: 'Alertes personnalisées : à ajouter dans l’éditeur YAML (voir README).' },
+    'glass-alerts-card': {
+      schema: [G([B('auto'), B('batteries')]), G([N('open_minutes', 0, 240, 1, 'min'), N('battery_threshold', 5, 50, 5, '%')]),
+        G([B('show_empty'), N('max', 1, 10)]), T('empty_message'),
+        sel('exclude', { entity: { multiple: true } }),
+        sel('battery_exclude', { entity: { multiple: true, domain: 'sensor', device_class: 'battery' } }),
+        LIST('alerts', {
+          entity: F('Entité surveillée', { entity: {} }, { required: true }),
+          state: F('État qui déclenche (ex. on, open)', { text: {} }),
+          above: F('Ou valeur au-dessus de', { number: { mode: 'box', step: 'any' } }),
+          below: F('Ou valeur en dessous de', { number: { mode: 'box', step: 'any' } }),
+          for_minutes: F('Depuis au moins (min)', { number: { min: 0, max: 1440, mode: 'box', unit_of_measurement: 'min' } }),
+          condition_entity: F('Seulement si cette entité…', { entity: {} }),
+          condition_state: F('…est dans cet état', { text: {} }),
+          message: F('Message', { text: {} }),
+          secondary: F('Texte secondaire', { text: {} }),
+          severity: F('Gravité', SELECT(SEV_OPTS), { default: 'warning' }),
+          icon: F('Icône', { icon: {} }),
+          action_label: F('Bouton : libellé (ex. Couper)', { text: {} }),
+          action_run: F('Bouton : action', { ui_action: {} }),
+        }, { label_field: 'message', description_field: 'entity' }), SPAN],
+      /* « action: { label, action, … } » de la card ⇄ deux champs du formulaire */
+      toForm: (c) => ({ ...c, alerts: (c.alerts || []).map(({ action, ...r }) => (action ? { ...r, action_label: action.label, action_run: (({ label, ...a }) => a)(action) } : r)) }),
+      fromForm: (v) => ({ ...v, alerts: (v.alerts || []).map(({ action_label, action_run, ...r }) => (action_run && action_run.action ? { ...r, action: clean({ label: action_label, ...action_run }) } : r)) }),
+    },
     'glass-transport-card': {
-      schema: [T('title'), G([T('line'), { name: 'mode', selector: { select: { mode: 'dropdown', options: MODE_OPTS } } }]),
-        E('entity', 'sensor'), G([T('stop'), T('direction')]), E('traffic', 'binary_sensor'), G([N('walk_minutes', 0, 30, 1, 'min'), N('count', 1, 5)]), T('color')],
-      /* Carte à plusieurs lignes (« lines: ») : seuls les réglages communs restent dans le formulaire */
-      schemaFor: (c) => (c.lines ? [T('title'), G([N('walk_minutes', 0, 30, 1, 'min'), N('count', 1, 5)])] : null),
-      note: 'Choisissez le premier capteur de la ligne (…_0) : les suivants sont trouvés tout seuls. Plusieurs lignes dans une même carte : éditeur YAML (voir README).',
+      schema: [T('title'), G([N('walk_minutes', 0, 30, 1, 'min'), N('count', 1, 5)]),
+        LIST('lines', {
+          entity: F('Capteur IDFM de la ligne (le premier, …_0)', { entity: { domain: 'sensor' } }, { required: true }),
+          line: F('Ligne (14, A, T3a, 91…)', { text: {} }),
+          mode: F('Type de transport (deviné si vide)', SELECT(MODE_OPTS)),
+          stop: F('Arrêt (affiché)', { text: {} }),
+          direction: F('Direction (sinon celle du capteur)', { text: {} }),
+          destinations: F('Garder seulement ces destinations', { text: { multiple: true } }),
+          traffic: F('Capteur de perturbations', { entity: { domain: 'binary_sensor' } }),
+          color: F('Couleur de la ligne', { text: { type: 'color' } }),
+          ...ACTION_FIELDS,
+        }, { label_field: 'line', description_field: 'entity' }), SPAN],
+      /* Une seule ligne écrite directement dans la carte (line, entity…) devient une liste d'une ligne */
+      toForm: (c) => {
+        if (c.lines) return c;
+        const { type, title, walk_minutes, count, span, mobile_span, row_span, ...line } = c;
+        return { type, title, walk_minutes, count, span, mobile_span, row_span, lines: line.entity || line.entities ? [line] : [] };
+      },
+      note: 'Choisissez le premier capteur de chaque ligne (…_0) : les suivants sont trouvés tout seuls, ainsi que le capteur de perturbations et le nom de l’arrêt quand ils viennent du même appareil.',
     },
-    'glass-nav-card': { schema: [B('floating')], note: 'Les boutons de navigation se règlent dans l’éditeur YAML.' },
+    'glass-nav-card': {
+      schema: [B('floating'),
+        LIST('items', {
+          name: F('Nom', { text: {} }),
+          icon: F('Icône', { icon: {} }, { required: true }),
+          path: F('Vue (ex. /maison/salon)', { text: {} }),
+          entity: F('Entité liée (facultatif)', { entity: {} }),
+          tap_action: ACTION_FIELDS.tap_action,
+          hold_action: ACTION_FIELDS.hold_action,
+        }, { label_field: 'name', description_field: 'path' })],
+    },
+    'glass-layout-card': {
+      schema: [G([N('columns', 1, 8), N('mobile_columns', 1, 4)]), G([N('gap', 0, 40, 1, 'px'), N('breakpoint', 320, 1600, 10, 'px')]),
+        G([N('max_width', 480, 2400, 10, 'px'), T('padding')])],
+      cards: true,
+      note: 'Ajoutez les cards de la grille ci-dessous. Leur largeur se règle dans chaque card Glass, section « Place dans la grille Glass ».',
+    },
   };
+
+  /* Valeurs par défaut des cards : affichées dans le formulaire (interrupteurs cochés, nombres remplis),
+     mais retirées du YAML tant qu'elles ne sont pas modifiées. */
+  const DEFAULTS = {
+    'glass-weather-card': { show_hourly: true, show_curve: true, hours: 6, days: 3 },
+    'glass-tile-card': { slider: true, controls: true, height: 150 },
+    'glass-graph-card': { hours: 24, bars: 24 },
+    'glass-alerts-card': { auto: true, batteries: true, open_minutes: 10, battery_threshold: 20, max: 3 },
+    'glass-transport-card': { count: 3 },
+    'glass-nav-card': { floating: true },
+    'glass-layout-card': { columns: 4, mobile_columns: 2, gap: 14, breakpoint: 760, max_width: 1240 },
+  };
+  const withDefaults = (type, c) => ({ ...(DEFAULTS[type] || {}), ...c });
+  const withoutDefaults = (type, c) => Object.fromEntries(Object.entries(c).filter(([k, x]) => !(DEFAULTS[type] && k in DEFAULTS[type] && DEFAULTS[type][k] === x)));
 
   let formLoaded = null;
   const loadHaForm = () => {
@@ -1780,15 +1992,33 @@
     }
     return formLoaded;
   };
+  /* Éditeur de cards imbriquées de Home Assistant (celui de la pile verticale), pour glass-layout-card */
+  const loadStackEditor = async () => {
+    try {
+      const helpers = await window.loadCardHelpers();
+      const stack = await helpers.createCardElement({ type: 'vertical-stack', cards: [] });
+      return stack && stack.constructor.getConfigElement ? await stack.constructor.getConfigElement() : null;
+    } catch (e) { return null; }
+  };
 
   class GlassCardEditor extends HTMLElement {
-    setConfig(config) { this._config = config; this._draw(); }
-    set hass(h) { this._hass = h; if (this._form) this._form.hass = h; else this._draw(); }
+    setConfig(config) {
+      this._config = config;
+      if (this._stack && this._stackCards !== config.cards) { this._stackCards = config.cards; this._stack.setConfig({ type: 'vertical-stack', cards: config.cards || [] }); }
+      this._draw();
+    }
+    set hass(h) { this._hass = h; if (this._form) this._form.hass = h; if (this._stack) this._stack.hass = h; if (!this._form) this._draw(); }
+    _emit(next) {
+      this._config = next;
+      this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: next }, bubbles: true, composed: true }));
+    }
     async _draw() {
-      if (!this._config || !this._hass) return;
+      if (!this._config || !this._hass || this._drawing) return;
       const def = EDITORS[this.cardType] || { schema: [] };
       if (!this._form) {
+        this._drawing = true;
         await loadHaForm();
+        this._drawing = false;
         if (!customElements.get('ha-form')) { this.innerHTML = '<p>Éditeur visuel indisponible : utilisez l’éditeur YAML.</p>'; return; }
         this.innerHTML = '';
         if (def.note) {
@@ -1798,24 +2028,45 @@
           this.appendChild(p);
         }
         this._form = document.createElement('ha-form');
-        this._form.computeLabel = (s) => LABELS[s.name] || s.name;
+        this._form.computeLabel = (s) => s.title || LABELS[s.name] || s.name;
         this._form.addEventListener('value-changed', (ev) => {
           ev.stopPropagation();
           const v = ev.detail.value;
-          let next = def.fromForm ? def.fromForm(v, this._config) : { ...this._config, ...v };
-          next = Object.fromEntries(Object.entries({ type: this._config.type, ...next }).filter(([, x]) => x !== '' && x !== undefined && x !== null));
-          this._config = next;
-          this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: next }, bubbles: true, composed: true }));
+          const old = this._formData();
+          const suggested = SUGGEST[this.cardType] ? SUGGEST[this.cardType](this._hass, v, old) : v;
+          const next = def.fromForm ? def.fromForm(suggested, old) : { ...suggested };
+          if (def.cards) next.cards = this._config.cards || [];
+          this._emit(clean(withoutDefaults(this.cardType, { type: this._config.type, ...next })));
+          this._form.data = this._formData();
         });
         this.appendChild(this._form);
+        if (def.cards) {
+          const stack = await loadStackEditor();
+          if (stack) {
+            stack.style.cssText = 'display:block;margin-top:16px';
+            stack.hass = this._hass;
+            this._stackCards = this._config.cards;
+            stack.setConfig({ type: 'vertical-stack', cards: this._config.cards || [] });
+            stack.addEventListener('config-changed', (ev) => {
+              ev.stopPropagation();
+              this._stackCards = ev.detail.config.cards || [];
+              this._emit({ ...this._config, cards: this._stackCards });
+            });
+            this._stack = stack;
+            this.appendChild(stack);
+          }
+        }
       }
       this._form.hass = this._hass;
-      this._form.schema = (def.schemaFor && def.schemaFor(this._config)) || def.schema;
-      this._form.data = def.toForm ? def.toForm(this._config) : this._config;
+      this._form.schema = def.schema;
+      this._form.data = this._formData();
+    }
+    _formData() {
+      const def = EDITORS[this.cardType] || {};
+      return withDefaults(this.cardType, def.toForm ? def.toForm(this._config) : this._config);
     }
   }
   customElements.get('glass-card-editor') || customElements.define('glass-card-editor', GlassCardEditor);
-
   /* ------------------------------------------------------------------ */
   /* Enregistrement                                                      */
   /* ------------------------------------------------------------------ */
@@ -1831,9 +2082,11 @@
     ['glass-nav-card', GlassNavCard, 'Glass · Navigation', 'Barre de navigation flottante entre les vues'],
     ['glass-alerts-card', GlassAlertsCard, 'Glass · Alertes', "Bandeau d'alertes : fuites, fumée, portes ouvertes, batteries faibles…"],
     ['glass-transport-card', GlassTransportCard, 'Glass · Transports', 'Prochains départs : métro, RER, train, tram et bus (Île-de-France Mobilités)'],
+    ['glass-layout-card', GlassLayoutCard, 'Glass · Mise en page', 'Grille responsive (mobile / desktop) pour composer une vue complète', false],
   ];
+  if (!GlassLayoutCard.getStubConfig) GlassLayoutCard.getStubConfig = () => ({ columns: 4, mobile_columns: 2, cards: [] });
   window.customCards = window.customCards || [];
-  CARDS.forEach(([tag, cls, name, description]) => {
+  CARDS.forEach(([tag, cls, name, description, preview = true]) => {
     /* Une card peut porter son propre éditeur (static get editeur) : c'est ce que crée « npm run nouvelle-card » */
     if (cls.editeur && !EDITORS[tag]) {
       const { libelles, ...def } = cls.editeur;
@@ -1844,9 +2097,13 @@
       cls.getConfigElement = () => { const e = document.createElement('glass-card-editor'); e.cardType = tag; return e; };
     }
     if (!customElements.get(tag)) customElements.define(tag, cls);
-    if (!window.customCards.some((c) => c.type === tag)) window.customCards.push({ type: tag, name, description, preview: true });
+    /* Proposée dans « Ajouter une carte » quand on part d'une entité (Home Assistant 2026.6+) */
+    const getEntitySuggestion = (hass, id) => {
+      const list = [].concat(suggestCard(hass, id) || []).filter((s) => s.config.type === `custom:${tag}`);
+      return list.length ? list.map((s) => ({ ...s, label: name })) : null;
+    };
+    if (!window.customCards.some((c) => c.type === tag)) window.customCards.push({ type: tag, name, description, preview, getEntitySuggestion });
   });
   window.GlassCards = Object.assign(window.GlassCards || {}, { VERSION, weatherArt, stateLabel, openPopup });
-  window.customCards.push({ type: 'glass-layout-card', name: 'Glass · Mise en page', description: 'Grille responsive (mobile / desktop) pour composer une vue complète' });
   console.info(`%c GLASS-CARDS %c v${VERSION} `, 'background:#7cc4ff;color:#0c1322;font-weight:700;border-radius:4px 0 0 4px;padding:2px 4px', 'background:#1b2233;color:#fff;border-radius:0 4px 4px 0;padding:2px 4px');
 })();

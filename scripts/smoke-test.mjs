@@ -59,6 +59,30 @@ for (const [format, viewport] of FORMATS) {
   else if (captures) await page.screenshot({ path: `${captures}/${format}-midnight-panneau-lumiere.png` });
   await page.close();
 }
+
+// Éditeur visuel (simulation) : chaque card ouvre son formulaire sans erreur, et choisir une pièce remplit la card Pièce.
+let editeurs = 0;
+{
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  page.on('pageerror', (e) => erreurs.push(`éditeur : ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') erreurs.push(`éditeur : ${m.text()}`); });
+  await page.goto(new URL('../demo/glass-cards-editeur.html', import.meta.url).href);
+  const types = await page.evaluate(() => [...document.querySelectorAll('#types button')].map((b) => b.dataset.type));
+  for (const type of types) {
+    await page.evaluate((t) => window.__glassOpenEditor(t), type);
+    await page.waitForTimeout(250);
+    const champs = await page.evaluate(() => document.querySelectorAll('#editor .f, #editor .obj, #editor details').length);
+    if (!champs) erreurs.push(`éditeur ${type} : formulaire vide`); else editeurs += 1;
+    if (captures) await page.screenshot({ path: `${captures}/editeur-${type.replace(/^glass-|-card$/g, '')}.png`, fullPage: true });
+  }
+  await page.evaluate(() => window.__glassOpenEditor('glass-room-card'));
+  await page.waitForTimeout(250);
+  await page.selectOption('#editor select >> nth=0', 'salon');
+  await page.waitForTimeout(300);
+  const yaml = await page.textContent('#yaml');
+  if (!/temperature: sensor\.thermostat_salon_temperature/.test(yaml) || !/light\.lampe_salon/.test(yaml)) erreurs.push('éditeur Pièce : choisir la pièce ne remplit pas les capteurs et les boutons');
+  await page.close();
+}
 await browser.close();
 
 if (process.env.RAPPORT) {
@@ -68,10 +92,11 @@ if (process.env.RAPPORT) {
     '',
     `- ${vues.length} vues × ${THEMES.length} thèmes × ${FORMATS.length} formats (mobile, desktop) = **${vuesTestees} affichages** (${nbCards} cards au total par format et par thème)`,
     `- Panneau de détails d'une lumière : ${erreurs.some((e) => e.includes('panneau')) ? 'ne s\'ouvre pas' : 'ouvert'} en mobile et en desktop`,
+    `- Éditeur visuel : **${editeurs} formulaires** ouverts, remplissage automatique de la card Pièce vérifié`,
     `- Erreurs JavaScript ou cards vides : **${erreurs.length}**`,
     ...erreurs.map((e) => `  - ${e}`),
     '',
   ].join('\n'));
 }
 if (erreurs.length) { erreurs.forEach((e) => console.error(`✗ ${e}`)); process.exit(1); }
-console.log(`✓ Démo : ${vuesTestees} affichages (vues × thèmes × formats) sans erreur, panneau de détails OK`);
+console.log(`✓ Démo : ${vuesTestees} affichages (vues × thèmes × formats) sans erreur, panneau de détails OK, ${editeurs} éditeurs visuels OK`);

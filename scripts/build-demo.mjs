@@ -6,7 +6,7 @@ import * as mdi from '@mdi/js';
 
 const root = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
-const sources = read('dist/glass-cards.js') + read('demo/demo.js') + read('demo/dashboard.js');
+const sources = read('dist/glass-cards.js') + read('demo/demo.js') + read('demo/dashboard.js') + read('demo/editeur.js');
 const names = [...new Set([...sources.matchAll(/mdi:([a-z0-9-]+)/g)].map((m) => m[1]))].concat('circle-outline');
 const camel = (n) => 'mdi' + n.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
 const icons = {};
@@ -37,4 +37,10 @@ inline('../dist/glass-cards.js', read('dist/glass-cards.js'));
 inline('dashboard.js', read('demo/dashboard.js'));
 inline('demo.js', read('demo/demo.js'));
 writeFileSync(new URL('demo/glass-cards-demo.html', root), html);
+// Simulation de l'éditeur visuel, elle aussi en un seul fichier
+let editeur = read('demo/editeur.html');
+for (const [src, code] of [['icons.js', read('demo/icons.js')], ['themes.js', read('demo/themes.js')], ['../dist/glass-cards.js', read('dist/glass-cards.js')], ['editeur.js', read('demo/editeur.js')]]) {
+  editeur = editeur.replace(`<script src="${src}"></script>`, () => `<script>\n${code}\n</script>`);
+}
+writeFileSync(new URL('demo/glass-cards-editeur.html', root), editeur);
 console.log(`Démo générée : ${Object.keys(icons).length} icônes.`);

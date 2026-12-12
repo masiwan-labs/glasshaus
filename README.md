@@ -107,8 +107,12 @@ pluie, neige, nuages et étoiles animés dans la météo, égaliseur pendant la 
 Tout est coupé si l'appareil est réglé sur « réduire les animations ».
 
 **Éditeur visuel** : dans Home Assistant, *Modifier le tableau de bord › Ajouter une carte › Glass · …*
-ouvre un formulaire avec sélecteurs d'entités. Les réglages avancés (badges, alertes personnalisées,
-boutons de navigation, mise en page) restent dans l'éditeur YAML.
+ouvre un formulaire qui couvre **toutes** les options, listes comprises (badges, pastilles, boutons d'une pièce,
+lignes de transport, alertes personnalisées, boutons de navigation, cards d'une mise en page) : plus besoin du YAML.
+Il propose aussi des valeurs par défaut : choisir la pièce Home Assistant d'une card Pièce remplit son nom, son icône,
+ses capteurs de température et d'humidité, sa présence et ses boutons ; un capteur de puissance propose l'énergie
+du même appareil ; une ligne IDFM trouve son capteur de perturbations. Les cards Glass sont aussi proposées
+dans « Ajouter une carte » quand on part d'une entité. Simulation hors Home Assistant : `demo/glass-cards-editeur.html`.
 `tap_action` et `hold_action` acceptent les actions habituelles de Home Assistant
 (`toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`).
 
