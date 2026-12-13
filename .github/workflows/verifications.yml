@@ -90,7 +90,7 @@ jobs:
           name: apercu-captures-et-demo
           path: |
             captures/
-            demo/glass-cards-demo.html
+            demo/glasshaus-demo.html
           retention-days: 30
 
       - name: Commenter la PR de release

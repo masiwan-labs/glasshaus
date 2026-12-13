@@ -121,11 +121,11 @@ export class GlassTransportCard extends GlassBase {
     .min{font-size:24px;font-weight:800;line-height:1.05;letter-spacing:-.5px;display:inline-flex;align-items:baseline;gap:3px}
     .min span{font-size:12px;font-weight:700;letter-spacing:0;color:var(--_muted)}
     .min.late{color:var(--_heatI)}.min.soon{font-size:15px;align-items:center;gap:7px;letter-spacing:0;line-height:24px}
-    .min.soon i{width:7px;height:7px;border-radius:50%;background:var(--_accent);animation:gc-near 2.4s ease-in-out infinite}
-    .min.tk{animation:gc-tick .5s cubic-bezier(.2,.8,.2,1)}
+    .min.soon i{width:7px;height:7px;border-radius:50%;background:var(--_accent);animation:gh-near 2.4s ease-in-out infinite}
+    .min.tk{animation:gh-tick .5s cubic-bezier(.2,.8,.2,1)}
     .nx{font-size:12px;font-weight:600;color:var(--_muted);margin-top:1px}
     .row.off{opacity:.55}
-    .more{padding:0 2px 12px 58px;display:flex;flex-direction:column;gap:7px;animation:gc-open .35s cubic-bezier(.2,.8,.2,1)}
+    .more{padding:0 2px 12px 58px;display:flex;flex-direction:column;gap:7px;animation:gh-open .35s cubic-bezier(.2,.8,.2,1)}
     .more.still{animation:none}
     .dep{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;font-size:13px;align-items:baseline}
     .dep b{font-variant-numeric:tabular-nums}.dep .m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -133,9 +133,9 @@ export class GlassTransportCard extends GlassBase {
     .msg{position:relative;font-size:13px;line-height:1.4;padding:10px 12px;border-radius:14px;overflow:hidden}
     .msg::before{content:'';position:absolute;inset:0;background:var(--_warm);z-index:-1}.msg{isolation:isolate}
     .empty{padding:16px 2px 18px}
-    @keyframes gc-near{50%{opacity:.35;transform:scale(.8)}}
-    @keyframes gc-tick{from{transform:translateY(-5px);opacity:0}}
-    @keyframes gc-open{from{opacity:0;transform:translateY(-4px)}}`;
+    @keyframes gh-near{50%{opacity:.35;transform:scale(.8)}}
+    @keyframes gh-tick{from{transform:translateY(-5px);opacity:0}}
+    @keyframes gh-open{from{opacity:0;transform:translateY(-4px)}}`;
   }
   template() {
     const c = this._config;

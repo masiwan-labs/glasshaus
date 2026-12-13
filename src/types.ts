@@ -83,8 +83,8 @@ export interface CustomCardEntry {
 declare global {
   interface Window {
     customCards?: CustomCardEntry[];
-    /** Réglages et outils exposés par la bibliothèque (window.GlassCards) */
-    GlassCards?: { VERSION?: string; animations?: boolean; nativeMoreInfo?: boolean; [k: string]: any };
+    /** Réglages et outils exposés par la bibliothèque (window.Glasshaus) */
+    Glasshaus?: { VERSION?: string; animations?: boolean; nativeMoreInfo?: boolean; [k: string]: any };
     /** Présent dans la démo : navigation simulée */
     __glassDemo?: { navigate(path: string): void; [k: string]: any };
     loadCardHelpers?: () => Promise<any>;

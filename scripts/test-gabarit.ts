@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const source = new URL('../', import.meta.url).pathname;
-const copie = mkdtempSync(join(tmpdir(), 'glass-gabarit-'));
+const copie = mkdtempSync(join(tmpdir(), 'glasshaus-gabarit-'));
 const fichiers = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: source, encoding: 'utf8' }).split('\n').filter(Boolean);
 for (const f of fichiers) cpSync(join(source, f), join(copie, f), { recursive: true });
 symlinkSync(join(source, 'node_modules'), join(copie, 'node_modules'), 'dir');
@@ -21,7 +21,7 @@ try {
   lancer('check.ts');
   lancer('check-coherence.ts');
   lancer('build-site.ts');
-  const r = lancer('test-cards.ts', [], { CARTES: 'glass-essai-gabarit-card', RAPPORT: '', CAPTURES: '' });
+  const r = lancer('test-cards.ts', [], { CARTES: 'glasshaus-essai-gabarit-card', RAPPORT: '', CAPTURES: '' });
   lancer('nouvelle-card.ts', ['--retirer', 'essai-gabarit']);
   const changes = fichiers.filter((f) => !readFileSync(join(copie, f)).equals(avant[f]));
   if (changes.length) throw new Error(`« --retirer » n'a pas tout remis comme avant : ${changes.join(', ')}`);

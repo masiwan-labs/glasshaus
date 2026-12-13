@@ -35,7 +35,7 @@ const genere = (p) => { try { execFileSync('git', ['check-ignore', '-q', p], { c
 
 const tags = new Set(catalogue.map((c) => c.tag));
 const { definies } = chargerCards();
-const INTERNES = new Set(['glass-popup', 'glass-card-editor']); // éléments internes, pas des cards
+const INTERNES = new Set(['glasshaus-popup', 'glasshaus-card-editor']); // éléments internes, pas des cards
 
 const fiche = (c) => `${c.dossier}/fiche.ts`;
 
@@ -43,8 +43,8 @@ const fiche = (c) => `${c.dossier}/fiche.ts`;
 const vus = new Set();
 for (const c of catalogue) {
   const q = `${fiche(c)} › ${c.tag || '?'}`;
-  if (!/^glass-[a-z0-9-]+-card$/.test(c.tag || '')) erreur(q, 'balise invalide (glass-…-card)');
-  else if (c.tag !== `glass-${c.dossier.split('/').pop()}-card`) erreur(q, `le dossier doit s'appeler src/cards/${c.tag.replace(/^glass-|-card$/g, '')}/`);
+  if (!/^glasshaus-[a-z0-9-]+-card$/.test(c.tag || '')) erreur(q, 'balise invalide (glasshaus-…-card)');
+  else if (c.tag !== `glasshaus-${c.dossier.split('/').pop()}-card`) erreur(q, `le dossier doit s'appeler src/cards/${c.tag.replace(/^glasshaus-|-card$/g, '')}/`);
   if (vus.has(c.tag)) erreur(q, 'card présente deux fois');
   vus.add(c.tag);
   for (const k of ['classe', 'nom', 'resume', 'description', 'exemple']) if (!c[k]) erreur(q, `champ « ${k} » manquant`);
@@ -52,7 +52,7 @@ for (const c of catalogue) {
   if (!c.modules.length) erreur(q, `aucun fichier .ts dans ${c.dossier}/`);
   if (c.classe && !c.modules.some((m) => existe(`src/${m}`) && new RegExp(`^export class ${c.classe}\\b`, 'm').test(lire(`src/${m}`)))) erreur(q, `« export class ${c.classe} » n'est dans aucun fichier .ts de ${c.dossier}/`);
   const cls = definies.get(c.tag);
-  if (!cls) erreur(q, "la card n'est pas enregistrée dans glass-cards.js");
+  if (!cls) erreur(q, "la card n'est pas enregistrée dans glasshaus.js");
   else if (!cls.getConfigElement) erreur(q, "pas d'éditeur visuel (EDITORS dans src/socle/editeur.ts, ou « static get editeur » dans la card)");
   for (const e of c.demo || []) if (!Array.isArray(e) || !/^[a-z_]+\.[a-z0-9_]+$/.test(e[0] || '') || typeof e[1] !== 'string') erreur(q, `entité de démo invalide : ${JSON.stringify(e)} (attendu : ['domaine.nom', 'état', { attributs }])`);
 }
@@ -127,7 +127,7 @@ const TEXTES = [
 const dash = resumeDashboard();
 for (const f of TEXTES) {
   const texte = lire(f);
-  for (const m of new Set(texte.match(/glass-[a-z0-9-]+-card/g) || [])) {
+  for (const m of new Set(texte.match(/glasshaus-[a-z0-9-]+-card/g) || [])) {
     if (!tags.has(m) && !INTERNES.has(m)) erreur(f, `parle de ${m}, qui n'existe pas`);
   }
   if (!f.endsWith('.md') && !f.endsWith('.html')) continue;
@@ -159,7 +159,7 @@ for (const f of [...lister('docs', (p) => p.endsWith('.md')), 'README.md', 'CONT
     verifierLien(f, cible);
   }
 }
-const DEPOT = /https:\/\/github\.com\/masiwanaitahmed-glitch\/ha-glass-cards\/(?:blob|tree)\/main\/([^\s"')#?]+)/g;
+const DEPOT = /https:\/\/github\.com\/masiwan-labs\/glasshaus\/(?:blob|tree)\/main\/([^\s"')#?]+)/g;
 for (const f of TEXTES) {
   for (const m of lire(f).matchAll(DEPOT)) if (!existe(m[1]) || genere(m[1])) erreur(f, `lien cassé vers ${m[1]} sur GitHub`);
 }

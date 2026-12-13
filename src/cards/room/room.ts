@@ -16,7 +16,7 @@ export class GlassRoomCard extends GlassBase {
     return `.card{padding:14px;display:flex;flex-direction:column;gap:16px;height:100%;min-height:150px;justify-content:space-between}
     .hd{display:flex;gap:10px;align-items:center;position:relative}.hd>div:last-child{min-width:0}
     .btns{display:flex;gap:6px;position:relative}
-    .btns .rb{width:auto;height:auto;flex:0 1 var(--gc-room-button,44px);aspect-ratio:1;min-width:30px}
+    .btns .rb{width:auto;height:auto;flex:0 1 var(--gh-room-button,44px);aspect-ratio:1;min-width:30px}
     .tint{position:absolute;inset:0;background:var(--_ok);pointer-events:none}`;
   }
   template() {

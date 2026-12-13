@@ -25,8 +25,8 @@ export async function testerActions(page, etat) {
     }
   };
 
-  const tuileLumiere = page.locator('glass-tile-card').filter({ has: page.locator('[aria-label="Ceiling Lights"]') }).locator('.card').first();
-  const tuileThermostat = page.locator('glass-tile-card').filter({ has: page.locator('#up') }).first();
+  const tuileLumiere = page.locator('glasshaus-tile-card').filter({ has: page.locator('[aria-label="Ceiling Lights"]') }).locator('.card').first();
+  const tuileThermostat = page.locator('glasshaus-tile-card').filter({ has: page.locator('#up') }).first();
 
   await essai('Tuile : un appui allume/éteint la lumière', async () => {
     const avant = (await etat('light.ceiling_lights')).state;
@@ -57,7 +57,7 @@ export async function testerActions(page, etat) {
   await essai('Pièce : un bouton rapide allume/éteint', async () => {
     const id = 'light.living_room_rgbww_lights';
     const avant = (await etat(id)).state;
-    await toucher(page.locator('glass-room-card button.rb').first());
+    await toucher(page.locator('glasshaus-room-card button.rb').first());
     const [ok, apres] = await attendreEtat(() => etat(id), (s) => s.state !== avant);
     return [ok, `${avant} → ${apres.state}`];
   });
@@ -65,22 +65,22 @@ export async function testerActions(page, etat) {
   await essai('Média : lecture/pause', async () => {
     const id = 'media_player.living_room';
     const avant = (await etat(id)).state;
-    await toucher(page.locator('glass-media-card #play'));
+    await toucher(page.locator('glasshaus-media-card #play'));
     const [ok, apres] = await attendreEtat(() => etat(id), (s) => s.state !== avant);
-    if (ok) await toucher(page.locator('glass-media-card #play'));
+    if (ok) await toucher(page.locator('glasshaus-media-card #play'));
     return [ok, `${avant} → ${apres.state}`];
   });
 
   await essai('Appui long : ouvre le panneau de détails', async () => {
     await toucher(tuileLumiere, 800);
-    const ouvert = await page.locator('glass-popup .sheet').first().waitFor({ state: 'visible', timeout: 4000 }).then(() => true, () => false);
+    const ouvert = await page.locator('glasshaus-popup .sheet').first().waitFor({ state: 'visible', timeout: 4000 }).then(() => true, () => false);
     await page.keyboard.press('Escape'); await page.waitForTimeout(500);
-    return [ouvert, ouvert ? 'panneau Glass ouvert' : 'aucun panneau'];
+    return [ouvert, ouvert ? 'panneau Glasshaus ouvert' : 'aucun panneau'];
   });
 
   await essai('Navigation : un bouton change de page', async () => {
-    await toucher(page.locator('glass-nav-card [aria-label="Réglages"], glass-nav-card a, glass-nav-card button').filter({ hasText: /Réglages/ }).first()).catch(async () => {
-      await toucher(page.locator('glass-nav-card').locator('button, a, [role="button"]').nth(1));
+    await toucher(page.locator('glasshaus-nav-card [aria-label="Réglages"], glasshaus-nav-card a, glasshaus-nav-card button').filter({ hasText: /Réglages/ }).first()).catch(async () => {
+      await toucher(page.locator('glasshaus-nav-card').locator('button, a, [role="button"]').nth(1));
     });
     const [ok] = await attendreEtat(async () => page.evaluate(() => location.pathname), (p) => p.startsWith('/config'), 4000);
     const chemin = await page.evaluate(() => location.pathname);

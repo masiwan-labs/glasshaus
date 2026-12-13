@@ -1,13 +1,13 @@
-// Fiche de la card glass-transport-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
+// Fiche de la card glasshaus-transport-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
 import type { Fiche } from '../../types.ts';
 export default {
   ordre: 90, groupe: 'Accueil',
-  tag: 'glass-transport-card', classe: 'GlassTransportCard',
+  tag: 'glasshaus-transport-card', classe: 'GlassTransportCard',
   nom: 'Transports',
   raccourci: 'lines',
   resume: 'Prochains départs : métro, RER, train, tram et bus (Île-de-France Mobilités)',
   description: 'Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche',
-  exemple: `type: custom:glass-transport-card     # données : intégration « Ile de france Mobilite » (voir docs/INSTALLATION.md)
+  exemple: `type: custom:glasshaus-transport-card     # données : intégration « Ile de france Mobilite » (voir docs/INSTALLATION.md)
 title: Gare de Lyon
 walk_minutes: 4         # facultatif : temps de marche, « Partir dans 2 min » et départs « trop tard » grisés
 lines:
@@ -25,7 +25,7 @@ Installer la source des données : [guide d'installation, section 7](docs/INSTAL
   images: [{
     fichier: 'transport', legende: 'Transports', largeur: 420,
     accroche: 'Prochains départs métro, RER, train, tram et bus en Île-de-France, perturbations et temps de marche.',
-    exemple: `type: custom:glass-transport-card
+    exemple: `type: custom:glasshaus-transport-card
 title: Gare de Lyon
 walk_minutes: 4
 lines:

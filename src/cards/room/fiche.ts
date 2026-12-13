@@ -1,12 +1,12 @@
-// Fiche de la card glass-room-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
+// Fiche de la card glasshaus-room-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
 import type { Fiche } from '../../types.ts';
 export default {
   ordre: 60, groupe: 'Appareils',
-  tag: 'glass-room-card', classe: 'GlassRoomCard',
+  tag: 'glasshaus-room-card', classe: 'GlassRoomCard',
   nom: 'Pièce',
   resume: 'Pièce avec température, humidité et boutons rapides',
   description: 'Pièce : température, humidité et boutons rapides',
-  exemple: `type: custom:glass-room-card
+  exemple: `type: custom:glasshaus-room-card
 name: Salon
 icon: mdi:sofa-outline
 temperature: sensor.temperature_salon
@@ -21,7 +21,7 @@ buttons:
   notes: 'Dans l’éditeur visuel, choisir la pièce Home Assistant (`area`) remplit le nom, l’icône, les capteurs de température et d’humidité, la présence et les boutons.',
   images: [{
     fichier: 'room', legende: 'Pièce', largeur: 420, geste: { type: 'appui', x: 0.087, y: 0.72 }, accroche: 'Température, humidité et boutons rapides d’une pièce.',
-    exemple: `type: custom:glass-room-card
+    exemple: `type: custom:glasshaus-room-card
 name: Salon
 icon: mdi:sofa-outline
 temperature: sensor.temperature_salon

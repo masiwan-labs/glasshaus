@@ -24,12 +24,12 @@ body:
     id: card
     attributes:
       label: Card concernée
-      placeholder: glass-tile-card
+      placeholder: glasshaus-tile-card
   - type: input
     id: version
     attributes:
-      label: Version de Glass Cards
-      description: Affichée dans la console du navigateur (« GLASS-CARDS v… ») ou sur la release téléchargée.
+      label: Version de Glasshaus
+      description: Affichée dans la console du navigateur (« GLASSHAUS v… ») ou sur la release téléchargée.
       placeholder: 0.1.0
     validations:
       required: true
@@ -37,7 +37,7 @@ body:
     id: theme
     attributes:
       label: Thème
-      options: [Glass Midnight, Glass Frost, Glass Pastel, Glass Auto, Autre]
+      options: [Glasshaus Midnight, Glasshaus Frost, Glasshaus Pastel, Glasshaus Auto, Autre]
   - type: input
     id: appareil
     attributes:

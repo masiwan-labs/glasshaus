@@ -29,7 +29,7 @@ export const enregistrer = (CARDS: EntreeCard[]) => {
       Object.entries(libelles || {}).forEach(([k, v]) => { if (!LABELS[k]) LABELS[k] = v; });
     }
     if (EDITORS[tag] && !cls.getConfigElement) {
-      cls.getConfigElement = () => { const e = document.createElement('glass-card-editor'); e.cardType = tag; return e; };
+      cls.getConfigElement = () => { const e = document.createElement('glasshaus-card-editor'); e.cardType = tag; return e; };
     }
     if (!customElements.get(tag)) customElements.define(tag, cls);
     /* Proposée dans « Ajouter une carte » quand on part d'une entité (Home Assistant 2026.6+) */
@@ -39,6 +39,6 @@ export const enregistrer = (CARDS: EntreeCard[]) => {
     };
     if (!window.customCards.some((c) => c.type === tag)) window.customCards.push({ type: tag, name, description, preview, getEntitySuggestion });
   });
-  window.GlassCards = Object.assign(window.GlassCards || {}, { VERSION, weatherArt, stateLabel, openPopup });
-  console.info(`%c GLASS-CARDS %c v${VERSION} `, 'background:#7cc4ff;color:#0c1322;font-weight:700;border-radius:4px 0 0 4px;padding:2px 4px', 'background:#1b2233;color:#fff;border-radius:0 4px 4px 0;padding:2px 4px');
+  window.Glasshaus = Object.assign(window.Glasshaus || {}, { VERSION, weatherArt, stateLabel, openPopup });
+  console.info(`%c GLASSHAUS %c v${VERSION} `, 'background:#7cc4ff;color:#0c1322;font-weight:700;border-radius:4px 0 0 4px;padding:2px 4px', 'background:#1b2233;color:#fff;border-radius:0 4px 4px 0;padding:2px 4px');
 };

@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Guide d'installation
-    url: https://github.com/masiwanaitahmed-glitch/ha-glass-cards/blob/main/docs/INSTALLATION.md
+    url: https://github.com/masiwan-labs/glasshaus/blob/main/docs/INSTALLATION.md
     about: Installer les cards, les thèmes et le tableau de bord « Maison ».

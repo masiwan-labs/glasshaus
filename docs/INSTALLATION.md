@@ -1,4 +1,4 @@
-# Installer Glass Cards
+# Installer Glasshaus
 
 - **Durée :** une trentaine de minutes, depuis un Home Assistant neuf
 - **Il faut :** un accès aux fichiers de Home Assistant : add-on **File editor** ou **Samba share** (*Paramètres › Modules complémentaires › Boutique*)
@@ -6,12 +6,12 @@
 
 ## 1. Copier les fichiers
 
-Dans *Assets* de la [dernière release](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/releases/latest) (ils ne sont que là) :
+Dans *Assets* de la [dernière release](https://github.com/masiwan-labs/glasshaus/releases/latest) (ils ne sont que là) :
 
 | Fichier | Où le copier |
 |---|---|
-| `glass-cards.js` | `/config/www/glass-cards.js` (créer `www` si besoin) |
-| `glass-themes.yaml` | `/config/themes/glass-themes.yaml` (créer `themes`) |
+| `glasshaus.js` | `/config/www/glasshaus.js` (créer `www` si besoin) |
+| `glasshaus-themes.yaml` | `/config/themes/glasshaus-themes.yaml` (créer `themes`) |
 
 Dans `/config/configuration.yaml` :
 
@@ -24,19 +24,19 @@ Puis redémarrer (*Paramètres › Système › Redémarrer*).
 
 ## 2. Déclarer les cards
 
-*Paramètres › Tableaux de bord › ⋮ › Ressources › Ajouter une ressource* : URL `/local/glass-cards.js`, type **Module JavaScript**.
+*Paramètres › Tableaux de bord › ⋮ › Ressources › Ajouter une ressource* : URL `/local/glasshaus.js`, type **Module JavaScript**.
 Le menu *Ressources* n'apparaît qu'avec le **mode avancé** (profil).
 
 ## 3. Choisir le thème
 
-*Profil › Thème* : **Glass Midnight**, **Glass Frost**, **Glass Pastel** ou **Glass Auto** (Frost en mode clair, Midnight en mode sombre).
+*Profil › Thème* : **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel** ou **Glasshaus Auto** (Frost en mode clair, Midnight en mode sombre).
 Le choix se fait par appareil.
 
 ## 4. Créer le tableau de bord
 
 ### Avec l'assistant (conseillé)
 
-1. Sur n'importe quel tableau de bord : *⋮ › Modifier › Ajouter une carte › **Glass · Assistant de démarrage***, enregistrer.
+1. Sur n'importe quel tableau de bord : *⋮ › Modifier › Ajouter une carte › **Glasshaus · Assistant de démarrage***, enregistrer.
 2. Choisir les pièces, le style, puis **Créer**.
 
 Il utilise vos pièces et appareils (*Paramètres › Zones et pièces*) pour créer un accueil et une page par pièce, avec la barre de navigation.
@@ -49,7 +49,7 @@ le passe en sections en gardant vos cards et leurs réglages.
 
 1. *Paramètres › Tableaux de bord › Ajouter › Nouveau tableau de bord à partir de zéro* : titre **Maison**, icône `mdi:home`,
    **URL `maison`** (obligatoire : la barre de navigation utilise `/maison/...`).
-2. Dans ce tableau : *⋮ › Modifier › ⋮ › Éditeur de configuration brute*, remplacer tout par `glass-dashboard.yaml` (release), **Enregistrer**.
+2. Dans ce tableau : *⋮ › Modifier › ⋮ › Éditeur de configuration brute*, remplacer tout par `glasshaus-dashboard.yaml` (release), **Enregistrer**.
 
 Les 7 vues apparaissent : Accueil, Salon, Cuisine, Chambre, Salle de bain, Extérieur, Énergie. Il reste à y brancher vos appareils :
 les noms d'exemple (`light.salon_plafond`…) sont listés dans `entites.txt` (release). Pour chacun, renommez votre entité
@@ -61,7 +61,7 @@ Une entité absente affiche « Introuvable » sans rien casser ; supprimez le bl
 Chaque page est une **vue en sections**. En mode modification (crayon) :
 
 - **déplacer** une card : la glisser, même vers une autre section ;
-- **la modifier** : la toucher, l'éditeur visuel Glass s'ouvre ;
+- **la modifier** : la toucher, l'éditeur visuel Glasshaus s'ouvre ;
 - **sa largeur** : onglet **Disposition** ;
 - **une section** : poignée en haut à droite ;
 - **le nombre de colonnes** : crayon à côté du nom de la page (une sur téléphone, jusqu'à quatre sur grand écran).
@@ -70,9 +70,9 @@ La barre de navigation est dans le pied de page de chaque vue.
 
 ## 5. Mettre à jour
 
-1. Télécharger `glass-cards.js` et `glass-themes.yaml` depuis la [dernière release](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/releases/latest) (ses notes listent les nouveautés).
+1. Télécharger `glasshaus.js` et `glasshaus-themes.yaml` depuis la [dernière release](https://github.com/masiwan-labs/glasshaus/releases/latest) (ses notes listent les nouveautés).
 2. Les remplacer dans `/config/www/` et `/config/themes/`, puis *Outils de développement › Actions* : `frontend.reload_themes`.
-3. Dans *Ressources*, changer le numéro en fin d'URL, par exemple `/local/glass-cards.js?v=0.2.0` (il doit changer à chaque fois).
+3. Dans *Ressources*, changer le numéro en fin d'URL, par exemple `/local/glasshaus.js?v=0.2.0` (il doit changer à chaque fois).
 4. Recharger la page (app mobile : *Paramètres de l'app › Débogage › Réinitialiser le cache du frontend*).
 
 Pas de HACS (*Marketplace*) pour l'instant : il n'accepte que les dépôts publics, et celui-ci est privé.
@@ -107,7 +107,7 @@ mis à jour toutes les 3 minutes (sauf de 1 h 30 à 5 h 30) ; la card décompte 
 
 ### c. Régler la card
 
-*Ajouter une carte › Glass · Transports*, ou dans le YAML de `glass-transport-card` :
+*Ajouter une carte › Glasshaus · Transports*, ou dans le YAML de `glasshaus-transport-card` :
 
 - le **premier capteur** de chaque ligne (celui en `_0`) suffit, les suivants sont trouvés seuls ;
 - `line` (`"14"`, `"A"`, `"T3a"`, `"91"`…) choisit la couleur et la forme du badge ;

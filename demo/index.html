@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glass Cards – démo</title>
+<title>Glasshaus – démo</title>
 <meta name="claude:search" content="Démo interactive d’une bibliothèque de cards Home Assistant au style verre dépoli (glassmorphism). On y bascule entre trois thèmes (Midnight, Frost, Pastel), un affichage mobile ou desktop, et on touche les cards pour allumer des lumières, verrouiller une porte ou régler le thermostat avec des données fictives.">
 <style>
 html{background:var(--primary-background-color,#0c1322)}
@@ -35,11 +35,11 @@ body[data-single] .view{padding:20px 16px}
 <body data-layout="mobile">
 <script>if (/[?&]card/.test(location.search)) document.body.dataset.single = "1";</script>
 <div class="bar">
-  <strong>Glass Cards · démo</strong>
+  <strong>Glasshaus · démo</strong>
   <div class="grp" role="group" aria-label="Thème">
-    <button type="button" data-theme="Glass Midnight" aria-pressed="true">Midnight</button>
-    <button type="button" data-theme="Glass Frost" aria-pressed="false">Frost</button>
-    <button type="button" data-theme="Glass Pastel" aria-pressed="false">Pastel</button>
+    <button type="button" data-theme="Glasshaus Midnight" aria-pressed="true">Midnight</button>
+    <button type="button" data-theme="Glasshaus Frost" aria-pressed="false">Frost</button>
+    <button type="button" data-theme="Glasshaus Pastel" aria-pressed="false">Pastel</button>
   </div>
   <div class="grp" role="group" aria-label="Affichage">
     <button type="button" data-layout="mobile" aria-pressed="true">Mobile</button>
@@ -68,7 +68,7 @@ body[data-single] .view{padding:20px 16px}
 <div id="toast" role="status"></div>
 <script src="icons.js"></script>
 <script src="themes.js"></script>
-<script src="../dist/glass-cards.js"></script>
+<script src="../dist/glasshaus.js"></script>
 <script src="dashboard.js"></script>
 <script src="entites-cards.js"></script>
 <script src="demo.js"></script>

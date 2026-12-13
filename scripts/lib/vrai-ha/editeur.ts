@@ -1,4 +1,4 @@
-// Éditeur : « Ajouter une carte » doit proposer toutes les cards Glass quand on cherche « Glass »,
+// Éditeur : « Ajouter une carte » doit proposer toutes les cards Glasshaus quand on cherche « Glasshaus »,
 // et l'éditeur visuel de chacune doit s'ouvrir, afficher son formulaire et son aperçu, puis enregistrer.
 import catalogue from '../../../src/catalogue.ts';
 
@@ -9,7 +9,7 @@ export async function ouvrirSelecteur(page, url) {
   }
   await page.getByText('Ajouter une carte', { exact: true }).first().click({ timeout: 20000 });
   await page.getByText('Par carte', { exact: true }).click({ timeout: 10000 });
-  await page.locator('hui-card-picker ha-input-search input').first().fill('Glass');
+  await page.locator('hui-card-picker ha-input-search input').first().fill('Glasshaus');
   await page.waitForTimeout(1200);
 }
 
@@ -23,22 +23,22 @@ function etatDialogue() {
   const dans = []; const g = (r) => r.querySelectorAll('*').forEach((e) => { dans.push(e); if (e.shadowRoot) g(e.shadowRoot); });
   g(dialogue.shadowRoot);
   return {
-    editeur: dans.some((e) => e.localName === 'glass-card-editor'),
+    editeur: dans.some((e) => e.localName === 'glasshaus-card-editor'),
     formulaire: dans.some((e) => e.localName === 'ha-form'),
     alertes: dans.filter((e) => e.localName === 'ha-alert' && /error|warning/.test(e.getAttribute('alert-type') || '')).map((e) => e.textContent.trim().slice(0, 80)),
     erreurs: dans.filter((e) => e.localName === 'hui-error-card').length,
-    apercu: dans.some((e) => /^glass-.*-card$/.test(e.localName)),
+    apercu: dans.some((e) => /^glasshaus-.*-card$/.test(e.localName)),
   };
 }
 
-// Renvoie [nom, ok, détail][]. url : adresse complète de la vue de test (ex. http://localhost:8123/glass-test/0).
+// Renvoie [nom, ok, détail][]. url : adresse complète de la vue de test (ex. http://localhost:8123/glasshaus-test/0).
 export async function testerEditeur(page, url, ws, urlPath) {
   const resultats = [];
-  const attendus = catalogue.map((f) => `Glass · ${f.nom}`);
+  const attendus = catalogue.map((f) => `Glasshaus · ${f.nom}`);
   await ouvrirSelecteur(page, url);
-  const proposees = (await page.locator('hui-card-picker .card .card-header').allTextContents()).map((t) => t.trim()).filter((t) => t.startsWith('Glass'));
+  const proposees = (await page.locator('hui-card-picker .card .card-header').allTextContents()).map((t) => t.trim()).filter((t) => t.startsWith('Glasshaus'));
   const manquantes = attendus.filter((n) => !proposees.includes(n));
-  resultats.push(['« Ajouter une carte » : recherche « Glass »', !manquantes.length, manquantes.length ? `manquantes : ${manquantes.join(', ')}` : `les ${proposees.length} cards Glass sont proposées`]);
+  resultats.push(['« Ajouter une carte » : recherche « Glasshaus »', !manquantes.length, manquantes.length ? `manquantes : ${manquantes.join(', ')}` : `les ${proposees.length} cards Glasshaus sont proposées`]);
 
   const config = await ws({ type: 'lovelace/config', url_path: urlPath });
   const echecs = [];

@@ -160,7 +160,7 @@ export const runAction = (node: HTMLElement, hass: Hass, action: ActionConfig | 
     case 'more-info': {
       const id = a.entity || entityId;
       if (!id) break;
-      if (a.native || (window.GlassCards && window.GlassCards.nativeMoreInfo)) fire(node, 'hass-more-info', { entityId: id });
+      if (a.native || (window.Glasshaus && window.Glasshaus.nativeMoreInfo)) fire(node, 'hass-more-info', { entityId: id });
       else openPopup(hass, id, node);
       break;
     }

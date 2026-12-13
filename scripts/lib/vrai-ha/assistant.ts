@@ -2,14 +2,14 @@
 // puis ce tableau de bord s'ouvre et ses cards s'affichent sans erreur.
 
 export async function testerAssistant(page, url, ws, compterErreurs) {
-  const etape = (sel) => page.locator(`glass-setup-card ${sel}`).first().click({ timeout: 10000 });
+  const etape = (sel) => page.locator(`glasshaus-setup-card ${sel}`).first().click({ timeout: 10000 });
   try {
     const avant = (await ws({ type: 'lovelace/dashboards/list' })).map((t) => t.url_path);
     await page.goto(url);
-    await page.locator('glass-setup-card').first().scrollIntoViewIfNeeded({ timeout: 20000 });
+    await page.locator('glasshaus-setup-card').first().scrollIntoViewIfNeeded({ timeout: 20000 });
     await etape('[data-go="1"]'); await etape('[data-go="2"]'); await etape('[data-go="3"]');
     await etape('[data-creer]');
-    await page.locator('glass-setup-card [data-ouvrir]').first().waitFor({ timeout: 20000 });
+    await page.locator('glasshaus-setup-card [data-ouvrir]').first().waitFor({ timeout: 20000 });
     const tableaux = await ws({ type: 'lovelace/dashboards/list' });
     const cree = tableaux.find((t) => !avant.includes(t.url_path));
     if (!cree) return [['Assistant de démarrage', false, 'aucun tableau de bord créé']];
@@ -22,7 +22,7 @@ export async function testerAssistant(page, url, ws, compterErreurs) {
     const { erreurs, glass } = await compterErreurs();
     const ok = !erreurs.length && glass.length > 0;
     return [['Assistant de démarrage : étapes, création, ouverture', ok,
-      `« ${cree.title} » (/${cree.url_path}) : ${config.views.length} vues, ${glass.length} sortes de cards Glass affichées${erreurs.length ? `, ${erreurs.length} en erreur (${erreurs.join(' ; ')})` : ''}`]];
+      `« ${cree.title} » (/${cree.url_path}) : ${config.views.length} vues, ${glass.length} sortes de cards Glasshaus affichées${erreurs.length ? `, ${erreurs.length} en erreur (${erreurs.join(' ; ')})` : ''}`]];
   } catch (e) {
     return [['Assistant de démarrage : étapes, création, ouverture', false, e.message.split('\n')[0].slice(0, 140)]];
   }

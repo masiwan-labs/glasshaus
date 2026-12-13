@@ -2,13 +2,13 @@
 // - toutes les cards enregistrées s'affichent avec leur configuration par défaut (getStubConfig) ;
 // - les cas de src/cards/<nom>/test.ts s'affichent (ou sont refusés) comme prévu.
 // Options : CHROME_PATH (navigateur), CAPTURES (dossier des captures des cas), RAPPORT (résumé Markdown, ajouté à la fin),
-// CARTES=glass-x-card,glass-y-card (ne tester que ces cards).
+// CARTES=glasshaus-x-card,glasshaus-y-card (ne tester que ces cards).
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import catalogue from '../src/catalogue.ts';
 
 const racine = new URL('../', import.meta.url);
-const demo = new URL('demo/glass-cards-demo.html', racine).href;
+const demo = new URL('demo/glasshaus-demo.html', racine).href;
 const filtre = process.env.CARTES ? process.env.CARTES.split(',') : null;
 const captures = process.env.CAPTURES;
 if (captures) mkdirSync(captures, { recursive: true });
@@ -17,7 +17,7 @@ if (captures) mkdirSync(captures, { recursive: true });
 const cas = {};
 for (const c of catalogue) if (c.test) cas[c.tag] = (await import(new URL(c.test, racine).href)).default;
 
-const THEMES = ['Glass Midnight', 'Glass Frost', 'Glass Pastel'];
+const THEMES = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel'];
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const page = await browser.newPage({ viewport: { width: 430, height: 900 } });
 const erreursJs = [];
@@ -78,7 +78,7 @@ for (const theme of THEMES) {
       if (captures && !t.defaut) {
         await page.waitForTimeout(700);
         const nomFichier = t.nom.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        await page.locator('.view > *').screenshot({ path: `${captures}/card-${type.replace(/^glass-|-card$/g, '')}-${nomFichier}-${court}.png` });
+        await page.locator('.view > *').screenshot({ path: `${captures}/card-${type.replace(/^glasshaus-|-card$/g, '')}-${nomFichier}-${court}.png` });
       }
     }
   }

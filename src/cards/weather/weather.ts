@@ -5,7 +5,7 @@ import { WEATHER_FR, WEATHER_ICON, icon, num } from '../../socle/outils.ts';
 /* ------------------------------------------------------------------ */
 /* 3. Météo                                                            */
 /* ------------------------------------------------------------------ */
-/* Paysage dessiné selon la météo et l'heure (SVG, en texte : aussi utilisé par la démo via window.GlassCards.weatherArt) */
+/* Paysage dessiné selon la météo et l'heure (SVG, en texte : aussi utilisé par la démo via window.Glasshaus.weatherArt) */
 export const weatherArt = (cond: string, night: boolean): string => {
   const sk = {
     sunny: ['#5f9fe3', '#cfe3f5'], 'clear-night': ['#0e1830', '#3b4272'], partlycloudy: ['#6e9fd6', '#d6e2ee'],
@@ -40,7 +40,7 @@ export const weatherArt = (cond: string, night: boolean): string => {
     <path d="M0 220 L70 175 L150 205 L230 160 L330 205 L430 170 L600 205 L600 235 L0 235Z" fill="${m2}"/>
     <rect y="230" width="600" height="70" fill="url(#lake)"/>${drops}${flakes}
     ${/lightning/.test(cond) ? '<rect class="flash" width="600" height="300" fill="#fff"/>' : ''}
-    <rect width="600" height="300" fill="var(--gc-art-tint,rgba(8,12,24,.12))"/></svg>`;
+    <rect width="600" height="300" fill="var(--gh-art-tint,rgba(8,12,24,.12))"/></svg>`;
 };
 
 export class GlassWeatherCard extends GlassBase {
@@ -83,15 +83,15 @@ export class GlassWeatherCard extends GlassBase {
     .days{display:flex;gap:16px}.d{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600}
     .d ha-icon{--mdc-icon-size:22px}.bar{width:5px;height:30px;border-radius:3px;background:linear-gradient(var(--_heatI),var(--_coolI));opacity:.9}
     @container (max-width:520px){.days{display:none}}
-    .art .cloud{animation:gc-drift 70s ease-in-out infinite alternate}.art .c2{animation-duration:90s;animation-direction:alternate-reverse}
-    .art .drop{animation:gc-rain 1.4s linear infinite}.art .flake{animation:gc-snow 9s linear infinite}
-    .art .star{animation:gc-twinkle 5s ease-in-out infinite}.art .halo{transform-box:fill-box;transform-origin:center;animation:gc-halo 8s ease-in-out infinite}
-    .art .flash{opacity:0;animation:gc-flash 9s linear infinite}
-    @keyframes gc-drift{from{transform:translateX(-18px)}to{transform:translateX(18px)}}
-    @keyframes gc-rain{from{transform:translate(3px,-24px);opacity:0}25%{opacity:1}to{transform:translate(-5px,36px);opacity:0}}
-    @keyframes gc-snow{from{transform:translate(0,-18px);opacity:0}15%{opacity:1}50%{transform:translate(6px,18px)}to{transform:translate(-2px,52px);opacity:0}}
-    @keyframes gc-twinkle{50%{opacity:.15}}@keyframes gc-halo{50%{transform:scale(1.08);opacity:.28}}
-    @keyframes gc-flash{0%,93%,100%{opacity:0}94%{opacity:.35}95%{opacity:0}96%{opacity:.2}}`;
+    .art .cloud{animation:gh-drift 70s ease-in-out infinite alternate}.art .c2{animation-duration:90s;animation-direction:alternate-reverse}
+    .art .drop{animation:gh-rain 1.4s linear infinite}.art .flake{animation:gh-snow 9s linear infinite}
+    .art .star{animation:gh-twinkle 5s ease-in-out infinite}.art .halo{transform-box:fill-box;transform-origin:center;animation:gh-halo 8s ease-in-out infinite}
+    .art .flash{opacity:0;animation:gh-flash 9s linear infinite}
+    @keyframes gh-drift{from{transform:translateX(-18px)}to{transform:translateX(18px)}}
+    @keyframes gh-rain{from{transform:translate(3px,-24px);opacity:0}25%{opacity:1}to{transform:translate(-5px,36px);opacity:0}}
+    @keyframes gh-snow{from{transform:translate(0,-18px);opacity:0}15%{opacity:1}50%{transform:translate(6px,18px)}to{transform:translate(-2px,52px);opacity:0}}
+    @keyframes gh-twinkle{50%{opacity:.15}}@keyframes gh-halo{50%{transform:scale(1.08);opacity:.28}}
+    @keyframes gh-flash{0%,93%,100%{opacity:0}94%{opacity:.35}95%{opacity:0}96%{opacity:.2}}`;
   }
   template() {
     const c = this._config;

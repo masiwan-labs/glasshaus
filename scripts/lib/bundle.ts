@@ -1,4 +1,4 @@
-// Assemblage de dist/glass-cards.js (non versionné : construit par npm run build, à la release et pour le site), partagé par scripts/build-cards.ts et les scripts de documentation.
+// Assemblage de dist/glasshaus.js (non versionné : construit par npm run build, à la release et pour le site), partagé par scripts/build-cards.ts et les scripts de documentation.
 // Le code des cards est écrit en TypeScript, en modules (src/) ; esbuild les réunit en un seul fichier JavaScript autonome,
 // sans dépendance à charger à côté.
 import { buildSync, type Metafile } from 'esbuild';
@@ -9,9 +9,9 @@ import catalogue from '../../src/catalogue.ts';
 const SRC = new URL('../../src/', import.meta.url).pathname;
 
 const ENTETE = `/*!
- * Glass Cards for Home Assistant
+ * Glasshaus for Home Assistant
  * Bibliothèque de cards "glass" élégantes et minimalistes.
- * Un seul fichier, sans dépendance. Thèmes : Glass Midnight, Glass Frost, Glass Pastel.
+ * Un seul fichier, sans dépendance. Thèmes : Glasshaus Midnight, Glasshaus Frost, Glasshaus Pastel.
  * Fichier généré par scripts/build-cards.ts depuis src/ (TypeScript).
  */`;
 
@@ -36,7 +36,7 @@ export const entree = (interne = false) => {
     '',
     '/* Liste des cards : générée depuis les fiches src/cards/<nom>/fiche.ts */',
     'const CARDS: EntreeCard[] = [',
-    ...cards.map(({ c, nom }) => `  [${JSON.stringify(c.tag)}, ${nom}, ${JSON.stringify(`Glass · ${c.nom}`)}, ${JSON.stringify(c.resume)}${c.apercu === false ? ', false' : ''}],`),
+    ...cards.map(({ c, nom }) => `  [${JSON.stringify(c.tag)}, ${nom}, ${JSON.stringify(`Glasshaus · ${c.nom}`)}, ${JSON.stringify(c.resume)}${c.apercu === false ? ', false' : ''}],`),
     '];',
     'enregistrer(CARDS);',
     interne ? '(globalThis as any).__interne = { EDITORS, LABELS, DEFAULTS, CARDS };' : '',
@@ -47,7 +47,7 @@ export const entree = (interne = false) => {
 /* Construit le fichier ; renvoie son texte et la liste des fichiers de src/ qu'il contient */
 const construire = (interne = false): { code: string; metafile: Metafile } => {
   const r = buildSync({
-    stdin: { contents: entree(interne), resolveDir: SRC, sourcefile: 'glass-cards.ts', loader: 'ts' },
+    stdin: { contents: entree(interne), resolveDir: SRC, sourcefile: 'glasshaus.ts', loader: 'ts' },
     bundle: true,
     format: 'iife',
     target: 'es2022',
@@ -61,10 +61,10 @@ const construire = (interne = false): { code: string; metafile: Metafile } => {
   return { code: r.outputFiles[0].text, metafile: r.metafile };
 };
 
-/* Le fichier dist/glass-cards.js complet */
+/* Le fichier dist/glasshaus.js complet */
 export const assembler = () => construire().code;
 
-/* Les fichiers de src/ assemblés dans glass-cards.js (relatifs à src/) */
+/* Les fichiers de src/ assemblés dans glasshaus.js (relatifs à src/) */
 export const modulesAssembles = () => Object.keys(construire().metafile.inputs)
   .filter((f) => f.startsWith('src/') || !f.startsWith('<'))
   .map((f) => f.replace(/^.*?src\//, ''));

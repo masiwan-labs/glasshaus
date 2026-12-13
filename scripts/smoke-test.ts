@@ -5,12 +5,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
-const demo = new URL('../demo/glass-cards-demo.html', import.meta.url).href;
+const demo = new URL('../demo/glasshaus-demo.html', import.meta.url).href;
 const captures = process.env.CAPTURES;
 if (captures) mkdirSync(captures, { recursive: true });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const erreurs = [];
-const THEMES = ['Glass Midnight', 'Glass Frost', 'Glass Pastel'];
+const THEMES = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel'];
 const FORMATS: [string, { width: number; height: number }][] = [['mobile', { width: 390, height: 844 }], ['desktop', { width: 1440, height: 900 }]];
 let vuesTestees = 0;
 let nbCards = 0;
@@ -32,7 +32,7 @@ for (const [format, viewport] of FORMATS) {
       await page.waitForTimeout(250);
       const etat = await page.evaluate(() => {
         const trouver = (racine) => [...racine.querySelectorAll('*')].flatMap((el) =>
-          (/^glass-.*-card$/.test(el.localName) ? [el] : []).concat(el.shadowRoot ? trouver(el.shadowRoot) : []));
+          (/^glasshaus-.*-card$/.test(el.localName) ? [el] : []).concat(el.shadowRoot ? trouver(el.shadowRoot) : []));
         const toutes = trouver(document.querySelector('.view'));
         return { total: toutes.length, sansRendu: toutes.filter((c) => !c.shadowRoot || !c.shadowRoot.innerHTML.trim()).map((c) => c.localName) };
       });
@@ -47,14 +47,14 @@ for (const [format, viewport] of FORMATS) {
     }
   }
 
-  await page.click('button[data-theme="Glass Midnight"]');
+  await page.click('button[data-theme="Glasshaus Midnight"]');
   await page.evaluate(() => {
     window.__glassDemo.navigate('/maison/accueil');
     const hass = document.querySelector('.view > *').hass;
-    window.GlassCards.openPopup(hass, 'light.lampe_salon', document.body);
+    window.Glasshaus.openPopup(hass, 'light.lampe_salon', document.body);
   });
   await page.waitForTimeout(600);
-  const popup = await page.evaluate(() => !!document.querySelector('glass-popup')?.shadowRoot?.innerHTML.trim());
+  const popup = await page.evaluate(() => !!document.querySelector('glasshaus-popup')?.shadowRoot?.innerHTML.trim());
   if (!popup) erreurs.push(`${format} : le panneau de détails ne s'ouvre pas`);
   else if (captures) await page.screenshot({ path: `${captures}/${format}-midnight-panneau-lumiere.png` });
 
@@ -62,22 +62,22 @@ for (const [format, viewport] of FORMATS) {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(500);
   await page.click('#assistant');
-  const etape = (sel) => page.locator(`glass-setup-card ${sel}`).click();
+  const etape = (sel) => page.locator(`glasshaus-setup-card ${sel}`).click();
   try {
     await etape('[data-go="1"]'); await etape('[data-go="2"]');
     if (captures) await page.screenshot({ path: `${captures}/${format}-midnight-assistant-style.png`, fullPage: true });
     await etape('[data-go="3"]'); await etape('[data-creer]');
-    await page.locator('glass-setup-card [data-ouvrir]').waitFor({ timeout: 5000 });
+    await page.locator('glasshaus-setup-card [data-ouvrir]').waitFor({ timeout: 5000 });
     await etape('[data-ouvrir]');
     await page.waitForTimeout(400);
-    const genere = await page.evaluate(() => ({ sections: document.querySelectorAll('.view .sv .sec').length, nav: document.querySelectorAll('.view .pied glass-nav-card').length }));
+    const genere = await page.evaluate(() => ({ sections: document.querySelectorAll('.view .sv .sec').length, nav: document.querySelectorAll('.view .pied glasshaus-nav-card').length }));
     if (!genere.sections) erreurs.push(`${format} : le tableau de bord généré par l'assistant ne s'affiche pas`);
     else if (!genere.nav) erreurs.push(`${format} : la barre de navigation n'est pas dans le pied de page`);
     else if (captures) await page.screenshot({ path: `${captures}/${format}-assistant-tableau-genere.png`, fullPage: true });
     // Conversion d'un tableau de bord fait avec l'ancienne Mise en page
     await page.click('#assistant');
-    await page.locator('glass-setup-card [data-convertir]').click({ timeout: 5000 });
-    await page.locator('glass-setup-card [data-ouvrir-conv]').click({ timeout: 5000 });
+    await page.locator('glasshaus-setup-card [data-convertir]').click({ timeout: 5000 });
+    await page.locator('glasshaus-setup-card [data-ouvrir-conv]').click({ timeout: 5000 });
     await page.waitForTimeout(400);
     const converti = await page.evaluate(() => document.querySelectorAll('.view .sv .sec').length);
     if (!converti) erreurs.push(`${format} : le tableau de bord converti ne s'affiche pas`);
@@ -94,16 +94,16 @@ let editeurs = 0;
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   page.on('pageerror', (e) => erreurs.push(`éditeur : ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') erreurs.push(`éditeur : ${m.text()}`); });
-  await page.goto(new URL('../demo/glass-cards-editeur.html', import.meta.url).href);
+  await page.goto(new URL('../demo/glasshaus-editeur.html', import.meta.url).href);
   const types = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#types button')].map((b) => b.dataset.type));
   for (const type of types) {
     await page.evaluate((t) => window.__glassOpenEditor(t), type);
     await page.waitForTimeout(250);
     const champs = await page.evaluate(() => document.querySelectorAll('#editor .f, #editor .obj, #editor details').length);
     if (!champs) erreurs.push(`éditeur ${type} : formulaire vide`); else editeurs += 1;
-    if (captures) await page.screenshot({ path: `${captures}/editeur-${type.replace(/^glass-|-card$/g, '')}.png`, fullPage: true });
+    if (captures) await page.screenshot({ path: `${captures}/editeur-${type.replace(/^glasshaus-|-card$/g, '')}.png`, fullPage: true });
   }
-  await page.evaluate(() => window.__glassOpenEditor('glass-room-card'));
+  await page.evaluate(() => window.__glassOpenEditor('glasshaus-room-card'));
   await page.waitForTimeout(250);
   await page.selectOption('#editor select >> nth=0', 'salon');
   await page.waitForTimeout(300);

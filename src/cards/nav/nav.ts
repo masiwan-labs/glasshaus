@@ -19,7 +19,7 @@ export class GlassNavCard extends GlassBase {
   css() {
     const f = this._config.floating !== false;
     /* Pas d'animation d'entrée : un transform sur :host déplace la barre fixe (elle « flotte » au changement de vue) */
-    return `:host{${f ? 'height:0;' : ''}}:host(.gc-enter){animation:none}
+    return `:host{${f ? 'height:0;' : ''}}:host(.gh-enter){animation:none}
     .wrap{display:flex;justify-content:center;${f ? 'position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;pointer-events:none' : ''}}
     nav.card{display:flex;gap:4px;padding:8px;border-radius:999px;pointer-events:auto;max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none}
     nav .rb{width:46px;height:46px;background:none;border:0}nav .rb.cur{background:var(--_accent);color:var(--_accentT)}`;

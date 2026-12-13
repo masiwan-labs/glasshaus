@@ -63,7 +63,7 @@ Une étape par contrôle. Toutes tournent, même si l'une échoue, pour voir tou
 
 | Étape | Ce qu'elle vérifie |
 |---|---|
-| Construction | `glass-cards.js`, les thèmes, le tableau de bord, la démo et le site se construisent |
+| Construction | `glasshaus.js`, les thèmes, le tableau de bord, la démo et le site se construisent |
 | Syntaxe, modules et version | le fichier assemblé est valide et porte le bon numéro de version |
 | Types TypeScript | `tsc` ne trouve aucune erreur de type |
 | Cohérence doc ↔ code | chaque card a sa fiche et son éditeur ; exemples et configurateur n'utilisent que des options qui existent ; captures et liens valides ; nombres de cards et de vues justes. En local : `npm run coherence`. |
@@ -96,10 +96,10 @@ Les vérifications faites dans ce Home Assistant (image Docker `stable`) :
 | Vérification | Détail |
 |---|---|
 | Installation | la version s'installe avec le bouton « Installer la version », comme chez vous |
-| Chargement | les 4 thèmes Glass et toutes les cards se chargent, sans card en erreur |
-| Lisibilité | contraste de chaque texte (cards, fenêtres, menus, réglages, éditeur) avec ce qu'il y a vraiment derrière, dans 7 thèmes (Glass, et celui de Home Assistant clair et sombre), mobile et PC. Sous 1,5 : illisible, la vérification échoue. Sous 3 : « à surveiller ». |
+| Chargement | les 4 thèmes Glasshaus et toutes les cards se chargent, sans card en erreur |
+| Lisibilité | contraste de chaque texte (cards, fenêtres, menus, réglages, éditeur) avec ce qu'il y a vraiment derrière, dans 7 thèmes (Glasshaus, et celui de Home Assistant clair et sombre), mobile et PC. Sous 1,5 : illisible, la vérification échoue. Sous 3 : « à surveiller ». |
 | Vraies actions | appui, glisser, +/−, lecture/pause, appui long, navigation : leur effet est vérifié dans Home Assistant |
-| Éditeur et assistant | toutes les cards trouvées en cherchant « Glass » dans « Ajouter une carte », l'éditeur visuel de chacune ouvert et enregistré, l'assistant de démarrage déroulé jusqu'au bout |
+| Éditeur et assistant | toutes les cards trouvées en cherchant « Glasshaus » dans « Ajouter une carte », l'éditeur visuel de chacune ouvert et enregistré, l'assistant de démarrage déroulé jusqu'au bout |
 
 #### Avant / après des captures
 
@@ -144,7 +144,7 @@ Trois tâches, dans l'ordre :
 |---|---|
 | Préparer la version | Release Please crée ou met à jour la PR « chore(main): release x.y.z » : numéro calculé depuis les titres des PR, `CHANGELOG.md`, numéro dans `package.json`, `src/version.ts` et le README |
 | Vérifier la PR de release | GitHub ne lance aucune vérification sur une PR créée par un workflow : cette tâche y lance *Build et tests*, qui finit par le commentaire « ✅ Version x.y.z vérifiée : prête à publier » ou « ❌ ne pas publier », avec les captures. *Vrai Home Assistant* n'y tourne pas : il a déjà tourné sur `main`, qui a le même code. |
-| Joindre les fichiers à la release | quand la PR de release est fusionnée : construit depuis le commit de la release et joint `glass-cards.js`, `glass-themes.yaml`, `glass-dashboard.yaml`, `entites.txt` et `glass-cards-demo.html` |
+| Joindre les fichiers à la release | quand la PR de release est fusionnée : construit depuis le commit de la release et joint `glasshaus.js`, `glasshaus-themes.yaml`, `glasshaus-dashboard.yaml`, `entites.txt` et `glasshaus-demo.html` |
 
 ### Images du README
 
@@ -174,7 +174,7 @@ et sans comparaison de captures ; puis il ouvre, met à jour ou ferme l'issue se
 
 - **Fichier :** [ha-beta.yml](../.github/workflows/ha-beta.yml)
 - **Quand :** chaque lundi à 6 h 17, heure de Paris en hiver (7 h 17 en été : GitHub compte en UTC)
-- **Résultat :** si quelque chose casse, l'issue « Home Assistant bêta : Glass Cards à vérifier » s'ouvre ou se met à jour avec le rapport et les captures. Elle se ferme toute seule quand tout repasse.
+- **Résultat :** si quelque chose casse, l'issue « Home Assistant bêta : Glasshaus à vérifier » s'ouvre ou se met à jour avec le rapport et les captures. Elle se ferme toute seule quand tout repasse.
 - **À faire :** corriger avant de mettre à jour Home Assistant chez soi
 
 ### Relecture quotidienne de la doc

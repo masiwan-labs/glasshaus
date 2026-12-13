@@ -1,12 +1,12 @@
-// Fiche de la card glass-graph-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
+// Fiche de la card glasshaus-graph-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
 import type { Fiche } from '../../types.ts';
 export default {
   ordre: 70, groupe: 'Appareils',
-  tag: 'glass-graph-card', classe: 'GlassGraphCard',
+  tag: 'glasshaus-graph-card', classe: 'GlassGraphCard',
   nom: 'Graphique',
   resume: 'Valeur et historique en barres (énergie, température…)',
   description: 'Valeur + historique en barres (consommation, température…)',
-  exemple: `type: custom:glass-graph-card
+  exemple: `type: custom:glasshaus-graph-card
 entity: sensor.puissance
 secondary_entity: sensor.energie_jour
 hours: 24`,
