@@ -73,8 +73,9 @@ if (lancement.status !== 0) { console.error(lancement.stderr); process.exit(1); 
 const test = (nom, ok, detail = '') => { tests.push([nom, ok, detail]); if (!ok) problemes.push(`${nom} : ${detail}`); };
 
 async function fin() {
+  // Les échecs de téléchargement du bouton (shell_command) sont vérifiés par ses notifications, pas ici
   const journal = `${docker('logs', CONTENEUR).stdout}${docker('logs', CONTENEUR).stderr}`;
-  const erreursJournal = [...new Set(journal.split('\n').filter((l) => /ERROR/.test(l) && /glass|shell_command|packages|themes|lovelace/i.test(l)).map((l) => l.replace(/^\S+ \S+ /, '')))];
+  const erreursJournal = [...new Set(journal.split('\n').filter((l) => /ERROR/.test(l) && /glass|packages|themes|lovelace/i.test(l) && !/shell_command/.test(l)).map((l) => l.replace(/^\S+ \S+ /, '')))];
   if (erreursJournal.length) test('Journal de Home Assistant sans erreur liée à Glass Cards', false, erreursJournal.slice(0, 5).join(' ; '));
   docker('rm', '-f', CONTENEUR);
   serveur.close();
@@ -136,14 +137,6 @@ try {
   for (let i = 0; i < 30; i++) { const e = await api('/api/states', { headers: auth }); if (e.some((x) => x.entity_id === 'weather.demo_weather_south')) break; await attendre(1000); }
   const etat = (id) => api(`/api/states/${id}`, { headers: auth });
 
-  // Bouton « Installer la version », avec l'adresse de l'aperçu
-  await api('/api/services/input_text/set_value', { method: 'POST', headers: auth, body: JSON.stringify({ entity_id: 'input_text.glass_cards_adresse', value: `http://localhost:${PORT_SITE}` }) });
-  await api('/api/services/script/glass_cards_installer', { method: 'POST', headers: auth, body: '{}' });
-  const attendue = readFileSync(join(SITE, 'ha', 'version.txt'), 'utf8').trim();
-  let installee = '';
-  for (let i = 0; i < 30 && installee !== attendue; i++) { await attendre(1000); installee = (await fetch(`${HA}/local/glass-cards-version.txt`).then((r) => (r.ok ? r.text() : ''))).trim(); }
-  test('Bouton « Installer la version »', installee === attendue, installee === attendue ? `${attendue} téléchargée depuis l’aperçu` : `trouvé « ${installee || 'rien'} » au lieu de ${attendue}`);
-  if (installee !== attendue) throw new Error('installation impossible, arrêt');
 
   // 2. Navigateur connecté
   const navigateur = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
@@ -161,6 +154,27 @@ try {
     return r.resultat;
   };
 
+  // Bouton « Installer la version » avec le champ jamais rempli (HA le dit « unknown ») : doit viser la version principale
+  const champ = (await etat('input_text.glass_cards_adresse')).state;
+  const notification = () => page.evaluate(() => new Promise((ok) => {
+    const c = document.querySelector('home-assistant').hass.connection;
+    setTimeout(() => ok(''), 90000);
+    c.subscribeMessage((e) => { const n = e.notifications?.glass_cards; if (n) ok(`${n.title} : ${n.message}`); }, { type: 'persistent_notification/subscribe' });
+  }));
+  await api('/api/services/script/glass_cards_installer', { method: 'POST', headers: auth, body: '{}' });
+  const message = await notification();
+  const vise = /installé/.test(message) || /ha-glass-cards\.[^ ]*workers\.dev/.test(message);
+  test('Bouton avec le champ vide ou « unknown » : version principale', vise && !/Adresse invalide/.test(message), `champ « ${champ} » → ${message || 'aucune notification'}`);
+  await api('/api/services/persistent_notification/dismiss', { method: 'POST', headers: auth, body: JSON.stringify({ notification_id: 'glass_cards' }) });
+
+  // Bouton « Installer la version », avec l'adresse de l'aperçu
+  await api('/api/services/input_text/set_value', { method: 'POST', headers: auth, body: JSON.stringify({ entity_id: 'input_text.glass_cards_adresse', value: `http://localhost:${PORT_SITE}` }) });
+  await api('/api/services/script/glass_cards_installer', { method: 'POST', headers: auth, body: '{}' });
+  const attendue = readFileSync(join(SITE, 'ha', 'version.txt'), 'utf8').trim();
+  let installee = '';
+  for (let i = 0; i < 30 && installee !== attendue; i++) { await attendre(1000); installee = (await fetch(`${HA}/local/glass-cards-version.txt`).then((r) => (r.ok ? r.text() : ''))).trim(); }
+  test('Bouton « Installer la version »', installee === attendue, installee === attendue ? `${attendue} téléchargée depuis l’aperçu` : `trouvé « ${installee || 'rien'} » au lieu de ${attendue}`);
+  if (installee !== attendue) throw new Error('installation impossible, arrêt');
   const themesHA = await page.evaluate(() => Object.keys(document.querySelector('home-assistant').hass.themes.themes));
   const manquants = ['Glass Midnight', 'Glass Frost', 'Glass Pastel', 'Glass Auto'].filter((t) => !themesHA.includes(t));
   test('Thèmes Glass installés et rechargés', !manquants.length, manquants.length ? `absents : ${manquants.join(', ')}` : '4 thèmes');
