@@ -37,6 +37,29 @@ const q = (s) => `'${String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const pascal = (slug) => slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
 const dossierDe = (slug) => `src/cards/${slug}/`;
 
+/* Galerie des cards du README : une case par card, avec un lien vers sa page du site */
+const MARQUE_GALERIE = '<!-- galerie des cards';
+const pageSite = (slug) => `https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/${slug}/`;
+const html = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const ajouterAGalerie = (slug, nom, description) => {
+  const readme = lire('README.md');
+  const debut = readme.indexOf(MARQUE_GALERIE);
+  const fin = debut < 0 ? -1 : readme.indexOf('</table>', debut);
+  if (fin < 0) return console.log('  ⚠ galerie du README introuvable : ajoutez la card à la main');
+  const ligne = `<tr><td colspan="2" valign="top"><a href="${pageSite(slug)}"><b>${html(nom)}</b></a> : ${html(description)}</td></tr>\n`;
+  writeFileSync(chemin('README.md'), readme.slice(0, fin) + ligne + readme.slice(fin));
+};
+const retirerDeGalerie = (slug) => {
+  const lignes = lire('README.md').split('\n');
+  const reste = lignes.filter((l) => !(l.startsWith('<tr>') && l.endsWith('</tr>') && l.includes(pageSite(slug))));
+  if (reste.length === lignes.length) {
+    if (lignes.some((l) => l.includes(pageSite(slug)))) console.log('  ⚠ retirez sa case de la galerie du README à la main');
+    return;
+  }
+  writeFileSync(chemin('README.md'), reste.join('\n'));
+  console.log('  modifié  README.md (galerie des cards)');
+};
+
 const construire = () => {
   console.log('\nReconstruction (npm run build)…');
   for (const s of ['build-cards', 'build-themes', 'build-dashboard', 'build-demo']) {
@@ -51,6 +74,7 @@ if (opt.retirer) {
   if (!existsSync(chemin(`${dossier}fiche.ts`))) arreter(`${dossier} n'est pas le dossier d'une card`);
   rmSync(chemin(dossier), { recursive: true, force: true });
   console.log(`  supprimé  ${dossier}`);
+  retirerDeGalerie(slug);
   if (!opt['sans-build']) construire();
   console.log(`\n✓ glass-${slug}-card retirée.`);
   process.exit(0);
@@ -109,6 +133,8 @@ for (const [f, contenu] of ecrits) {
   }
   console.log(`  créé     ${f}`);
 }
+if (!opt.essai) ajouterAGalerie(slug, nom, description);
+console.log('  modifié  README.md (galerie des cards)');
 if (opt.essai) process.exit(0);
 if (!opt['sans-build']) construire();
 
@@ -119,5 +145,7 @@ console.log(`
   3. Complétez ses cas de test dans ${dossier}test.ts, puis : npm test
   4. Complétez sa fiche ${dossier}fiche.ts (description, exemple, notes, capture, place dans les listes) :
      sa page et sa vignette sur le site en sont générées ; ses options viennent toutes seules de son éditeur visuel.
-  5. Facultatif : placez-la dans le tableau de bord « Maison » (dashboard/dashboard.ts).
+  5. Ajoutez sa capture dans la galerie du README (case ajoutée en bas, sans image) : déclarez-la dans « images » de
+     sa fiche, lancez « npm run images », puis placez <img src="docs/images/cards/${slug}.png"> dans sa case.
+  6. Facultatif : placez-la dans le tableau de bord « Maison » (dashboard/dashboard.ts).
 Vous vous êtes trompé ? npm run nouvelle-card -- --retirer ${slug}`);

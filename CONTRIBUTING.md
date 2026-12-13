@@ -55,20 +55,22 @@ npm run nouvelle-card -- personnes --nom "Personnes" --description "Qui est à l
 ```
 
 Elle crée `src/cards/personnes/` avec une card qui fonctionne déjà (`personnes.ts`, éditeur visuel compris), sa fiche (`fiche.ts`)
-et ses tests (`test.ts`). Aucun fichier commun n'est modifié : chaque dossier de `src/cards/` est trouvé au build
+et ses tests (`test.ts`), et ajoute sa case dans la galerie du README. Chaque dossier de `src/cards/` est trouvé au build
 et obtient sa place dans « Ajouter une carte », sa page et sa vignette sur le site, et le configurateur.
 
 Ensuite :
 
 1. dessiner la card (endroits marqués « À FAIRE ») ;
 2. compléter sa fiche (description, exemple, capture, `ordre`) et ses cas de test ;
-3. si besoin, l'ajouter à `dashboard/dashboard.ts`.
+3. ajouter sa capture dans sa case de la galerie du README : la déclarer dans `images` de sa fiche, lancer `npm run images`,
+   puis mettre la balise `img` de `docs/images/cards/<nom>.png` dans sa case (`npm run coherence` le rappelle si on l'oublie) ;
+4. si besoin, l'ajouter à `dashboard/dashboard.ts`.
 
 | Option | Effet |
 |---|---|
 | `--essai` | montre ce qui serait fait, sans rien écrire |
 | `--sans-build` | ne reconstruit pas après la création |
-| `--retirer personnes` | supprime le dossier de la card |
+| `--retirer personnes` | supprime le dossier de la card et sa case de la galerie |
 
 Une card peut tenir en plusieurs fichiers `.ts` dans son dossier (voir `src/cards/setup/`) : tous, sauf `fiche.ts` et `test.ts`, sont assemblés dans `glass-cards.js`.
 

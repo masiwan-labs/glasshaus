@@ -68,6 +68,7 @@ Le [guide d'installation](docs/INSTALLATION.md) détaille chaque étape, le tabl
 
 Touchez une card pour voir sa page : exemples, toutes les options et configurateur.
 
+<!-- galerie des cards : une case par card (capture docs/images/cards/ et lien vers sa page du site). « npm run nouvelle-card » ajoute la case d'une nouvelle card ; « npm run coherence » vérifie qu'aucune ne manque. -->
 <table>
 <tr>
 <td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/header/"><img src="docs/images/cards/header.png" alt="Card En-tête" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/header/"><b>En-tête</b></a> : salutation selon l'heure, titre, badges d'alerte</td>

@@ -6,7 +6,8 @@
 //   4. le configurateur du site ne propose que des options qui existent ;
 //   5. les liens des fiches mènent quelque part ;
 //   6. aucun texte ne parle d'une card qui n'existe pas, et les nombres de cards et de vues sont justes ;
-//   7. les liens vers des fichiers du dépôt ne sont pas cassés, et ne visent pas un fichier généré (absent de GitHub).
+//   7. les liens vers des fichiers du dépôt ne sont pas cassés, et ne visent pas un fichier généré (absent de GitHub) ;
+//   8. la galerie des cards du README a une case par card (lien vers sa page du site), avec sa capture si elle en a une.
 // Rien ici ne dépend de fichiers générés : pas besoin de « npm run build » avant.
 // Lancer : npm run coherence (fait aussi partie de npm test).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -16,7 +17,7 @@ import vm from 'node:vm';
 import yaml from 'js-yaml';
 import catalogue from '../src/catalogue.ts';
 import { chargerCards } from './lib/bundle.ts';
-import { catalogueSite, liensNotes, nomsOptions, resumeDashboard } from './lib/docs.ts';
+import { catalogueSite, liensNotes, nomsOptions, resumeDashboard, slugDe } from './lib/docs.ts';
 
 const racine = new URL('../', import.meta.url).pathname;
 const lire = (p) => readFileSync(join(racine, p), 'utf8');
@@ -133,6 +134,22 @@ for (const f of TEXTES) {
   for (const m of texte.matchAll(/\b(\d+) cards\b/g)) {
     if (![catalogue.length, dash.cards].includes(Number(m[1]))) erreur(f, `« ${m[0]} » : il y a ${catalogue.length} cards (et ${dash.cards} dans le tableau de bord)`);
   }
+}
+
+/* 8. La galerie des cards du README : une case par card, avec sa capture si sa fiche en déclare une */
+{
+  const readme = lire('README.md');
+  const liees = new Set([...readme.matchAll(/workers\.dev\/cards\/([a-z0-9-]+)\//g)].map((m) => m[1]));
+  const imgs = new Set([...readme.matchAll(/docs\/images\/cards\/([a-z0-9-]+)\.png/g)].map((m) => m[1]));
+  const slugs = new Set(catalogue.map((c) => slugDe(c.tag)));
+  for (const c of catalogue) {
+    const slug = slugDe(c.tag);
+    if (!liees.has(slug)) erreur('README.md', `la galerie des cards n'a pas « ${c.nom} » : ajoutez sa case, avec un lien vers …/cards/${slug}/`);
+    else if ((c.images || []).length && !(c.images || []).some((i) => imgs.has(i.fichier))) {
+      erreur('README.md', `galerie : ajoutez la capture de « ${c.nom} » dans sa case (docs/images/cards/${c.images[0].fichier}.png)`);
+    }
+  }
+  for (const s of liees) if (!slugs.has(s)) erreur('README.md', `la galerie parle de la card « ${s} », qui n'existe pas`);
 }
 
 /* 7. Liens vers des fichiers du dépôt */

@@ -66,7 +66,7 @@ Une étape par contrôle. Toutes tournent, même si l'une échoue, pour voir tou
 | Construction | `glass-cards.js`, les thèmes, le tableau de bord, la démo et le site se construisent |
 | Syntaxe, modules et version | le fichier assemblé est valide et porte le bon numéro de version |
 | Types TypeScript | `tsc` ne trouve aucune erreur de type |
-| Cohérence doc ↔ code | chaque card a sa fiche et son éditeur ; exemples et configurateur n'utilisent que des options qui existent ; captures et liens valides ; nombres de cards et de vues justes. En local : `npm run coherence`. |
+| Cohérence doc ↔ code | chaque card a sa fiche et son éditeur ; exemples et configurateur n'utilisent que des options qui existent ; captures et liens valides ; nombres de cards et de vues justes ; chaque card a sa case, avec sa capture, dans la galerie du README. En local : `npm run coherence`. |
 | Démo dans Chrome | 7 vues × 3 thèmes × mobile et desktop, sans erreur JavaScript ni card vide ; un panneau de détails, l'assistant et chaque éditeur visuel s'ouvrent |
 | Chaque card seule | sa configuration par défaut et les cas de `src/cards/<card>/test.ts`, dans les 3 thèmes |
 | Commande « nouvelle-card » | essayée sur une copie du projet |
