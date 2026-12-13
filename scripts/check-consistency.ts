@@ -14,7 +14,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, normalize, relative } from 'node:path';
 import vm from 'node:vm';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import catalog from '../src/catalog.ts';
 import { loadCards } from './lib/bundle.ts';
 import { siteCatalog, noteLinks, optionNames, dashboardSummary } from './lib/docs.ts';
@@ -77,7 +77,7 @@ for (const f of listAll('docs/images/cards', (p) => p.endsWith('.png'))) {
 function checkYaml(tag, text, where) {
   const q = `${info(catalog.find((c) => c.tag === tag))} (${where})`;
   let cfg;
-  try { cfg = yaml.load(text); } catch (e) { error(q, `YAML invalide : ${e.message.split('\n')[0]}`); return; }
+  try { cfg = yaml.load(text); } catch (e) { error(q, `invalid YAML: ${e.message.split('\n')[0]}`); return; }
   if (!cfg || cfg.type !== `custom:${tag}`) error(q, `the type must be custom:${tag}`);
   const { names, lists } = optionNames(tag);
   for (const [k, v] of Object.entries(cfg || {})) {
