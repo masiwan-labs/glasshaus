@@ -52,7 +52,7 @@ Sur grand écran, la même vue passe à quatre colonnes :
 
 ## Installation
 
-1. Copier `glass-cards.js` (dans *Assets* de la [dernière release](../../releases/latest)) dans `/config/www/`.
+1. Copier `glass-cards.js` (dans *Assets* de la [dernière release](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/releases/latest)) dans `/config/www/`.
 2. *Paramètres › Tableaux de bord › ⋮ › Ressources › Ajouter* : `/local/glass-cards.js`, **Module JavaScript**.
 3. Copier `glass-themes.yaml` (même release) dans `/config/themes/`, et dans `configuration.yaml` :
    ```yaml
@@ -103,7 +103,7 @@ Et aussi :
 - **Éditeur visuel :** *Ajouter une carte › Glass · …* règle toutes les options, listes comprises, et pré-remplit ce qu'il peut : choisir la pièce d'une card Pièce remplit ses capteurs et ses boutons
 - **Réorganiser :** les tableaux de bord créés par l'assistant sont des vues en sections de Home Assistant : on glisse une card pour la déplacer, l'onglet *Disposition* règle sa largeur
 - **Actions :** `tap_action` et `hold_action` acceptent les actions de Home Assistant : `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`
-- **Tableau de bord d'exemple :** `glass-dashboard.yaml`, joint à chaque [release](../../releases/latest) : 7 vues prêtes à brancher sur vos appareils
+- **Tableau de bord d'exemple :** `glass-dashboard.yaml`, joint à chaque [release](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/releases/latest) : 7 vues prêtes à brancher sur vos appareils
 
 ## Démo sans Home Assistant
 
@@ -113,6 +113,6 @@ Et aussi :
 
 ## Contribuer
 
-- Un bug ou une idée : [ouvrir une issue](../../issues/new/choose).
+- Un bug ou une idée : [ouvrir une issue](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/issues/new/choose).
 - Modifier le code ou ajouter une card : [CONTRIBUTING.md](CONTRIBUTING.md).
 - Les vérifications et tâches automatiques : [docs/AUTOMATISMES.md](docs/AUTOMATISMES.md).
