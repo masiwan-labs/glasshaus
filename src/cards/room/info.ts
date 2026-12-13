@@ -1,42 +1,42 @@
 // Info for glasshaus-room-card: name, description, example, screenshots… (fields described in src/catalog.ts)
 import type { CardInfo } from '../../types.ts';
 export default {
-  order: 60, group: 'Appareils',
+  order: 60, group: 'Devices',
   tag: 'glasshaus-room-card', className: 'GlassRoomCard',
   name: 'Room',
   summary: 'Room with temperature, humidity and quick buttons',
-  description: 'Pièce : température, humidité et boutons rapides',
+  description: 'Room: temperature, humidity and quick buttons',
   example: `type: custom:glasshaus-room-card
-name: Salon
+name: Living room
 icon: mdi:sofa-outline
-temperature: sensor.temperature_salon
-humidity: sensor.humidite_salon
-active_entity: binary_sensor.mouvement_salon   # teinte la carte quand c'est actif
-navigation_path: /maison/salon
+temperature: sensor.living_room_temperature
+humidity: sensor.living_room_humidity
+active_entity: binary_sensor.living_room_motion   # tints the card while it is on
+navigation_path: /my-home/living-room
 buttons:
-  - entity: light.lampe_salon
+  - entity: light.living_room_lamp
     icon: mdi:floor-lamp-outline
-  - media_player.tv_salon
-  - fan.salon`,
-  notes: 'Dans l’éditeur visuel, choisir la pièce Home Assistant (`area`) remplit le nom, l’icône, les capteurs de température et d’humidité, la présence et les boutons.',
+  - media_player.living_room_tv
+  - fan.living_room`,
+  notes: 'In the visual editor, picking the Home Assistant area (`area`) fills in the name, icon, temperature and humidity sensors, presence and buttons.',
   images: [{
-    file: 'room', caption: 'Pièce', width: 420, gesture: { type: 'tap', x: 0.087, y: 0.72 }, tagline: 'Température, humidité et boutons rapides d’une pièce.',
+    file: 'room', caption: 'Room', width: 420, gesture: { type: 'tap', x: 0.087, y: 0.72 }, tagline: 'Temperature, humidity and quick buttons for a room.',
     example: `type: custom:glasshaus-room-card
-name: Salon
+name: Living room
 icon: mdi:sofa-outline
-temperature: sensor.temperature_salon
-humidity: sensor.humidite_salon
-navigation_path: /maison/salon
+temperature: sensor.living_room_temperature
+humidity: sensor.living_room_humidity
+navigation_path: /my-home/living-room
 buttons:
-  - light.lampe_salon
-  - media_player.tv_salon
-  - fan.salon`,
+  - light.living_room_lamp
+  - media_player.living_room_tv
+  - fan.living_room`,
   }],
   // Showcase site configurator: offered settings and starting values (see site/configurator.js)
-  configurator: ({ ent, txt, multi }) => ({ position: 2, init: { name: 'Salon', icon: 'mdi:sofa-outline', temperature: 'sensor.temperature_salon', humidity: 'sensor.humidite_salon',
-    active_entity: 'binary_sensor.mouvement_salon', buttons: ['light.lampe_salon', 'media_player.tv_salon', 'fan.salon'] }, fields: [
-    txt('name', 'Nom'), txt('icon', 'Icône', { ph: 'mdi:sofa-outline' }),
-    ent('temperature', 'Capteur de température', ['sensor'], { dc: 'temperature' }), ent('humidity', "Capteur d'humidité", ['sensor'], { dc: 'humidity' }),
-    ent('active_entity', 'Entité qui teinte la carte', ['binary_sensor']), txt('navigation_path', 'Vue de la pièce', { ph: '/maison/salon' }),
-    multi('buttons', 'Boutons rapides', ['light', 'fan', 'media_player', 'cover', 'switch', 'lock'])] }),
+  configurator: ({ ent, txt, multi }) => ({ position: 2, init: { name: 'Living room', icon: 'mdi:sofa-outline', temperature: 'sensor.living_room_temperature', humidity: 'sensor.living_room_humidity',
+    active_entity: 'binary_sensor.living_room_motion', buttons: ['light.living_room_lamp', 'media_player.living_room_tv', 'fan.living_room'] }, fields: [
+    txt('name', 'Name'), txt('icon', 'Icon', { ph: 'mdi:sofa-outline' }),
+    ent('temperature', 'Temperature sensor', ['sensor'], { dc: 'temperature' }), ent('humidity', 'Humidity sensor', ['sensor'], { dc: 'humidity' }),
+    ent('active_entity', 'Entity that tints the card', ['binary_sensor']), txt('navigation_path', 'Room view', { ph: '/my-home/living-room' }),
+    multi('buttons', 'Quick buttons', ['light', 'fan', 'media_player', 'cover', 'switch', 'lock'])] }),
 } satisfies CardInfo;

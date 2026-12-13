@@ -11,7 +11,7 @@ export const START = '<!-- galerie:debut -->';
 export const END = '<!-- galerie:fin -->';
 const html = (t: string) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const GROUPS = ['Accueil', 'Appareils', 'Mise en place'];
+const GROUPS = ['Home', 'Devices', 'Setup'];
 
 export function gallery(): string {
   const thumbnail = (c) => {

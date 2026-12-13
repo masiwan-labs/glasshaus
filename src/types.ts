@@ -131,7 +131,7 @@ export interface CardInfo {
   className: string;
   order?: number;
   /** The card's group in the README gallery (no group: "And also") */
-  group?: 'Accueil' | 'Appareils' | 'Mise en place';
+  group?: 'Home' | 'Devices' | 'Setup';
   name: string;
   summary: string;
   description: string;

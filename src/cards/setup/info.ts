@@ -1,16 +1,16 @@
 // Info for glasshaus-setup-card: name, description, example, screenshots… (fields described in src/catalog.ts)
 import type { CardInfo } from '../../types.ts';
 export default {
-  order: 110, group: 'Mise en place',
+  order: 110, group: 'Setup',
   tag: 'glasshaus-setup-card', className: 'GlassSetupCard',
   name: 'Setup wizard',
   summary: 'Detects your rooms and devices, then builds a complete dashboard in a few clicks',
-  description: 'Assistant de démarrage : détecte pièces et appareils, puis crée un tableau de bord complet (accueil + une page par pièce)',
+  description: 'Setup wizard: detects rooms and devices, then creates a complete dashboard (home page + one page per room)',
   example: `type: custom:glasshaus-setup-card
-title: Maison       # nom proposé pour le tableau de bord
-url_path: maison    # adresse proposée
+title: My home      # suggested dashboard name
+url_path: my-home   # suggested address
 theme: Glasshaus Midnight`,
-  notes: 'Ajoutez-la sur n’importe quel tableau de bord : trois étapes (pièces, style, récapitulatif), sans écrire de YAML. Chaque page créée est une vue en sections : en mode modification, on glisse les cards pour les déplacer et on les touche pour les modifier. Un tableau de bord fait avec l’ancienne Mise en page se convertit depuis le premier écran (bouton **Convertir**). [Essayer l’assistant](/demo/?assistant) sur une maison fictive.',
-  images: [{ file: 'setup', caption: 'Assistant de démarrage', width: 420, showcase: false,
-    tagline: 'Crée tout le tableau de bord depuis vos pièces, sans YAML.', config: { type: 'custom:glasshaus-setup-card' } }],
+  notes: 'Add it to any dashboard: three steps (rooms, style, summary), no YAML to write. Each page it creates is a sections view: in edit mode, drag the cards to move them and tap them to edit them. A dashboard made with the old Layout card can be converted from the first screen (**Convert** button). [Try the wizard](/demo/?assistant) on a made-up home.',
+  images: [{ file: 'setup', caption: 'Setup wizard', width: 420, showcase: false,
+    tagline: 'Builds the whole dashboard from your rooms, without YAML.', config: { type: 'custom:glasshaus-setup-card' } }],
 } satisfies CardInfo;

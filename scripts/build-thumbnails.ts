@@ -22,7 +22,7 @@ for (const c of catalog) {
   if (!i) continue;
   const cfg = await imageConfig({ ...i, card: c });
   const { page, context } = await openDemo(browser, { width: 900, height: 900 }, { theme: 'Glasshaus Midnight', animations: !!i.gesture, scale: 2 });
-  await page.evaluate(() => (window as any).__glasshausDemo.navigate('/maison/accueil'));
+  await page.evaluate(() => (window as any).__glasshausDemo.navigate('/my-home/home'));
   await page.waitForTimeout(400);
   await placeCard(page, cfg, i.width || 420);
   // The thumbnail: theme background, rounded corners, card shrunk if needed to fit, name and tagline

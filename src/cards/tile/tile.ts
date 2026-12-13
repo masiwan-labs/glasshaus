@@ -11,7 +11,7 @@ export class GlassTileCard extends GlassBase {
   declare _drag: any;
   declare _pending: any;
   static get columnCount() { return 6; }
-  static getStubConfig(hass) { return { entity: Object.keys(hass.states).find((id) => id.startsWith('light.')) || 'light.salon' }; }
+  static getStubConfig(hass) { return { entity: Object.keys(hass.states).find((id) => id.startsWith('light.')) || 'light.living_room' }; }
   validate(c) { if (!c.entity) throw new Error(t('"{option}" is required', { option: 'entity' })); }
   watched() { return [this._config.entity]; }
   css() {

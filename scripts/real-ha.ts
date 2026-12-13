@@ -63,7 +63,7 @@ for (const d of ['packages', 'themes', 'www']) mkdirSync(join(WORK, 'config', d)
 rmSync(OUTPUT, { recursive: true, force: true });
 mkdirSync(OUTPUT, { recursive: true });
 writeFileSync(join(WORK, 'config', 'configuration.yaml'), `homeassistant:
-  name: Maison
+  name: My home
   packages: !include_dir_named packages
 default_config:
 demo:
@@ -224,7 +224,7 @@ try {
   await ws({ type: 'lovelace/resources/create', res_type: 'module', url: '/local/glasshaus-loader.js' });
   await ws({ type: 'lovelace/dashboards/create', url_path: DASHBOARD, title: 'Glasshaus', icon: 'mdi:home', show_in_sidebar: true, require_admin: false, mode: 'storage' });
   const cards = [
-    { type: 'custom:glasshaus-header-card', title: 'Maison', badges: [{ domain: 'lock', icon: 'mdi:lock-open-variant' }] },
+    { type: 'custom:glasshaus-header-card', title: 'My home', badges: [{ domain: 'lock', icon: 'mdi:lock-open-variant' }] },
     { type: 'custom:glasshaus-chips-card', chips: [{ temperature: ['sensor.outside_temperature'] }, { domain: 'light' }, { domain: 'person' }, { entity: 'sensor.power_consumption' }] },
     { type: 'custom:glasshaus-weather-card', entity: 'weather.demo_weather_south', show_daily: true, days: 3 },
     { type: 'custom:glasshaus-tile-card', entity: 'light.ceiling_lights' },

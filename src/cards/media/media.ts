@@ -7,7 +7,7 @@ import { pct, t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 export class GlassMediaCard extends GlassBase {
   static getStubConfig(hass) {
-    return { entity: Object.keys(hass.states).find((id) => id.startsWith('media_player.')) || 'media_player.salon' };
+    return { entity: Object.keys(hass.states).find((id) => id.startsWith('media_player.')) || 'media_player.living_room_speaker' };
   }
   validate(c) { if (!c.entity) throw new Error(t('"{option}" is required', { option: 'entity (media_player.xxx)' })); }
   watched() { return [this._config.entity]; }

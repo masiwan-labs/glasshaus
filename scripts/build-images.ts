@@ -14,14 +14,14 @@ mkdirSync(cardsDir, { recursive: true });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const THEMES = [['Glasshaus Midnight', 'Midnight'], ['Glasshaus Frost', 'Frost'], ['Glasshaus Pastel', 'Pastel']];
 const open = (viewport, options = {}) => openDemo(browser, viewport, options);
-const view = async (page, p) => { await page.evaluate((x) => window.__glasshausDemo.navigate(`/maison/${x}`), p); await page.waitForTimeout(600); };
+const view = async (page, p) => { await page.evaluate((x) => window.__glasshausDemo.navigate(`/my-home/${x}`), p); await page.waitForTimeout(600); };
 const png = (buf) => `data:image/png;base64,${buf.toString('base64')}`;
 
 /* 1. Header: the home view on a phone in the three themes */
 const screens = [];
 for (const [theme, name] of THEMES) {
   const { page, context } = await open({ width: 390, height: 820 }, { theme });
-  await view(page, 'accueil');
+  await view(page, 'home');
   screens.push([name, await page.screenshot()]);
   await context.close();
 }
@@ -44,7 +44,7 @@ for (const [theme, name] of THEMES) {
 {
   // The whole view: the window takes the page height, so the background and the navigation bar (in the footer) are in place
   const { page, context } = await open({ width: 1440, height: 900 }, { format: 'desktop' });
-  await view(page, 'accueil');
+  await view(page, 'home');
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   await page.setViewportSize({ width: 1440, height: height });
   await page.waitForTimeout(400);
@@ -117,10 +117,10 @@ for (const [theme, name] of THEMES) {
     return { x: b.x + b.width * fx, y: b.y + b.height * fy };
   };
 
-  await view(page, 'salon');
+  await view(page, 'living-room');
   const tileEl = (id) => find(`el.localName === 'glasshaus-tile-card' && el._config?.entity === '${id}'`);
-  const ceiling = await tileEl('light.salon_plafond');
-  const lamp = await tileEl('light.lampe_salon');
+  const ceiling = await tileEl('light.living_room_ceiling');
+  const lamp = await tileEl('light.living_room_lamp');
   await lamp.evaluate((t) => t.scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(800);
   await finger(pos.x, pos.y);
@@ -174,7 +174,7 @@ for (const [theme, name] of THEMES) {
 const GALLERY = await Promise.all(showcaseImages().map(async (i) => [i.file, await imageConfig(i), i.width || 420]));
 {
   const { page, context } = await open({ width: 900, height: 900 });
-  await page.evaluate(() => window.__glasshausDemo.navigate('/maison/accueil'));
+  await page.evaluate(() => window.__glasshausDemo.navigate('/my-home/home'));
   for (const [name, cfg, width] of GALLERY) {
     await placeCard(page, cfg, width);
     await page.waitForTimeout(500);

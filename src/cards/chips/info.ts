@@ -1,27 +1,27 @@
 // Info for glasshaus-chips-card: name, description, example, screenshots… (fields described in src/catalog.ts)
 import type { CardInfo } from '../../types.ts';
 export default {
-  order: 20, group: 'Accueil',
+  order: 20, group: 'Home',
   tag: 'glasshaus-chips-card', className: 'GlassChipsCard',
   name: 'Chips',
   summary: 'Quick summaries: lights on, presence, climate…',
-  description: 'Pastilles de résumé (lumières allumées, présence, températures…)',
+  description: 'Summary chips (lights on, presence, temperatures…)',
   example: `type: custom:glasshaus-chips-card
 chips:
-  - temperature: [sensor.temperature_salon, sensor.temperature_chambre]
+  - temperature: [sensor.living_room_temperature, sensor.bedroom_temperature]
   - domain: light
   - domain: person
-  - entity: sensor.puissance`,
-  images: [{ file: 'chips', caption: 'Pastilles', width: 420, tagline: 'Résumé en un coup d’œil : lumières allumées, présence, températures.' }],
+  - entity: sensor.power`,
+  images: [{ file: 'chips', caption: 'Chips', width: 420, tagline: 'Everything at a glance: lights on, presence, temperatures.' }],
   // Showcase site configurator: offered settings and starting values (see site/configurator.js)
   configurator: ({ yes, multi }) => ({
     position: 6,
-    init: { domains: ['light', 'person', 'media_player'], temperatures: ['sensor.temperature_salon', 'sensor.temperature_chambre'] },
+    init: { domains: ['light', 'person', 'media_player'], temperatures: ['sensor.living_room_temperature', 'sensor.bedroom_temperature'] },
     fields: [
-      { n: 'domains', label: 'Résumés par type', k: 'checks', full: true, opts: [['light', 'Lumières allumées'], ['person', 'Personnes présentes'],
-        ['media_player', 'Médias en lecture'], ['lock', 'Serrures ouvertes'], ['cover', 'Volets ouverts'], ['switch', 'Prises allumées'],
-        ['climate', 'Chauffages actifs'], ['fan', 'Ventilateurs en marche']] },
-      multi('temperatures', 'Températures (plage min–max)', ['sensor'], { dc: 'temperature' }), yes('scroll', 'Défilement horizontal')],
+      { n: 'domains', label: 'Summaries by type', k: 'checks', full: true, opts: [['light', 'Lights on'], ['person', 'People at home'],
+        ['media_player', 'Media playing'], ['lock', 'Unlocked locks'], ['cover', 'Open shutters'], ['switch', 'Outlets on'],
+        ['climate', 'Heating on'], ['fan', 'Fans running']] },
+      multi('temperatures', 'Temperatures (min–max range)', ['sensor'], { dc: 'temperature' }), yes('scroll', 'Horizontal scrolling')],
     toConfig: (v) => {
       const chips = [];
       if (v.temperatures?.length) chips.push({ temperature: v.temperatures });

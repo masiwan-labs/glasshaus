@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glasshaus – éditeur visuel (simulation)</title>
-<meta name="claude:search" content="Simulation du formulaire de réglage des cards Glasshaus pour Home Assistant, avec des appareils fictifs. On choisit une card, on remplit ses champs (pièce, capteurs, listes de boutons ou de lignes de transport) et la carte au style verre dépoli se met à jour à côté, avec le YAML généré.">
+<title>Glasshaus – visual editor (simulation)</title>
+<meta name="claude:search" content="Simulation of the settings form of the Glasshaus cards for Home Assistant, with made-up devices. Pick a card, fill in its fields (room, sensors, lists of buttons or transit lines) and the frosted-glass card updates next to it, with the generated YAML.">
 <style>
 :root{color-scheme:dark}
 body{margin:0;background:#111318;color:#e3e3e8;font:14px/1.45 Roboto,'Segoe UI',system-ui,sans-serif}
@@ -58,14 +58,14 @@ glasshaus-card-editor>p{color:#9a9cab}
 </head>
 <body>
 <header>
-  <h1>Éditeur visuel des cards · simulation</h1>
-  <p>Imitation du formulaire « Modifier la carte » de Home Assistant, avec des appareils fictifs. Le formulaire est le vrai code de l'éditeur ; seuls les champs (listes, interrupteurs) sont dessinés approximativement. Le YAML généré et la carte se mettent à jour à chaque réglage.</p>
+  <h1>Card visual editor · simulation</h1>
+  <p>An imitation of Home Assistant's “Edit card” form, with made-up devices. The form is the editor's real code; only the fields (lists, switches) are drawn roughly. The generated YAML and the card update with every change.</p>
 </header>
 <nav id="types" aria-label="Card"></nav>
 <main>
-  <section class="panel"><h2>Modifier la carte</h2><div id="editor"></div>
-    <details class="code"><summary>YAML généré (pour info : plus besoin de l'écrire)</summary><pre id="yaml"></pre></details></section>
-  <section id="stage"><p class="cap">Aperçu en direct · thème Glasshaus Midnight</p><div id="preview"></div></section>
+  <section class="panel"><h2>Edit card</h2><div id="editor"></div>
+    <details class="code"><summary>Generated YAML (for reference: no need to write it any more)</summary><pre id="yaml"></pre></details></section>
+  <section id="stage"><p class="cap">Live preview · Glasshaus Midnight theme</p><div id="preview"></div></section>
 </main>
 <script src="icons.js"></script>
 <script src="themes.js"></script>
