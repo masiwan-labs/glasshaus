@@ -12,15 +12,15 @@
       "changelog-sections": [
         {
           "type": "feat",
-          "section": "Nouveautés"
+          "section": "Features"
         },
         {
           "type": "fix",
-          "section": "Corrections"
+          "section": "Bug fixes"
         },
         {
           "type": "perf",
-          "section": "Performances"
+          "section": "Performance"
         },
         {
           "type": "docs",
@@ -33,7 +33,7 @@
         },
         {
           "type": "refactor",
-          "section": "Réorganisation du code",
+          "section": "Refactoring",
           "hidden": true
         },
         {
@@ -43,12 +43,12 @@
         },
         {
           "type": "ci",
-          "section": "Intégration continue",
+          "section": "Continuous integration",
           "hidden": true
         },
         {
           "type": "chore",
-          "section": "Divers",
+          "section": "Chores",
           "hidden": true
         }
       ],

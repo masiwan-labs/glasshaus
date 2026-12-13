@@ -1,0 +1,330 @@
+// Check in a real Home Assistant (Docker), with the fake devices of the "demo" integration.
+// Run: npm run site && npm run real-ha        (Docker must be running; HA_VERSION=beta for the next version)
+//
+//  1. Install: fresh Home Assistant with the ha/glasshaus.yaml package; the "Install version" button
+//     downloads cards and themes from _site/ (served here like a PR's Cloudflare preview).
+//  2. Loading: themes present, /local/glasshaus-loader.js resource, cards loaded.
+//  3. Test dashboard (every Glasshaus card + a few HA cards): no card in error.
+//  4. Screenshots and readability, in each theme (Glasshaus + HA theme, light and dark), mobile and desktop:
+//     dashboard, a device dialog, menu and settings, editor. An unreadable text makes it fail.
+//  5. Real actions (tap, drag, +/−, play, long press, navigation) checked in HA.
+//  6. "Add card" and each card's visual editor; setup wizard end to end.
+// Output: ha-screenshots/*.jpg, ha-screenshots/screenshots.json, ha-report.md. Exit code 1 on any problem.
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, join, relative } from 'node:path';
+import { chromium } from 'playwright';
+import { testActions } from './lib/real-ha/actions.ts';
+import { testAssistant } from './lib/real-ha/assistant.ts';
+import { openPicker, testEditor } from './lib/real-ha/editor.ts';
+import { outline, checkReadability } from './lib/real-ha/readability.ts';
+
+const ROOT = new URL('../', import.meta.url).pathname;
+const SITE = join(ROOT, '_site');
+const WORK = join(ROOT, '.real-ha');
+const OUTPUT = join(ROOT, process.env.HA_SCREENSHOTS || 'ha-screenshots');
+const REPORT = join(ROOT, process.env.HA_REPORT || 'ha-report.md');
+const IMAGE = `homeassistant/home-assistant:${process.env.HA_VERSION || 'stable'}`;
+const PORT_HA = Number(process.env.PORT_HA || 8123), PORT_SITE = Number(process.env.PORT_SITE || 8099);
+const HA = `http://localhost:${PORT_HA}`, CONTAINER = 'glasshaus-real-ha', DASHBOARD = 'glasshaus-test', VIEW = `${HA}/${DASHBOARD}/0`;
+const QUICK = process.env.QUICK === '1'; // for development: a single theme, no editor or wizard
+
+// Checked themes: id, name in HA, device light/dark mode, label
+const THEMES = [
+  ['midnight', 'Glasshaus Midnight', 'dark', 'Midnight'], ['frost', 'Glasshaus Frost', 'light', 'Frost'], ['pastel', 'Glasshaus Pastel', 'light', 'Pastel'],
+  ['auto-light', 'Glasshaus Auto', 'light', 'Auto (light)'], ['auto-dark', 'Glasshaus Auto', 'dark', 'Auto (dark)'],
+  ['ha-light', 'default', 'light', 'HA theme (light)'], ['ha-dark', 'default', 'dark', 'HA theme (dark)'],
+].slice(0, QUICK ? 1 : undefined);
+// Frozen time, so that two checks of the same code give the same screenshots (the before/after then only shows
+// real changes): the browser lives 2 days after startup, on the hour, in a time zone where it is
+// always 2 pm. Ages ("2 d ago"), greeting, departure times and weather scene no longer move.
+const HOUR = new Date(Math.ceil(Date.now() / 3600e3) * 3600e3 + 48 * 3600e3);
+const OFFSET = (((14 - HOUR.getUTCHours()) % 24) + 24 + 12) % 24 - 12;
+const TIMEZONE = OFFSET ? `Etc/GMT${OFFSET > 0 ? '-' : '+'}${Math.abs(OFFSET)}` : 'Etc/UTC';
+const FORMATS = { mobile: { width: 412, height: 860 }, pc: { width: 1440, height: 900 } };
+
+if (!existsSync(join(SITE, 'ha', 'glasshaus.js'))) { console.error('Run "npm run site" first.'); process.exit(1); }
+const docker = (...args) => spawnSync('docker', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const tests = [], issues = [], screenshots = [], readability = [];
+let haVersion = '';
+
+// Local site (like the Cloudflare preview)
+const TYPES = { '.js': 'text/javascript', '.yaml': 'text/yaml', '.txt': 'text/plain', '.html': 'text/html' };
+const server = createServer((req, res) => {
+  const path = join(SITE, decodeURIComponent(req.url.split('?')[0]));
+  if (!path.startsWith(SITE) || !existsSync(path)) { res.writeHead(404).end(); return; }
+  res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream' }).end(readFileSync(path));
+}).listen(PORT_SITE);
+
+rmSync(WORK, { recursive: true, force: true });
+for (const d of ['packages', 'themes', 'www']) mkdirSync(join(WORK, 'config', d), { recursive: true }); // /local only exists if www/ is there at startup
+rmSync(OUTPUT, { recursive: true, force: true });
+mkdirSync(OUTPUT, { recursive: true });
+writeFileSync(join(WORK, 'config', 'configuration.yaml'), `homeassistant:
+  name: Maison
+  packages: !include_dir_named packages
+default_config:
+demo:
+frontend:
+  themes: !include_dir_merge_named themes
+`);
+cpSync(join(ROOT, 'ha', 'glasshaus.yaml'), join(WORK, 'config', 'packages', 'glasshaus.yaml'));
+
+docker('rm', '-f', CONTAINER);
+const launchInfo = docker('run', '-d', '--name', CONTAINER, '--network', 'host', '-e', 'TZ=Europe/Paris', '-v', `${join(WORK, 'config')}:/config`, IMAGE);
+if (launchInfo.status !== 0) { console.error(launchInfo.stderr); process.exit(1); }
+
+// Short log: one line per step and per check (full details are in ha-report.md)
+const short = (t: unknown) => { const x = String(t).replace(/\s+/g, ' '); return x.length > 140 ? `${x.slice(0, 139)}…` : x; };
+const step = (name: string) => console.log(`▸ ${name}`);
+const test = (name, ok, detail = '') => {
+  tests.push([name, ok, detail]);
+  if (!ok) issues.push(`${name}: ${detail}`);
+  console.log(`  ${ok ? '✓' : '✗'} ${name}${detail ? `: ${short(detail)}` : ''}`);
+};
+
+async function endIdx() {
+  // The button's download failures (shell_command) are checked through its notifications, not here
+  const log = `${docker('logs', CONTAINER).stdout}${docker('logs', CONTAINER).stderr}`;
+  const logErrors = [...new Set(log.split('\n').filter((l) => /ERROR/.test(l) && /glass|packages|themes|lovelace/i.test(l) && !/shell_command/.test(l)).map((l) => l.replace(/^\S+ \S+ /, '')))];
+  if (logErrors.length) test('Home Assistant log has no Glasshaus-related error', false, logErrors.slice(0, 5).join('; '));
+  docker('rm', '-f', CONTAINER);
+  server.close();
+  const ok = !issues.length;
+  const mdLines = [
+    `## ${ok ? '✅' : '❌'} Real Home Assistant${haVersion ? ` ${haVersion}` : ''}`, '',
+    '| | Check | Details |', '|---|---|---|',
+    ...tests.map(([n, o, d]) => `| ${o ? '✅' : '❌'} | ${n} | ${String(d).replace(/\|/g, '/').replace(/\n/g, ' ')} |`),
+  ];
+  if (readability.length) {
+    mdLines.push('', '**Readability**: contrast of each text against what is really behind it (1 to 21; below 1.5: unreadable, the check fails; below 3: weak, to watch).', '',
+      '| Theme | Texts measured | Unreadable | Weak |', '|---|---|---|---|');
+    for (const [, , , labelText] of THEMES) {
+      const l = readability.filter((x) => x.theme === labelText);
+      if (!l.length) continue;
+      const sum = (k) => l.reduce((s, x) => s + x[k], 0);
+      mdLines.push(`| ${labelText} | ${sum('total')} | ${sum('unreadable') ? `❌ ${sum('unreadable')}` : '0'} | ${sum('weak')} |`);
+    }
+    const worstOnes = readability.flatMap((x) => x.details.map((d) => `${x.theme}, ${x.screen}: "${d.text}" (contrast ${d.contrast}) in ${d.path}`));
+    if (worstOnes.length) mdLines.push('', '<details open><summary>Textes illisibles</summary>', '', ...worstOnes.slice(0, 40).map((p) => `- ${p}`), '', '</details>');
+    const weak = [...new Set(readability.flatMap((x) => x.toWatch.map((d) => `"${d.text}" (${d.contrast}) in ${d.path}, ${x.theme}`)))];
+    if (weak.length) mdLines.push('', `<details><summary>Weak texts, to watch (${weak.length})</summary>`, '', ...weak.slice(0, 60).map((p) => `- ${p}`), '', '</details>');
+  }
+  const report = mdLines.join('\n');
+  writeFileSync(REPORT, `${report}\n`);
+  writeFileSync(join(OUTPUT, 'screenshots.json'), JSON.stringify({ haVersion, ok, screenshots }, null, 1));
+  const passed = tests.filter(([, o]) => o).length;
+  console.log(`${ok ? '✓' : '✗'} Real Home Assistant${haVersion ? ` ${haVersion}` : ''}: ${passed}/${tests.length} checks passed, ${screenshots.length} screenshots. Details: ${relative(ROOT, REPORT)}`);
+  process.exit(ok ? 0 : 1);
+}
+
+const api = async (path: string, options: RequestInit & { headers?: Record<string, string> } = {}) => {
+  const r = await fetch(HA + path, { ...options, headers: { 'content-type': 'application/json', ...(options.headers || {}) } });
+  if (!r.ok) throw new Error(`${path}: HTTP ${r.status} ${await r.text()}`);
+  return r.headers.get('content-type')?.includes('json') ? r.json() : r.text();
+};
+
+// Runs in the page: cards with errors and Glasshaus cards shown
+function countErrorsInPage() {
+  const everything = []; const f = (r) => r.querySelectorAll('*').forEach((el) => { everything.push(el); if (el.shadowRoot) f(el.shadowRoot); });
+  f(document);
+  return {
+    errors: everything.filter((el) => el.localName === 'hui-error-card').map((el) => (el._config?.error || el.config?.error || el.shadowRoot?.textContent || 'erreur').toString().trim().slice(0, 80)),
+    glass: [...new Set(everything.map((el) => el.localName).filter((t) => /^glasshaus-.*-card$/.test(t)))],
+  };
+}
+
+try {
+  // 1. Startup and first account
+  step(`Starting Home Assistant (${IMAGE})`);
+  let ready = false;
+  for (let i = 0; i < 150 && !ready; i++) { await wait(2000); ready = await fetch(`${HA}/api/onboarding`).then((r) => r.ok, () => false); }
+  if (!ready) throw new Error('Home Assistant did not start within 5 minutes');
+  const client = `${HA}/`;
+  const { auth_code: code } = await api('/api/onboarding/users', { method: 'POST', body: JSON.stringify({ client_id: client, name: 'Masiwan', username: 'test', password: 'glasshaus-test-1234', language: 'fr' }) });
+  const tokens = await fetch(`${HA}/auth/token`, { method: 'POST', body: new URLSearchParams({ grant_type: 'authorization_code', code, client_id: client }) }).then((r) => r.json());
+  const auth = { authorization: `Bearer ${tokens.access_token}` };
+  for (const step of ['core_config', 'analytics']) await api(`/api/onboarding/${step}`, { method: 'POST', headers: auth, body: '{}' });
+  await api('/api/onboarding/integration', { method: 'POST', headers: auth, body: JSON.stringify({ client_id: client, redirect_uri: client }) });
+  for (let i = 0; i < 90; i++) { const c = await api('/api/config', { headers: auth }); haVersion = c.version; if (c.state === 'RUNNING') break; await wait(2000); }
+  for (let i = 0; i < 30; i++) { const e = await api('/api/states', { headers: auth }); if (e.some((x) => x.entity_id === 'weather.demo_weather_south')) break; await wait(1000); }
+  const stateObj = (id) => api(`/api/states/${id}`, { headers: auth });
+
+  // Frozen sun (daytime): the "sun" integration is removed and sun.sun becomes a fixed state
+  for (const e of await api('/api/config/config_entries/entry', { headers: auth })) {
+    if (e.domain === 'sun') await api(`/api/config/config_entries/entry/${e.entry_id}`, { method: 'DELETE', headers: auth });
+  }
+  await api('/api/states/sun.sun', { method: 'POST', headers: auth, body: JSON.stringify({ state: 'above_horizon', attributes: { friendly_name: 'Soleil', elevation: 40, rising: false } }) });
+
+
+  // 2. Signed-in browser
+  step(`Home Assistant ${haVersion} ready: install with the button`);
+  const chrome = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+  const contextInfo = await chrome.newContext({ viewport: FORMATS.mobile, deviceScaleFactor: 2, locale: 'fr-FR', timezoneId: TIMEZONE });
+  await contextInfo.addInitScript((t) => localStorage.setItem('hassTokens', JSON.stringify({ ...t, hassUrl: location.origin, clientId: `${location.origin}/`, expires: Date.now() + 3600e3 })), tokens);
+  const page = await contextInfo.newPage();
+  await page.clock.setFixedTime(HOUR);
+  const consoleErrors = [];
+  page.on('console', (m) => { if (m.type() === 'error' && /glass/i.test(m.text())) consoleErrors.push(m.text().slice(0, 160)); });
+  page.on('pageerror', (e) => { if (/glass/i.test(`${e.message}${e.stack}`)) consoleErrors.push(e.message.slice(0, 160)); });
+  await page.goto(`${HA}/config/dashboard`);
+  await page.waitForFunction(() => document.querySelector('home-assistant')?.hass?.connection, null, { timeout: 60000 });
+  const ws = async (message) => {
+    const r = await page.evaluate((m) => document.querySelector('home-assistant').hass.connection.sendMessagePromise(m).then((result) => ({ result }), (error) => ({ error: error?.message || JSON.stringify(error) })), message);
+    if ('error' in r) throw new Error(`${message.type}: ${r.error}`);
+    return r.result;
+  };
+
+  // "Install version" button with the field never filled in (HA calls it "unknown"): must target the main version
+  const field = (await stateObj('input_text.glasshaus_address')).state;
+  const notification = () => page.evaluate(() => new Promise((ok) => {
+    const c = document.querySelector('home-assistant').hass.connection;
+    setTimeout(() => ok(''), 90000);
+    c.subscribeMessage((e) => { const n = e.notifications?.glasshaus; if (n) ok(`${n.title}: ${n.message}`); }, { type: 'persistent_notification/subscribe' });
+  }));
+  await api('/api/services/script/glasshaus_install', { method: 'POST', headers: auth, body: '{}' });
+  const message = (await notification()) as string;
+  const aimed = /installed/.test(message) || /glasshaus\.[^ ]*workers\.dev/.test(message);
+  test('Button with an empty or "unknown" field: main version', aimed && !/Invalid address/.test(message), `field "${field}" → ${message || 'no notification'}`);
+  await api('/api/services/persistent_notification/dismiss', { method: 'POST', headers: auth, body: JSON.stringify({ notification_id: 'glasshaus' }) });
+
+  // "Install version" button, with the preview's address
+  await api('/api/services/input_text/set_value', { method: 'POST', headers: auth, body: JSON.stringify({ entity_id: 'input_text.glasshaus_address', value: `http://localhost:${PORT_SITE}` }) });
+  await api('/api/services/script/glasshaus_install', { method: 'POST', headers: auth, body: '{}' });
+  const expected = readFileSync(join(SITE, 'ha', 'version.txt'), 'utf8').trim();
+  let installed = '';
+  for (let i = 0; i < 30 && installed !== expected; i++) { await wait(1000); installed = (await fetch(`${HA}/local/glasshaus-version.txt`).then((r) => (r.ok ? r.text() : ''))).trim(); }
+  test('"Install version" button', installed === expected, installed === expected ? `${expected} downloaded from the preview` : `found "${installed || 'nothing'}" instead of ${expected}`);
+  if (installed !== expected) throw new Error('installation failed, stopping');
+  const haThemes = await page.evaluate(() => Object.keys(document.querySelector('home-assistant').hass.themes.themes));
+  const missingItems = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel', 'Glasshaus Auto'].filter((t) => !haThemes.includes(t));
+  test('Glasshaus themes installed and reloaded', !missingItems.length, missingItems.length ? `missing: ${missingItems.join(', ')}` : '4 themes');
+
+  // Rooms, for the wizard and the room cards
+  const rooms = { Salon: ['light.living_room_rgbww_lights', 'media_player.living_room', 'fan.living_room_fan', 'cover.living_room_window', 'climate.hvac'],
+    Cuisine: ['light.kitchen_lights', 'media_player.kitchen', 'cover.kitchen_window', 'lock.kitchen_door'], Chambre: ['light.bed_light', 'media_player.bedroom', 'cover.bedroom_curtains', 'climate.ecobee'] };
+  const zones = await ws({ type: 'config/area_registry/list' });
+  for (const [name, entityList] of Object.entries(rooms)) {
+    const zone = zones.find((z) => z.name.toLowerCase() === name.toLowerCase()) || await ws({ type: 'config/area_registry/create', name: name });
+    for (const id of entityList) await ws({ type: 'config/entity_registry/update', entity_id: id, area_id: zone.area_id }).catch(() => {});
+  }
+
+  // Departure sensors, like those of the "Île-de-France Mobilités" integration (missing from the demo integration)
+  for (const [i, min] of [3, 7, 12, 18].entries()) {
+    await api(`/api/states/sensor.idfm_gare_de_lyon_saint_denis_pleyel_${i}`, { method: 'POST', headers: auth, body: JSON.stringify({
+      state: new Date(HOUR.getTime() + min * 60e3).toISOString(),
+      attributes: { friendly_name: `Départ ${i + 1}`, device_class: 'timestamp', destination: 'Saint-Denis Pleyel', direction: 'Saint-Denis Pleyel', at_stop: false, platform: '', details: '', status: i === 1 ? 'delayed' : 'onTime' } }) });
+  }
+  await api('/api/states/binary_sensor.idfm_14_gare_de_lyon', { method: 'POST', headers: auth, body: JSON.stringify({ state: 'off', attributes: { friendly_name: 'Métro 14', device_class: 'problem', severity: 0, description: '' } }) });
+
+  // 3. Resource and test dashboard
+  step('Loading the cards');
+  await ws({ type: 'lovelace/resources/create', res_type: 'module', url: '/local/glasshaus-loader.js' });
+  await ws({ type: 'lovelace/dashboards/create', url_path: DASHBOARD, title: 'Glasshaus', icon: 'mdi:home', show_in_sidebar: true, require_admin: false, mode: 'storage' });
+  const cards = [
+    { type: 'custom:glasshaus-header-card', title: 'Maison', badges: [{ domain: 'lock', icon: 'mdi:lock-open-variant' }] },
+    { type: 'custom:glasshaus-chips-card', chips: [{ temperature: ['sensor.outside_temperature'] }, { domain: 'light' }, { domain: 'person' }, { entity: 'sensor.power_consumption' }] },
+    { type: 'custom:glasshaus-weather-card', entity: 'weather.demo_weather_south', show_daily: true, days: 3 },
+    { type: 'custom:glasshaus-tile-card', entity: 'light.ceiling_lights' },
+    { type: 'custom:glasshaus-tile-card', entity: 'climate.hvac' },
+    { type: 'custom:glasshaus-room-card', name: 'Salon', icon: 'mdi:sofa-outline', temperature: 'sensor.outside_temperature', humidity: 'sensor.outside_humidity', active_entity: 'binary_sensor.movement_backyard', buttons: ['light.living_room_rgbww_lights', 'media_player.living_room', 'fan.living_room_fan'] },
+    { type: 'custom:glasshaus-media-card', entity: 'media_player.living_room' },
+    { type: 'custom:glasshaus-graph-card', entity: 'sensor.power_consumption', secondary_entity: 'sensor.total_energy_kwh', hours: 24 },
+    { type: 'custom:glasshaus-alerts-card', open_minutes: 10, battery_threshold: 20 },
+    { type: 'custom:glasshaus-transport-card', title: 'Gare de Lyon', lines: [{ line: '14', entity: 'sensor.idfm_gare_de_lyon_saint_denis_pleyel_0', traffic: 'binary_sensor.idfm_14_gare_de_lyon' }] },
+    { type: 'custom:glasshaus-setup-card' },
+    { type: 'tile', entity: 'cover.living_room_window' },
+    { type: 'entities', title: 'Cartes de Home Assistant', entities: ['light.kitchen_lights', 'switch.decorative_lights', 'lock.front_door'] },
+    { type: 'custom:glasshaus-nav-card', items: [{ icon: 'mdi:home', path: `/${DASHBOARD}/0`, name: 'Accueil' }, { icon: 'mdi:cog', path: '/config/dashboard', name: 'Réglages' }] },
+  ];
+  await ws({ type: 'lovelace/config/save', url_path: DASHBOARD, config: { views: [{ title: 'Accueil', path: '0', cards }] } });
+
+  const openDashboard = async () => {
+    await page.goto(VIEW);
+    const loaded = await page.waitForFunction(() => window.Glasshaus?.VERSION, null, { timeout: 30000 }).then(() => true, () => false);
+    await page.waitForTimeout(2500);
+    return loaded;
+  };
+  const loaded = await openDashboard();
+  const version = await page.evaluate(() => window.Glasshaus?.VERSION);
+  test('Cards loaded by the loader (resource /local/glasshaus-loader.js)', loaded, loaded ? `glasshaus.js ${version}` : 'glasshaus.js did not load');
+  const first = await page.evaluate(countErrorsInPage);
+  const expectedGlass = [...new Set(cards.filter((c) => c.type.startsWith('custom:')).map((c) => c.type.slice(7)))];
+  const missingCards = expectedGlass.filter((t) => !first.glass.includes(t));
+  test(`Test dashboard (${cards.length} cards) without card errors`, !first.errors.length && !missingCards.length,
+    [first.errors.length ? `${first.errors.length} with errors: ${first.errors.join('; ')}` : '', missingCards.length ? `not shown: ${missingCards.join(', ')}` : '',
+      !first.errors.length && !missingCards.length ? `${first.glass.length} kinds of Glasshaus cards shown` : ''].filter(Boolean).join('; '));
+
+  // 4. Screenshots and readability
+  const photograph = async (themeId, labelText, format, screen, screenName) => {
+    const l = await checkReadability(page);
+    readability.push({ theme: labelText, screen: `${format} · ${screenName}`, total: l.total, unreadable: l.unreadable.length, weak: l.weak.length, details: l.unreadable, toWatch: l.weak });
+    const removeOne = l.unreadable.length ? await outline(page, l.unreadable) : null;
+    const file = `${format}-${themeId}-${screen}.jpg`;
+    await page.screenshot({ path: join(OUTPUT, file), type: 'jpeg', quality: 80, animations: 'disabled' });
+    if (removeOne) await removeOne();
+    screenshots.push({ file, theme: labelText, format, screen: screenName, unreadable: l.unreadable.length });
+  };
+  const openInfo = (id) => page.evaluate((e) => document.querySelector('home-assistant').dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: e }, bubbles: true, composed: true })), id);
+  const errorsByTheme = [];
+  for (const [themeId, name, schema, labelText] of THEMES) {
+    step(`Screenshots and readability: ${labelText}`);
+    await page.emulateMedia({ colorScheme: schema as 'light' | 'dark' });
+    await page.evaluate((name) => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name }), name);
+    for (const [format, size] of Object.entries(FORMATS)) {
+      await page.setViewportSize(size);
+      await openDashboard();
+      const { errors } = await page.evaluate(countErrorsInPage);
+      if (errors.length) errorsByTheme.push(`${labelText} ${format}: ${errors.length}`);
+      await photograph(themeId, labelText, format, '1-dashboard', 'dashboard');
+      if (format === 'mobile') {
+        await page.mouse.move(200, 500); await page.mouse.wheel(0, 1500); await page.waitForTimeout(900);
+        await photograph(themeId, labelText, format, '2-dashboard-more', 'dashboard (continued)');
+      }
+      await openInfo('climate.hvac'); await page.waitForTimeout(1500);
+      await photograph(themeId, labelText, format, '3-dialog', 'device dialog');
+      await page.keyboard.press('Escape');
+      if (format === 'mobile') {
+        await page.goto(`${HA}/config/entities`); await page.waitForTimeout(2500);
+        await page.locator('ha-dropdown ha-icon-button, ha-button-menu ha-icon-button, ha-md-button-menu ha-icon-button').last().click({ timeout: 4000 }).catch(() => {});
+        await page.waitForTimeout(900);
+        await photograph(themeId, labelText, format, '4-settings', 'settings and menu');
+        await page.keyboard.press('Escape');
+        await openPicker(page, VIEW).catch(() => {});
+        await page.locator('hui-card-picker .card').filter({ hasText: 'Glasshaus · Pièce' }).first().locator('button.overlay').click({ timeout: 8000 }).catch(() => {});
+        await page.waitForTimeout(2000);
+        await photograph(themeId, labelText, format, '5-editor', 'card editor');
+        await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      }
+    }
+  }
+  test('No card with errors, in every theme and format', !errorsByTheme.length, errorsByTheme.join('; ') || `${THEMES.length} themes × 2 formats`);
+
+  // 5. Real actions (Midnight, mobile)
+  step('Real actions');
+  await page.setViewportSize(FORMATS.mobile);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glasshaus Midnight' }));
+  await openDashboard();
+  for (const [n, o, d] of await testActions(page, stateObj)) test(n, o, d);
+
+  // 6. Editor and wizard
+  if (!QUICK) {
+    step('Visual editor and setup wizard');
+    for (const [n, o, d] of await testEditor(page, VIEW, ws, DASHBOARD)) test(n, o, d);
+    await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glasshaus Frost' }));
+    await page.emulateMedia({ colorScheme: 'light' });
+    const result = await testAssistant(page, VIEW, ws, () => page.evaluate(countErrorsInPage));
+    for (const [n, o, d] of result) test(n, o, d);
+    if (result[0][1]) await photograph('frost', 'Frost', 'mobile', '6-wizard', 'dashboard created by the wizard');
+  }
+  const unreadableCount = readability.reduce((s, x) => s + x.unreadable, 0);
+  test('Readability: no unreadable text', !unreadableCount, unreadableCount ? `${unreadableCount} unreadable texts (circled in red on the screenshots)` : `${readability.reduce((s, x) => s + x.total, 0)} texts measured on ${readability.length} screens`);
+  test('Browser console has no Glasshaus-related error', !consoleErrors.length, [...new Set(consoleErrors)].slice(0, 5).join('; '));
+  await chrome.close();
+} catch (e) {
+  test('Run', false, e.message.split('\n')[0]);
+}
+await endIdx();

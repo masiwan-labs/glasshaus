@@ -1,28 +1,34 @@
-// Vérifications rapides sans navigateur : syntaxe, modules tous assemblés, version présente (après npm run build).
+// Quick checks without a browser: syntax, all modules bundled, version present (after npm run build).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { modulesAssembles } from './lib/bundle.ts';
-import { HORS_CODE } from '../src/catalogue.ts';
+import { bundledModules } from './lib/bundle.ts';
+import { NOT_CODE } from '../src/catalog.ts';
 
-const racine = new URL('../', import.meta.url);
-const erreurs: string[] = [];
+const root = new URL('../', import.meta.url);
+const errors: string[] = [];
 
-execFileSync(process.execPath, ['--check', new URL('dist/glasshaus.js', racine).pathname], { stdio: 'inherit' });
-
-const lister = (dir: string, pre = ''): string[] => readdirSync(new URL(dir, racine)).flatMap((f) =>
-  statSync(new URL(dir + f, racine)).isDirectory() ? lister(`${dir}${f}/`, `${pre}${f}/`) : [pre + f]);
-// Chaque fichier .ts de src/ doit finir dans glasshaus.js (importé par une card ou par le socle),
-// sauf les fiches et cas de test des cards, le catalogue et les types (lus au build, ou seulement par TypeScript).
-const assembles = new Set(modulesAssembles());
-const horsBundle = (f: string) => HORS_CODE.includes(f.split('/').pop()!) || ['catalogue.ts', 'types.ts'].includes(f);
-for (const f of lister('src/')) {
-  if (f.endsWith('.js')) erreurs.push(`src/${f} : le code s'écrit en TypeScript (.ts)`);
-  else if (f.endsWith('.ts') && !horsBundle(f) && !assembles.has(f)) erreurs.push(`src/${f} n'est pas assemblé : importez-le depuis le module qui s'en sert`);
+execFileSync(process.execPath, ['--check', new URL('dist/glasshaus.js', root).pathname], { stdio: 'inherit' });
+// The plain browser scripts too (site, demo, Home Assistant loader): an error there blanks the page without failing the build
+for (const dir of ['site/', 'demo/', 'ha/']) {
+  for (const f of readdirSync(new URL(dir, root)).filter((x) => x.endsWith('.js'))) {
+    try { execFileSync(process.execPath, ['--check', new URL(dir + f, root).pathname], { stdio: 'pipe' }); } catch (e) { errors.push(`${dir}${f}: ${String(e.stderr).split('\n').slice(0, 5).join(' ')}`); }
+  }
 }
 
-const dist = readFileSync(new URL('dist/glasshaus.js', racine), 'utf8');
-const pkg = JSON.parse(readFileSync(new URL('package.json', racine), 'utf8'));
-if (!new RegExp(`VERSION = ["']${pkg.version.replace(/\./g, '\\.')}["']`).test(dist)) erreurs.push(`La version de dist/glasshaus.js ne correspond pas à package.json (${pkg.version})`);
+const listAll = (dir: string, pre = ''): string[] => readdirSync(new URL(dir, root)).flatMap((f) =>
+  statSync(new URL(dir + f, root)).isDirectory() ? listAll(`${dir}${f}/`, `${pre}${f}/`) : [pre + f]);
+// Every .ts file in src/ must end up in glasshaus.js (imported by a card or by the core),
+// except the cards' info files and test cases, the catalog and the types (read at build time, or only by TypeScript).
+const bundled = new Set(bundledModules());
+const outsideBundle = (f: string) => NOT_CODE.includes(f.split('/').pop()!) || ['catalog.ts', 'types.ts'].includes(f);
+for (const f of listAll('src/')) {
+  if (f.endsWith('.js')) errors.push(`src/${f}: code is written in TypeScript (.ts)`);
+  else if (f.endsWith('.ts') && !outsideBundle(f) && !bundled.has(f)) errors.push(`src/${f} is not bundled: import it from the module that uses it`);
+}
 
-if (erreurs.length) { erreurs.forEach((e) => console.error(`✗ ${e}`)); process.exit(1); }
-console.log('✓ Syntaxe, modules et version vérifiés');
+const dist = readFileSync(new URL('dist/glasshaus.js', root), 'utf8');
+const pkg = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
+if (!new RegExp(`VERSION = ["']${pkg.version.replace(/\./g, '\\.')}["']`).test(dist)) errors.push(`The version of dist/glasshaus.js doesn't match package.json (${pkg.version})`);
+
+if (errors.length) { errors.forEach((e) => console.error(`✗ ${e}`)); process.exit(1); }
+console.log('✓ Syntax, modules and version checked');

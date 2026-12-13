@@ -8,9 +8,9 @@ et que faire quand elle est rouge. Pour proposer une modification pas à pas, vo
 | Automatisme | Quand | Où voir le résultat | Bloquant ? |
 |---|---|---|---|
 | [Titre de la PR](#titre-de-la-pr) | PR ouverte ou modifiée | en bas de la PR | oui |
-| [Build et tests](#build-et-tests) | chaque PR, chaque fusion, la PR de release | en bas de la PR, et le résumé | oui |
-| [Vrai Home Assistant](#vrai-home-assistant) | chaque PR, chaque fusion | commentaire « Vrai Home Assistant » | oui |
-| [Règles HACS](#règles-hacs) | chaque PR, chaque fusion, chaque lundi (dépôt public seulement) | en bas de la PR | oui |
+| [Build and tests](#build-and-tests) | chaque PR, chaque fusion, la PR de release | en bas de la PR, et le résumé | oui |
+| [Real Home Assistant](#real-home-assistant) | chaque PR, chaque fusion | commentaire « Real Home Assistant » | oui |
+| [HACS rules](#hacs-rules) | chaque PR, chaque fusion, chaque lundi (dépôt public seulement) | en bas de la PR | oui |
 | [Aperçu Cloudflare](#aperçu-cloudflare) | chaque push | commentaire *Preview URL* | oui |
 | [Release](#release) | chaque fusion | PR « chore(main): release x.y.z » et son commentaire ✅ / ❌ | à lire avant de publier |
 | [Images du README](#images-du-readme) | fusion qui change le rendu ou une fiche | PR « chore: images du README à jour » (captures et galerie) | — |
@@ -22,8 +22,8 @@ et que faire quand elle est rouge. Pour proposer une modification pas à pas, vo
 - **Bloquant :** c'est une règle, pas un verrou : le dépôt privé gratuit n'a pas de protection de branche. On ne fusionne pas tant qu'une vérification est rouge.
 - **Résumé :** chaque workflow écrit en haut de sa page d'exécution (onglet *Actions*) ce qu'il a fait et son résultat.
 - **Nouveau push sur une PR :** la vérification en cours est annulée et relancée sur le nouveau code (jamais sur `main`).
-- **Relancer à la main :** *Actions › (le workflow) › Run workflow* : possible pour *Vérifications*, *Règles HACS*, *Images du README* et *Home Assistant bêta*.
-- **Fichiers :** workflows dans [.github/workflows](../.github/workflows), préparation commune (Node, dépendances, navigateur) dans [.github/actions/preparer](../.github/actions/preparer/action.yml), scripts longs dans [.github/scripts](../.github/scripts).
+- **Relancer à la main :** *Actions › (le workflow) › Run workflow* : possible pour *Checks*, *HACS rules*, *README images* et *Home Assistant beta*.
+- **Fichiers :** workflows dans [.github/workflows](../.github/workflows), préparation commune (Node, dépendances, navigateur) dans [.github/actions/setup](../.github/actions/setup/action.yml), scripts longs dans [.github/scripts](../.github/scripts).
 
 ## Sur chaque pull request
 
@@ -36,12 +36,12 @@ un titre mal formé avant qu'il n'arrive sur `main`.
 **Ce qu'il fait :** il lit le titre de la PR, vérifie son format avec l'action *semantic-pull-request*, puis écrit dans le résumé
 « ✅ Titre valide » ou « ❌ Titre refusé », avec le format attendu. Il ne regarde pas le code.
 
-- **Fichier :** [titre-pr.yml](../.github/workflows/titre-pr.yml)
+- **Fichier :** [pr-title.yml](../.github/workflows/pr-title.yml)
 - **Quand :** à l'ouverture d'une PR, à chaque changement de titre et à chaque push
 - **Vérifie :** que le titre commence par `feat:`, `fix:`, `perf:`, `docs:`, `style:`, `refactor:`, `test:`, `ci:` ou `chore:`, suivi d'une description ([effet sur la version](../CONTRIBUTING.md#le-titre-de-la-pull-request))
 - **Si c'est rouge :** corriger le titre de la PR : la vérification repasse toute seule
 
-### Build et tests
+### Build and tests
 
 **À quoi il sert :** s'assurer qu'une PR ne casse rien, sans Home Assistant : le code se construit, les types sont justes,
 la documentation correspond au code, et chaque card s'affiche sans erreur dans un vrai navigateur. C'est la vérification
@@ -55,9 +55,9 @@ la plus rapide (quelques minutes) ; elle tourne avant tout le reste.
 4. écrit le tableau ✅ / ❌ des étapes dans le résumé et garde les captures d'écran et la démo ;
 5. sur la PR de release seulement, écrit le commentaire ✅ / ❌.
 
-- **Fichier :** [verifications.yml](../.github/workflows/verifications.yml), tâche *Build et tests*
+- **Fichier :** [checks.yml](../.github/workflows/checks.yml), tâche *Build and tests*
 - **Quand :** à chaque PR et à chaque push dessus, après chaque fusion sur `main`, et sur la PR de release
-- **Résultat :** en bas de la PR ; un tableau ✅ / ❌ des étapes dans le résumé ; captures et démo dans *Artifacts* (`apercu-captures-et-demo`, 30 jours)
+- **Résultat :** en bas de la PR ; un tableau ✅ / ❌ des étapes dans le résumé ; captures et démo dans *Artifacts* (`preview-screenshots-and-demo`, 30 jours)
 - **Si c'est rouge :** ouvrir le détail : l'étape en ❌ dit quoi corriger. En local, `npm test` fait la même chose.
 
 Une étape par contrôle. Toutes tournent, même si l'une échoue, pour voir tous les problèmes d'un coup :
@@ -67,14 +67,14 @@ Une étape par contrôle. Toutes tournent, même si l'une échoue, pour voir tou
 | Construction | `glasshaus.js`, les thèmes, le tableau de bord, la démo et le site se construisent |
 | Syntaxe, modules et version | le fichier assemblé est valide et porte le bon numéro de version |
 | Types TypeScript | `tsc` ne trouve aucune erreur de type |
-| Cohérence doc ↔ code | chaque card a sa fiche et son éditeur ; exemples et configurateur n'utilisent que des options qui existent ; captures et liens valides ; nombres de cards et de vues justes. En local : `npm run coherence`. |
+| Cohérence doc ↔ code | chaque card a sa fiche et son éditeur ; exemples et configurateur n'utilisent que des options qui existent ; captures et liens valides ; nombres de cards et de vues justes. En local : `npm run consistency`. |
 | Démo dans Chrome | 7 vues × 3 thèmes × mobile et desktop, sans erreur JavaScript ni card vide ; un panneau de détails, l'assistant et chaque éditeur visuel s'ouvrent |
 | Chaque card seule | sa configuration par défaut et les cas de `src/cards/<card>/test.ts`, dans les 3 thèmes |
-| Commande « nouvelle-card » | essayée sur une copie du projet |
+| Commande « new-card » | essayée sur une copie du projet |
 
-### Vrai Home Assistant
+### Real Home Assistant
 
-**À quoi il sert :** la démo de *Build et tests* imite Home Assistant ; celui-ci utilise le vrai. Il attrape ce que la démo ne
+**À quoi il sert :** la démo de *Build and tests* imite Home Assistant ; celui-ci utilise le vrai. Il attrape ce que la démo ne
 peut pas voir : une card qui ne se charge pas dans Home Assistant, un texte illisible sur un vrai fond, une action sans effet,
 un éditeur qui ne s'enregistre pas. Il produit aussi les captures de l'avant / après.
 
@@ -83,14 +83,14 @@ un éditeur qui ne s'enregistre pas. Il produit aussi les captures de l'avant / 
 1. télécharge Home Assistant (Docker) et construit le site, comme l'aperçu Cloudflare ;
 2. démarre un Home Assistant neuf avec des appareils fictifs et y fait les vérifications du tableau ci-dessous ;
 3. écrit le rapport dans le résumé ;
-4. publie les captures sur la branche `captures-ha` et les compare à celles de `main` ;
-5. met à jour le commentaire « Vrai Home Assistant » de la PR.
+4. publie les captures sur la branche `ha-screenshots` et les compare à celles de `main` ;
+5. met à jour le commentaire « Real Home Assistant » de la PR.
 
-- **Fichiers :** [verifications.yml](../.github/workflows/verifications.yml), tâche *Vrai Home Assistant* ; [scripts/vrai-ha.ts](../scripts/vrai-ha.ts) ; [publier-vrai-ha.sh](../.github/scripts/publier-vrai-ha.sh)
-- **Quand :** à chaque PR ouverte depuis ce dépôt (pas depuis un fork : il doit écrire la branche `captures-ha`) et après chaque fusion sur `main`
-- **Résultat :** le journal donne une ligne par étape et par vérification ; le commentaire « Vrai Home Assistant » de la PR, mis à jour à chaque push, donne le tableau complet, l'[avant / après](#avant--après-des-captures), toutes les captures et comment essayer la version chez soi
+- **Fichiers :** [checks.yml](../.github/workflows/checks.yml), tâche *Real Home Assistant* ; [scripts/real-ha.ts](../scripts/real-ha.ts) ; [publish-real-ha.sh](../.github/scripts/publish-real-ha.sh)
+- **Quand :** à chaque PR ouverte depuis ce dépôt (pas depuis un fork : il doit écrire la branche `ha-screenshots`) et après chaque fusion sur `main`
+- **Résultat :** le journal donne une ligne par étape et par vérification ; le commentaire « Real Home Assistant » de la PR, mis à jour à chaque push, donne le tableau complet, l'[avant / après](#avant--après-des-captures), toutes les captures et comment essayer la version chez soi
 - **Si c'est rouge :** le commentaire liste les tests en échec et les textes illisibles, avec leur emplacement
-- **En local :** `npm run site && npm run vrai-ha` (il faut Docker) ; `RAPIDE=1 npm run vrai-ha` ne teste qu'un thème, sans éditeur ni assistant
+- **En local :** `npm run site && npm run real-ha` (il faut Docker) ; `QUICK=1 npm run real-ha` ne teste qu'un thème, sans éditeur ni assistant
 
 Les vérifications faites dans ce Home Assistant (image Docker `stable`) :
 
@@ -104,10 +104,10 @@ Les vérifications faites dans ce Home Assistant (image Docker `stable`) :
 
 #### Avant / après des captures
 
-- **Fichier :** [scripts/comparer-captures.ts](../scripts/comparer-captures.ts), lancé par *Vrai Home Assistant* sur une PR
+- **Fichier :** [scripts/compare-screenshots.ts](../scripts/compare-screenshots.ts), lancé par *Real Home Assistant* sur une PR
 - **Ce qu'il fait :** compare chaque capture de la PR avec celle de `main`. Celles qui ont changé de plus de 0,4 % sont montrées « avant | après », zones changées voilées de rouge.
 - **Bloquant ? :** non : c'est une aide à la relecture. Vérifier que seul ce que la PR voulait changer a changé.
-- **Où sont les images :** branche `captures-ha` : `main/` pour la référence, `pr-<numéro>/` pour chaque PR ouverte. Un seul commit, remplacé à chaque fois : ne pas la modifier à la main.
+- **Où sont les images :** branche `ha-screenshots` : `main/` pour la référence, `pr-<numéro>/` pour chaque PR ouverte. Un seul commit, remplacé à chaque fois : ne pas la modifier à la main.
 - **Reproductibles :** heure, soleil et animations sont figés : le même code donne les mêmes images. Une PR de documentation affiche « Aucune capture n'a changé ».
 
 ### Aperçu Cloudflare
@@ -122,7 +122,7 @@ fichiers à installer) à une adresse propre à la branche.
 - **Résultat :** sur une PR, une adresse d'aperçu (commentaire *Preview URL*, contrôle *Workers Builds*) ; sur `main`, le site en ligne
 - **À quoi ça sert :** juger le rendu sur téléphone, et [essayer la PR dans son Home Assistant](../CONTRIBUTING.md#essayer-une-pr-sur-son-home-assistant) (chaque aperçu sert les fichiers du dossier `/ha/`)
 
-### Règles HACS
+### HACS rules
 
 **À quoi il sert :** garantir que Glasshaus reste installable depuis le *Marketplace* de Home Assistant (HACS intégré).
 
@@ -136,7 +136,7 @@ les sujets (*topics*) et les images du README.
 
 ## Après une fusion sur `main`
 
-*Build et tests* et *Vrai Home Assistant* tournent sur `main` (les captures deviennent la nouvelle référence),
+*Build and tests* et *Real Home Assistant* tournent sur `main` (les captures deviennent la nouvelle référence),
 Cloudflare met le site à jour, et les deux workflows ci-dessous se lancent.
 
 ### Release
@@ -156,8 +156,8 @@ Trois tâches, dans l'ordre :
 | Tâche | Ce qu'elle fait |
 |---|---|
 | Préparer la version | Release Please crée ou met à jour la PR « chore(main): release x.y.z » : numéro calculé depuis les titres des PR, `CHANGELOG.md`, numéro dans `package.json`, `src/version.ts` et le README |
-| Vérifier la PR de release | GitHub ne lance aucune vérification sur une PR créée par un workflow : cette tâche y lance *Build et tests*, qui finit par le commentaire « ✅ Version x.y.z vérifiée : prête à publier » ou « ❌ ne pas publier », avec les captures. *Vrai Home Assistant* n'y tourne pas : il a déjà tourné sur `main`, qui a le même code. |
-| Joindre les fichiers à la release | quand la PR de release est fusionnée : construit depuis le commit de la release et joint `glasshaus.js`, `glasshaus-themes.yaml`, `glasshaus-dashboard.yaml`, `entites.txt` et `glasshaus-demo.html` |
+| Vérifier la PR de release | GitHub ne lance aucune vérification sur une PR créée par un workflow : cette tâche y lance *Build and tests*, qui finit par le commentaire « ✅ Version x.y.z vérifiée : prête à publier » ou « ❌ ne pas publier », avec les captures. *Real Home Assistant* n'y tourne pas : il a déjà tourné sur `main`, qui a le même code. |
+| Joindre les fichiers à la release | quand la PR de release est fusionnée : construit depuis le commit de la release et joint `glasshaus.js`, `glasshaus-themes.yaml`, `glasshaus-dashboard.yaml`, `entities.txt` et `glasshaus-demo.html` |
 
 ### Images du README
 
@@ -171,7 +171,7 @@ Une nouvelle card apparaît ainsi dans la galerie, avec sa capture, juste après
 3. compare avec le dépôt : si rien n'a changé, il s'arrête ;
 4. sinon, propose les nouvelles images et la galerie dans une PR.
 
-- **Fichier :** [images-readme.yml](../.github/workflows/images-readme.yml)
+- **Fichier :** [readme-images.yml](../.github/workflows/readme-images.yml)
 - **Quand :** après une fusion qui touche `src/` (dont les fiches des cards), `demo/`, `themes/`, `dashboard/` ou les scripts des images et de la galerie
 - **À faire :** regarder les images et la galerie dans *Files changed*, puis fusionner. Cette PR ne change pas le numéro de version.
 
@@ -182,7 +182,7 @@ Une nouvelle card apparaît ainsi dans la galerie, avec sa capture, juste après
 **À quoi il sert :** prévenir une casse avant qu'elle n'arrive chez vous. Home Assistant sort une nouvelle version chaque
 mois, avec une bêta une semaine avant : ce workflow essaie les cards sur cette bêta.
 
-**Ce qu'il fait :** les mêmes étapes que [Vrai Home Assistant](#vrai-home-assistant), avec l'image `beta` au lieu de `stable` (la stable quand aucune bêta n'est en cours)
+**Ce qu'il fait :** les mêmes étapes que [Real Home Assistant](#real-home-assistant), avec l'image `beta` au lieu de `stable` (la stable quand aucune bêta n'est en cours)
 et sans comparaison de captures ; puis il ouvre, met à jour ou ferme l'issue selon le résultat.
 
 - **Fichier :** [ha-beta.yml](../.github/workflows/ha-beta.yml)
@@ -197,12 +197,12 @@ un ancien comportement.
 
 - **Où :** une tâche programmée de Claude, dans le projet Claude du dépôt (absente de l'onglet *Actions*)
 - **Quand :** chaque jour à 7 h 43, heure de Paris
-- **Ce qu'elle fait :** construit le site, lance `npm run coherence`, puis compare le README, les textes du site et les guides aux fonctionnalités réelles
+- **Ce qu'elle fait :** construit le site, lance `npm run consistency`, puis compare le README, les textes du site et les guides aux fonctionnalités réelles
 - **Résultat :** un message dans le projet : « Rien à signaler », ou les écarts avec une correction proposée. Elle ne pousse jamais rien sans accord.
 
 ## Bon à savoir
 
-- **Avant de fusionner une PR :** tout est vert en bas, l'aperçu Cloudflare est regardé, et l'avant / après du commentaire « Vrai Home Assistant » est compris
+- **Avant de fusionner une PR :** tout est vert en bas, l'aperçu Cloudflare est regardé, et l'avant / après du commentaire « Real Home Assistant » est compris
 - **Modèle de PR :** [pull_request_template.md](../.github/pull_request_template.md) : une liste à cocher, un pense-bête que rien ne vérifie
 - **Durée de conservation :** captures et démos jointes aux vérifications (*Artifacts*) : 30 jours
 - **Modifier un workflow :** le changement ne s'applique qu'aux exécutions suivantes

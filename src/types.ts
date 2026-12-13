@@ -1,7 +1,7 @@
-// Types partagés : ce que Home Assistant donne aux cards (hass, entités) et leur configuration.
-// Seuls les champs utilisés par les cards sont décrits ; le reste de l'objet hass est ignoré.
+// Shared types: what Home Assistant gives the cards (hass, entities) and their configuration.
+// Only the fields used by the cards are described; the rest of the hass object is ignored.
 
-/** Une entité de Home Assistant (hass.states[entity_id]) */
+/** A Home Assistant entity (hass.states[entity_id]) */
 export interface HassEntity {
   entity_id: string;
   state: string;
@@ -10,7 +10,7 @@ export interface HassEntity {
   last_updated: string;
 }
 
-/** Registres de Home Assistant : pièce et appareil de chaque entité */
+/** Home Assistant registries: room and device of each entity */
 export interface HassEntityRegistryEntry {
   entity_id?: string;
   area_id?: string | null;
@@ -31,7 +31,7 @@ export interface HassArea {
   humidity_entity_id?: string | null;
 }
 
-/** L'objet « hass » que Home Assistant passe à chaque card */
+/** The "hass" object Home Assistant passes to every card */
 export interface Hass {
   states: Record<string, HassEntity>;
   entities?: Record<string, HassEntityRegistryEntry>;
@@ -50,7 +50,7 @@ export interface Hass {
   [k: string]: any;
 }
 
-/** Action d'appui (tap_action, hold_action), comme dans les cards de Home Assistant */
+/** Press action (tap_action, hold_action), like in Home Assistant's cards */
 export interface ActionConfig {
   action?: string;
   entity?: string;
@@ -65,13 +65,13 @@ export interface ActionConfig {
   [k: string]: any;
 }
 
-/** Configuration d'une card (le YAML du tableau de bord) */
+/** A card's configuration (the dashboard YAML) */
 export interface CardConfig {
   type?: string;
   [k: string]: any;
 }
 
-/** Une entrée de la liste « Ajouter une carte » de Home Assistant */
+/** An entry of Home Assistant's "Add card" list */
 export interface CustomCardEntry {
   type: string;
   name: string;
@@ -83,79 +83,79 @@ export interface CustomCardEntry {
 declare global {
   interface Window {
     customCards?: CustomCardEntry[];
-    /** Réglages et outils exposés par la bibliothèque (window.Glasshaus) */
+    /** Settings and tools exposed by the library (window.Glasshaus) */
     Glasshaus?: { VERSION?: string; animations?: boolean; nativeMoreInfo?: boolean; [k: string]: any };
-    /** Présent dans la démo : navigation simulée */
-    __glassDemo?: { navigate(path: string): void; [k: string]: any };
+    /** Present in the demo: simulated navigation */
+    __glasshausDemo?: { navigate(path: string): void; [k: string]: any };
     loadCardHelpers?: () => Promise<any>;
   }
   interface HTMLElement {
-    /** Posés par bindPress : le doigt a glissé (pas de clic), et annulation de l'appui long */
+    /** Set by bindPress: the finger dragged (no click), and cancellation of the long press */
     _slid?: boolean;
     _cancelHold?: () => void;
   }
 }
 
 /* ------------------------------------------------------------------ */
-/* Fiche d'une card (src/cards/<nom>/fiche.ts), lue au build           */
+/* A card's info (src/cards/<name>/info.ts), read at build time      */
 /* ------------------------------------------------------------------ */
 
-/** Un réglage du configurateur du site vitrine (voir site/configurateur.js) */
-export type ReglageSite = Record<string, any>;
-/** Les aides du configurateur : entité, texte, oui/non, nombre, plusieurs entités */
-export interface AidesConfigurateur {
-  ent(n: string, label: string, dom?: string[], extra?: Record<string, any>): ReglageSite;
-  txt(n: string, label: string, extra?: Record<string, any>): ReglageSite;
-  oui(n: string, label: string, def?: boolean): ReglageSite;
-  nb(n: string, label: string, min: number, max: number, extra?: Record<string, any>): ReglageSite;
-  multi(n: string, label: string, dom?: string[], extra?: Record<string, any>): ReglageSite;
+/** A setting of the showcase site's configurator (see site/configurator.js) */
+export type SiteSetting = Record<string, any>;
+/** The configurator helpers: entity, text, yes/no, number, several entities */
+export interface ConfiguratorHelpers {
+  ent(n: string, label: string, dom?: string[], extra?: Record<string, any>): SiteSetting;
+  txt(n: string, label: string, extra?: Record<string, any>): SiteSetting;
+  yes(n: string, label: string, def?: boolean): SiteSetting;
+  num(n: string, label: string, min: number, max: number, extra?: Record<string, any>): SiteSetting;
+  multi(n: string, label: string, dom?: string[], extra?: Record<string, any>): SiteSetting;
 }
-/** Une capture de la galerie du site (docs/images/cards/<fichier>.png) */
-export interface ImageFiche {
-  fichier: string;
-  legende: string;
-  accroche?: string;
-  largeur?: number;
+/** A site gallery screenshot (docs/images/cards/<file>.png) */
+export interface InfoImage {
+  file: string;
+  caption: string;
+  tagline?: string;
+  width?: number;
   config?: CardConfig;
-  exemple?: string;
-  etroit?: boolean;
-  /** false : pas dans la galerie de la page d'accueil du site */
-  vitrine?: false;
-  /** Geste montré par l'animation du README (docs/images/anim/) : glisser sur la card, ou appuyer au point (x, y),
-   *  en fractions de sa largeur et de sa hauteur. Sans geste : capture fixe. */
-  geste?: { type: 'glisser' | 'appui'; x?: number; y?: number };
+  example?: string;
+  narrow?: boolean;
+  /** false: not in the gallery of the site's home page */
+  showcase?: false;
+  /** Gesture shown by the README animation (docs/images/anim/): drag on the card, or tap at point (x, y),
+   *  as fractions of its width and height. Without a gesture: still screenshot. */
+  gesture?: { type: 'drag' | 'tap'; x?: number; y?: number };
 }
-/** La fiche d'une card : champs décrits dans src/catalogue.ts */
-export interface Fiche {
+/** A card's info: fields described in src/catalog.ts */
+export interface CardInfo {
   tag: string;
-  classe: string;
-  ordre?: number;
-  /** Groupe de la card dans la galerie du README (sans groupe : « Et aussi ») */
-  groupe?: 'Accueil' | 'Appareils' | 'Mise en place';
-  nom: string;
-  resume: string;
+  className: string;
+  order?: number;
+  /** The card's group in the README gallery (no group: "And also") */
+  group?: 'Accueil' | 'Appareils' | 'Mise en place';
+  name: string;
+  summary: string;
   description: string;
-  exemple: string;
+  example: string;
   notes?: string;
-  images: ImageFiche[];
-  apercu?: false;
-  raccourci?: string;
-  configurateur?: (aides: AidesConfigurateur) => {
+  images: InfoImage[];
+  preview?: false;
+  shortcut?: string;
+  configurator?: (helpers: ConfiguratorHelpers) => {
     position?: number;
     init: Record<string, any>;
-    champs: ReglageSite[];
-    vers?: (valeurs: Record<string, any>) => CardConfig;
+    fields: SiteSetting[];
+    toConfig?: (valuesList: Record<string, any>) => CardConfig;
   };
-  /** Fausses entités ajoutées à la démo : [entity_id, état, attributs] */
+  /** Fake entities added to the demo: [entity_id, state, attributes] */
   demo?: [string, string, Record<string, any>?][];
 }
 
-/** Un cas de test d'une card (src/cards/<nom>/test.ts) */
-export interface CasDeTest {
-  nom: string;
+/** A card test case (src/cards/<name>/test.ts) */
+export interface TestCase {
+  name: string;
   config: CardConfig;
-  /** Textes qui doivent apparaître */
-  contient?: string[];
-  /** La configuration doit être refusée avec un message contenant ce texte */
-  erreur?: string;
+  /** Texts that must appear */
+  contains?: string[];
+  /** The configuration must be rejected with a message containing this text */
+  error?: string;
 }

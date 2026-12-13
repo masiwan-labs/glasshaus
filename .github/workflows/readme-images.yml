@@ -1,0 +1,82 @@
+name: README images
+
+# After a merge that changes the rendering or a card's info file: regenerates the README screenshots and card gallery
+# and, if they changed, proposes the "chore: update README images" PR (no effect on the version number).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'demo/**'
+      - 'themes/**'
+      - 'dashboard/**'
+      - 'scripts/build-images.ts'
+      - 'scripts/build-thumbnails.ts'
+      - 'scripts/build-gallery.ts'
+      - 'scripts/lib/gallery.ts'
+      - 'scripts/lib/page-demo.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: readme-images
+  cancel-in-progress: true
+
+jobs:
+  images:
+    name: Regenerate the images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup
+        with:
+          browser: true
+
+      - name: Install ffmpeg (for the animation)
+        run: sudo apt-get install -y -qq ffmpeg > /dev/null && echo "ffmpeg installed"
+
+      - name: Regenerate the images and the card gallery
+        run: npm run images --silent
+
+      # Animations vary slightly from one run to the next: they are only updated along with the screenshots.
+      - name: Keep the animations if the screenshots did not change
+        run: |
+          if git diff --quiet -- 'docs/images/*.png' 'docs/images/cards/*.png' && [ -z "$(git status --porcelain -- docs/images/cards)" ]; then
+            git checkout -- docs/images/demo-interactions.gif docs/images/thumbnails
+          fi
+          echo "Changed files: $(git status --porcelain -- docs/images README.md | wc -l)"
+
+      - name: Propose the new images
+        id: pr
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: auto/readme-images
+          delete-branch: true
+          add-paths: |
+            docs/images/**
+            README.md
+          commit-message: "chore: update README images"
+          title: "chore: update README images"
+          body: |
+            Images and card gallery regenerated automatically by `npm run images` after the latest changes.
+            Check them in the *Files changed* tab, then merge.
+          assignees: ${{ github.repository_owner }}
+
+      - name: Summary
+        env:
+          OPERATION: ${{ steps.pr.outputs.pull-request-operation }}
+          URL: ${{ steps.pr.outputs.pull-request-url }}
+        run: |
+          case "$OPERATION" in
+            created) msg="## 🖼️ New images proposed: $URL" ;;
+            updated) msg="## 🖼️ Images PR updated: $URL" ;;
+            closed)  msg="## Images already up to date: images PR closed" ;;
+            *)       msg="## Images already up to date: nothing to propose" ;;
+          esac
+          echo "$msg" | tee -a "$GITHUB_STEP_SUMMARY"

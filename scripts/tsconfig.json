@@ -1,11 +1,11 @@
-// Vérification des types des scripts (build, tests, documentation) : « npm run types ».
-// Plus souple que celle des cards (tsconfig.json à la racine) : beaucoup de ces scripts pilotent un navigateur,
-// et le code exécuté dans la page (page.evaluate) manipule des objets de Home Assistant ou de la démo.
+// Type checking for the scripts (build, tests, documentation): `npm run types`.
+// Looser than the cards' one (tsconfig.json at the root): many of these scripts drive a browser,
+// and the code run in the page (page.evaluate) handles Home Assistant or demo objects.
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "types": ["node"]
   },
   "include": ["./**/*.ts", "../dashboard/**/*.ts"],
-  "exclude": ["./gabarit"]
+  "exclude": ["./template"]
 }

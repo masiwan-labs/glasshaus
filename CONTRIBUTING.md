@@ -33,12 +33,12 @@ git switch -c feat/ma-modification   # ou fix/…, docs/…
 
 | Pour changer… | Modifier |
 |---|---|
-| une card | `src/cards/<card>/` : son code (`.ts`), sa fiche (`fiche.ts`), ses tests (`test.ts`) |
-| sa description, son exemple, sa capture, sa place dans le configurateur | `src/cards/<card>/fiche.ts` |
+| une card | `src/cards/<card>/` : son code (`.ts`), sa fiche (`info.ts`), ses tests (`test.ts`) |
+| sa description, son exemple, sa capture, sa place dans le configurateur | `src/cards/<card>/info.ts` |
 | ses options | son éditeur visuel (`static get editeur`) : leur documentation en est générée |
 | un panneau de détails | `src/details/popup.ts` |
-| les styles communs, les animations | `src/socle/styles.ts` |
-| l'éditeur visuel commun | `src/socle/editeur.ts` |
+| les styles communs, les animations | `src/core/styles.ts` |
+| l'éditeur visuel commun | `src/core/editor.ts` |
 | les couleurs des thèmes | `scripts/build-themes.ts` |
 | le tableau de bord « Maison » | `dashboard/dashboard.ts` |
 | les fausses données de la démo | `demo/demo.js`, ou le champ `demo` d'une fiche |
@@ -50,14 +50,14 @@ ils sont ignorés par git et construits en local, en CI, à la release et par Cl
 ## Ajouter une card
 
 ```bash
-npm run nouvelle-card                     # pose quelques questions
-npm run nouvelle-card -- personnes --nom "Personnes" --description "Qui est à la maison" --domaine person
+npm run new-card                     # pose quelques questions
+npm run new-card -- personnes --nom "Personnes" --description "Qui est à la maison" --domaine person
 ```
 
-Elle crée `src/cards/personnes/` avec une card qui fonctionne déjà (`personnes.ts`, éditeur visuel compris), sa fiche (`fiche.ts`)
+Elle crée `src/cards/personnes/` avec une card qui fonctionne déjà (`personnes.ts`, éditeur visuel compris), sa fiche (`info.ts`)
 et ses tests (`test.ts`). Aucun fichier commun n'est modifié : chaque dossier de `src/cards/` est trouvé au build
 et obtient sa place dans « Ajouter une carte », sa page et sa vignette sur le site, le configurateur,
-et sa case dans la galerie du README (ajoutée après la fusion par le workflow *Images du README*).
+et sa case dans la galerie du README (ajoutée après la fusion par le workflow *README images*).
 
 Ensuite :
 
@@ -71,7 +71,7 @@ Ensuite :
 | `--sans-build` | ne reconstruit pas après la création |
 | `--retirer personnes` | supprime le dossier de la card |
 
-Une card peut tenir en plusieurs fichiers `.ts` dans son dossier (voir `src/cards/setup/`) : tous, sauf `fiche.ts` et `test.ts`, sont assemblés dans `glasshaus.js`.
+Une card peut tenir en plusieurs fichiers `.ts` dans son dossier (voir `src/cards/setup/`) : tous, sauf `info.ts` et `test.ts`, sont assemblés dans `glasshaus.js`.
 
 Un cas de test (entités de `demo/demo.js` et du champ `demo` de la fiche) :
 
@@ -84,28 +84,28 @@ export default [
 
 ## Écrire une card
 
-TypeScript + [Lit](https://lit.dev), en héritant de `GlassBase` (`src/socle/base.ts`). esbuild assemble tout dans `glasshaus.js` (Lit compris) ; `tsc` vérifie les types.
+TypeScript + [Lit](https://lit.dev), en héritant de `GlassBase` (`src/core/base.ts`). esbuild assemble tout dans `glasshaus.js` (Lit compris) ; `tsc` vérifie les types.
 
 - `template()` renvoie `` html`…` `` : le texte venant de Home Assistant est échappé automatiquement.
-- `css()` : le style propre à la card ; les styles communs sont dans `src/socle/styles.ts`.
+- `css()` : le style propre à la card ; les styles communs sont dans `src/core/styles.ts`.
 - `watched()` : les entités suivies ; la card ne se redessine que quand l'une d'elles change.
 - `${this.appui(entité, tap_action, hold_action)}` gère l'appui court et l'appui long ; les autres événements s'écrivent `@click=${…}`.
-- Les directives communes (appui, curseur à glisser…) sont dans `src/socle/lit.ts`.
+- Les directives communes (appui, curseur à glisser…) sont dans `src/core/lit.ts`.
 
 ## Vérifier
 
 ```bash
-npm run coherence   # quelques secondes : doc, site et code d'accord
+npm run consistency   # quelques secondes : doc, site et code d'accord
 npm run types       # types TypeScript
-npm test            # tout : build, syntaxe, types, cohérence, démo dans Chrome, chaque card, « nouvelle-card »
-npm run site && npm run vrai-ha   # vrai Home Assistant (Docker) ; RAPIDE=1 pour un seul thème
+npm test            # tout : build, syntaxe, types, cohérence, démo dans Chrome, chaque card, « new-card »
+npm run site && npm run real-ha   # vrai Home Assistant (Docker) ; QUICK=1 pour un seul thème
 ```
 
 Les images du README et sa mosaïque des cards sont générées : ne pas les modifier à la main.
-Après chaque fusion, une PR automatique les met à jour. En local : `npm run galerie` (galerie seule, instantané)
+Après chaque fusion, une PR automatique les met à jour. En local : `npm run gallery` (galerie seule, instantané)
 ou `npm run images` (captures, animations et galerie, il faut `ffmpeg`).
 Dans la fiche d'une card, `groupe` choisit son groupe dans la mosaïque (Accueil, Appareils, Mise en place),
-et le `geste` de sa capture (un glisser ou un appui, voir `src/cards/tile/fiche.ts`) anime sa vignette. Sans geste, la vignette est fixe.
+et le `geste` de sa capture (un glisser ou un appui, voir `src/cards/tile/info.ts`) anime sa vignette. Sans geste, la vignette est fixe.
 
 ## Le titre de la pull request
 
@@ -145,17 +145,17 @@ Un bouton dans Home Assistant installe la version d'une PR (ou de `main`) depuis
    type: entities
    title: Glasshaus
    entities:
-     - input_text.glasshaus_adresse
+     - input_text.glasshaus_address
      - script.glasshaus_installer
      - script.glasshaus_principale
    ```
-5. Appuyez sur **Glasshaus · revenir à la version principale** (une notification confirme la version).
-6. Dans *Ressources*, remplacez `/local/glasshaus.js?v=…` par **`/local/glasshaus-chargeur.js`**.
+5. Appuyez sur **Glasshaus · back to main version** (une notification confirme la version).
+6. Dans *Ressources*, remplacez `/local/glasshaus.js?v=…` par **`/local/glasshaus-loader.js`**.
 
-**Essayer une PR :** collez l'adresse *Preview* du commentaire Cloudflare dans **Glasshaus · adresse de la version**,
-appuyez sur **Glasshaus · installer la version**, puis rechargez la page.
+**Essayer une PR :** collez l'adresse *Preview* du commentaire Cloudflare dans **Glasshaus · version address**,
+appuyez sur **Glasshaus · install version**, puis rechargez la page.
 
-**Revenir à `main` :** appuyez sur **Glasshaus · revenir à la version principale**.
+**Revenir à `main` :** appuyez sur **Glasshaus · back to main version**.
 
 ## Les versions
 
@@ -164,12 +164,12 @@ numéro calculé depuis les titres des PR, `CHANGELOG.md`, et le numéro dans `p
 (lignes `x-release-please-version`). Un commentaire ✅ / ❌ y dit si la version est prête.
 
 **Fusionner la PR de release publie la version** : tag `vx.y.z`, release GitHub, et les fichiers à installer joints
-(`glasshaus.js`, `glasshaus-themes.yaml`, `glasshaus-dashboard.yaml`, `entites.txt`, `glasshaus-demo.html`). On ne la fusionne que sur un ✅.
+(`glasshaus.js`, `glasshaus-themes.yaml`, `glasshaus-dashboard.yaml`, `entities.txt`, `glasshaus-demo.html`). On ne la fusionne que sur un ✅.
 
 ## La documentation
 
 Générée, pas recopiée : la fiche et l'éditeur visuel de chaque card produisent « Ajouter une carte », sa page sur le site
-et le configurateur. `npm run coherence` bloque la PR au moindre écart. À relire à la main quand un comportement change :
+et le configurateur. `npm run consistency` bloque la PR au moindre écart. À relire à la main quand un comportement change :
 ce README, `docs/INSTALLATION.md`, les textes du site et ce guide.
 
 ## Le style Glasshaus

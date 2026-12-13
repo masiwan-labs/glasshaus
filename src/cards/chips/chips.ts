@@ -1,8 +1,8 @@
-import { GlassBase } from '../../socle/base.ts';
+import { GlassBase } from '../../core/base.ts';
 import { html } from 'lit';
-import { countMatching, defaultIcon, domainOf, icon, isActive, num, stateLabel } from '../../socle/outils.ts';
+import { countMatching, defaultIcon, domainOf, icon, isActive, num, stateLabel } from '../../core/utils.ts';
 /* ------------------------------------------------------------------ */
-/* 2. Pastilles d'état                                                 */
+/* 2. Status chips                                                     */
 /* ------------------------------------------------------------------ */
 export const COUNT_SUFFIX = {
   light: ['allumée', 'allumées', 'Tout éteint'], switch: ['allumé', 'allumés', 'Tout éteint'], person: ['à la maison', 'à la maison', 'Personne'],
@@ -56,7 +56,7 @@ export class GlassChipsCard extends GlassBase {
       on = n > 0 && c.domain === 'light';
     }
     const ent = c.entity || (c.temperature ? [].concat(c.temperature)[0] : undefined);
-    return html`<div class="card pill press" data-i=${i} tabindex="0" role="button" ${this.appui(ent, c.tap_action, c.hold_action, { action: ent ? 'more-info' : 'none' })}>
+    return html`<div class="card pill press" data-i=${i} tabindex="0" role="button" ${this.press(ent, c.tap_action, c.hold_action, { action: ent ? 'more-info' : 'none' })}>
       <div class="ic ${on ? 'on' : ''}">${icon(ic)}</div><div><div class="n">${name}</div><div class="v m">${value}</div></div></div>`;
   }
   template() { return html`<div class="wrap">${this._config.chips.map((c, i) => this.chip(c, i))}</div>`; }

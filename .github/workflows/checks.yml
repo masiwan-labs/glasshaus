@@ -1,0 +1,156 @@
+name: Checks
+
+# On every PR and every merge into main: build and tests, then the test in a real Home Assistant.
+# Also started by "Release" on the release PR (GitHub runs nothing on a PR created by a workflow).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push on a PR cancels the previous check, now useless. Never on main.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tests:
+    name: Build and tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write   # release PR comment
+    env:
+      SCREENSHOTS: screenshots
+      REPORT: report.md
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup
+        with:
+          browser: true
+
+      # Built files are not in the repo: they are built here, at release time and by Cloudflare.
+      - name: Build (cards, themes, dashboard, demo, site)
+        id: build
+        run: npm run site --silent
+
+      # The same checks as "npm test", one per step: each runs even if another fails.
+      - name: Syntax, modules and version
+        id: syntax
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/check.ts
+
+      - name: TypeScript types
+        id: types
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run types --silent && echo "✓ Types checked"
+
+      - name: Docs ↔ code consistency
+        id: consistency
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/check-consistency.ts
+
+      - name: Demo in Chrome
+        id: demo
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/smoke-test.ts
+
+      - name: Each card on its own
+        id: cards
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/test-cards.ts
+
+      - name: '"new-card" command'
+        id: template
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/test-template.ts
+
+      - name: Summary
+        if: always()
+        env:
+          STEPS: |
+            Build|${{ steps.build.outcome }}
+            Syntax, modules and version|${{ steps.syntax.outcome }}
+            TypeScript types|${{ steps.types.outcome }}
+            Docs ↔ code consistency|${{ steps.consistency.outcome }}
+            Demo in Chrome|${{ steps.demo.outcome }}
+            Each card on its own|${{ steps.cards.outcome }}
+            "new-card" command|${{ steps.template.outcome }}
+        run: bash .github/scripts/summarize-steps.sh "Build and tests" report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the screenshots and the demo (30 days)
+        id: preview
+        if: always() && hashFiles('screenshots/*.png') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-screenshots-and-demo
+          path: |
+            screenshots/
+            demo/glasshaus-demo.html
+          retention-days: 30
+
+      - name: Comment on the release PR
+        if: always() && startsWith(github.ref_name, 'release-please--')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          STATUS: ${{ job.status }}
+          PREVIEW: ${{ steps.preview.outputs.artifact-url }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash .github/scripts/comment-release.sh
+
+  # A fresh Home Assistant (Docker, fake devices): see scripts/real-ha.ts.
+  # On main, its screenshots become the reference for the PRs' before/after (ha-screenshots branch).
+  real-ha:
+    name: Real Home Assistant
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write        # ha-screenshots branch
+      pull-requests: write   # "Real Home Assistant" comment
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup
+        with:
+          browser: true
+
+      - name: Download Home Assistant (stable)
+        run: docker pull -q homeassistant/home-assistant:stable
+
+      - name: Build the site (the files the button installs)
+        run: npm run site --silent
+
+      - name: Test in Home Assistant
+        id: ha
+        run: node scripts/real-ha.ts
+
+      - name: Summary
+        if: always() && hashFiles('ha-report.md') != ''
+        run: cat ha-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the screenshots and comment on the PR
+        if: always() && hashFiles('ha-screenshots/screenshots.json') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          STATUS: ${{ steps.ha.outcome }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash .github/scripts/publish-real-ha.sh
+
+      - name: Keep the screenshots (30 days)
+        if: always() && hashFiles('ha-screenshots/*.jpg') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-ha-screenshots
+          path: |
+            ha-screenshots/
+            ha-report.md
+          retention-days: 30

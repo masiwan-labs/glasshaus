@@ -1,45 +1,45 @@
-// Prépare le site publié (Cloudflare, ou tout hébergeur statique comme GitHub Pages) dans _site/ :
-//   /              site vitrine (site/), avec la version courante
-//   /cards/<nom>/  une page par card : description, exemple et toutes ses options (depuis sa fiche et son éditeur visuel)
-//   /demo/         démo autonome (demo/glasshaus-demo.html)
+// Prepares the published site (Cloudflare, or any static host such as GitHub Pages) in _site/:
+//   /              showcase site (site/), with the current version
+//   /cards/<name>/ one page per card: description, example and all its options (from its info and visual editor)
+//   /demo/         standalone demo (demo/glasshaus-demo.html)
 //   /images/       captures (docs/images/)
-//   /ha/           fichiers que le bouton « Installer la version » de Home Assistant télécharge (ha/glasshaus.yaml) :
-//                  glasshaus.js, glasshaus-themes.yaml, le chargeur, et version.txt (version + commit)
-// La galerie, la liste des cards, le configurateur et le nombre de cards viennent des fiches (catalogue.js et {{NB_CARDS}}).
-// « npm run site » lance d'abord « npm run build » : rien de ce qui est construit ici n'est committé.
+//   /ha/           files downloaded by Home Assistant's "Install version" button (ha/glasshaus.yaml):
+//                  glasshaus.js, glasshaus-themes.yaml, the loader, and version.txt (version + commit)
+// The gallery, the card list, the configurator and the card count come from the info files (catalog.js and {{NB_CARDS}}).
+// `npm run site` runs `npm run build` first: nothing built here is committed.
 import { execSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import catalogue from '../src/catalogue.ts';
-import { catalogueSite, genererPages } from './lib/docs.ts';
+import catalog from '../src/catalog.ts';
+import { siteCatalog, generatePages } from './lib/docs.ts';
 
-const racine = new URL('../', import.meta.url);
-const site = new URL('_site/', racine);
-const lire = (p) => readFileSync(new URL(p, racine), 'utf8');
+const root = new URL('../', import.meta.url);
+const site = new URL('_site/', root);
+const read = (p) => readFileSync(new URL(p, root), 'utf8');
 
 rmSync(site, { recursive: true, force: true });
 mkdirSync(new URL('demo/', site), { recursive: true });
 
-const version = lire('src/version.ts').match(/VERSION = '([^']+)'/)[1];
-cpSync(new URL('site/', racine), site, { recursive: true, filter: (src) => !src.endsWith('/card.html') });
-writeFileSync(new URL('index.html', site), lire('site/index.html').replaceAll('{{VERSION}}', version).replaceAll('{{NB_CARDS}}', String(catalogue.length)));
-writeFileSync(new URL('catalogue.js', site), catalogueSite());
-const pages = genererPages(lire('site/card.html'), version);
+const version = read('src/version.ts').match(/VERSION = '([^']+)'/)[1];
+cpSync(new URL('site/', root), site, { recursive: true, filter: (src) => !src.endsWith('/card.html') });
+writeFileSync(new URL('index.html', site), read('site/index.html').replaceAll('{{VERSION}}', version).replaceAll('{{NB_CARDS}}', String(catalog.length)));
+writeFileSync(new URL('catalog.js', site), siteCatalog());
+const pages = generatePages(read('site/card.html'), version);
 for (const [f, html] of Object.entries(pages)) {
   mkdirSync(new URL('.', new URL(f, site)), { recursive: true });
   writeFileSync(new URL(f, site), html);
 }
-cpSync(new URL('demo/glasshaus-demo.html', racine), new URL('demo/index.html', site));
-cpSync(new URL('docs/images/', racine), new URL('images/', site), {
+cpSync(new URL('demo/glasshaus-demo.html', root), new URL('demo/index.html', site));
+cpSync(new URL('docs/images/', root), new URL('images/', site), {
   recursive: true,
   filter: (src) => !src.endsWith('.txt'),
 });
-// Fichiers pour Home Assistant : chaque aperçu de PR et le site principal servent ainsi leur propre version.
+// Files for Home Assistant: each PR preview and the main site thus serve their own version.
 mkdirSync(new URL('ha/', site), { recursive: true });
-cpSync(new URL('dist/glasshaus.js', racine), new URL('ha/glasshaus.js', site));
-cpSync(new URL('themes/glasshaus-themes.yaml', racine), new URL('ha/glasshaus-themes.yaml', site));
-cpSync(new URL('ha/glasshaus-chargeur.js', racine), new URL('ha/glasshaus-chargeur.js', site));
-cpSync(new URL('ha/glasshaus.yaml', racine), new URL('ha/glasshaus.yaml', site));
+cpSync(new URL('dist/glasshaus.js', root), new URL('ha/glasshaus.js', site));
+cpSync(new URL('themes/glasshaus-themes.yaml', root), new URL('ha/glasshaus-themes.yaml', site));
+cpSync(new URL('ha/glasshaus-loader.js', root), new URL('ha/glasshaus-loader.js', site));
+cpSync(new URL('ha/glasshaus.yaml', root), new URL('ha/glasshaus.yaml', site));
 let commit = process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA || '';
-if (!commit) try { commit = execSync('git rev-parse HEAD', { encoding: 'utf8' }); } catch { /* hors dépôt git */ }
+if (!commit) try { commit = execSync('git rev-parse HEAD', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { /* outside a git repository */ }
 writeFileSync(new URL('ha/version.txt', site), `${version}${commit ? `+${commit.trim().slice(0, 7)}` : ''}\n`);
-console.log(`_site/ prêt (v${version}) : vitrine et ${Object.keys(pages).length} pages de cards, démo dans /demo/, images`);
+console.log(`_site/ ready (v${version}): showcase and ${Object.keys(pages).length} card pages, demo in /demo/, images`);

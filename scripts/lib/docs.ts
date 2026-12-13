@@ -1,29 +1,29 @@
-// Documentation générée depuis les fiches des cards (src/cards/<nom>/fiche.ts) et leurs éditeurs visuels :
-// une page par card sur le site (cards/<nom>/), la galerie et le configurateur du site.
-// Rien de tout cela n'est committé : c'est construit par « npm run site » (Cloudflare) à chaque déploiement.
-// Utilisé par scripts/build-site.ts (écrit les pages) et scripts/check-coherence.ts (vérifie les fiches).
+// Documentation generated from the cards' info (src/cards/<name>/info.ts) and their visual editors:
+// one page per card on the site (cards/<name>/), the site's gallery and configurator.
+// None of this is committed: it is built by `npm run site` (Cloudflare) on every deployment.
+// Used by scripts/build-site.ts (writes the pages) and scripts/check-consistency.ts (checks the info files).
 import { readFileSync } from 'node:fs';
 import { marked } from 'marked';
-import catalogue from '../../src/catalogue.ts';
+import catalog from '../../src/catalog.ts';
 import dash from '../../dashboard/dashboard.ts';
-import { chargerCards } from './bundle.ts';
+import { loadCards } from './bundle.ts';
 
-const racine = new URL('../../', import.meta.url);
-const lire = (p) => readFileSync(new URL(p, racine), 'utf8');
+const root = new URL('../../', import.meta.url);
+const read = (p) => readFileSync(new URL(p, root), 'utf8');
 export const slugDe = (tag) => tag.replace(/^glasshaus-/, '').replace(/-card$/, '');
-export const pageDe = (tag) => `cards/${slugDe(tag)}/`;
+export const pageOf = (tag) => `cards/${slugDe(tag)}/`;
 export const DEPOT = 'https://github.com/masiwan-labs/glasshaus';
-export const imagesVitrine = () => catalogue.flatMap((c) => (c.images || []).map((i) => ({ ...i, card: c })));
+export const showcaseImages = () => catalog.flatMap((c) => (c.images || []).map((i) => ({ ...i, card: c })));
 
-/* Le tableau de bord « Maison » : nombre de vues et de cards */
-export const resumeDashboard = () => {
+/* The "Maison" dashboard: number of views and cards */
+export const dashboardSummary = () => {
   const n = dash.views.reduce((t, v) => t + v.cards[0].cards.length, 0);
-  return { vues: dash.views.length, cards: n };
+  return { viewList: dash.views.length, cards: n };
 };
 
-/* ---------- Options d'une card, lues dans le schéma de son éditeur visuel ---------- */
+/* ---------- A card's options, read from its visual editor schema ---------- */
 const cell = (s) => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
-const decrireSelecteur = (selector: Record<string, any> = {}) => {
+const describeSelector = (selector: Record<string, any> = {}) => {
   const [type, o = {}] = (Object.entries(selector)[0] || []) as [string?, any?];
   const dom = o.domain ? ` \`${[].concat(o.domain).join('`, `')}\`` : '';
   const dc = o.device_class ? ` (${o.device_class})` : '';
@@ -41,108 +41,108 @@ const decrireSelecteur = (selector: Record<string, any> = {}) => {
   }
 };
 
-/* Aplatit le schéma ha-form : [{ nom, selecteur, sous: champs d'une liste }] */
-export const optionsDe = (schema = []) => schema.flatMap((f) => {
-  if (Array.isArray(f)) return optionsDe(f);
-  if (f.type === 'grid' || (f.type === 'expandable' && f.flatten)) return optionsDe(f.schema);
-  if (f.type === 'expandable') return [{ nom: f.name, titre: f.title, sous: optionsDe(f.schema).map((x) => ({ nom: x.nom, selecteur: x.selecteur })) }];
+/* Flattens the ha-form schema: [{ name, selector, sub: fields of a list }] */
+export const optionsOf = (schema = []) => schema.flatMap((f) => {
+  if (Array.isArray(f)) return optionsOf(f);
+  if (f.type === 'grid' || (f.type === 'expandable' && f.flatten)) return optionsOf(f.schema);
+  if (f.type === 'expandable') return [{ name: f.name, title: f.title, sub: optionsOf(f.schema).map((x) => ({ name: x.name, picker: x.picker })) }];
   if (!f.name) return [];
   const sel = f.selector || {};
   if (sel.object && sel.object.fields) {
-    return [{ nom: f.name, selecteur: sel, sous: Object.entries(sel.object.fields as Record<string, any>).map(([nom, x]) => ({ nom, label: x.label, selecteur: x.selector, defaut: x.default, requis: x.required })) }];
+    return [{ name: f.name, picker: sel, sub: Object.entries(sel.object.fields as Record<string, any>).map(([name, x]) => ({ name, label: x.label, picker: x.selector, fallback: x.default, requiredList: x.required })) }];
   }
-  return [{ nom: f.name, selecteur: sel }];
+  return [{ name: f.name, picker: sel }];
 });
 
 let cache = null;
-const interne = () => (cache ||= chargerCards());
+const internal = () => (cache ||= loadCards());
 
-/* Toutes les options connues d'une card (premier niveau), pour vérifier exemples et configurateur */
-export const nomsOptions = (tag) => {
-  const { EDITORS } = interne();
+/* All the known options of a card (top level), to check examples and configurator */
+export const optionNames = (tag) => {
+  const { EDITORS } = internal();
   const def = EDITORS[tag] || {};
-  const noms = new Set(['type', ...optionsDe(def.schema).map((o) => o.nom)]);
-  if (def.cards) noms.add('cards');
-  const raccourci = (catalogue.find((c) => c.tag === tag) || {}).raccourci;
-  const liste = optionsDe(def.schema).find((o) => o.nom === raccourci);
-  if (liste) liste.sous.forEach((s) => noms.add(s.nom));
-  return { noms, listes: Object.fromEntries(optionsDe(def.schema).filter((o) => o.sous).map((o) => [o.nom, new Set(o.sous.map((s) => s.nom))])) };
+  const names = new Set(['type', ...optionsOf(def.schema).map((o) => o.name)]);
+  if (def.cards) names.add('cards');
+  const shortcut = (catalog.find((c) => c.tag === tag) || {}).shortcut;
+  const list = optionsOf(def.schema).find((o) => o.name === shortcut);
+  if (list) list.sub.forEach((s) => names.add(s.name));
+  return { names, lists: Object.fromEntries(optionsOf(def.schema).filter((o) => o.sub).map((o) => [o.name, new Set(o.sub.map((s) => s.name))])) };
 };
 
 const pageCard = (c) => {
-  const { EDITORS, LABELS, DEFAULTS } = interne();
+  const { EDITORS, LABELS, DEFAULTS } = internal();
   const def = EDITORS[c.tag] || {};
-  const defauts = DEFAULTS[c.tag] || {};
-  const opts = optionsDe(def.schema);
-  if (def.cards) opts.push({ nom: 'cards', selecteur: { cards: {} }, label: 'Cards de la grille (n’importe quelle card Home Assistant)' });
+  const defaults = DEFAULTS[c.tag] || {};
+  const opts = optionsOf(def.schema);
+  if (def.cards) opts.push({ name: 'cards', picker: { cards: {} }, label: 'Cards de la grille (n’importe quelle card Home Assistant)' });
   const val = (v) => (v === undefined ? '' : `\`${typeof v === 'string' ? v : JSON.stringify(v)}\``);
-  const lignes = opts.map((o) => {
-    const type = o.selecteur ? (o.selecteur.cards ? 'liste de cards' : decrireSelecteur(o.selecteur)) : `objet : ${o.sous.map((s) => `\`${s.nom}\``).join(', ')}`;
-    return `| \`${o.nom}\` | ${cell(o.label || LABELS[o.nom] || o.titre || '')} | ${cell(type)} | ${val(defauts[o.nom])} |`;
+  const lineCfgs = opts.map((o) => {
+    const type = o.picker ? (o.picker.cards ? 'liste de cards' : describeSelector(o.picker)) : `objet : ${o.sub.map((s) => `\`${s.name}\``).join(', ')}`;
+    return `| \`${o.name}\` | ${cell(o.label || LABELS[o.name] || o.title || '')} | ${cell(type)} | ${val(defaults[o.name])} |`;
   });
-  const listes = opts.filter((o) => o.sous && o.selecteur).map((o) => `### \`${o.nom}\` : ${cell(LABELS[o.nom] || o.nom)}
+  const lists = opts.filter((o) => o.sub && o.picker).map((o) => `### \`${o.name}\` : ${cell(LABELS[o.name] || o.name)}
 
 Chaque élément de la liste accepte :
 
 | Option | Rôle | Type | Par défaut |
 |---|---|---|---|
-${o.sous.map((s) => `| \`${s.nom}\`${s.requis ? ' (requis)' : ''} | ${cell(s.label || '')} | ${cell(decrireSelecteur(s.selecteur))} | ${val(s.default ?? s.defaut)} |`).join('\n')}
+${o.sub.map((s) => `| \`${s.name}\`${s.requiredList ? ' (requis)' : ''} | ${cell(s.label || '')} | ${cell(describeSelector(s.picker))} | ${val(s.default ?? s.fallback)} |`).join('\n')}
 `);
-  const images = (c.images || []).map((i) => `<img src="../../images/cards/${i.fichier}.png" alt="${i.legende}" width="${Math.min(i.largeur || 380, 380)}">`).join(' ');
-  return `# Glasshaus · ${c.nom}
+  const images = (c.images || []).map((i) => `<img src="../../images/cards/${i.file}.png" alt="${i.caption}" width="${Math.min(i.width || 380, 380)}">`).join(' ');
+  return `# Glasshaus · ${c.name}
 
 ${c.description}.
 ${images ? `\n${images}\n` : ''}
 ## Exemple
 
 \`\`\`yaml
-${c.exemple}
+${c.example}
 \`\`\`
 ${c.notes ? `\n${c.notes}\n` : ''}${def.note ? `\n${def.note}\n` : ''}
 ## Options
 
 | Option | Rôle | Type | Par défaut |
 |---|---|---|---|
-${lignes.join('\n')}
-${listes.length ? `\n${listes.join('\n')}` : ''}
-Tout se règle aussi dans l'éditeur visuel de Home Assistant : *Modifier le tableau de bord › Ajouter une carte › Glasshaus · ${c.nom}*.
+${lineCfgs.join('\n')}
+${lists.length ? `\n${lists.join('\n')}` : ''}
+Tout se règle aussi dans l'éditeur visuel de Home Assistant : *Modifier le tableau de bord › Ajouter une carte › Glasshaus · ${c.name}*.
 Les actions (\`tap_action\`, \`hold_action\`) acceptent les actions habituelles de Home Assistant.
 `;
 };
 
-/* Liens des notes : « /… » mène à une page du site, un chemin du dépôt (docs/INSTALLATION.md) à GitHub */
-export const liensNotes = (texte = '') => [...texte.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]);
-const lienSite = (cible) => {
-  if (/^(https?:|mailto:|#)/.test(cible)) return cible;
-  if (cible.startsWith('/')) return `../..${cible}`;
-  return `${DEPOT}/blob/main/${cible}`;
+/* Links in notes: "/…" leads to a site page, a repository path (docs/INSTALLATION.md) to GitHub */
+export const noteLinks = (text = '') => [...text.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]);
+const siteLink = (targetEl) => {
+  if (/^(https?:|mailto:|#)/.test(targetEl)) return targetEl;
+  if (targetEl.startsWith('/')) return `../..${targetEl}`;
+  return `${DEPOT}/blob/main/${targetEl}`;
 };
 
-/* Page HTML d'une card pour le site : le Markdown de la fiche, dans le gabarit site/card.html */
-export const pageHtml = (c, gabarit, version) => {
-  const rendu = new marked.Renderer();
-  const lien = rendu.link.bind(rendu);
-  rendu.link = (t) => lien({ ...t, href: lienSite(t.href) });
-  const html = marked.parse(pageCard(c), { renderer: rendu });
+/* A card's HTML page for the site: the Markdown from its info file, in the site/card.html template */
+export const pageHtml = (c, template, version) => {
+  const rendered = new marked.Renderer();
+  const link = rendered.link.bind(rendered);
+  rendered.link = (t) => link({ ...t, href: siteLink(t.href) });
+  const html = marked.parse(pageCard(c), { renderer: rendered });
   const esc = (v) => String(v).replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
-  const remplacer = { TITRE: esc(`Glasshaus · ${c.nom}`), DESCRIPTION: esc(c.description), TAG: c.tag, VERSION: version, CONTENU: html };
-  return gabarit.replace(/\{\{([A-Z]+)\}\}/g, (m, k) => (k in remplacer ? remplacer[k] : m));
+  const replaceIn = { TITLE: esc(`Glasshaus · ${c.name}`), DESCRIPTION: esc(c.description), TAG: c.tag, VERSION: version, CONTENT: html };
+  return template.replace(/\{\{([A-Z]+)\}\}/g, (m, k) => (k in replaceIn ? replaceIn[k] : m));
 };
 
-/* Les pages de toutes les cards : { 'cards/<nom>/index.html': html } */
-export const genererPages = (gabarit, version) => Object.fromEntries(catalogue.map((c) => [`${pageDe(c.tag)}index.html`, pageHtml(c, gabarit, version)]));
+/* The pages of all cards: { 'cards/<name>/index.html': html } */
+export const generatePages = (template, version) => Object.fromEntries(catalog.map((c) => [`${pageOf(c.tag)}index.html`, pageHtml(c, template, version)]));
 
-/* Le fichier catalogue.js du site : galerie, liste des cards et configurateur, tirés des fiches */
-export const catalogueSite = () => {
-  const galerie = imagesVitrine().filter((i) => i.vitrine !== false).map((i) => ({
-    nom: i.legende, tag: i.card.tag, img: i.fichier, etroit: !!i.etroit, texte: i.accroche || i.card.description, yaml: i.exemple || i.card.exemple, page: pageDe(i.card.tag),
+/* The site's catalog.js file: gallery, card list and configurator, taken from the info files */
+export const siteCatalog = () => {
+  const gallery = showcaseImages().filter((i) => i.showcase !== false).map((i) => ({
+    name: i.caption, tag: i.card.tag, img: i.file, narrow: !!i.narrow, text: i.tagline || i.card.description, yaml: i.example || i.card.example, page: pageOf(i.card.tag),
   }));
-  const cartes = catalogue.map((c) => ({ nom: c.nom, tag: c.tag, texte: c.description, page: pageDe(c.tag) }));
-  const config = catalogue.filter((c) => c.configurateur).map((c) => `  [${JSON.stringify(c.tag)}, ${JSON.stringify(c.nom)}, ${c.configurateur.toString()}],`);
-  return `// Généré par scripts/build-site.ts depuis les fiches des cards (src/cards/<nom>/fiche.ts)
-window.GLASS_CATALOGUE = ${JSON.stringify({ galerie, cartes }, null, 1)};
-// Réglages du configurateur, mis en forme par configurateur.js : [balise, nom, fonction de la fiche]
-window.GLASS_CONFIGURATEUR_CARDS = [
+  const cardCfgs = catalog.map((c) => ({ name: c.name, tag: c.tag, text: c.description, page: pageOf(c.tag) }));
+  const config = catalog.filter((c) => c.configurator).map((c) => `  [${JSON.stringify(c.tag)}, ${JSON.stringify(c.name)}, ${c.configurator.toString()}],`);
+  return `// Generated by scripts/build-site.ts from the cards' info (src/cards/<name>/info.ts)
+window.GLASSHAUS_CATALOG = ${JSON.stringify({ gallery, cardCfgs }, null, 1)};
+// Configurator settings, formatted by configurator.js: [tag, name, info function]
+window.GLASSHAUS_CONFIGURATOR_CARDS = [
 ${config.join('\n')}
 ];
 `;

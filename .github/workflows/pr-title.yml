@@ -1,0 +1,43 @@
+name: PR title
+
+# The title becomes the commit on main and a CHANGELOG line: it must follow Conventional Commits.
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  title:
+    name: Conventional Commits title
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            perf
+            docs
+            style
+            refactor
+            test
+            ci
+            chore
+          requireScope: false
+          subjectPattern: ^.+$
+
+      - name: Summary
+        if: always()
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          STATUS: ${{ job.status }}
+        run: |
+          if [ "$STATUS" = success ]; then
+            echo "## ✅ Valid title: $TITLE" >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf '## ❌ Title rejected: %s\n\nExpected format: `type: description`, with feat, fix, perf, docs, style, refactor, test, ci or chore.\n' "$TITLE" >> "$GITHUB_STEP_SUMMARY"
+          fi

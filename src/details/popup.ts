@@ -1,20 +1,20 @@
-import { bucket, fetchHistory, since } from './historique.ts';
+import { bucket, fetchHistory, since } from './history.ts';
 import { LitElement, html, nothing, svg, unsafeCSS, type TemplateResult } from 'lit';
 import { live } from 'lit/directives/live.js';
-import { DOMAIN_FR, HVAC_ACTION_FR, STATE_FR, WEATHER_FR, WEATHER_ICON, defaultIcon, domainOf, entIcon, fire, icon, isActive, num, stateLabel, toggleEntity } from '../socle/outils.ts';
+import { DOMAIN_FR, HVAC_ACTION_FR, STATE_FR, WEATHER_FR, WEATHER_ICON, defaultIcon, domainOf, entIcon, fire, icon, isActive, num, stateLabel, toggleEntity } from '../core/utils.ts';
 import type { Hass, HassEntity } from '../types.ts';
-import type { Point } from './historique.ts';
-import { curseur } from '../socle/lit.ts';
-import { BASE_CSS } from '../socle/styles.ts';
+import type { Point } from './history.ts';
+import { slider } from '../core/lit.ts';
+import { BASE_CSS } from '../core/styles.ts';
 /* ------------------------------------------------------------------ */
-/* Panneau de détails glass (remplace la fenêtre « more-info »)        */
+/* Glass details panel (replaces the "more-info" dialog)              */
 /* ------------------------------------------------------------------ */
 export const HVAC_FR: Record<string, [string, string]> = { off: ['Éteint', 'mdi:power'], heat: ['Chauffage', 'mdi:fire'], cool: ['Froid', 'mdi:snowflake'], heat_cool: ['Auto', 'mdi:sun-snowflake-variant'], auto: ['Auto', 'mdi:thermostat-auto'], dry: ['Sec', 'mdi:water-percent'], fan_only: ['Ventilation', 'mdi:fan'] };
 export const PRESET_FR: Record<string, string> = { eco: 'Éco', comfort: 'Confort', away: 'Absent', sleep: 'Nuit', boost: 'Boost', home: 'Maison', none: 'Aucun', activity: 'Activité' };
 export const SWATCHES = [[255, 180, 107], [255, 236, 200], [255, 255, 255], [255, 120, 80], [255, 70, 140], [170, 110, 255], [80, 150, 255], [70, 220, 170]];
 
 
-/* Le style du panneau (en plus du style commun) */
+/* The panel's style (on top of the shared style) */
 const POPUP_CSS = `.wrap{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .25s}
     .wrap.in{opacity:1}
     .bd{position:absolute;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -64,11 +64,11 @@ const POPUP_CSS = `.wrap{position:fixed;inset:0;z-index:1000;display:flex;align-
 
 export class GlassPopup extends LitElement {
   static styles = unsafeCSS(BASE_CSS + POPUP_CSS);
-  /** Entité du panneau ouvert (null : fermé) */
+  /** Entity of the open panel (null: closed) */
   declare _id: string | null;
-  /** Entité affichée : reste visible pendant l'animation de fermeture */
-  declare _montre: string | null;
-  /** Panneau entré à l'écran (classe « in » : fondu et glissé d'ouverture) */
+  /** Displayed entity: stays visible during the closing animation */
+  declare _shown: string | null;
+  /** Panel has entered the screen ("in" class: opening fade and slide) */
   declare _in: boolean;
   declare _hass: Hass;
   declare _node: HTMLElement | null;
@@ -77,23 +77,23 @@ export class GlassPopup extends LitElement {
   declare _range: number;
   declare _lastState: string | undefined;
   declare _orbChg: string;
-  declare _premier: boolean;
+  declare _first: boolean;
   declare _openedAt: number;
   declare _subs: Promise<unknown>[] | null;
   declare _drag: boolean;
   declare _key: (e: KeyboardEvent) => void;
-  declare _tournent: WeakSet<Element>;
+  declare _spinning: WeakSet<Element>;
   constructor() {
     super();
     this._range = 24;
     this._id = null;
-    this._montre = null;
+    this._shown = null;
     this._key = (e) => { if (e.key === 'Escape') this.close(); };
   }
   protected createRenderRoot() {
     const root = super.createRenderRoot();
-    /* Garde-fou : un clic qui arrive juste après l'ouverture vient du geste
-       qui a ouvert le panneau, il ne doit ni le fermer ni appuyer sur un bouton. */
+    /* Safety net: a click arriving right after opening comes from the gesture
+       that opened the panel; it must neither close it nor press a button. */
     root.addEventListener('click', (e) => {
       if (performance.now() - (this._openedAt || 0) < 350) { e.stopPropagation(); e.preventDefault(); }
     }, true);
@@ -101,11 +101,11 @@ export class GlassPopup extends LitElement {
   }
   get isOpen() { return !!this._id; }
   open(hass: Hass, entityId: string, node: HTMLElement | null) {
-    this._openedAt = performance.now(); this._hass = hass; this._id = entityId; this._montre = entityId; this._node = node; this._hist = null; this._fc = {}; this._range = 24; this._lastState = undefined;
-    this._in = false; this._premier = true;
+    this._openedAt = performance.now(); this._hass = hass; this._id = entityId; this._shown = entityId; this._node = node; this._hist = null; this._fc = {}; this._range = 24; this._lastState = undefined;
+    this._in = false; this._first = true;
     document.addEventListener('keydown', this._key);
     this.requestUpdate();
-    /* Le panneau entre à l'écran juste après son premier affichage */
+    /* The panel enters the screen right after its first render */
     this.updateComplete.then(() => requestAnimationFrame(() => requestAnimationFrame(() => { if (this._id === entityId) { this._in = true; this.requestUpdate(); } })));
     this._loadExtra();
   }
@@ -113,44 +113,44 @@ export class GlassPopup extends LitElement {
     document.removeEventListener('keydown', this._key);
     (this._subs || []).forEach((p) => p.then((u) => { if (typeof u === 'function') u(); }));
     this._subs = null;
-    if (this._montre) {
-      this._in = false; this._premier = false;
+    if (this._shown) {
+      this._in = false; this._first = false;
       this.requestUpdate();
-      setTimeout(() => { if (!this._id) { this._montre = null; this.requestUpdate(); } }, 260);
+      setTimeout(() => { if (!this._id) { this._shown = null; this.requestUpdate(); } }, 260);
     }
     this._id = null;
   }
   set hass(h: Hass) {
     const old = this._hass; this._hass = h;
     if (!this._id || this._drag) return;
-    if (!old || old.states[this._id] !== h.states[this._id]) { this._premier = false; this.requestUpdate(); }
+    if (!old || old.states[this._id] !== h.states[this._id]) { this._first = false; this.requestUpdate(); }
   }
-  get st(): HassEntity | undefined { return this._hass && this._montre ? this._hass.states[this._montre] : undefined; }
+  get st(): HassEntity | undefined { return this._hass && this._shown ? this._hass.states[this._shown] : undefined; }
   async _loadExtra() {
     const st = this.st; if (!st) return;
     const d = domainOf(this._id);
     if (d === 'sensor' || d === 'binary_sensor' || d === 'climate') {
-      try { this._hist = await fetchHistory(this._hass, this._id!, this._range); this._rafraichir(); } catch (e) { /* ignore */ }
+      try { this._hist = await fetchHistory(this._hass, this._id!, this._range); this._refresh(); } catch (e) { /* ignore */ }
     }
     if (d === 'weather' && this._hass.connection) {
       this._subs = ['hourly', 'daily'].map((type) => this._hass.connection!
-        .subscribeMessage((ev: any) => { this._fc[type] = ev.forecast; this._rafraichir(); }, { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: this._id })
+        .subscribeMessage((ev: any) => { this._fc[type] = ev.forecast; this._refresh(); }, { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: this._id })
         .catch(() => null));
     }
   }
-  /* Redessine le panneau ouvert (historique ou prévisions arrivés…) */
-  _rafraichir() { if (!this._id) return; this._premier = false; this.requestUpdate(); }
-  call(domain: string, service: string, data: Record<string, any> = {}) { return this._hass.callService(domain, service, { entity_id: this._montre, ...data }); }
+  /* Redraws the open panel (history or forecast arrived…) */
+  _refresh() { if (!this._id) return; this._first = false; this.requestUpdate(); }
+  call(domain: string, service: string, data: Record<string, any> = {}) { return this._hass.callService(domain, service, { entity_id: this._shown, ...data }); }
 
-  /* Curseurs : vertical (luminosité, position) et horizontal (température de blanc, volume, vitesse) */
+  /* Sliders: vertical (brightness, position) and horizontal (color temperature, volume, speed) */
   vslider(key: string, v: number, label: string, iconName?: string) {
-    return html`<div class="vs" data-k=${key} style="--v:${v}%" role="slider" aria-valuenow=${Math.round(v)} aria-label=${label} tabindex="0" ${this.curseur(key, true)}><div class="vf"></div><div class="vl" .textContent=${live(label)}></div>${iconName ? icon(iconName) : ''}</div>`;
+    return html`<div class="vs" data-k=${key} style="--v:${v}%" role="slider" aria-valuenow=${Math.round(v)} aria-label=${label} tabindex="0" ${this.slider(key, true)}><div class="vf"></div><div class="vl" .textContent=${live(label)}></div>${iconName ? icon(iconName) : ''}</div>`;
   }
   hslider(key: string, v: number, left: string, right: string, cls = '') {
-    return html`<div class="hs ${cls}" data-k=${key} style="--v:${v}%" role="slider" aria-valuenow=${Math.round(v)} tabindex="0" ${this.curseur(key, false)}><div class="vf"></div><div class="vl"><span>${left}</span><span .textContent=${live(right)}></span></div></div>`;
+    return html`<div class="hs ${cls}" data-k=${key} style="--v:${v}%" role="slider" aria-valuenow=${Math.round(v)} tabindex="0" ${this.slider(key, false)}><div class="vf"></div><div class="vl"><span>${left}</span><span .textContent=${live(right)}></span></div></div>`;
   }
-  /* Gestes d'un curseur : glisser, ou flèches du clavier ; la valeur n'est envoyée qu'au lâcher */
-  curseur(k: string, vert: boolean) {
+  /* Slider gestures: drag, or keyboard arrows; the value is only sent on release */
+  slider(k: string, green: boolean) {
     const st = this.st!; const a = st.attributes;
     const commit = (v: number) => {
       if (k === 'brightness') return v <= 0 ? this.call('light', 'turn_off') : this.call('light', 'turn_on', { brightness_pct: Math.round(v) });
@@ -161,29 +161,29 @@ export class GlassPopup extends LitElement {
       return null;
     };
     const label = (v: number) => (k === 'brightness' ? (v <= 0 ? 'Éteinte' : `${Math.round(v)} %`) : k === 'position' ? (v <= 0 ? 'Fermé' : `${Math.round(v)} %`) : null);
-    return curseur({
+    return slider({
       at: (el, e) => {
         const r = el.getBoundingClientRect();
-        const f = vert ? (r.bottom - e.clientY) / r.height : (e.clientX - r.left) / r.width;
+        const f = green ? (r.bottom - e.clientY) / r.height : (e.clientX - r.left) / r.width;
         return Math.max(0, Math.min(100, f * 100));
       },
       show: (el, v) => {
         el.style.setProperty('--v', `${v}%`);
         const l = label(v); const vl = el.querySelector<HTMLElement>('.vl')!;
-        if (l && vert) vl.textContent = l; else if (!vert && (k === 'volume' || k === 'percentage')) vl.lastElementChild!.textContent = `${Math.round(v)} %`;
+        if (l && green) vl.textContent = l; else if (!green && (k === 'volume' || k === 'percentage')) vl.lastElementChild!.textContent = `${Math.round(v)} %`;
       },
-      debut: () => { this._drag = true; },
-      fin: (v) => { this._drag = false; commit(v); },
-      clavier: (v) => commit(v),
+      startIdx: () => { this._drag = true; },
+      endIdx: (v) => { this._drag = false; commit(v); },
+      keyboardInput: (v) => commit(v),
     });
   }
-  /* L'orbe (gros bouton rond) : s'anime quand l'état vient de changer */
+  /* The orb (big round button): animates when the state just changed */
   orb(cls: string) { return `orb ${cls}${this._orbChg ? ` ${this._orbChg}` : ''}`; }
 
   body(st: HassEntity): TemplateResult {
-    const d = domainOf(this._montre); const a = st.attributes; const s = st.state;
+    const d = domainOf(this._shown); const a = st.attributes; const s = st.state;
     const on = isActive(st);
-    const toggle = () => toggleEntity(this._hass, this._montre!);
+    const toggle = () => toggleEntity(this._hass, this._shown!);
     const svc = (service: string) => () => this.call(d, service);
     switch (d) {
       case 'light': {
@@ -201,12 +201,12 @@ export class GlassPopup extends LitElement {
       case 'climate': {
         const step = a.target_temp_step || 0.5;
         const t = a.temperature;
-        const consigne = (delta: number) => () => {
+        const setpoint = (delta: number) => () => {
           const v = Math.round((Number(this.st!.attributes.temperature) + delta) * 10) / 10;
           this.call('climate', 'set_temperature', { temperature: v });
         };
         return html`<div class="center"><div class="lbl m">${HVAC_ACTION_FR[a.hvac_action] || STATE_FR[s] || s} · actuellement ${num(a.current_temperature, 1)}°${a.current_humidity != null ? ` · ${num(a.current_humidity, 0)} %` : ''}</div></div>
-          <div class="bigrow"><button class="rb" data-step="-${step}" aria-label="Baisser" @click=${consigne(-step)}>${icon('mdi:minus')}</button><div class="big">${t != null ? num(t, 1) + '°' : '—'}</div><button class="rb" data-step=${step} aria-label="Monter" @click=${consigne(step)}>${icon('mdi:plus')}</button></div>${a.hvac_modes ? html`<div class="sec"><h3>Mode</h3><div class="chips">${a.hvac_modes.map((m) => html`<button class="chip ${m === s ? 'on' : ''}" data-hvac=${m} @click=${() => this.call('climate', 'set_hvac_mode', { hvac_mode: m })}>${icon((HVAC_FR[m] || [])[1] || 'mdi:thermostat')}${(HVAC_FR[m] || [m])[0]}</button>`)}</div></div>` : ''}${a.preset_modes ? html`<div class="sec"><h3>Préréglage</h3><div class="chips">${a.preset_modes.map((m) => html`<button class="chip ${m === a.preset_mode ? 'on' : ''}" data-preset=${m} @click=${() => this.call('climate', 'set_preset_mode', { preset_mode: m })}>${PRESET_FR[m] || m}</button>`)}</div></div>` : ''}${this.historyBlock('Température (24 h)')}`;
+          <div class="bigrow"><button class="rb" data-step="-${step}" aria-label="Baisser" @click=${setpoint(-step)}>${icon('mdi:minus')}</button><div class="big">${t != null ? num(t, 1) + '°' : '—'}</div><button class="rb" data-step=${step} aria-label="Monter" @click=${setpoint(step)}>${icon('mdi:plus')}</button></div>${a.hvac_modes ? html`<div class="sec"><h3>Mode</h3><div class="chips">${a.hvac_modes.map((m) => html`<button class="chip ${m === s ? 'on' : ''}" data-hvac=${m} @click=${() => this.call('climate', 'set_hvac_mode', { hvac_mode: m })}>${icon((HVAC_FR[m] || [])[1] || 'mdi:thermostat')}${(HVAC_FR[m] || [m])[0]}</button>`)}</div></div>` : ''}${a.preset_modes ? html`<div class="sec"><h3>Préréglage</h3><div class="chips">${a.preset_modes.map((m) => html`<button class="chip ${m === a.preset_mode ? 'on' : ''}" data-preset=${m} @click=${() => this.call('climate', 'set_preset_mode', { preset_mode: m })}>${PRESET_FR[m] || m}</button>`)}</div></div>` : ''}${this.historyBlock('Température (24 h)')}`;
       }
       case 'cover': {
         const pos = a.current_position;
@@ -262,16 +262,16 @@ export class GlassPopup extends LitElement {
       const xy = pts.map((v, i) => [(i / (pts.length - 1)) * 300, 110 - ((v - lo) / sp) * 95]);
       const line = xy.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
       const avg = pts.reduce((x, y) => x + y, 0) / pts.length;
-      const unit = (this.st!.attributes.unit_of_measurement || (domainOf(this._montre) === 'climate' ? '°' : '')).replace('°C', '°');
+      const unit = (this.st!.attributes.unit_of_measurement || (domainOf(this._shown) === 'climate' ? '°' : '')).replace('°C', '°');
       g = html`<svg class="graph" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--_accent)" stop-opacity=".45"/><stop offset="1" stop-color="var(--_accent)" stop-opacity="0"/></linearGradient></defs>
         ${svg`<path d="${line} L300 120 L0 120Z" fill="url(#ga)"/><path d=${line} fill="none" stroke="var(--_accent)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`}</svg>
         <div class="stats"><div><span class="m">Min</span><b>${num(lo, 1)} ${unit}</b></div><div><span class="m">Moyenne</span><b>${num(avg, 1)} ${unit}</b></div><div style="text-align:right"><span class="m">Max</span><b>${num(hi, 1)} ${unit}</b></div></div>`;
     }
-    const periode = (h: number) => async () => {
-      this._range = h; this._hist = null; this._rafraichir();
-      try { this._hist = await fetchHistory(this._hass, this._id!, this._range); this._rafraichir(); } catch (e) { /* ignore */ }
+    const period = (h: number) => async () => {
+      this._range = h; this._hist = null; this._refresh();
+      try { this._hist = await fetchHistory(this._hass, this._id!, this._range); this._refresh(); } catch (e) { /* ignore */ }
     };
-    return html`<div class="sec"><h3>${title || 'Historique'}</h3><div class="chips" style="margin-bottom:10px">${ranges.map(([h, l]) => html`<button class="chip ${h === this._range ? 'on' : ''}" data-range=${h} @click=${periode(h)}>${l}</button>`)}</div>${g}</div>`;
+    return html`<div class="sec"><h3>${title || 'Historique'}</h3><div class="chips" style="margin-bottom:10px">${ranges.map(([h, l]) => html`<button class="chip ${h === this._range ? 'on' : ''}" data-range=${h} @click=${period(h)}>${l}</button>`)}</div>${g}</div>`;
   }
   timelineBlock() {
     if (!this._hist || !this._hist.length) return html`<div class="sec center m lbl">Chargement de l'historique…</div>`;
@@ -297,14 +297,14 @@ export class GlassPopup extends LitElement {
   protected willUpdate() {
     const st = this.st;
     const prev = this._lastState; this._lastState = st && st.state;
-    this._orbChg = !this._premier && st && prev !== undefined && prev !== st.state ? (isActive(st) || st.state === 'locked' ? 'chg-on' : 'chg-off') : '';
+    this._orbChg = !this._first && st && prev !== undefined && prev !== st.state ? (isActive(st) || st.state === 'locked' ? 'chg-on' : 'chg-off') : '';
   }
   protected render() {
-    if (!this._montre) return nothing;
-    const id = this._montre;
+    if (!this._shown) return nothing;
+    const id = this._shown;
     const st = this.st;
     const name = st ? st.attributes.friendly_name || id : id;
-    const plus = () => { const n = this._node; this.close(); fire(n || document.body, 'hass-more-info', { entityId: id, native: true }); };
+    const more = () => { const n = this._node; this.close(); fire(n || document.body, 'hass-more-info', { entityId: id, native: true }); };
     return html`
       <div class="wrap ${this._in ? 'in' : ''}"><div class="bd" @click=${() => this.close()}></div>
       <div class="sheet card" role="dialog" aria-modal="true" aria-label=${name}><div class="grab"></div>
@@ -312,18 +312,18 @@ export class GlassPopup extends LitElement {
           <div class="t"><div class="lbl m">${DOMAIN_FR[domainOf(id)] || ''}</div><h2>${name}</h2></div>
           <button class="x" aria-label="Fermer" @click=${() => this.close()}>${icon('mdi:close')}</button></div>
         ${st ? this.body(st) : html`<div class="center m">Entité introuvable</div>`}
-        <div class="foot"><span class="m">${st ? 'Modifié ' + since(st.last_changed) : ''}</span><button class="link" data-native="1" @click=${plus}>Plus d'options</button></div>
+        <div class="foot"><span class="m">${st ? 'Modifié ' + since(st.last_changed) : ''}</span><button class="link" data-native="1" @click=${more}>Plus d'options</button></div>
       </div></div>`;
   }
   protected updated() {
     const R = this.renderRoot;
     const ph = `-${Math.round(performance.now())}ms`;
-    const tournent = new WeakSet<Element>();
+    const spinning = new WeakSet<Element>();
     R.querySelectorAll<HTMLElement>('.spin,.moving').forEach((el) => {
-      if (!this._tournent || !this._tournent.has(el)) el.style.setProperty('--ph', ph);
-      tournent.add(el);
+      if (!this._spinning || !this._spinning.has(el)) el.style.setProperty('--ph', ph);
+      spinning.add(el);
     });
-    this._tournent = tournent;
+    this._spinning = spinning;
     R.querySelectorAll<HTMLElement>('[data-tf]').forEach((el) => requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transform = el.dataset.tf!; })));
   }
 }

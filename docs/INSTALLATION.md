@@ -59,7 +59,7 @@ le passe en sections en gardant vos cards et leurs réglages.
 2. Dans ce tableau : *⋮ › Modifier › ⋮ › Éditeur de configuration brute*, remplacer tout par `glasshaus-dashboard.yaml` (release), **Enregistrer**.
 
 Les 7 vues apparaissent : Accueil, Salon, Cuisine, Chambre, Salle de bain, Extérieur, Énergie. Il reste à y brancher vos appareils :
-les noms d'exemple (`light.salon_plafond`…) sont listés dans `entites.txt` (release). Pour chacun, renommez votre entité
+les noms d'exemple (`light.salon_plafond`…) sont listés dans `entities.txt` (release). Pour chacun, renommez votre entité
 (*Paramètres › Appareils et services › Entités*) ou remplacez le nom dans l'éditeur de configuration brute.
 Une entité absente affiche « Introuvable » sans rien casser ; supprimez le bloc de ce que vous n'avez pas.
 

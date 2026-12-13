@@ -1,0 +1,267 @@
+import type { CardConfig, Hass, HassEntityRegistryEntry } from '../../types.ts';
+import { domainOf } from '../../core/domain.ts';
+/* ------------------------------------------------------------------ */
+/* Setup wizard: room detection and dashboard generation               */
+/* ------------------------------------------------------------------ */
+/* Reads Home Assistant areas, devices and entities, then builds a
+   complete dashboard with Glasshaus cards. Pure functions:
+   they touch neither the DOM nor Home Assistant. */
+
+export const stripAccents = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
+export const slug = (s) => stripAccents(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'piece';
+
+/* Icon guessed from the room name, when Home Assistant doesn't provide one */
+export const ROOM_ICONS: [RegExp, string][] = [
+  [/salon|sejour|living|lounge/, 'mdi:sofa-outline'],
+  [/cuisine|kitchen/, 'mdi:silverware-fork-knife'],
+  [/salle a manger|dining/, 'mdi:table-chair'],
+  [/salle de bain|sdb|bain|douche|bath|shower/, 'mdi:shower-head'],
+  [/toilette|wc/, 'mdi:toilet'],
+  [/enfant|bebe|kid|nursery/, 'mdi:teddy-bear'],
+  [/chambre|bedroom|dortoir/, 'mdi:bed-outline'],
+  [/bureau|office|study/, 'mdi:desk'],
+  [/garage/, 'mdi:garage-variant'],
+  [/jardin|exterieur|terrasse|balcon|cour|garden|outdoor|patio/, 'mdi:pine-tree'],
+  [/entree|couloir|hall|palier|escalier|entrance|hallway/, 'mdi:door'],
+  [/buanderie|cellier|laundry/, 'mdi:washing-machine'],
+  [/cave|grenier|sous-sol|basement|attic/, 'mdi:stairs-down'],
+  [/dressing/, 'mdi:hanger'],
+];
+export const roomIcon = (name: string): string => {
+  const n = stripAccents(name).toLowerCase();
+  const t = ROOM_ICONS.find(([re]) => re.test(n));
+  return t ? t[1] : 'mdi:home-outline';
+};
+
+/* What deserves a place on the dashboard, per domain */
+export const USEFUL_DOMAINS = new Set(['light', 'switch', 'fan', 'cover', 'climate', 'media_player', 'lock', 'vacuum', 'binary_sensor', 'sensor', 'humidifier', 'water_heater']);
+export const BIN_UTILES = new Set(['door', 'window', 'garage_door', 'opening', 'motion', 'occupancy', 'presence', 'moisture', 'smoke', 'gas', 'carbon_monoxide']);
+export const USEFUL_CLASSES = new Set(['temperature', 'humidity', 'co2', 'carbon_dioxide', 'pm25']);
+export const TILE_ORDER = ['light', 'cover', 'climate', 'fan', 'humidifier', 'switch', 'lock', 'vacuum', 'water_heater', 'binary_sensor', 'sensor'];
+
+/* Groups entities by room. Returns { rooms: [...], withoutRoom, total } */
+export const detectRooms = (hass: Hass) => {
+  const areas = hass.areas || {};
+  const devices = hass.devices || {};
+  const entities: Record<string, HassEntityRegistryEntry> = hass.entities || {};
+  const floors = hass.floors || {};
+  const rooms = new Map();
+  const newOne = (id, a) => ({
+    id, name: a ? a.name : 'Autres appareils', icon: (a && a.icon) || (a ? roomIcon(a.name) : 'mdi:devices'),
+    floorName: a && a.floor_id && floors[a.floor_id] ? floors[a.floor_id] : null,
+    lights: [], covers: [], climateList: [], ventilation: [], mediaList: [], plugs: [], locks: [], vacuums: [], sensorList: [],
+    temperature: null, humidityEntity: null, motionList: null, others: [],
+  });
+  Object.values(areas).forEach((a) => rooms.set(a.area_id, newOne(a.area_id, a)));
+  const withoutRoom = newOne('_autres', null);
+  let total = 0;
+
+  Object.keys(hass.states).sort().forEach((id) => {
+    const st = hass.states[id];
+    const d = domainOf(id);
+    if (!USEFUL_DOMAINS.has(d)) return;
+    const e = entities[id];
+    if (e && (e.hidden || e.entity_category)) return;
+    const dc = st.attributes.device_class;
+    if (d === 'binary_sensor' && !BIN_UTILES.has(dc)) return;
+    if (d === 'sensor' && !USEFUL_CLASSES.has(dc)) return;
+    const areaId = e && (e.area_id || (e.device_id && devices[e.device_id] && devices[e.device_id].area_id));
+    const p = (areaId && rooms.get(areaId)) || withoutRoom;
+    total += 1;
+    if (d === 'sensor' && (dc === 'temperature' || dc === 'humidity')) { (p[dc === 'temperature' ? '_temps' : '_hums'] ||= []).push(id); return; }
+    if (d === 'binary_sensor' && ['motion', 'occupancy', 'presence'].includes(dc) && !p.motionList) p.motionList = id;
+    ({
+      light: p.lights, cover: p.covers, climate: p.climateList, humidifier: p.climateList, water_heater: p.climateList, fan: p.ventilation,
+      media_player: p.mediaList, switch: p.plugs, lock: p.locks, vacuum: p.vacuums,
+    }[d] || p.sensorList).push(id);
+  });
+
+  /* Room temperature and humidity: prefer an ambient sensor (plausible value, "temperature" in the name) over a device's (fridge, water heater…) */
+  const ambiance = (id, min, max) => {
+    const v = Number(hass.states[id].state);
+    return (Number.isFinite(v) && v >= min && v <= max ? 2 : 0) + (/temp|humid|ambian|climat/.test(id) ? 1 : 0);
+  };
+  [...rooms.values(), withoutRoom].forEach((p) => {
+    [['_temps', 'temperature', 5, 35], ['_hums', 'humidityEntity', 10, 95]].forEach(([k, targetEl, min, max]) => {
+      const ids = (p[k] || []).sort((a, b) => ambiance(b, min, max) - ambiance(a, min, max));
+      if (ids.length) { [p[targetEl]] = ids; p.others.push(...ids.slice(1)); }
+      delete p[k];
+    });
+  });
+
+  const list = [...rooms.values()].sort((a, b) => ((a.floorName && a.floorName.level) ?? 99) - ((b.floorName && b.floorName.level) ?? 99) || a.name.localeCompare(b.name, 'fr'));
+  return { rooms: list, withoutRoom, total };
+};
+
+export const deviceCount = (p) => p.lights.length + p.covers.length + p.climateList.length + p.ventilation.length + p.mediaList.length + p.plugs.length
+  + p.locks.length + p.vacuums.length + p.sensorList.length + (p.temperature ? 1 : 0) + (p.humidityEntity ? 1 : 0) + p.others.length;
+
+/* Short room summary: "3 lights · 2 covers · 1 media" */
+export const roomSummary = (p) => {
+  const pl = (n, one, several) => (n ? `${n} ${n > 1 ? several : one}` : '');
+  return [pl(p.lights.length, 'lumière', 'lumières'), pl(p.covers.length, 'volet', 'volets'), pl(p.climateList.length, 'thermostat', 'thermostats'),
+    pl(p.mediaList.length, 'média', 'médias'), pl(p.plugs.length, 'prise', 'prises'), pl(p.locks.length, 'serrure', 'serrures'), pl(p.vacuums.length, 'aspirateur', 'aspirateurs'),
+    pl(p.sensorList.length + (p.temperature ? 1 : 0) + (p.humidityEntity ? 1 : 0) + p.others.length, 'capteur', 'capteurs')].filter(Boolean).slice(0, 3).join(' · ') || 'Aucun appareil';
+};
+
+/* ------------------------------------------------------------------ */
+/* Sections views: each card is a real Home Assistant card  */
+/* ------------------------------------------------------------------ */
+/* Home Assistant can then do everything natively: drag and drop, tap a card to edit it,
+   Layout tab for the size. The navigation bar goes in the view's footer (always visible). */
+export const shortType = (c) => String((c && c.type) || '').replace(/^custom:/, '');
+export const HEADER_CARDS = new Set(['glasshaus-header-card', 'glasshaus-alerts-card', 'glasshaus-chips-card']);
+export const DOMAIN_TITLES = {
+  light: 'Lumières', cover: 'Volets', climate: 'Climat', humidifier: 'Climat', water_heater: 'Climat', fan: 'Ventilation', switch: 'Prises',
+  lock: 'Serrures', vacuum: 'Aspirateurs', media_player: 'Médias', binary_sensor: 'Capteurs', sensor: 'Capteurs',
+};
+export const tileHeading = (c) => (c.entity ? DOMAIN_TITLES[domainOf(c.entity)] || 'Appareils' : 'Appareils');
+export const withoutSize = ({ span, mobile_span: ms, row_span: rs, ...c }) => c;
+export const title = (heading) => ({ type: 'heading', heading, heading_style: 'subtitle' });
+
+/* Arranges a list of cards (those of an old "Layout" card) into sections */
+export const sectionsFromCards = (cards) => {
+  const sections = [];
+  let footer = null;
+  let currentSection = null; // tiles or rooms section being filled
+  cards.forEach((c) => {
+    const t = shortType(c);
+    if (t === 'glasshaus-nav-card' && !footer) { footer = { card: { ...withoutSize(c), floating: false } }; currentSection = null; return; }
+    if (t === 'glasshaus-layout-card' && Array.isArray(c.cards)) {
+      const sub = sectionsFromCards(c.cards);
+      sections.push(...sub.sections); footer = footer || sub.footer; currentSection = null; return;
+    }
+    const card = withoutSize(c);
+    if (HEADER_CARDS.has(t) || (c.span || 1) >= 4) {
+      const d = sections[sections.length - 1];
+      if (d && d._header) d.cards.push(card); else sections.push({ type: 'grid', column_span: 4, cards: [card], _header: true });
+      currentSection = null; return;
+    }
+    const key = t === 'glasshaus-tile-card' ? `tile:${tileHeading(c)}` : t === 'glasshaus-room-card' ? 'rooms' : null;
+    if (key && currentSection && currentSection._key === key) { currentSection.cards.push(card); return; }
+    if (key === 'rooms') { currentSection = { type: 'grid', column_span: 2, cards: [title('Pièces'), card], _key: key }; sections.push(currentSection); return; }
+    if (key) { currentSection = { type: 'grid', cards: [title(tileHeading(c)), card], _key: key }; sections.push(currentSection); return; }
+    currentSection = null;
+    sections.push({ type: 'grid', ...(c.span >= 2 ? { column_span: Math.min(c.span, 4) } : {}), cards: [card] });
+  });
+  /* A single tile under its heading leaves a gap: neighbouring isolated tiles are grouped under "Devices" */
+  const ranges = [];
+  sections.forEach((x) => {
+    const alone = x._key && x._key.startsWith('tile:') && x.cards.length === 2;
+    const prevSection = ranges[ranges.length - 1];
+    if (alone && prevSection && prevSection._alone) { prevSection.cards.push(x.cards[1]); prevSection.cards[0] = title('Appareils'); return; }
+    if (alone) x._alone = true;
+    ranges.push(x);
+  });
+  ranges.forEach((x) => { delete x._key; delete x._header; delete x._alone; });
+  return { sections: ranges, footer };
+};
+
+export const viewInSections = (base, cards) => {
+  const { sections, footer } = sectionsFromCards(cards);
+  return { ...base, type: 'sections', max_columns: 4, dense_section_placement: true, sections, ...(footer ? { footer } : {}) };
+};
+
+/* A view made with the old "Layout" card (a single glasshaus-layout-card)? */
+export const isLegacyView = (v) => v && !v.strategy && Array.isArray(v.cards) && v.cards.some((c) => shortType(c) === 'glasshaus-layout-card')
+  && !(v.sections && v.sections.length);
+export const needsConversion = (config) => !!(config && Array.isArray(config.views) && config.views.some(isLegacyView));
+
+/* Converts an existing dashboard, keeping its cards and their settings */
+export const convertDashboard = (config) => ({
+  ...config,
+  views: config.views.map((v) => {
+    if (!isLegacyView(v)) return v;
+    const { cards, type, ...rest } = v;
+    return viewInSections(rest, cards);
+  }),
+});
+
+/* Number of cards in a dashboard (section headings and navigation bar excluded) */
+export const countCards = (config) => config.views.reduce((n, v) => n + (v.sections || []).reduce((m, s) => m + (s.cards || []).filter((c) => c.type !== 'heading').length, 0), 0);
+
+/* Builds the dashboard. choice = { title, url, theme, rooms: [ids in order] } */
+export const generateDashboard = (hass, choice) => {
+  const { rooms: allOnes, withoutRoom } = detectRooms(hass);
+  const index = new Map([...allOnes, withoutRoom].map((p) => [p.id, p]));
+  const rooms = (choice.rooms || []).map((id) => index.get(id)).filter((p) => p && deviceCount(p));
+  const base = `/${choice.url}`;
+  const theme = choice.theme || 'Glasshaus Auto';
+  const statesMap = Object.keys(hass.states);
+  const ofDomain = (d) => statesMap.filter((id) => domainOf(id) === d).sort();
+  const paths = new Set(['accueil']);
+  rooms.forEach((p) => { let s = slug(p.name); while (paths.has(s)) s += '-2'; paths.add(s); p.path = s; });
+
+  const nav = {
+    type: 'custom:glasshaus-nav-card', span: 4, mobile_span: 2,
+    items: [{ icon: 'mdi:home', path: `${base}/accueil`, name: 'Accueil' }, ...rooms.map((p) => ({ icon: p.icon, path: `${base}/${p.path}`, name: p.name }))],
+  };
+  const view = (path, title, icon, cards) => viewInSections({ title, path, icon, theme }, [...cards, nav]);
+  const tile = (entity) => ({ type: 'custom:glasshaus-tile-card', entity });
+
+  /* Accueil */
+  const temperatures = rooms.map((p) => p.temperature).filter(Boolean);
+  const lockList = ofDomain('lock');
+  const home: CardConfig[] = [
+    { type: 'custom:glasshaus-header-card', span: 4, mobile_span: 2, title: choice.title || 'Maison', home_path: `${base}/accueil`,
+      badges: lockList.length ? [{ domain: 'lock', icon: 'mdi:lock-open-variant' }] : [] },
+    { type: 'custom:glasshaus-alerts-card', span: 4, mobile_span: 2, auto: true },
+  ];
+  const chips: CardConfig[] = [];
+  if (temperatures.length) chips.push({ name: 'Climat', temperature: temperatures });
+  [['light'], ['person'], ['media_player'], ['cover', 'Volets']].forEach(([d, name]) => {
+    if (ofDomain(d).length) chips.push(name ? { domain: d, name } : { domain: d });
+  });
+  if (chips.length) home.push({ type: 'custom:glasshaus-chips-card', span: 4, mobile_span: 2, chips });
+  const weatherEnt = ofDomain('weather')[0];
+  if (weatherEnt) home.push({ type: 'custom:glasshaus-weather-card', entity: weatherEnt, span: 2, row_span: 2, show_daily: true, days: 3 });
+  const mediaList = rooms.flatMap((p) => p.mediaList);
+  if (mediaList.length) home.push({ type: 'custom:glasshaus-media-card', entity: mediaList[0], span: 2 });
+  lockList.slice(0, 2).forEach((id) => home.push(tile(id)));
+  rooms.forEach((p) => {
+    const buttonList = [...p.lights, ...p.covers, ...p.ventilation, ...p.mediaList, ...p.plugs].slice(0, 4);
+    const roomCard: CardConfig = { type: 'custom:glasshaus-room-card', name: p.name, icon: p.icon, navigation_path: `${base}/${p.path}`, buttons: buttonList };
+    if (p.temperature) roomCard.temperature = p.temperature;
+    if (p.humidityEntity) roomCard.humidity = p.humidityEntity;
+    if (p.motionList) roomCard.active_entity = p.motionList;
+    home.push(roomCard);
+  });
+  const powerEnt = statesMap.find((id) => domainOf(id) === 'sensor' && hass.states[id].attributes.device_class === 'power');
+  if (powerEnt) home.push({ type: 'custom:glasshaus-graph-card', entity: powerEnt, name: 'Consommation', icon: 'mdi:flash', span: 2 });
+
+  /* One view per room */
+  const viewList = rooms.map((p) => {
+    const cards: CardConfig[] = [{
+      type: 'custom:glasshaus-header-card', span: 4, mobile_span: 2, title: p.name, subtitle: choice.title || 'Maison', icon: 'mdi:chevron-left',
+      home_path: `${base}/accueil`, badges: [p.temperature && { entity: p.temperature }, p.humidityEntity && { entity: p.humidityEntity }].filter(Boolean),
+    }];
+    p.mediaList.forEach((id) => cards.push({ type: 'custom:glasshaus-media-card', entity: id, span: 2 }));
+    const byDomain = [...p.lights, ...p.covers, ...p.climateList, ...p.ventilation, ...p.plugs, ...p.locks, ...p.vacuums, ...p.sensorList, ...p.others]
+      .sort((a, b) => TILE_ORDER.indexOf(domainOf(a)) - TILE_ORDER.indexOf(domainOf(b)));
+    byDomain.forEach((id) => cards.push(tile(id)));
+    if (p.temperature) {
+      const g = { type: 'custom:glasshaus-graph-card', entity: p.temperature, name: 'Température', icon: 'mdi:thermometer', span: 2 };
+      if (p.humidityEntity) Object.assign(g, { secondary_entity: p.humidityEntity, secondary_name: 'Humidité' });
+      cards.push(g);
+    }
+    return view(p.path, p.name, p.icon, cards);
+  });
+
+  return { title: choice.title || 'Maison', views: [view('accueil', 'Accueil', 'mdi:home', home), ...viewList] };
+};
+
+/* Minimal YAML (no dependency) for manual copying */
+export const toYaml = (v, ind = '') => {
+  const scal = (x) => (typeof x === 'string' ? (/^[\w./-]+$/.test(x) && !/^(true|false|null|yes|no|on|off|\d.*)$/i.test(x) ? x : JSON.stringify(x)) : String(x));
+  if (Array.isArray(v)) {
+    if (!v.length) return ' []';
+    return v.map((x) => (x && typeof x === 'object' ? `\n${ind}- ${toYaml(x, `${ind}  `).trimStart()}` : `\n${ind}- ${scal(x)}`)).join('');
+  }
+  if (v && typeof v === 'object') {
+    if (!Object.keys(v).length) return ' {}';
+    return Object.entries(v).map(([k, x]) => (x && typeof x === 'object' ? `\n${ind}${k}:${toYaml(x, `${ind}  `)}` : `\n${ind}${k}: ${scal(x)}`)).join('');
+  }
+  return ` ${scal(v)}`;
+};
+export const dashboardToYaml = (config) => `${toYaml(config).trimStart()}\n`;
+

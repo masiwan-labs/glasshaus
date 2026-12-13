@@ -1,11 +1,11 @@
-import { GlassBase } from '../../socle/base.ts';
+import { GlassBase } from '../../core/base.ts';
 import { html } from 'lit';
-import { entIcon, icon, isActive, num, stateLabel } from '../../socle/outils.ts';
+import { entIcon, icon, isActive, num, stateLabel } from '../../core/utils.ts';
 /* ------------------------------------------------------------------ */
-/* 6. Pièce                                                            */
+/* 6. Room                                                             */
 /* ------------------------------------------------------------------ */
 export class GlassRoomCard extends GlassBase {
-  static get colonnes() { return 6; }
+  static get columnCount() { return 6; }
   static getStubConfig() { return { name: 'Salon', icon: 'mdi:sofa-outline', buttons: [] }; }
   validate(c) { if (!c.name) throw new Error('"name" est requis'); }
   watched() {
@@ -31,11 +31,11 @@ export class GlassRoomCard extends GlassBase {
       const cfg = typeof b === 'string' ? { entity: b } : b;
       const st = this.st(cfg.entity);
       const on = isActive(st);
-      return html`<button class="rb ${on ? 'on' : ''}${this.anim(cfg.entity)}" aria-label=${cfg.name || (st && st.attributes.friendly_name) || cfg.entity} aria-pressed=${String(on)} ${this.appui(cfg.entity, cfg.tap_action, cfg.hold_action)}>${entIcon(st, cfg.icon, 20)}</button>`;
+      return html`<button class="rb ${on ? 'on' : ''}${this.anim(cfg.entity)}" aria-label=${cfg.name || (st && st.attributes.friendly_name) || cfg.entity} aria-pressed=${String(on)} ${this.press(cfg.entity, cfg.tap_action, cfg.hold_action)}>${entIcon(st, cfg.icon, 20)}</button>`;
     });
     const def = c.navigation_path ? { action: 'navigate', navigation_path: c.navigation_path } : { action: 'more-info', entity: c.temperature };
     return html`<div class="card">${active ? html`<div class="tint"></div>` : ''}
-      <div class="hd press" tabindex="0" role="button" ${this.appui(c.temperature, c.tap_action || def, c.hold_action)}><div class="ic">${icon(c.icon || 'mdi:home-outline')}</div>
+      <div class="hd press" tabindex="0" role="button" ${this.press(c.temperature, c.tap_action || def, c.hold_action)}><div class="ic">${icon(c.icon || 'mdi:home-outline')}</div>
         <div><div class="name">${c.name}</div><div class="lbl m">${parts.join(' · ') || ' '}</div></div></div>
       ${btns.length ? html`<div class="btns">${btns}</div>` : ''}</div>`;
   }

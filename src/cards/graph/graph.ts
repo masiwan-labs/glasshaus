@@ -1,8 +1,8 @@
-import { GlassBase } from '../../socle/base.ts';
+import { GlassBase } from '../../core/base.ts';
 import { html } from 'lit';
-import { defaultIcon, icon, stateLabel } from '../../socle/outils.ts';
+import { defaultIcon, icon, stateLabel } from '../../core/utils.ts';
 /* ------------------------------------------------------------------ */
-/* 8. Graphique / énergie                                              */
+/* 8. Graph / energy                                                   */
 /* ------------------------------------------------------------------ */
 export class GlassGraphCard extends GlassBase {
   declare _bars: any;
@@ -25,7 +25,7 @@ export class GlassGraphCard extends GlassBase {
         type: 'history/history_during_period', start_time: start.toISOString(), end_time: end.toISOString(),
         entity_ids: [this._config.entity], minimal_response: true, no_attributes: true,
       });
-      const pts = (res[this._config.entity] || []).map((p) => ({ t: (p.lu || p.last_updated) * (p.lu ? 1000 : 1), v: Number(p.s ?? p.state) })).filter((p) => Number.isFinite(p.v));
+      const pts = (res[this._config.entity] || []).map((p) => ({ t: (p.readVal || p.last_updated) * (p.readVal ? 1000 : 1), v: Number(p.s ?? p.state) })).filter((p) => Number.isFinite(p.v));
       const step = (hours * 3600e3) / n;
       const out = []; let last = pts.length ? pts[0].v : 0; let j = 0;
       for (let i = 0; i < n; i++) {
@@ -35,7 +35,7 @@ export class GlassGraphCard extends GlassBase {
         out.push(vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : last);
       }
       this._bars = out;
-      this.redessiner();
+      this.redraw();
     } catch (e) { /* historique indisponible */ }
   }
   css() {
@@ -55,7 +55,7 @@ export class GlassGraphCard extends GlassBase {
     const hi = Math.max(...vals, 0) || 1; const lo0 = Math.min(...vals, hi);
     const lo = lo0 >= 0 && lo0 < hi * 0.4 ? 0 : lo0 - (hi - lo0) * 0.15;
     const pct = (b) => Math.max(3, Math.round(((b - lo) / (hi - lo || 1)) * 100));
-    return html`<div class="card press" tabindex="0" role="button" ${this.appui(c.entity, c.tap_action, c.hold_action, { action: 'more-info' })}>
+    return html`<div class="card press" tabindex="0" role="button" ${this.press(c.entity, c.tap_action, c.hold_action, { action: 'more-info' })}>
       <div class="hd"><div class="ic">${icon(c.icon || defaultIcon(st))}</div>
         <div class="t"><div class="lbl m">${c.name || (st && st.attributes.friendly_name) || c.entity}</div><div class="v">${stateLabel(this._hass, st)}</div></div>
         ${sec ? html`<div class="r"><div class="lbl m">${c.secondary_name || sec.attributes.friendly_name}</div><div class="v2">${stateLabel(this._hass, sec)}</div></div>` : ''}</div>

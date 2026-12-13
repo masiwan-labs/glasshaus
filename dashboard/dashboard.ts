@@ -1,7 +1,7 @@
-// Tableau de bord complet « Maison » — source unique.
-// scripts/build-dashboard.ts en tire dashboard/glasshaus-dashboard.yaml (à coller dans Home Assistant)
-// et demo/dashboard.js (pour la démo).
-// Remplacez les identifiants d'entités (light.salon_plafond…) par les vôtres.
+// Complete "Home" dashboard — single source.
+// scripts/build-dashboard.ts turns it into dashboard/glasshaus-dashboard.yaml (to paste into Home Assistant)
+// and demo/dashboard.js (for the demo).
+// Replace the entity ids (light.salon_plafond…) with your own.
 
 const BASE = '/maison';
 const nav = {
@@ -43,8 +43,8 @@ export default {
         { domain: 'light', tap_action: { action: 'navigate', navigation_path: `${BASE}/salon` } },
         { domain: 'person' }, { domain: 'media_player' }, { domain: 'cover', name: 'Volets' },
       ] },
-      // Sur grand écran, les sections vont par paires de même hauteur : météo | transports, média | consommation,
-      // puis pièces | lumières | appareils (voir docs/images/apercu-desktop.png)
+      // On a large screen, sections go in pairs of equal height: weather | transport, media | energy,
+      // then rooms | lights | devices (see docs/images/preview-desktop.png)
       { type: 'custom:glasshaus-weather-card', entity: 'weather.maison', span: 2, row_span: 2, show_daily: true, days: 3 },
       { type: 'custom:glasshaus-transport-card', span: 2, title: 'Gare de Lyon', walk_minutes: 4, lines: [
         { line: '14', entity: 'sensor.idfm_gare_de_lyon_saint_denis_pleyel_0', traffic: 'binary_sensor.idfm_14_gare_de_lyon' },

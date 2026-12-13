@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glasshaus – éditeur visuel (simulation)</title>
+<meta name="claude:search" content="Simulation du formulaire de réglage des cards Glasshaus pour Home Assistant, avec des appareils fictifs. On choisit une card, on remplit ses champs (pièce, capteurs, listes de boutons ou de lignes de transport) et la carte au style verre dépoli se met à jour à côté, avec le YAML généré.">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#111318;color:#e3e3e8;font:14px/1.45 Roboto,'Segoe UI',system-ui,sans-serif}
+header{padding:16px 20px 8px}
+header h1{margin:0 0 4px;font-size:18px;font-weight:600}
+header p{margin:0;color:#9a9cab;font-size:13px;max-width:900px}
+#types{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px}
+#types button{font:inherit;font-size:13px;color:#e3e3e8;background:#1d2027;border:1px solid #2c2f38;border-radius:999px;padding:7px 13px;cursor:pointer}
+#types button[aria-pressed="true"]{background:#03a9f4;border-color:#03a9f4;color:#04121c;font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:8px 20px 30px;align-items:start}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+.panel{background:#1c1e24;border:1px solid #2c2f38;border-radius:16px;padding:18px}
+.panel>h2{margin:0 0 14px;font-size:15px;font-weight:600}
+#stage{border-radius:16px;padding:22px;min-height:240px;background:var(--lovelace-background);position:sticky;top:12px;font-family:Manrope,'Segoe UI',system-ui,sans-serif;color:var(--primary-text-color)}
+#stage .cap{font-size:12px;opacity:.6;margin:0 0 12px}
+#preview{max-width:420px;margin:0 auto}
+pre{background:#14161b;border:1px solid #2c2f38;border-radius:12px;padding:12px;font-size:12px;overflow:auto;max-height:320px;margin:12px 0 0;color:#c8f0c8}
+details.code summary{cursor:pointer;color:#9a9cab;margin-top:14px}
+ha-form{display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.f{display:flex;flex-direction:column;gap:4px}
+.f .l,.obj>.l{font-size:12px;color:#9a9cab}
+.f.sw{flex-direction:row;align-items:center;gap:10px;padding:8px 0}
+.f.sw .l{font-size:14px;color:#e3e3e8}
+input,select,textarea{font:inherit;color:#e3e3e8;background:#25282f;border:1px solid #393c46;border-bottom:2px solid #555967;border-radius:6px 6px 0 0;padding:9px 10px;min-width:0;width:100%;box-sizing:border-box}
+input:focus,select:focus{outline:none;border-bottom-color:#03a9f4}
+input[type=checkbox]{width:36px;height:20px;accent-color:#03a9f4}
+input[type=color]{width:46px;padding:2px;flex:none}
+.num{display:flex;align-items:center;gap:8px}.num em{font-style:normal;color:#9a9cab}.num ha-icon{flex:none}
+.col{display:flex;flex-direction:column;gap:6px}
+.multi{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#2c3a48;border-radius:999px;padding:4px 6px 4px 12px;font-size:13px}
+.chip button{background:none;border:0;color:inherit;cursor:pointer;font-size:15px}
+details.exp{border:1px solid #2c2f38;border-radius:12px;padding:0 14px}
+details.exp summary{cursor:pointer;padding:13px 0;font-weight:500;display:flex;align-items:center;gap:10px}
+details.exp[open]{padding-bottom:14px}details.exp[open]>*:not(summary){margin-bottom:12px}
+.obj{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:center;gap:8px;background:#23262d;border-radius:10px;padding:6px 8px}
+.item .tx{flex:1;min-width:0;display:flex;flex-direction:column}.item small{color:#9a9cab}
+.item button,.mv button{background:none;border:0;color:#c3c5d0;cursor:pointer;font-size:15px;padding:6px}
+.mv button:disabled{opacity:.25}
+button.pri{font:inherit;font-weight:600;background:#03a9f4;color:#04121c;border:0;border-radius:999px;padding:8px 18px;cursor:pointer}
+button.add{align-self:flex-start}
+button.ghost{font:inherit;background:none;color:#03a9f4;border:0;padding:8px 14px;cursor:pointer}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.pan{background:#1c1e24;border:1px solid #2c2f38;border-radius:20px;padding:20px;width:min(520px,100%);max-height:90vh;overflow:auto}
+.pan h3{margin:0 0 14px;font-size:16px}.btns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.err{color:#ff9a8a}
+glasshaus-card-editor>p{color:#9a9cab}
+</style>
+</head>
+<body>
+<header>
+  <h1>Éditeur visuel des cards · simulation</h1>
+  <p>Imitation du formulaire « Modifier la carte » de Home Assistant, avec des appareils fictifs. Le formulaire est le vrai code de l'éditeur ; seuls les champs (listes, interrupteurs) sont dessinés approximativement. Le YAML généré et la carte se mettent à jour à chaque réglage.</p>
+</header>
+<nav id="types" aria-label="Card"></nav>
+<main>
+  <section class="panel"><h2>Modifier la carte</h2><div id="editor"></div>
+    <details class="code"><summary>YAML généré (pour info : plus besoin de l'écrire)</summary><pre id="yaml"></pre></details></section>
+  <section id="stage"><p class="cap">Aperçu en direct · thème Glasshaus Midnight</p><div id="preview"></div></section>
+</main>
+<script src="icons.js"></script>
+<script src="themes.js"></script>
+<script src="../dist/glasshaus.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>

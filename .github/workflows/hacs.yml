@@ -1,13 +1,13 @@
 name: HACS
 
-# Vérifie que le dépôt respecte les règles du Marketplace (HACS) pour une bibliothèque de cards (« Dashboard ») :
-# hacs.json, release, licence, description, sujets… Ne tourne que si le dépôt est public (HACS ne lit pas un dépôt privé).
+# Checks that the repository follows the Marketplace (HACS) rules for a card library ("Dashboard"):
+# hacs.json, release, licence, description, topics… Only runs when the repository is public (HACS can't read a private one).
 on:
   pull_request:
   push:
     branches: [main]
   schedule:
-    - cron: '29 5 * * 1'   # lundi, 6 h 29 à Paris (heure d'hiver)
+    - cron: '29 5 * * 1'   # Monday, 6:29 in Paris (winter time)
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   hacs:
-    name: Règles HACS
+    name: HACS rules
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
