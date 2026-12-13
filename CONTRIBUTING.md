@@ -89,8 +89,17 @@ TypeScript + [Lit](https://lit.dev), en héritant de `GlassBase` (`src/core/base
 - `template()` renvoie `` html`…` `` : le texte venant de Home Assistant est échappé automatiquement.
 - `css()` : le style propre à la card ; les styles communs sont dans `src/core/styles.ts`.
 - `watched()` : les entités suivies ; la card ne se redessine que quand l'une d'elles change.
-- `${this.appui(entité, tap_action, hold_action)}` gère l'appui court et l'appui long ; les autres événements s'écrivent `@click=${…}`.
+- `${this.press(entité, tap_action, hold_action)}` gère l'appui court et l'appui long ; les autres événements s'écrivent `@click=${…}`.
 - Les directives communes (appui, curseur à glisser…) sont dans `src/core/lit.ts`.
+
+### Les langues
+
+Les cards parlent anglais, et français quand Home Assistant est en français.
+- Chaque texte s'écrit en anglais dans le code, avec `t('…')` (et `plural(n, '…', '…')` pour un nombre) depuis `src/core/i18n.ts`.
+- Sa version française va dans `src/core/i18n-fr.ts`. `npm test` signale un texte qui n'en a pas.
+- Quand un mot anglais a deux traductions, la clé porte un contexte : `'door|Open'` affiche « Open » en anglais et « Ouverte » en français.
+- Pour essayer : la démo en anglais avec `?lang=en`, en français avec `?lang=fr`.
+- Pour ajouter une langue : un fichier `src/core/i18n-<code>.ts` sur le modèle du français, puis l'ajouter dans `DICTIONARIES` et `pick()` de `src/core/i18n.ts`.
 
 ## Vérifier
 

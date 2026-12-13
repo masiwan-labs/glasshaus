@@ -1,7 +1,8 @@
 import { bucket, fetchHistory, since } from './history.ts';
 import { LitElement, html, nothing, svg, unsafeCSS, type TemplateResult } from 'lit';
 import { live } from 'lit/directives/live.js';
-import { DOMAIN_FR, HVAC_ACTION_FR, STATE_FR, WEATHER_FR, WEATHER_ICON, defaultIcon, domainOf, entIcon, fire, icon, isActive, num, stateLabel, toggleEntity } from '../core/utils.ts';
+import { WEATHER_ICON, defaultIcon, domainOf, domainText, entIcon, fire, hvacActionText, icon, isActive, num, stateLabel, stateText, toggleEntity, weatherText } from '../core/utils.ts';
+import { hourText, locale, pct, plural, t } from '../core/i18n.ts';
 import type { Hass, HassEntity } from '../types.ts';
 import type { Point } from './history.ts';
 import { slider } from '../core/lit.ts';
@@ -9,8 +10,9 @@ import { BASE_CSS } from '../core/styles.ts';
 /* ------------------------------------------------------------------ */
 /* Glass details panel (replaces the "more-info" dialog)              */
 /* ------------------------------------------------------------------ */
-export const HVAC_FR: Record<string, [string, string]> = { off: ['Éteint', 'mdi:power'], heat: ['Chauffage', 'mdi:fire'], cool: ['Froid', 'mdi:snowflake'], heat_cool: ['Auto', 'mdi:sun-snowflake-variant'], auto: ['Auto', 'mdi:thermostat-auto'], dry: ['Sec', 'mdi:water-percent'], fan_only: ['Ventilation', 'mdi:fan'] };
-export const PRESET_FR: Record<string, string> = { eco: 'Éco', comfort: 'Confort', away: 'Absent', sleep: 'Nuit', boost: 'Boost', home: 'Maison', none: 'Aucun', activity: 'Activité' };
+export const HVAC_MODES: Record<string, [string, string]> = { off: ['Off', 'mdi:power'], heat: ['Heat', 'mdi:fire'], cool: ['hvac|Cool', 'mdi:snowflake'], heat_cool: ['Auto', 'mdi:sun-snowflake-variant'], auto: ['Auto', 'mdi:thermostat-auto'], dry: ['moisture|Dry', 'mdi:water-percent'], fan_only: ['Ventilation', 'mdi:fan'] };
+export const PRESETS: Record<string, string> = { eco: 'Eco', comfort: 'Comfort', away: 'Away', sleep: 'Night', boost: 'Boost', home: 'My home', none: 'None', activity: 'Activity' };
+const presetText = (m: string): string => (PRESETS[m] ? t(PRESETS[m]) : m);
 export const SWATCHES = [[255, 180, 107], [255, 236, 200], [255, 255, 255], [255, 120, 80], [255, 70, 140], [170, 110, 255], [80, 150, 255], [70, 220, 170]];
 
 
@@ -160,7 +162,7 @@ export class GlassPopup extends LitElement {
       if (k === 'percentage') return this.call('fan', 'set_percentage', { percentage: Math.round(v) });
       return null;
     };
-    const label = (v: number) => (k === 'brightness' ? (v <= 0 ? 'Éteinte' : `${Math.round(v)} %`) : k === 'position' ? (v <= 0 ? 'Fermé' : `${Math.round(v)} %`) : null);
+    const label = (v: number) => (k === 'brightness' ? (v <= 0 ? t('light|Off') : pct(Math.round(v))) : k === 'position' ? (v <= 0 ? t('Closed') : pct(Math.round(v))) : null);
     return slider({
       at: (el, e) => {
         const r = el.getBoundingClientRect();
@@ -196,48 +198,48 @@ export class GlassPopup extends LitElement {
         let k = 0; let mn = 0; let mx = 0;
         if (ct) { mn = a.min_color_temp_kelvin || 2000; mx = a.max_color_temp_kelvin || 6500; k = a.color_temp_kelvin || mn; }
         return html`<div class="main" style="--_fillc:${fill}">${dim ? this.vslider('brightness', br, s === 'on' ? `${br} %` : 'Éteinte', 'mdi:lightbulb') : ''}
-          <div class="side"><button class=${this.orb(on ? 'on' : '')} data-act="toggle" aria-label="Allumer ou éteindre" style="width:${dim ? 92 : 150}px;height:${dim ? 92 : 150}px" @click=${toggle}>${icon(on ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline')}</button></div></div>${ct ? html`<div class="sec"><h3>Température de blanc</h3>${this.hslider('kelvin', ((k - mn) / (mx - mn)) * 100, 'Chaud', 'Froid', 'ct')}</div>` : ''}${col ? html`<div class="sec"><h3>Couleur</h3><div class="chips">${SWATCHES.map((c, i) => html`<button class="sw" data-sw=${i} aria-label="Couleur ${i + 1}" style="background:rgb(${c.join(',')})" @click=${() => this.call('light', 'turn_on', { rgb_color: SWATCHES[i] })}></button>`)}</div></div>` : ''}`;
+          <div class="side"><button class=${this.orb(on ? 'on' : '')} data-act="toggle" aria-label=${t('Turn on or off')} style="width:${dim ? 92 : 150}px;height:${dim ? 92 : 150}px" @click=${toggle}>${icon(on ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline')}</button></div></div>${ct ? html`<div class="sec"><h3>${t('White temperature')}</h3>${this.hslider('kelvin', ((k - mn) / (mx - mn)) * 100, t('Warm'), t('Cold'), 'ct')}</div>` : ''}${col ? html`<div class="sec"><h3>${t('Colour')}</h3><div class="chips">${SWATCHES.map((c, i) => html`<button class="sw" data-sw=${i} aria-label=${t('Colour {n}', { n: i + 1 })} style="background:rgb(${c.join(',')})" @click=${() => this.call('light', 'turn_on', { rgb_color: SWATCHES[i] })}></button>`)}</div></div>` : ''}`;
       }
       case 'climate': {
         const step = a.target_temp_step || 0.5;
-        const t = a.temperature;
+        const target = a.temperature;
         const setpoint = (delta: number) => () => {
           const v = Math.round((Number(this.st!.attributes.temperature) + delta) * 10) / 10;
           this.call('climate', 'set_temperature', { temperature: v });
         };
-        return html`<div class="center"><div class="lbl m">${HVAC_ACTION_FR[a.hvac_action] || STATE_FR[s] || s} · actuellement ${num(a.current_temperature, 1)}°${a.current_humidity != null ? ` · ${num(a.current_humidity, 0)} %` : ''}</div></div>
-          <div class="bigrow"><button class="rb" data-step="-${step}" aria-label="Baisser" @click=${setpoint(-step)}>${icon('mdi:minus')}</button><div class="big">${t != null ? num(t, 1) + '°' : '—'}</div><button class="rb" data-step=${step} aria-label="Monter" @click=${setpoint(step)}>${icon('mdi:plus')}</button></div>${a.hvac_modes ? html`<div class="sec"><h3>Mode</h3><div class="chips">${a.hvac_modes.map((m) => html`<button class="chip ${m === s ? 'on' : ''}" data-hvac=${m} @click=${() => this.call('climate', 'set_hvac_mode', { hvac_mode: m })}>${icon((HVAC_FR[m] || [])[1] || 'mdi:thermostat')}${(HVAC_FR[m] || [m])[0]}</button>`)}</div></div>` : ''}${a.preset_modes ? html`<div class="sec"><h3>Préréglage</h3><div class="chips">${a.preset_modes.map((m) => html`<button class="chip ${m === a.preset_mode ? 'on' : ''}" data-preset=${m} @click=${() => this.call('climate', 'set_preset_mode', { preset_mode: m })}>${PRESET_FR[m] || m}</button>`)}</div></div>` : ''}${this.historyBlock('Température (24 h)')}`;
+        return html`<div class="center"><div class="lbl m">${hvacActionText(a.hvac_action) || stateText(s) || s} · ${t('currently {temp}°', { temp: num(a.current_temperature, 1) })}${a.current_humidity != null ? ` · ${pct(num(a.current_humidity, 0))}` : ''}</div></div>
+          <div class="bigrow"><button class="rb" data-step="-${step}" aria-label=${t('Lower')} @click=${setpoint(-step)}>${icon('mdi:minus')}</button><div class="big">${target != null ? num(target, 1) + '°' : '—'}</div><button class="rb" data-step=${step} aria-label=${t('Raise')} @click=${setpoint(step)}>${icon('mdi:plus')}</button></div>${a.hvac_modes ? html`<div class="sec"><h3>${t('Mode')}</h3><div class="chips">${a.hvac_modes.map((m) => html`<button class="chip ${m === s ? 'on' : ''}" data-hvac=${m} @click=${() => this.call('climate', 'set_hvac_mode', { hvac_mode: m })}>${icon((HVAC_MODES[m] || [])[1] || 'mdi:thermostat')}${HVAC_MODES[m] ? t(HVAC_MODES[m][0]) : m}</button>`)}</div></div>` : ''}${a.preset_modes ? html`<div class="sec"><h3>${t('Preset')}</h3><div class="chips">${a.preset_modes.map((m) => html`<button class="chip ${m === a.preset_mode ? 'on' : ''}" data-preset=${m} @click=${() => this.call('climate', 'set_preset_mode', { preset_mode: m })}>${presetText(m)}</button>`)}</div></div>` : ''}${this.historyBlock(t('Temperature (24 h)'))}`;
       }
       case 'cover': {
         const pos = a.current_position;
-        return html`<div class="main" style="--_fillc:var(--_coolI)">${pos != null ? this.vslider('position', pos, pos === 0 ? 'Fermé' : `${pos} %`, 'mdi:window-shutter-open') : ''}
-          <div class="side"><button class="rb" style="width:64px;height:64px" data-svc="open_cover" aria-label="Ouvrir" @click=${svc('open_cover')}>${icon('mdi:arrow-up')}</button>
-          <button class="rb" style="width:64px;height:64px" data-svc="stop_cover" aria-label="Stop" @click=${svc('stop_cover')}>${icon('mdi:stop')}</button>
-          <button class="rb" style="width:64px;height:64px" data-svc="close_cover" aria-label="Fermer" @click=${svc('close_cover')}>${icon('mdi:arrow-down')}</button></div></div>`;
+        return html`<div class="main" style="--_fillc:var(--_coolI)">${pos != null ? this.vslider('position', pos, pos === 0 ? t('Closed') : pct(pos), 'mdi:window-shutter-open') : ''}
+          <div class="side"><button class="rb" style="width:64px;height:64px" data-svc="open_cover" aria-label=${t('Open up')} @click=${svc('open_cover')}>${icon('mdi:arrow-up')}</button>
+          <button class="rb" style="width:64px;height:64px" data-svc="stop_cover" aria-label=${t('Stop')} @click=${svc('stop_cover')}>${icon('mdi:stop')}</button>
+          <button class="rb" style="width:64px;height:64px" data-svc="close_cover" aria-label=${t('Close')} @click=${svc('close_cover')}>${icon('mdi:arrow-down')}</button></div></div>`;
       }
       case 'fan': {
-        return html`<button class=${this.orb(on ? `on spin${(a.percentage ?? 50) >= 67 ? ' fast' : (a.percentage ?? 50) < 34 ? ' slow' : ''}` : '')} data-act="toggle" aria-label="Marche / arrêt" @click=${toggle}>${icon('mdi:fan')}</button><div class="center sub m">${stateLabel(this._hass, st)}</div>${a.percentage != null ? html`<div class="sec"><h3>Vitesse</h3>${this.hslider('percentage', on ? a.percentage : 0, 'Vitesse', `${on ? a.percentage : 0} %`)}</div>` : ''}${a.oscillating != null ? html`<div class="sec chips"><button class="chip ${a.oscillating ? 'on' : ''}" data-osc="1" @click=${() => this.call('fan', 'oscillate', { oscillating: !a.oscillating })}>${icon('mdi:arrow-oscillating')}Oscillation</button></div>` : ''}${a.preset_modes ? html`<div class="sec"><h3>Mode</h3><div class="chips">${a.preset_modes.map((m) => html`<button class="chip ${m === a.preset_mode ? 'on' : ''}" data-fpreset=${m} @click=${() => this.call('fan', 'set_preset_mode', { preset_mode: m })}>${PRESET_FR[m] || m}</button>`)}</div></div>` : ''}`;
+        return html`<button class=${this.orb(on ? `on spin${(a.percentage ?? 50) >= 67 ? ' fast' : (a.percentage ?? 50) < 34 ? ' slow' : ''}` : '')} data-act="toggle" aria-label=${t('On / off')} @click=${toggle}>${icon('mdi:fan')}</button><div class="center sub m">${stateLabel(this._hass, st)}</div>${a.percentage != null ? html`<div class="sec"><h3>${t('Speed')}</h3>${this.hslider('percentage', on ? a.percentage : 0, t('Speed'), pct(on ? a.percentage : 0))}</div>` : ''}${a.oscillating != null ? html`<div class="sec chips"><button class="chip ${a.oscillating ? 'on' : ''}" data-osc="1" @click=${() => this.call('fan', 'oscillate', { oscillating: !a.oscillating })}>${icon('mdi:arrow-oscillating')}${t('Oscillation')}</button></div>` : ''}${a.preset_modes ? html`<div class="sec"><h3>${t('Mode')}</h3><div class="chips">${a.preset_modes.map((m) => html`<button class="chip ${m === a.preset_mode ? 'on' : ''}" data-fpreset=${m} @click=${() => this.call('fan', 'set_preset_mode', { preset_mode: m })}>${presetText(m)}</button>`)}</div></div>` : ''}`;
       }
       case 'media_player': {
         const pic = a.entity_picture_local || a.entity_picture;
         const playing = s === 'playing';
         const vol = a.volume_level != null ? Math.round(a.volume_level * 100) : null;
         return html`<div class="art" style=${pic ? `background-image:url('${pic}')` : nothing}></div>
-          <div class="center"><div style="font-size:22px;font-weight:800">${a.media_title || (s === 'off' ? 'Éteint' : 'Rien en lecture')}</div><div class="sub m">${a.media_artist || stateLabel(this._hass, st)}</div></div>
-          <div class="ctl"><button class="rb" data-svc="media_previous_track" aria-label="Précédent" @click=${svc('media_previous_track')}>${icon('mdi:skip-previous')}</button>
-          <button class="rb main" data-svc="media_play_pause" aria-label=${playing ? 'Pause' : 'Lecture'} @click=${svc('media_play_pause')}>${icon(playing ? 'mdi:pause' : 'mdi:play')}</button>
-          <button class="rb" data-svc="media_next_track" aria-label="Suivant" @click=${svc('media_next_track')}>${icon('mdi:skip-next')}</button></div>${vol != null ? html`<div class="sec">${this.hslider('volume', vol, a.is_volume_muted ? 'Muet' : 'Volume', `${vol} %`)}</div>` : ''}${a.source_list ? html`<div class="sec"><h3>Source</h3><div class="chips">${a.source_list.map((x) => html`<button class="chip ${x === a.source ? 'on' : ''}" data-src=${x} @click=${() => this.call('media_player', 'select_source', { source: x })}>${x}</button>`)}</div></div>` : ''}<div class="sec chips"><button class="chip" data-svc=${s === 'off' ? 'turn_on' : 'turn_off'} @click=${svc(s === 'off' ? 'turn_on' : 'turn_off')}>${icon('mdi:power')}${s === 'off' ? 'Allumer' : 'Éteindre'}</button>${vol != null ? html`<button class="chip ${a.is_volume_muted ? 'on' : ''}" data-mute="1" @click=${() => this.call('media_player', 'volume_mute', { is_volume_muted: !a.is_volume_muted })}>${icon('mdi:volume-off')}Muet</button>` : ''}</div>`;
+          <div class="center"><div style="font-size:22px;font-weight:800">${a.media_title || (s === 'off' ? t('Off') : t('Nothing playing'))}</div><div class="sub m">${a.media_artist || stateLabel(this._hass, st)}</div></div>
+          <div class="ctl"><button class="rb" data-svc="media_previous_track" aria-label=${t('Previous')} @click=${svc('media_previous_track')}>${icon('mdi:skip-previous')}</button>
+          <button class="rb main" data-svc="media_play_pause" aria-label=${playing ? t('Pause') : t('Play')} @click=${svc('media_play_pause')}>${icon(playing ? 'mdi:pause' : 'mdi:play')}</button>
+          <button class="rb" data-svc="media_next_track" aria-label=${t('Next')} @click=${svc('media_next_track')}>${icon('mdi:skip-next')}</button></div>${vol != null ? html`<div class="sec">${this.hslider('volume', vol, a.is_volume_muted ? t('Muted') : t('Volume'), pct(vol))}</div>` : ''}${a.source_list ? html`<div class="sec"><h3>${t('Source')}</h3><div class="chips">${a.source_list.map((x) => html`<button class="chip ${x === a.source ? 'on' : ''}" data-src=${x} @click=${() => this.call('media_player', 'select_source', { source: x })}>${x}</button>`)}</div></div>` : ''}<div class="sec chips"><button class="chip" data-svc=${s === 'off' ? 'turn_on' : 'turn_off'} @click=${svc(s === 'off' ? 'turn_on' : 'turn_off')}>${icon('mdi:power')}${s === 'off' ? 'Allumer' : 'Éteindre'}</button>${vol != null ? html`<button class="chip ${a.is_volume_muted ? 'on' : ''}" data-mute="1" @click=${() => this.call('media_player', 'volume_mute', { is_volume_muted: !a.is_volume_muted })}>${icon('mdi:volume-off')}Muet</button>` : ''}</div>`;
       }
       case 'lock': {
         const locked = s === 'locked';
-        return html`<button class=${this.orb(locked ? 'ok' : 'heat')} data-act="toggle" aria-label=${locked ? 'Déverrouiller' : 'Verrouiller'} @click=${toggle}>${icon(locked ? 'mdi:lock' : 'mdi:lock-open-variant')}</button>
-          <div class="center"><div style="font-size:24px;font-weight:800">${stateLabel(this._hass, st)}</div><div class="sub m">Appuyer pour ${locked ? 'déverrouiller' : 'verrouiller'}</div></div>`;
+        return html`<button class=${this.orb(locked ? 'ok' : 'heat')} data-act="toggle" aria-label=${locked ? t('Unlock') : t('Lock it')} @click=${toggle}>${icon(locked ? 'mdi:lock' : 'mdi:lock-open-variant')}</button>
+          <div class="center"><div style="font-size:24px;font-weight:800">${stateLabel(this._hass, st)}</div><div class="sub m">${locked ? t('Tap to unlock') : t('Tap to lock')}</div></div>`;
       }
       case 'vacuum':
         return html`<button class=${this.orb(on ? 'on' : '')} data-act="toggle" @click=${toggle}>${icon('mdi:robot-vacuum')}</button><div class="center sub m">${stateLabel(this._hass, st)}${a.battery_level != null ? ` · batterie ${a.battery_level} %` : ''}</div>
-          <div class="ctl"><button class="rb" data-svc="start" aria-label="Démarrer" @click=${svc('start')}>${icon('mdi:play')}</button><button class="rb" data-svc="pause" aria-label="Pause" @click=${svc('pause')}>${icon('mdi:pause')}</button><button class="rb" data-svc="return_to_base" aria-label="Retour à la base" @click=${svc('return_to_base')}>${icon('mdi:home-import-outline')}</button></div>`;
+          <div class="ctl"><button class="rb" data-svc="start" aria-label=${t('Start')} @click=${svc('start')}>${icon('mdi:play')}</button><button class="rb" data-svc="pause" aria-label=${t('Pause')} @click=${svc('pause')}>${icon('mdi:pause')}</button><button class="rb" data-svc="return_to_base" aria-label=${t('Return to dock')} @click=${svc('return_to_base')}>${icon('mdi:home-import-outline')}</button></div>`;
       case 'scene': case 'script': case 'button': case 'input_button':
-        return html`<button class=${this.orb('')} data-act="toggle" aria-label="Lancer" @click=${toggle}>${icon(defaultIcon(st))}</button><div class="center sub m">Appuyer pour lancer</div>`;
+        return html`<button class=${this.orb('')} data-act="toggle" aria-label=${t('Run')} @click=${toggle}>${icon(defaultIcon(st))}</button><div class="center sub m">${t('Tap to run')}</div>`;
       case 'sensor': {
         const numeric = !Number.isNaN(Number(s));
         return html`<div class="center"><div class="big" style="font-size:52px">${stateLabel(this._hass, st)}</div></div>${numeric ? this.historyBlock() : ''}`;
@@ -247,14 +249,14 @@ export class GlassPopup extends LitElement {
       case 'person': case 'device_tracker':
         return html`<div class=${this.orb(s === 'home' ? 'ok' : '')} style="cursor:default">${icon(s === 'home' ? 'mdi:home-account' : 'mdi:account-arrow-right')}</div><div class="center" style="font-size:22px;font-weight:800">${stateLabel(this._hass, st)}</div>`;
       case 'switch': case 'input_boolean': case 'automation':
-        return html`<button class=${this.orb(on ? 'on' : '')} data-act="toggle" aria-label="Allumer ou éteindre" @click=${toggle}>${icon(defaultIcon(st))}</button><div class="center" style="font-size:22px;font-weight:800">${stateLabel(this._hass, st)}</div>`;
+        return html`<button class=${this.orb(on ? 'on' : '')} data-act="toggle" aria-label=${t('Turn on or off')} @click=${toggle}>${icon(defaultIcon(st))}</button><div class="center" style="font-size:22px;font-weight:800">${stateLabel(this._hass, st)}</div>`;
       default:
         return html`<div class="center"><div class="big" style="font-size:40px">${stateLabel(this._hass, st)}</div></div>
           <div class="sec rows">${Object.entries(a).filter(([k]) => !['friendly_name', 'icon', 'entity_picture'].includes(k)).slice(0, 12).map(([k, v]) => html`<div class="row"><span class="m">${k}</span><span>${typeof v === 'object' ? JSON.stringify(v) : v}</span></div>`)}</div>`;
     }
   }
   historyBlock(title?: string) {
-    const ranges: [number, string][] = [[6, '6 h'], [24, '24 h'], [168, '7 j']];
+    const ranges: [number, string][] = [[6, t('{n} h', { n: 6 })], [24, t('{n} h', { n: 24 })], [168, t('{n} d', { n: 7 })]];
     const pts = this._hist ? bucket(this._hist, this._range, 48).filter((v) => v != null) : [];
     let g: TemplateResult = html`<div class="center m lbl" style="padding:40px 0">Chargement de l'historique…</div>`;
     if (pts.length > 1) {
@@ -265,13 +267,13 @@ export class GlassPopup extends LitElement {
       const unit = (this.st!.attributes.unit_of_measurement || (domainOf(this._shown) === 'climate' ? '°' : '')).replace('°C', '°');
       g = html`<svg class="graph" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--_accent)" stop-opacity=".45"/><stop offset="1" stop-color="var(--_accent)" stop-opacity="0"/></linearGradient></defs>
         ${svg`<path d="${line} L300 120 L0 120Z" fill="url(#ga)"/><path d=${line} fill="none" stroke="var(--_accent)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`}</svg>
-        <div class="stats"><div><span class="m">Min</span><b>${num(lo, 1)} ${unit}</b></div><div><span class="m">Moyenne</span><b>${num(avg, 1)} ${unit}</b></div><div style="text-align:right"><span class="m">Max</span><b>${num(hi, 1)} ${unit}</b></div></div>`;
+        <div class="stats"><div><span class="m">${t('Min')}</span><b>${num(lo, 1)} ${unit}</b></div><div><span class="m">${t('Average')}</span><b>${num(avg, 1)} ${unit}</b></div><div style="text-align:right"><span class="m">${t('Max')}</span><b>${num(hi, 1)} ${unit}</b></div></div>`;
     }
     const period = (h: number) => async () => {
       this._range = h; this._hist = null; this._refresh();
       try { this._hist = await fetchHistory(this._hass, this._id!, this._range); this._refresh(); } catch (e) { /* ignore */ }
     };
-    return html`<div class="sec"><h3>${title || 'Historique'}</h3><div class="chips" style="margin-bottom:10px">${ranges.map(([h, l]) => html`<button class="chip ${h === this._range ? 'on' : ''}" data-range=${h} @click=${period(h)}>${l}</button>`)}</div>${g}</div>`;
+    return html`<div class="sec"><h3>${title || t('History')}</h3><div class="chips" style="margin-bottom:10px">${ranges.map(([h, l]) => html`<button class="chip ${h === this._range ? 'on' : ''}" data-range=${h} @click=${period(h)}>${l}</button>`)}</div>${g}</div>`;
   }
   timelineBlock() {
     if (!this._hist || !this._hist.length) return html`<div class="sec center m lbl">Chargement de l'historique…</div>`;
@@ -282,16 +284,16 @@ export class GlassPopup extends LitElement {
       return html`<div style="width:${(Math.max(0, b - a) / (end - start)) * 100}%;background:${p.s === 'on' ? 'var(--_heatI)' : 'transparent'}"></div>`;
     });
     const n = hist.filter((p) => p.s === 'on').length;
-    return html`<div class="sec"><h3>Dernières 24 h · ${n} déclenchement${n > 1 ? 's' : ''}</h3><div class="tl">${segs}</div>
-      <div class="stats m"><span>il y a 24 h</span><span>maintenant</span></div></div>`;
+    return html`<div class="sec"><h3>${t('Last 24 h')} · ${plural(n, '{n} trigger', '{n} triggers')}</h3><div class="tl">${segs}</div>
+      <div class="stats m"><span>${t('24 h ago')}</span><span>${t('now')}</span></div></div>`;
   }
   weatherBlock(st: HassEntity) {
     const a = st.attributes; const daily = this._fc.daily || []; const hourly = (this._fc.hourly || []).slice(0, 12);
     const lo = Math.min(...daily.map((f) => f.templow)); const hi = Math.max(...daily.map((f) => f.temperature)); const sp = hi - lo || 1;
     return html`<div class="center"><ha-icon icon=${WEATHER_ICON[st.state] || 'mdi:weather-partly-cloudy'} style="--mdc-icon-size:56px"></ha-icon>
-        <div class="big">${num(a.temperature, 0)}°</div><div class="sub m">${WEATHER_FR[st.state] || st.state}${a.humidity != null ? ` · humidité ${num(a.humidity, 0)} %` : ''}${a.wind_speed != null ? ` · vent ${num(a.wind_speed, 0)} ${a.wind_speed_unit || 'km/h'}` : ''}</div></div>
-      ${hourly.length ? html`<div class="sec"><h3>Prochaines heures</h3><div class="chips" style="flex-wrap:nowrap;overflow-x:auto">${hourly.map((f) => html`<div class="chip" style="flex-direction:column;border-radius:20px;min-width:58px">${new Date(f.datetime).getHours()}h${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}${num(f.temperature, 0)}°</div>`)}</div></div>` : ''}
-      ${daily.length ? html`<div class="sec"><h3>Prochains jours</h3>${daily.slice(0, 7).map((f, i) => html`<div class="day"><span>${i === 0 ? 'Auj.' : new Date(f.datetime).toLocaleDateString('fr-FR', { weekday: 'short' })}</span>${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span class="m">${num(f.templow, 0)}°</span><div class="rng"><div style="left:${((f.templow - lo) / sp) * 100}%;right:${100 - ((f.temperature - lo) / sp) * 100}%"></div></div><span>${num(f.temperature, 0)}°</span></div>`)}</div>` : ''}`;
+        <div class="big">${num(a.temperature, 0)}°</div><div class="sub m">${weatherText(st.state)}${a.humidity != null ? ` · ${t('humidity')} ${pct(num(a.humidity, 0))}` : ''}${a.wind_speed != null ? ` · ${t('wind')} ${num(a.wind_speed, 0)} ${a.wind_speed_unit || 'km/h'}` : ''}</div></div>
+      ${hourly.length ? html`<div class="sec"><h3>${t('Next hours')}</h3><div class="chips" style="flex-wrap:nowrap;overflow-x:auto">${hourly.map((f) => html`<div class="chip" style="flex-direction:column;border-radius:20px;min-width:58px">${hourText(f.datetime)}${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}${num(f.temperature, 0)}°</div>`)}</div></div>` : ''}
+      ${daily.length ? html`<div class="sec"><h3>${t('Next days')}</h3>${daily.slice(0, 7).map((f, i) => html`<div class="day"><span>${i === 0 ? t('Today') : new Date(f.datetime).toLocaleDateString(locale(), { weekday: 'short' })}</span>${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span class="m">${num(f.templow, 0)}°</span><div class="rng"><div style="left:${((f.templow - lo) / sp) * 100}%;right:${100 - ((f.temperature - lo) / sp) * 100}%"></div></div><span>${num(f.temperature, 0)}°</span></div>`)}</div>` : ''}`;
   }
 
   protected willUpdate() {
@@ -309,10 +311,10 @@ export class GlassPopup extends LitElement {
       <div class="wrap ${this._in ? 'in' : ''}"><div class="bd" @click=${() => this.close()}></div>
       <div class="sheet card" role="dialog" aria-modal="true" aria-label=${name}><div class="grab"></div>
         <div class="top"><div class="ic ${st && isActive(st) && domainOf(id) === 'light' ? 'on' : ''}">${entIcon(st, undefined, 22, 'pop')}</div>
-          <div class="t"><div class="lbl m">${DOMAIN_FR[domainOf(id)] || ''}</div><h2>${name}</h2></div>
+          <div class="t"><div class="lbl m">${domainText(domainOf(id))}</div><h2>${name}</h2></div>
           <button class="x" aria-label="Fermer" @click=${() => this.close()}>${icon('mdi:close')}</button></div>
-        ${st ? this.body(st) : html`<div class="center m">Entité introuvable</div>`}
-        <div class="foot"><span class="m">${st ? 'Modifié ' + since(st.last_changed) : ''}</span><button class="link" data-native="1" @click=${more}>Plus d'options</button></div>
+        ${st ? this.body(st) : html`<div class="center m">${t('Entity not found')}</div>`}
+        <div class="foot"><span class="m">${st ? t('Changed {when}', { when: since(st.last_changed) }) : ''}</span><button class="link" data-native="1" @click=${more}>${t('More options')}</button></div>
       </div></div>`;
   }
   protected updated() {

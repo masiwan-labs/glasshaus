@@ -4,11 +4,12 @@ import { EDITORS, LABELS, suggestCard, type EditorDef } from './core/editor.ts';
 import { stateLabel } from './core/utils.ts';
 import type { Hass } from './types.ts';
 import { VERSION } from './version.ts';
+import { t } from './core/i18n.ts';
 /* ------------------------------------------------------------------ */
-/* Enregistrement                                                      */
+/* Registration                                                        */
 /* ------------------------------------------------------------------ */
 
-/** A card to register: [tag, class, name, description, preview in "Add card"] */
+/** A card to register: [tag, class, name, description, preview in "Add card"] (English: translated here) */
 export type CardEntry = [string, CardClass, string, string, boolean?];
 /** What Home Assistant expects from a card class, besides being an HTML element */
 export type CardClass = CustomElementConstructor & {
@@ -21,7 +22,9 @@ export type CardClass = CustomElementConstructor & {
 /* The card list is generated at build time from the info files src/cards/<name>/info.ts (see scripts/lib/bundle.ts) */
 export const register = (CARDS: CardEntry[]) => {
   window.customCards = window.customCards || [];
-  CARDS.forEach(([tag, cls, name, description, preview = true]) => {
+  CARDS.forEach(([tag, cls, englishName, englishDescription, preview = true]) => {
+    const name = `Glasshaus · ${t(englishName)}`;
+    const description = t(englishDescription);
     /* A card can carry its own editor (static get editor): that's what `npm run new-card` creates */
     if (cls.editor && !EDITORS[tag]) {
       const { labels, ...def } = cls.editor;

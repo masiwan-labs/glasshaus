@@ -1,5 +1,6 @@
 import { LitElement, html } from 'lit';
 import type { CardConfig, Hass } from '../../types.ts';
+import { t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* 10. Layout (responsive grid for a full view)                        */
 /* ------------------------------------------------------------------ */
@@ -11,7 +12,7 @@ export class GlassLayoutCard extends LitElement {
   declare _sheet: CSSStyleSheet | undefined;
   static getStubConfig() { return { columns: 4, mobile_columns: 2, cards: [] }; }
   setConfig(config: CardConfig) {
-    if (!config || !Array.isArray(config.cards)) throw new Error('"cards" doit être une liste');
+    if (!config || !Array.isArray(config.cards)) throw new Error(t('"{option}" must be a list', { option: 'cards' }));
     this._config = config;
     this._build();
   }

@@ -3,6 +3,7 @@ import { POPUP } from '../details/popup.ts';
 import { domainOf, isActive, runAction } from './utils.ts';
 import { press } from './lit.ts';
 import { BASE_CSS } from './styles.ts';
+import { setLanguage, t } from './i18n.ts';
 import type { ActionConfig, CardConfig, Hass, HassEntity } from '../types.ts';
 /* ------------------------------------------------------------------ */
 /* Base class of the cards (Lit)                                       */
@@ -33,7 +34,7 @@ export class GlassBase extends LitElement {
   declare _spinning: WeakSet<Element>;
 
   setConfig(config: CardConfig) {
-    if (!config) throw new Error('Configuration manquante');
+    if (!config) throw new Error(t('Missing configuration'));
     this.validate(config);
     this._config = { ...config };
     this.requestUpdate();
@@ -42,6 +43,7 @@ export class GlassBase extends LitElement {
   set hass(hass: Hass) {
     const old = this._hass;
     this._hass = hass;
+    setLanguage(hass);
     if (!old || this.needsRedraw(old, hass)) this.requestUpdate();
     if (POPUP && POPUP.isOpen) POPUP.hass = hass;
     this.hassChanged(old, hass);
@@ -51,7 +53,8 @@ export class GlassBase extends LitElement {
   watched(): string[] { return []; }
   /** Must the card be redrawn for this new Home Assistant state? */
   needsRedraw(o: Hass, n: Hass): boolean {
-    return this.watched().some((id) => o.states[id] !== n.states[id]) || !!(o.themes && n.themes && o.themes.darkMode !== n.themes.darkMode);
+    return this.watched().some((id) => o.states[id] !== n.states[id]) || !!(o.themes && n.themes && o.themes.darkMode !== n.themes.darkMode)
+      || (o.locale?.language || o.language) !== (n.locale?.language || n.language);
   }
   st(id: string | undefined): HassEntity | undefined { return id && this._hass ? this._hass.states[id] : undefined; }
   getCardSize(): number { return 2; }

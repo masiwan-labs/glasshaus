@@ -3,6 +3,10 @@ import { writeFileSync } from 'node:fs';
 import yaml from 'js-yaml';
 import source from '../dashboard/dashboard.ts';
 import { countCards, convertDashboard } from '../src/cards/setup/generator.ts';
+import { setLanguage } from '../src/core/i18n.ts';
+
+// The example dashboard is written in French for now: its section headings follow
+setLanguage({ language: 'fr' } as Parameters<typeof setLanguage>[0]);
 
 /* dashboard.ts is written as a "Layout" grid (easier to read); it is arranged into sections views
    with the same conversion as the setup wizard, so that each card can be moved and edited in Home Assistant. */

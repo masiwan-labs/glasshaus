@@ -217,7 +217,7 @@
   const hass = () => ({
     states: { ...S },
     user: { name: embed ? 'Alex' : 'Masiwan', is_admin: true },
-    language: 'fr',
+    language: params.get('lang') || 'fr', // ?lang=en: the cards in English
     themes: { darkMode: document.body.dataset.dark === '1', themes: window.GLASSHAUS_THEMES ? { ...window.GLASSHAUS_THEMES, 'Glasshaus Auto': {} } : {} },
     areas, floors, devices, entities,
     callService(domain, service, data = {}) {

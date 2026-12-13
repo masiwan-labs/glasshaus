@@ -15,6 +15,6 @@ entity: __ENTITY__`,
   // Showcase site configurator: offered settings and starting values (see site/configurator.js)
   configurator: ({ ent, txt }) => ({
     init: { entity: '__ENTITY__' },
-    fields: [ent('entity', 'Entité', ['__DOMAIN__'], { full: true }), txt('name', 'Nom'), txt('icon', 'Icône', { ph: 'mdi:star' })],
+    fields: [ent('entity', 'Entity', ['__DOMAIN__'], { full: true }), txt('name', 'Name'), txt('icon', 'Icon', { ph: 'mdi:star' })],
   }),__DEMO__
 } satisfies CardInfo;

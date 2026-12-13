@@ -76,8 +76,9 @@
   add('scene.film', 'scening', { friendly_name: 'Soirée film' });
   add('script.reveil_doux', 'off', { friendly_name: 'Réveil doux' });
 
+  const LANG = new URLSearchParams(location.search).get('lang') || 'fr'; // ?lang=en: the editor in English
   const hass = {
-    states: S, entities: ENT, devices: DEV, areas: AREAS, user: { name: 'Masiwan' }, language: 'fr', locale: { language: 'fr' }, themes: { darkMode: true },
+    states: S, entities: ENT, devices: DEV, areas: AREAS, user: { name: 'Masiwan' }, language: LANG, locale: { language: LANG }, themes: { darkMode: true },
     callService: () => Promise.resolve(),
     callWS: (msg) => {
       if (msg.type === 'history/history_during_period') {

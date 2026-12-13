@@ -3,8 +3,8 @@ import type { CardInfo } from '../../types.ts';
 export default {
   order: 10, group: 'Accueil',
   tag: 'glasshaus-header-card', className: 'GlassHeaderCard',
-  name: 'En-tête',
-  summary: "Salutation, titre et badges d'alerte",
+  name: 'Header',
+  summary: 'Greeting, title and alert badges',
   description: "Salutation selon l'heure, titre, badges d'alerte",
   example: `type: custom:glasshaus-header-card
 title: Maison

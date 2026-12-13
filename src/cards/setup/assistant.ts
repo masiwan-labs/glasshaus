@@ -4,19 +4,21 @@ import { G, SELECT, T, sel } from '../../core/editor.ts';
 import { html, nothing, type TemplateResult } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import { live } from 'lit/directives/live.js';
-import { icon, navigate, num } from '../../core/utils.ts';
+import { esc, icon, navigate, num } from '../../core/utils.ts';
+import { plural, t } from '../../core/i18n.ts';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 /* ------------------------------------------------------------------ */
 /* 13. Setup wizard                                                    */
 /* ------------------------------------------------------------------ */
 /* A card that detects rooms and devices, then builds a complete
    Glasshaus dashboard in four steps, without writing any YAML. */
 export const WIZARD_THEMES = [
-  ['Glasshaus Auto', 'Auto', 'Clair le jour, sombre la nuit', 'linear-gradient(135deg,#e9eef7 0 50%,#101a2e 50% 100%)'],
-  ['Glasshaus Midnight', 'Midnight', 'Sombre et profond', 'radial-gradient(circle at 20% 15%,#2c4f86 0,transparent 55%),radial-gradient(circle at 90% 70%,#7a4a2e 0,transparent 50%),#0c1322'],
-  ['Glasshaus Frost', 'Frost', 'Clair et lumineux', 'radial-gradient(circle at 20% 20%,#ffffff 0,transparent 55%),radial-gradient(circle at 85% 80%,#c9d8ee 0,transparent 55%),#e4ebf5'],
-  ['Glasshaus Pastel', 'Pastel', 'Doux et coloré', 'radial-gradient(circle at 15% 20%,#f8c8dc 0,transparent 55%),radial-gradient(circle at 85% 30%,#c8d8ff 0,transparent 55%),radial-gradient(circle at 50% 95%,#d4f2e2 0,transparent 55%),#f3eef8'],
+  ['Glasshaus Auto', 'Auto', 'Light by day, dark at night', 'linear-gradient(135deg,#e9eef7 0 50%,#101a2e 50% 100%)'],
+  ['Glasshaus Midnight', 'Midnight', 'Dark and deep', 'radial-gradient(circle at 20% 15%,#2c4f86 0,transparent 55%),radial-gradient(circle at 90% 70%,#7a4a2e 0,transparent 50%),#0c1322'],
+  ['Glasshaus Frost', 'Frost', 'Light and bright', 'radial-gradient(circle at 20% 20%,#ffffff 0,transparent 55%),radial-gradient(circle at 85% 80%,#c9d8ee 0,transparent 55%),#e4ebf5'],
+  ['Glasshaus Pastel', 'Pastel', 'Soft and colourful', 'radial-gradient(circle at 15% 20%,#f8c8dc 0,transparent 55%),radial-gradient(circle at 85% 30%,#c8d8ff 0,transparent 55%),radial-gradient(circle at 50% 95%,#d4f2e2 0,transparent 55%),#f3eef8'],
 ];
-export const STEPS = ['Bienvenue', 'Pièces', 'Style', 'Récapitulatif'];
+export const STEPS = ['Welcome', 'Rooms', 'Style', 'Summary'];
 
 export class GlassSetupCard extends GlassBase {
   declare _legacy: any;
@@ -31,7 +33,7 @@ export class GlassSetupCard extends GlassBase {
   static get editor() {
     return {
       schema: [G([T('title'), T('url_path')]), sel('theme', SELECT(WIZARD_THEMES.map(([value, label]) => ({ value, label }))))],
-      labels: { title: 'Nom proposé', url_path: 'Adresse proposée (ex. maison)', theme: 'Thème proposé' },
+      labels: { title: 'Suggested name', url_path: 'Suggested address (e.g. home)', theme: 'Suggested theme' },
     };
   }
   constructor() {
@@ -48,12 +50,12 @@ export class GlassSetupCard extends GlassBase {
     const detected = detectRooms(this._hass);
     this._detected = detected;
     const withRooms = detected.rooms.filter((p) => deviceCount(p));
-    const title = this._config.title || 'Maison';
+    const title = this._config.title || t('My home');
     this._choice = {
       title,
       url: this._config.url_path || slug(title),
       theme: this._config.theme || 'Glasshaus Auto',
-      activeOnes: new Set(withRooms.length ? withRooms.map((p) => p.id) : (deviceCount(detected.withoutRoom) ? ['_autres'] : [])),
+      activeOnes: new Set(withRooms.length ? withRooms.map((p) => p.id) : (deviceCount(detected.withoutRoom) ? ['_others'] : [])),
     };
     this._findLegacy();
   }
@@ -63,7 +65,7 @@ export class GlassSetupCard extends GlassBase {
     if (!h.callWS || (h.user && h.user.is_admin === false)) return;
     try {
       const list = ((await h.callWS({ type: 'lovelace/dashboards/list' })) || []).filter((d) => d.mode !== 'yaml');
-      const everyone = [{ url_path: null, title: 'Vue d’ensemble' }, ...list];
+      const everyone = [{ url_path: null, title: t('Overview') }, ...list];
       const foundOnes = [];
       for (const d of everyone) {
         try {
@@ -85,7 +87,7 @@ export class GlassSetupCard extends GlassBase {
       this._status = 'ok';
     } catch (err) {
       this._status = 'error';
-      this._error = (err && (err.message || err.code)) || 'Erreur inconnue';
+      this._error = (err && (err.message || err.code)) || t('Unknown error');
     }
     this.redraw();
   }
@@ -161,42 +163,42 @@ export class GlassSetupCard extends GlassBase {
     const prog = e ? html`<div class="prog" aria-hidden="true">${STEPS.slice(1).map((_, i) => html`<i class=${i < e ? 'on' : ''}></i>`)}</div>` : '';
     const bodyText = this._status ? this.tStatus() : [this.t0, this.t1, this.t2, this.t3][e].call(this);
     /* Each step (and each chosen theme) has its own block: it fades in (animation as-in) */
-    return html`<div class="card">${this._status === 'ok' ? '' : prog}${keyed(`${e}|${this._status}|${this._choice.theme}`, html`<div class="step" role="group" aria-label=${this._status ? 'Création' : `Étape ${e + 1} sur 4 : ${STEPS[e]}`}>${bodyText}</div>`)}</div>`;
+    return html`<div class="card">${this._status === 'ok' ? '' : prog}${keyed(`${e}|${this._status}|${this._choice.theme}`, html`<div class="step" role="group" aria-label=${this._status ? t('Creation') : t('Step {n} of {total}: {name}', { n: e + 1, total: 4, name: t(STEPS[e]) })}>${bodyText}</div>`)}</div>`;
   }
   stepTitle(eyebrow: string, h: string, p?: unknown) { return html`<div><div class="eyebrow">${eyebrow}</div><h2>${h}</h2></div>${p ? html`<p class="m">${p}</p>` : ''}`; }
   acts(leftSide: unknown, rightSide: unknown) { return html`<div class="acts">${leftSide || html`<span></span>`}<div class="r">${rightSide}</div></div>`; }
   /* Step buttons: go to step e */
   goTo(e: number) { return () => { this._step = e; this._status = null; this._converted = null; this.redraw(); }; }
-  back(e: number, text = 'Retour') { return html`<button class="btn g" data-go=${e} @click=${this.goTo(e)}>${text}</button>`; }
+  back(e: number, text = t('Back')) { return html`<button class="btn g" data-go=${e} @click=${this.goTo(e)}>${text}</button>`; }
   copyButton(text: string) {
     const copy = async (ev: Event) => {
       const lbl = (ev.currentTarget as HTMLElement).querySelector<HTMLElement>('span');
-      try { await navigator.clipboard.writeText(dashboardToYaml(this._config2())); if (lbl) lbl.textContent = 'Copié'; } catch (err) { if (lbl) lbl.textContent = 'Copie impossible'; }
+      try { await navigator.clipboard.writeText(dashboardToYaml(this._config2())); if (lbl) lbl.textContent = t('Copied'); } catch (err) { if (lbl) lbl.textContent = t('Copy failed'); }
     };
     return html`<button class="btn" data-copy @click=${copy}>${icon('mdi:content-copy')}<span .textContent=${live(text)}></span></button>`;
   }
 
-  /* 1. Bienvenue */
+  /* 1. Welcome */
   t0() {
     const list = this._items();
-    const rooms = list.filter((p) => p.id !== '_autres');
+    const rooms = list.filter((p) => p.id !== '_others');
     const sum = (k) => list.reduce((n, p) => n + p[k].length, 0);
     const stats = [
-      ['mdi:floor-plan', rooms.length, rooms.length > 1 ? 'pièces' : 'pièce'],
-      ['mdi:lightbulb-group-outline', sum('lights'), 'lumières'],
-      ['mdi:window-shutter', sum('covers'), 'volets'],
-      ['mdi:thermometer', list.reduce((n, p) => n + p.sensorList.length + p.others.length + (p.temperature ? 1 : 0) + (p.humidityEntity ? 1 : 0) + p.climateList.length, 0), 'capteurs'],
+      ['mdi:floor-plan', rooms.length, plural(rooms.length, 'room:one|rooms', 'room:many|rooms')],
+      ['mdi:lightbulb-group-outline', sum('lights'), t('lights')],
+      ['mdi:window-shutter', sum('covers'), t('shutters')],
+      ['mdi:thermometer', list.reduce((n, p) => n + p.sensorList.length + p.others.length + (p.temperature ? 1 : 0) + (p.humidityEntity ? 1 : 0) + p.climateList.length, 0), t('sensors')],
     ].filter(([, n], i) => n || i === 0);
     const name = this._hass.user && this._hass.user.name;
     const empty = !list.length;
     return html`<div class="hero">${icon('mdi:creation-outline')}</div>
-      ${this.stepTitle('Assistant de démarrage', name ? `Bonjour ${name}, créons ton tableau de bord` : 'Créons ton tableau de bord',
-        empty ? "Je n'ai trouvé aucun appareil pour l'instant. Ajoute tes appareils dans Home Assistant, puis reviens ici."
-          : html`J'ai trouvé <b>${this._detected.total} appareils</b>${rooms.length ? html` répartis dans <b>${rooms.length} ${rooms.length > 1 ? 'pièces' : 'pièce'}</b>` : ''}. En trois choix, ton tableau de bord Glasshaus sera prêt.`)}
+      ${this.stepTitle(t('Setup wizard'), name ? t('Hi {name}, let’s build your dashboard', { name }) : t('Let’s build your dashboard'),
+        empty ? t('I haven’t found any device yet. Add your devices in Home Assistant, then come back here.')
+          : html`${unsafeHTML(rooms.length ? plural(rooms.length, 'I found <b>{devices} devices</b> in <b>{n} room</b>.', 'I found <b>{devices} devices</b> in <b>{n} rooms</b>.', { devices: this._detected.total }) : t('I found <b>{devices} devices</b>.', { devices: this._detected.total }))} ${t('Three choices, and your Glasshaus dashboard is ready.')}`)}
       ${empty ? '' : html`<div class="stats">${stats.map(([ic, n, l]) => html`<div class="stat"><div class="ic">${icon(ic as string)}</div><div><b>${n}</b><span class="m">${l}</span></div></div>`)}</div>`}
-      ${(this._legacy || []).map((a, i) => html`<div class="conv"><div class="hint">${icon('mdi:cursor-move')}<span class="m">Ton tableau de bord <b>${a.title}</b> utilise l’ancienne mise en page : ses cards ne se déplacent pas une par une. Convertis-le pour les déplacer et les modifier simplement, en gardant tout leur contenu.</span></div>
-        <button class="btn" data-convert=${i} @click=${() => this.convert(i)}>${icon('mdi:auto-fix')}Convertir « ${a.title} »</button></div>`)}
-      ${this.acts('', html`<button class="btn p" data-go="1" ?disabled=${empty} @click=${this.goTo(1)}>Commencer ${icon('mdi:arrow-right')}</button>`)}`;
+      ${(this._legacy || []).map((a, i) => html`<div class="conv"><div class="hint">${icon('mdi:cursor-move')}<span class="m">${unsafeHTML(t('Your dashboard <b>{title}</b> uses the old layout: its cards can’t be moved one by one. Convert it to move and edit them easily, keeping all their content.', { title: esc(a.title) }))}</span></div>
+        <button class="btn" data-convert=${i} @click=${() => this.convert(i)}>${icon('mdi:auto-fix')}${t('Convert "{title}"', { title: a.title })}</button></div>`)}
+      ${this.acts('', html`<button class="btn p" data-go="1" ?disabled=${empty} @click=${this.goTo(1)}>${t('Start')} ${icon('mdi:arrow-right')}</button>`)}`;
   }
 
   /* 2. Rooms */
@@ -206,17 +208,17 @@ export class GlassSetupCard extends GlassBase {
     const toggleOne = (id: string) => () => { if (act.has(id)) act.delete(id); else act.add(id); this.redraw(); };
     const rows = list.map((p) => {
       const on = act.has(p.id);
-      const t = p.temperature && this.st(p.temperature);
-      const info = [roomSummary(p), t && `${num(t.state, 1)}°`].filter(Boolean).join(' · ');
+      const temp = p.temperature && this.st(p.temperature);
+      const info = [roomSummary(p), temp && `${num(temp.state, 1)}°`].filter(Boolean).join(' · ');
       return html`<button class="row ${on ? '' : 'off'}" data-p=${p.id} role="switch" aria-checked=${String(on)} @click=${toggleOne(p.id)}>
         <div class="ic">${icon(p.icon)}</div><div class="t"><div class="name">${p.name}</div><div class="lbl m">${info}</div></div><span class="sw"></span></button>`;
     });
     const n = list.filter((p) => act.has(p.id)).length;
     const without = this._detected.rooms.length && deviceCount(this._detected.withoutRoom);
-    return html`${this.stepTitle('Étape 1 sur 3', 'Quelles pièces afficher ?', 'Chaque pièce aura sa propre page, et une carte sur l’accueil.')}
+    return html`${this.stepTitle(t('Step {n} of {total}', { n: 1, total: 3 }), t('Which rooms to show?'), t('Each room gets its own page, and a card on the home page.'))}
       <div class="rows">${rows}</div>
-      ${without ? html`<div class="hint">${icon('mdi:information-outline')}<span class="m">${deviceCount(this._detected.withoutRoom)} appareils n’ont pas de pièce. Attribue-leur une pièce dans Paramètres › Zones et pièces pour mieux les ranger.</span></div>` : ''}
-      ${this.acts(this.back(0), html`<button class="btn p" data-go="2" ?disabled=${!n} @click=${this.goTo(2)}>Continuer ${icon('mdi:arrow-right')}</button>`)}`;
+      ${without ? html`<div class="hint">${icon('mdi:information-outline')}<span class="m">${t('{n} devices have no room. Give them a room in Settings › Areas to sort them better.', { n: deviceCount(this._detected.withoutRoom) })}</span></div>` : ''}
+      ${this.acts(this.back(0), html`<button class="btn p" data-go="2" ?disabled=${!n} @click=${this.goTo(2)}>${t('Continue')} ${icon('mdi:arrow-right')}</button>`)}`;
   }
 
   /* 3. Style */
@@ -227,18 +229,18 @@ export class GlassSetupCard extends GlassBase {
     /* The name is typed without redrawing the card (the caret stays in place): only the address follows */
     const typed = (ev: Event) => {
       const field = ev.currentTarget as HTMLInputElement;
-      c.title = field.value.trim() || 'Maison';
+      c.title = field.value.trim() || t('My home');
       c.url = slug(c.title);
       const url = this.shadowRoot.getElementById('url');
       if (url) url.textContent = c.url;
     };
-    return html`${this.stepTitle('Étape 2 sur 3', 'Choisis ton style', '')}
-      <div class="themes" role="group" aria-label="Thème">${WIZARD_THEMES.map(([id, name, desc, bg]) => html`<button class="th" data-th=${id} aria-pressed=${String(c.theme === id)} @click=${() => { c.theme = id; this.redraw(); }}>
-        <div class="sample" style="background:${bg}"></div><b>${name}${id === 'Glasshaus Auto' ? html`<span class="rec">Conseillé</span>` : ''}</b><span class="m">${desc}</span></button>`)}</div>
-      ${missing ? html`<div class="hint">${icon('mdi:palette-outline')}<span class="m">Les thèmes Glasshaus ne sont pas encore installés : le tableau de bord gardera ton thème actuel jusqu’à leur installation (voir le guide).</span></div>` : ''}
-      <label class="f">Nom du tableau de bord<input id="titre" .value=${c.title} maxlength="40" autocomplete="off" @input=${typed}></label>
-      <div class="url m">Adresse : /<span id="url" .textContent=${live(c.url)}></span></div>
-      ${this.acts(this.back(1), html`<button class="btn p" data-go="3" @click=${this.goTo(3)}>Continuer ${icon('mdi:arrow-right')}</button>`)}`;
+    return html`${this.stepTitle(t('Step {n} of {total}', { n: 2, total: 3 }), t('Pick your style'), '')}
+      <div class="themes" role="group" aria-label=${t('Theme')}>${WIZARD_THEMES.map(([id, name, desc, bg]) => html`<button class="th" data-th=${id} aria-pressed=${String(c.theme === id)} @click=${() => { c.theme = id; this.redraw(); }}>
+        <div class="sample" style="background:${bg}"></div><b>${name}${id === 'Glasshaus Auto' ? html`<span class="rec">${t('Recommended')}</span>` : ''}</b><span class="m">${t(desc)}</span></button>`)}</div>
+      ${missing ? html`<div class="hint">${icon('mdi:palette-outline')}<span class="m">${t('The Glasshaus themes are not installed yet: the dashboard keeps your current theme until they are (see the guide).')}</span></div>` : ''}
+      <label class="f">${t('Dashboard name')}<input id="title" .value=${c.title} maxlength="40" autocomplete="off" @input=${typed}></label>
+      <div class="url m">${t('Address:')} /<span id="url" .textContent=${live(c.url)}></span></div>
+      ${this.acts(this.back(1), html`<button class="btn p" data-go="3" @click=${this.goTo(3)}>${t('Continue')} ${icon('mdi:arrow-right')}</button>`)}`;
   }
 
   /* 4. Summary */
@@ -247,32 +249,32 @@ export class GlassSetupCard extends GlassBase {
     const cardCount = countCards(cfg);
     const theme = WIZARD_THEMES.find(([id]) => id === this._choice.theme);
     const admin = !this._hass.user || this._hass.user.is_admin !== false;
-    return html`${this.stepTitle('Étape 3 sur 3', 'Tout est prêt', html`Le tableau de bord <b>${this._choice.title}</b> aura ${cfg.views.length} pages et ${cardCount} cartes, avec le thème ${theme ? theme[1] : this._choice.theme}.`)}
+    return html`${this.stepTitle(t('Step {n} of {total}', { n: 3, total: 3 }), t('All set'), unsafeHTML(t('The <b>{title}</b> dashboard will have {views} pages and {cards} cards, with the {theme} theme.', { title: esc(this._choice.title), views: cfg.views.length, cards: cardCount, theme: theme ? theme[1] : this._choice.theme })))}
       <div class="views">${cfg.views.map((v) => html`<span>${icon(v.icon)}${v.title}</span>`)}</div>
-      ${admin ? '' : html`<div class="hint">${icon('mdi:shield-account-outline')}<span class="m">Seul un administrateur peut créer un tableau de bord. Tu peux copier sa configuration et la transmettre.</span></div>`}
+      ${admin ? '' : html`<div class="hint">${icon('mdi:shield-account-outline')}<span class="m">${t('Only an administrator can create a dashboard. You can copy its configuration and pass it on.')}</span></div>`}
       ${this.acts(this.back(2), html`${this.copyButton('YAML')}
-        <button class="btn p" data-create ?disabled=${!admin} @click=${() => this.create(false)}>Créer ${icon('mdi:check')}</button>`)}`;
+        <button class="btn p" data-create ?disabled=${!admin} @click=${() => this.create(false)}>${t('Create')} ${icon('mdi:check')}</button>`)}`;
   }
 
   tStatus(): TemplateResult {
     const s = this._status;
-    if (s === 'working') return html`<div class="step center"><div class="spin8"></div><p class="m">${this._converted ? 'Conversion' : 'Création'} de ton tableau de bord…</p></div>`;
+    if (s === 'working') return html`<div class="step center"><div class="spin8"></div><p class="m">${this._converted ? t('Converting your dashboard…') : t('Creating your dashboard…')}</p></div>`;
     if (s === 'ok' && this._converted) {
       return html`<div class="step center"><svg class="check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M21 33l7 7 15-16"/></svg>
-        <div><h2>C’est converti</h2></div><p class="m">En mode modification (crayon), maintiens une card pour la déplacer, touche-la pour la modifier, et règle sa taille dans l’onglet Disposition.</p>
-        <div class="acts">${this.back(0)}<div class="r"><button class="btn p" data-open-conv @click=${() => navigate(`/${this._converted.url || 'lovelace'}`)}>Ouvrir ${icon('mdi:arrow-right')}</button></div></div></div>`;
+        <div><h2>${t('Converted')}</h2></div><p class="m">${t('In edit mode (pencil), hold a card to move it, tap it to edit it, and set its size in the Layout tab.')}</p>
+        <div class="acts">${this.back(0)}<div class="r"><button class="btn p" data-open-conv @click=${() => navigate(`/${this._converted.url || 'lovelace'}`)}>${t('Open')} ${icon('mdi:arrow-right')}</button></div></div></div>`;
     }
     if (s === 'conflict') {
-      return html`${this.stepTitle('Adresse déjà prise', 'Ce tableau de bord existe déjà', html`Un tableau de bord utilise déjà l’adresse <b>/${this._choice.url}</b>. Tu peux remplacer son contenu ou choisir un autre nom.`)}
-        ${this.acts(this.back(2, 'Changer le nom'), html`<button class="btn p" data-replace @click=${() => this.create(true)}>Remplacer</button>`)}`;
+      return html`${this.stepTitle(t('Address already taken'), t('This dashboard already exists'), unsafeHTML(t('A dashboard already uses the address <b>/{url}</b>. You can replace its content or pick another name.', { url: esc(this._choice.url) })))}
+        ${this.acts(this.back(2, t('Change the name')), html`<button class="btn p" data-replace @click=${() => this.create(true)}>${t('Replace')}</button>`)}`;
     }
     if (s === 'error') {
-      return html`${this.stepTitle('Oups', 'La création n’a pas abouti', html`<span class="err">${this._error}</span>`)}
-        ${this.acts(this.back(this._converted ? 0 : 3), this._converted ? '' : this.copyButton('Copier le YAML'))}`;
+      return html`${this.stepTitle(t('Oops'), t('The creation failed'), html`<span class="err">${this._error}</span>`)}
+        ${this.acts(this.back(this._converted ? 0 : 3), this._converted ? '' : this.copyButton(t('Copy the YAML')))}`;
     }
     return html`<div class="step center"><svg class="check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M21 33l7 7 15-16"/></svg>
-      <div><h2>Ton tableau de bord est prêt</h2></div><p class="m">Il apparaît aussi dans la barre latérale, sous le nom « ${this._choice.title} ».</p>
-      <button class="btn p" data-open @click=${() => navigate(`/${this._choice.url}/accueil`)}>Ouvrir ${icon('mdi:arrow-right')}</button></div>`;
+      <div><h2>${t('Your dashboard is ready')}</h2></div><p class="m">${t('It also shows in the sidebar, as "{title}".', { title: this._choice.title })}</p>
+      <button class="btn p" data-open @click=${() => navigate(`/${this._choice.url}/home`)}>${t('Open')} ${icon('mdi:arrow-right')}</button></div>`;
   }
 
   async create(replaceIn) {
@@ -281,7 +283,7 @@ export class GlassSetupCard extends GlassBase {
     try {
       const list = await h.callWS({ type: 'lovelace/dashboards/list' });
       const existing = (list || []).find((d) => d.url_path === url);
-      if (existing && existing.mode === 'yaml') throw new Error(`Le tableau de bord /${url} est géré en YAML : choisis un autre nom.`);
+      if (existing && existing.mode === 'yaml') throw new Error(t('The /{url} dashboard is managed in YAML: pick another name.', { url }));
       if (existing && !replaceIn) { this._status = 'conflict'; this.redraw(); return; }
       if (!existing) {
         await h.callWS({ type: 'lovelace/dashboards/create', url_path: url, title: this._choice.title, icon: 'mdi:home-variant-outline',
@@ -291,7 +293,7 @@ export class GlassSetupCard extends GlassBase {
       this._status = 'ok';
     } catch (err) {
       this._status = 'error';
-      this._error = (err && (err.message || err.code)) || 'Erreur inconnue';
+      this._error = (err && (err.message || err.code)) || t('Unknown error');
     }
     this.redraw();
   }

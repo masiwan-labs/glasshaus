@@ -3,8 +3,8 @@ import type { CardInfo } from '../../types.ts';
 export default {
   order: 20, group: 'Accueil',
   tag: 'glasshaus-chips-card', className: 'GlassChipsCard',
-  name: 'Pastilles',
-  summary: 'Résumés rapides : lumières allumées, présence, climat…',
+  name: 'Chips',
+  summary: 'Quick summaries: lights on, presence, climate…',
   description: 'Pastilles de résumé (lumières allumées, présence, températures…)',
   example: `type: custom:glasshaus-chips-card
 chips:

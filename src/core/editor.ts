@@ -1,5 +1,6 @@
 import { LitElement, html, nothing } from 'lit';
 import { domainOf } from './utils.ts';
+import { language, setLanguage, t } from './i18n.ts';
 import type { CardConfig, Hass, HassArea, HassDevice, HassEntityRegistryEntry } from '../types.ts';
 /* ------------------------------------------------------------------ */
 /* Visual editor                                                       */
@@ -33,40 +34,51 @@ export const SELECT = (options: unknown[], extra: Record<string, any> = {}) => (
 /* Field of a list item (object selector) */
 export const F = (label: string, selector: Record<string, any>, extra: Record<string, any> = {}) => ({ label, selector, ...extra });
 export const LIST = (name: string, fields: Record<string, Field>, extra: Record<string, any> = {}) => sel(name, { object: { multiple: true, fields, ...extra } });
-export const ACTION_FIELDS = { tap_action: F('Action au toucher', { ui_action: {} }), hold_action: F("Action à l'appui long", { ui_action: {} }) };
+export const ACTION_FIELDS = { tap_action: F('Tap action', { ui_action: {} }), hold_action: F('Long press action', { ui_action: {} }) };
 /* The card's place in a glasshaus-layout-card grid */
-export const SPAN = X('grille', 'Place dans la grille Glasshaus', [G([N('span', 1, 6), N('mobile_span', 1, 4), N('row_span', 1, 6)])], 'mdi:view-grid-outline');
+export const SPAN = X('grid', 'Place in the Glasshaus grid', [G([N('span', 1, 6), N('mobile_span', 1, 4), N('row_span', 1, 6)])], 'mdi:view-grid-outline');
 
 export const LABELS: Record<string, string> = {
-  entity: 'Entité', name: 'Nom', icon: 'Icône', title: 'Titre', subtitle: 'Sous-titre (remplace la salutation)', home_path: "Lien de l'icône",
-  greeting: 'Salutation fixe', label: 'Libellé au-dessus du nom', image: "Image d'appareil (URL)", height: 'Hauteur (px)', slider: 'Glisser pour régler',
-  controls: 'Boutons + / −', step: 'Pas de la consigne (°C)',
-  show_hourly: 'Prévisions horaires', show_daily: 'Prévisions sur plusieurs jours', days: 'Nombre de jours', hours: 'Nombre d’heures',
-  show_curve: 'Courbe de température', compact: 'Version compacte', large_art: 'Grande pochette',
-  area: 'Pièce Home Assistant (remplit le reste)', temperature: 'Capteur de température', humidity: "Capteur d'humidité",
-  active_entity: 'Entité qui teinte la carte (présence…)', navigation_path: 'Vue de la pièce (ex. /maison/salon)', buttons: 'Boutons rapides',
-  info: 'Infos supplémentaires', secondary_entity: 'Entité secondaire', secondary_name: 'Nom secondaire', bars: 'Nombre de barres',
-  graph_height: 'Hauteur du graphique (px)', chips: 'Pastilles', scroll: 'Défilement horizontal', badges: 'Badges',
-  auto: 'Détection automatique', open_minutes: 'Alerte ouverture après (min)', battery_threshold: 'Seuil batterie faible (%)',
-  batteries: 'Surveiller les batteries', battery_exclude: 'Batteries à ignorer', show_empty: 'Afficher « Tout va bien » sans alerte',
-  empty_message: 'Message quand tout va bien', max: 'Alertes visibles avant « + autres »', exclude: 'Entités à ignorer', alerts: 'Alertes personnalisées',
-  tap_action: 'Action au toucher', hold_action: "Action à l'appui long", floating: 'Barre flottante', items: 'Boutons de navigation',
-  lines: 'Lignes', walk_minutes: "Temps de marche jusqu'à l'arrêt", count: 'Départs affichés par ligne',
-  span: 'Largeur (colonnes)', mobile_span: 'Largeur sur mobile', row_span: 'Hauteur (rangées)',
-  columns: 'Colonnes (grand écran)', mobile_columns: 'Colonnes (mobile)', gap: 'Espacement (px)', breakpoint: 'Passage en mobile sous (px)',
-  max_width: 'Largeur maximale (px)', padding: 'Marges (CSS, ex. 16px 16px 110px)',
-  sunny: 'Ensoleillé', 'sunny-night': 'Nuit claire', partlycloudy: 'Partiellement nuageux', 'partlycloudy-night': 'Nuageux, la nuit', cloudy: 'Nuageux',
-  rainy: 'Pluie', pouring: 'Averses', snowy: 'Neige', fog: 'Brouillard', lightning: 'Orage', windy: 'Vent', default: 'Autres cas',
+  entity: 'Entity', name: 'Name', icon: 'Icon', title: 'Title', subtitle: 'Subtitle (replaces the greeting)', home_path: 'Icon link',
+  greeting: 'Fixed greeting', label: 'Label above the name', image: 'Device image (URL)', height: 'Height (px)', slider: 'Drag to adjust',
+  controls: '+ / − buttons', step: 'Setpoint step (°C)',
+  show_hourly: 'Hourly forecast', show_daily: 'Daily forecast', days: 'Number of days', hours: 'Number of hours',
+  show_curve: 'Temperature curve', compact: 'Compact version', large_art: 'Large artwork',
+  area: 'Home Assistant area (fills in the rest)', temperature: 'Temperature sensor', humidity: 'Humidity sensor',
+  active_entity: 'Entity that tints the card (presence…)', navigation_path: 'Room view (e.g. /home/living-room)', buttons: 'Quick buttons',
+  info: 'Extra info', secondary_entity: 'Secondary entity', secondary_name: 'Secondary name', bars: 'Number of bars',
+  graph_height: 'Graph height (px)', chips: 'Chips', scroll: 'Horizontal scrolling', badges: 'Badges',
+  auto: 'Automatic detection', open_minutes: 'Open alert after (min)', battery_threshold: 'Low battery threshold (%)',
+  batteries: 'Watch batteries', battery_exclude: 'Batteries to ignore', show_empty: 'Show "All is well" when there is no alert',
+  empty_message: 'Message when all is well', max: 'Alerts shown before "+ others"', exclude: 'Entities to ignore', alerts: 'Custom alerts',
+  tap_action: 'Tap action', hold_action: 'Long press action', floating: 'Floating bar', items: 'Navigation buttons',
+  lines: 'Lines', walk_minutes: 'Walking time to the stop', count: 'Departures shown per line',
+  span: 'Width (columns)', mobile_span: 'Width on mobile', row_span: 'Height (rows)',
+  columns: 'Columns (large screen)', mobile_columns: 'Columns (mobile)', gap: 'Spacing (px)', breakpoint: 'Switch to mobile below (px)',
+  max_width: 'Maximum width (px)', padding: 'Padding (CSS, e.g. 16px 16px 110px)',
+  sunny: 'Sunny', 'sunny-night': 'Clear night', partlycloudy: 'Partly cloudy', 'partlycloudy-night': 'Cloudy, at night', cloudy: 'Cloudy',
+  rainy: 'Rain', pouring: 'Pouring', snowy: 'Snow', fog: 'Fog', lightning: 'Thunderstorm', windy: 'Wind', default: 'Other cases',
+};
+/* Labels and titles of a schema in the user's language (kept per schema and language) */
+const localized = new WeakMap<object, { lang: string; schema: Field[] }>();
+const translateDeep = (x: any): any => (Array.isArray(x) ? x.map(translateDeep)
+  : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, (k === 'label' || k === 'title') && typeof v === 'string' ? t(v) : translateDeep(v)])) : x);
+export const localizeSchema = (schema: Field[]): Field[] => {
+  const hit = localized.get(schema);
+  if (hit && hit.lang === language()) return hit.schema;
+  const out = translateDeep(schema);
+  localized.set(schema, { lang: language(), schema: out });
+  return out;
 };
 /* Removes empty fields; "items" (navigation) and "cards" (layout) stay, even empty, because they are required */
 export const clean = (o: CardConfig): CardConfig => Object.fromEntries(Object.entries(o).filter(([k, x]) => x !== '' && x !== undefined && x !== null && !(Array.isArray(x) && !x.length && !['items', 'cards'].includes(k))));
 export const opts = (pairs: [string, string][]) => pairs.map(([value, label]) => ({ value, label }));
-export const MODE_OPTS = opts([['metro', 'Métro'], ['rer', 'RER'], ['transilien', 'Train Transilien'], ['tram', 'Tram'], ['bus', 'Bus']]);
-export const DOMAIN_OPTS = opts([['light', 'Lumières allumées'], ['person', 'Personnes présentes'], ['media_player', 'Médias en lecture'], ['lock', 'Serrures ouvertes'],
-  ['cover', 'Volets ouverts'], ['switch', 'Prises allumées'], ['climate', 'Chauffages actifs'], ['fan', 'Ventilateurs en marche'],
-  ['binary_sensor', 'Capteurs actifs'], ['vacuum', 'Aspirateurs en marche']]);
-export const SEV_OPTS = opts([['critical', 'Critique (rouge)'], ['warning', 'Attention (orange)'], ['info', 'Information (bleu)']]);
-export const BADGE_COLOR_OPTS = opts([['warn', 'Orange (alerte)'], ['ok', 'Vert']]);
+export const MODE_OPTS = opts([['metro', 'Metro'], ['rer', 'RER'], ['transilien', 'Transilien train'], ['tram', 'Tram'], ['bus', 'Bus']]);
+export const DOMAIN_OPTS = opts([['light', 'Lights on'], ['person', 'People at home'], ['media_player', 'Media playing'], ['lock', 'Unlocked locks'],
+  ['cover', 'Open shutters'], ['switch', 'Outlets on'], ['climate', 'Active heating'], ['fan', 'Fans running'],
+  ['binary_sensor', 'Active sensors'], ['vacuum', 'Vacuums running']]);
+export const SEV_OPTS = opts([['critical', 'Critical (red)'], ['warning', 'Warning (orange)'], ['info', 'Information (blue)']]);
+export const BADGE_COLOR_OPTS = opts([['warn', 'Orange (alert)'], ['ok', 'Green']]);
 export const WEATHER_IMAGES = ['sunny', 'sunny-night', 'partlycloudy', 'partlycloudy-night', 'cloudy', 'rainy', 'pouring', 'snowy', 'fog', 'lightning', 'windy', 'default'];
 export const BUTTON_DOMAINS = ['light', 'fan', 'media_player', 'cover', 'switch', 'lock', 'climate', 'vacuum', 'input_boolean', 'scene', 'script'];
 
@@ -146,11 +158,11 @@ export interface Suggestion { label?: string; config: CardConfig }
 export const suggestCard = (hass: Hass, id: string): Suggestion | Suggestion[] | null => {
   const d = domainOf(id); const dc = dcOf(hass, id);
   if (d === 'weather') return { config: { type: 'custom:glasshaus-weather-card', entity: id } };
-  if (d === 'media_player') return [{ label: 'Lecteur', config: { type: 'custom:glasshaus-media-card', entity: id } }, { label: 'Tuile', config: { type: 'custom:glasshaus-tile-card', entity: id } }];
+  if (d === 'media_player') return [{ label: t('Player'), config: { type: 'custom:glasshaus-media-card', entity: id } }, { label: t('Tile'), config: { type: 'custom:glasshaus-tile-card', entity: id } }];
   if (['light', 'switch', 'fan', 'cover', 'lock', 'climate', 'vacuum', 'input_boolean'].includes(d)) return { config: { type: 'custom:glasshaus-tile-card', entity: id } };
   if (d === 'sensor' && /^sensor\.idfm_.*_\d+$/.test(id)) return { config: { type: 'custom:glasshaus-transport-card', lines: [{ entity: id }] } };
   if (d === 'sensor' && ['power', 'energy', 'temperature', 'humidity', 'carbon_dioxide', 'water', 'gas'].includes(dc)) {
-    return [{ label: 'Graphique', config: { type: 'custom:glasshaus-graph-card', entity: id } }, { label: 'Tuile', config: { type: 'custom:glasshaus-tile-card', entity: id } }];
+    return [{ label: t('Graph'), config: { type: 'custom:glasshaus-graph-card', entity: id } }, { label: t('Tile'), config: { type: 'custom:glasshaus-tile-card', entity: id } }];
   }
   if (d === 'sensor' || d === 'binary_sensor') return { config: { type: 'custom:glasshaus-tile-card', entity: id } };
   return null;
@@ -163,20 +175,20 @@ export const EDITORS: Record<string, EditorDef> = {
   'glasshaus-header-card': {
     schema: [G([T('title'), I('icon')]), G([T('subtitle'), T('name')]), T('home_path'),
       LIST('badges', {
-        domain: F('Compter un type (ou choisir une entité)', SELECT(DOMAIN_OPTS)),
-        entity: F('Entité', { entity: {} }),
-        icon: F('Icône', { icon: {} }),
-        color: F('Couleur du compteur', SELECT(BADGE_COLOR_OPTS)),
-        show_state: F("Afficher l'état de l'entité", { boolean: {} }, { default: true }),
-        hide_if_zero: F('Masquer à zéro', { boolean: {} }, { default: true }),
+        domain: F('Count a type (or pick an entity)', SELECT(DOMAIN_OPTS)),
+        entity: F('Entity', { entity: {} }),
+        icon: F('Icon', { icon: {} }),
+        color: F('Counter colour', SELECT(BADGE_COLOR_OPTS)),
+        show_state: F("Show the entity's state", { boolean: {} }, { default: true }),
+        hide_if_zero: F('Hide at zero', { boolean: {} }, { default: true }),
         ...ACTION_FIELDS,
       }),
-      X('actions', 'Action au toucher', [sel('tap_action', { ui_action: {} })], 'mdi:gesture-tap'), SPAN],
+      X('actions', 'Tap action', [sel('tap_action', { ui_action: {} })], 'mdi:gesture-tap'), SPAN],
   },
   'glasshaus-weather-card': {
     schema: [E('entity', 'weather'), G([T('name'), N('height', 150, 600, 10, 'px')]), G([B('show_hourly'), B('show_curve'), B('show_daily'), B('compact')]),
       G([N('hours', 2, 12), N('days', 1, 7)]),
-      { type: 'expandable', name: 'images', title: 'Vos propres photos par météo (URL, ex. /local/meteo/soleil.jpg)', icon: 'mdi:image-outline', schema: [G(WEATHER_IMAGES.map(T))] },
+      { type: 'expandable', name: 'images', title: 'Your own photos per weather (URL, e.g. /local/weather/sunny.jpg)', icon: 'mdi:image-outline', schema: [G(WEATHER_IMAGES.map(T))] },
       X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
     fromForm: (v) => ({ ...v, images: v.images && Object.keys(v.images).filter((k) => v.images[k]).length ? Object.fromEntries(Object.entries(v.images).filter(([, x]) => x)) : undefined }),
   },
@@ -190,9 +202,9 @@ export const EDITORS: Record<string, EditorDef> = {
       G([E('temperature', 'sensor', { device_class: 'temperature' }), E('humidity', 'sensor', { device_class: 'humidity' })]),
       E('active_entity', 'binary_sensor'), T('navigation_path'),
       LIST('buttons', {
-        entity: F('Appareil', { entity: { domain: BUTTON_DOMAINS } }, { required: true }),
-        name: F('Nom', { text: {} }),
-        icon: F('Icône', { icon: {} }),
+        entity: F('Device', { entity: { domain: BUTTON_DOMAINS } }, { required: true }),
+        name: F('Name', { text: {} }),
+        icon: F('Icon', { icon: {} }),
         ...ACTION_FIELDS,
       }, { label_field: 'entity', description_field: 'name' }),
       sel('info', { entity: { multiple: true } }),
@@ -207,12 +219,12 @@ export const EDITORS: Record<string, EditorDef> = {
   'glasshaus-chips-card': {
     schema: [
       LIST('chips', {
-        domain: F('Résumé par type', SELECT(DOMAIN_OPTS)),
-        temperature: F('Températures (plage min–max)', { entity: { multiple: true, domain: 'sensor', device_class: 'temperature' } }),
-        entity: F('Ou une entité', { entity: {} }),
-        name: F('Nom', { text: {} }),
-        icon: F('Icône', { icon: {} }),
-        none_label: F('Texte quand il y en a zéro', { text: {} }),
+        domain: F('Summary by type', SELECT(DOMAIN_OPTS)),
+        temperature: F('Temperatures (min–max range)', { entity: { multiple: true, domain: 'sensor', device_class: 'temperature' } }),
+        entity: F('Or an entity', { entity: {} }),
+        name: F('Name', { text: {} }),
+        icon: F('Icon', { icon: {} }),
+        none_label: F('Text when there are none', { text: {} }),
         ...ACTION_FIELDS,
       }),
       B('scroll'), SPAN],
@@ -223,19 +235,19 @@ export const EDITORS: Record<string, EditorDef> = {
       sel('exclude', { entity: { multiple: true } }),
       sel('battery_exclude', { entity: { multiple: true, domain: 'sensor', device_class: 'battery' } }),
       LIST('alerts', {
-        entity: F('Entité surveillée', { entity: {} }, { required: true }),
-        state: F('État qui déclenche (ex. on, open)', { text: {} }),
-        above: F('Ou valeur au-dessus de', { number: { mode: 'box', step: 'any' } }),
-        below: F('Ou valeur en dessous de', { number: { mode: 'box', step: 'any' } }),
-        for_minutes: F('Depuis au moins (min)', { number: { min: 0, max: 1440, mode: 'box', unit_of_measurement: 'min' } }),
-        condition_entity: F('Seulement si cette entité…', { entity: {} }),
-        condition_state: F('…est dans cet état', { text: {} }),
+        entity: F('Watched entity', { entity: {} }, { required: true }),
+        state: F('Triggering state (e.g. on, open)', { text: {} }),
+        above: F('Or value above', { number: { mode: 'box', step: 'any' } }),
+        below: F('Or value below', { number: { mode: 'box', step: 'any' } }),
+        for_minutes: F('For at least (min)', { number: { min: 0, max: 1440, mode: 'box', unit_of_measurement: 'min' } }),
+        condition_entity: F('Only if this entity…', { entity: {} }),
+        condition_state: F('…is in this state', { text: {} }),
         message: F('Message', { text: {} }),
-        secondary: F('Texte secondaire', { text: {} }),
-        severity: F('Gravité', SELECT(SEV_OPTS), { default: 'warning' }),
-        icon: F('Icône', { icon: {} }),
-        action_label: F('Bouton : libellé (ex. Couper)', { text: {} }),
-        action_run: F('Bouton : action', { ui_action: {} }),
+        secondary: F('Secondary text', { text: {} }),
+        severity: F('Severity', SELECT(SEV_OPTS), { default: 'warning' }),
+        icon: F('Icon', { icon: {} }),
+        action_label: F('Button: label (e.g. Turn off)', { text: {} }),
+        action_run: F('Button: action', { ui_action: {} }),
       }, { label_field: 'message', description_field: 'entity' }), SPAN],
     /* The card's "action: { label, action, … }" ⇄ two form fields */
     toForm: (c) => ({ ...c, alerts: (c.alerts || []).map(({ action, ...r }) => (action ? { ...r, action_label: action.label, action_run: (({ label, ...a }) => a)(action) } : r)) }),
@@ -244,15 +256,15 @@ export const EDITORS: Record<string, EditorDef> = {
   'glasshaus-transport-card': {
     schema: [T('title'), G([N('walk_minutes', 0, 30, 1, 'min'), N('count', 1, 5)]),
       LIST('lines', {
-        entity: F('Capteur IDFM de la ligne (le premier, …_0)', { entity: { domain: 'sensor' } }, { required: true }),
-        line: F('Ligne (14, A, T3a, 91…)', { text: {} }),
-        mode: F('Type de transport (deviné si vide)', SELECT(MODE_OPTS)),
-        stop: F('Arrêt (affiché)', { text: {} }),
-        direction: F('Direction (sinon celle du capteur)', { text: {} }),
-        destinations: F('Garder seulement ces destinations', { text: { multiple: true } }),
-        exclude_destinations: F('Cacher ces destinations', { text: { multiple: true } }),
-        traffic: F('Capteur de perturbations', { entity: { domain: 'binary_sensor' } }),
-        color: F('Couleur de la ligne', { text: { type: 'color' } }),
+        entity: F('IDFM sensor of the line (the first one, …_0)', { entity: { domain: 'sensor' } }, { required: true }),
+        line: F('Line (14, A, T3a, 91…)', { text: {} }),
+        mode: F('Transport type (guessed if empty)', SELECT(MODE_OPTS)),
+        stop: F('Stop (shown)', { text: {} }),
+        direction: F("Direction (otherwise the sensor's)", { text: {} }),
+        destinations: F('Keep only these destinations', { text: { multiple: true } }),
+        exclude_destinations: F('Hide these destinations', { text: { multiple: true } }),
+        traffic: F('Disruption sensor', { entity: { domain: 'binary_sensor' } }),
+        color: F('Line colour', { text: { type: 'color' } }),
         ...ACTION_FIELDS,
       }, { label_field: 'line', description_field: 'entity' }), SPAN],
     /* A single line written directly in the card (line, entity…) becomes a one-line list */
@@ -261,15 +273,15 @@ export const EDITORS: Record<string, EditorDef> = {
       const { type, title, walk_minutes, count, span, mobile_span, row_span, ...line } = c;
       return { type, title, walk_minutes, count, span, mobile_span, row_span, lines: line.entity || line.entities ? [line] : [] };
     },
-    note: 'Choisissez le premier capteur de chaque ligne (…_0) : les suivants sont trouvés tout seuls, ainsi que le capteur de perturbations et le nom de l’arrêt quand ils viennent du même appareil.',
+    note: 'Pick the first sensor of each line (…_0): the next ones are found automatically, as are the disruption sensor and the stop name when they come from the same device.',
   },
   'glasshaus-nav-card': {
     schema: [B('floating'),
       LIST('items', {
-        name: F('Nom', { text: {} }),
-        icon: F('Icône', { icon: {} }, { required: true }),
-        path: F('Vue (ex. /maison/salon)', { text: {} }),
-        entity: F('Entité liée (facultatif)', { entity: {} }),
+        name: F('Name', { text: {} }),
+        icon: F('Icon', { icon: {} }, { required: true }),
+        path: F('View (e.g. /home/living-room)', { text: {} }),
+        entity: F('Linked entity (optional)', { entity: {} }),
         tap_action: ACTION_FIELDS.tap_action,
         hold_action: ACTION_FIELDS.hold_action,
       }, { label_field: 'name', description_field: 'path' })],
@@ -278,7 +290,7 @@ export const EDITORS: Record<string, EditorDef> = {
     schema: [G([N('columns', 1, 8), N('mobile_columns', 1, 4)]), G([N('gap', 0, 40, 1, 'px'), N('breakpoint', 320, 1600, 10, 'px')]),
       G([N('max_width', 480, 2400, 10, 'px'), T('padding')])],
     cards: true,
-    note: 'Ajoutez les cards de la grille ci-dessous. Leur largeur se règle dans chaque card Glasshaus, section « Place dans la grille Glasshaus ».',
+    note: 'Add the grid\'s cards below. Their width is set in each Glasshaus card, in the "Place in the Glasshaus grid" section.',
   },
 };
 
@@ -344,6 +356,7 @@ export class GlassCardEditor extends LitElement {
   set hass(h: Hass) {
     const first = !this._hass;
     this._hass = h;
+    setLanguage(h);
     if (this._stack) this._stack.hass = h;
     const form = this.querySelector('ha-form') as (HTMLElement & { hass: Hass }) | null;
     if (form) form.hass = h;
@@ -392,10 +405,10 @@ export class GlassCardEditor extends LitElement {
   }
   protected render() {
     if (!this._config || !this._hass || this._ready === null) return nothing;
-    if (this._ready === false) return html`<p>Éditeur visuel indisponible : utilisez l’éditeur YAML.</p>`;
+    if (this._ready === false) return html`<p>${t('Visual editor unavailable: use the YAML editor.')}</p>`;
     const def = this._def;
-    return html`${def.note ? html`<p style="margin:0 0 12px;opacity:.7;font-size:13px">${def.note}</p>` : nothing}<ha-form .hass=${this._hass} .schema=${def.schema} .data=${this._formData()}
-      .computeLabel=${(s: Field) => s.title || LABELS[s.name] || s.name} @value-changed=${this._value}></ha-form>${this._stack || nothing}`;
+    return html`${def.note ? html`<p style="margin:0 0 12px;opacity:.7;font-size:13px">${t(def.note)}</p>` : nothing}<ha-form .hass=${this._hass} .schema=${localizeSchema(def.schema)} .data=${this._formData()}
+      .computeLabel=${(s: Field) => s.title || (LABELS[s.name] ? t(LABELS[s.name]) : s.name)} @value-changed=${this._value}></ha-form>${this._stack || nothing}`;
   }
   _formData() {
     const def: Partial<EditorDef> = EDITORS[this.cardType] || {};

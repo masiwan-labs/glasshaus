@@ -1,13 +1,14 @@
 import { GlassBase } from '../../core/base.ts';
 import { html } from 'lit';
 import { entIcon, icon, isActive, num, stateLabel } from '../../core/utils.ts';
+import { t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* 6. Room                                                             */
 /* ------------------------------------------------------------------ */
 export class GlassRoomCard extends GlassBase {
   static get columnCount() { return 6; }
-  static getStubConfig() { return { name: 'Salon', icon: 'mdi:sofa-outline', buttons: [] }; }
-  validate(c) { if (!c.name) throw new Error('"name" est requis'); }
+  static getStubConfig() { return { name: t('Living room'), icon: 'mdi:sofa-outline', buttons: [] }; }
+  validate(c) { if (!c.name) throw new Error(t('"{option}" is required', { option: 'name' })); }
   watched() {
     const c = this._config;
     return [c.temperature, c.humidity, c.active_entity, ...[].concat(c.info || []), ...(c.buttons || []).map((b) => (typeof b === 'string' ? b : b.entity))].filter(Boolean);

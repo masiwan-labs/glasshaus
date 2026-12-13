@@ -4,7 +4,7 @@ export default {
   order: 100, group: 'Accueil',
   tag: 'glasshaus-nav-card', className: 'GlassNavCard',
   name: 'Navigation',
-  summary: 'Barre de navigation flottante entre les vues',
+  summary: 'Floating navigation bar between views',
   description: 'Barre de navigation flottante entre les vues',
   notes: 'Dans une vue en sections, placez-la dans le pied de page de la vue (*Ajouter un pied de page*) avec `floating: false` : elle reste visible en bas de l’écran, comme dans les tableaux de bord créés par l’assistant.',
   example: `type: custom:glasshaus-nav-card
