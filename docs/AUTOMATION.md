@@ -169,11 +169,11 @@ A new card shows up in the gallery, with its screenshot, right after its PR is m
 
 1. opens the demo in Chrome and retakes each screenshot, and each card's thumbnail in English and French (animated when it has a gesture);
 2. regenerates the card mosaic of both READMEs from their info files (thumbnails grouped by use, links to the website pages);
-3. compares with the repository: if nothing changed, it stops;
+3. compares with the repository image by image: one that only differs by rendering noise (font smoothing, compression, animation timing) is put back, so only visible changes remain; if none, it stops;
 4. otherwise, proposes the new images and gallery in a PR.
 
 - **File:** [readme-images.yml](../.github/workflows/readme-images.yml)
-- **When:** after a merge that touches `src/` (including the card info files), `demo/`, `themes/`, `dashboard/` or the image and gallery scripts
+- **When:** after a merge that touches `src/` (including the card info files, but not a release's version bump), `demo/`, `themes/`, `dashboard/` or the image and gallery scripts
 - **To do:** look at the images and gallery in *Files changed*, then merge. This PR doesn't change the version number.
 
 ## On a schedule

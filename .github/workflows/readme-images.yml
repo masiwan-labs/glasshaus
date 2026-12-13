@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - 'src/**'
+      - '!src/version.ts'   # a release only bumps the version: nothing to redraw
       - 'demo/**'
       - 'themes/**'
       - 'dashboard/**'
@@ -45,9 +46,12 @@ jobs:
       - name: Regenerate the images and the card gallery
         run: npm run images --silent
 
-      # Animations vary slightly from one run to the next: they are only updated along with the screenshots.
-      - name: Keep the animations if the screenshots did not change
+      # Two runs never give byte-identical images: keep the committed ones when they look the same
+      - name: Keep the images that look the same
         run: |
+          pip install --quiet pillow
+          python3 .github/scripts/drop-unchanged-images.py
+          # Animations also vary in timing: only update them along with a real change of the screenshots
           if git diff --quiet -- 'docs/images/*.png' 'docs/images/cards/*.png' && [ -z "$(git status --porcelain -- docs/images/cards)" ]; then
             git checkout -- docs/images/demo-interactions.gif docs/images/thumbnails
           fi
