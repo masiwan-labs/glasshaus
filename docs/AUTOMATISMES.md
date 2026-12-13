@@ -32,7 +32,7 @@ Les fichiers des vérifications sont dans [.github/workflows](../.github/workflo
 
 ### Titre de la PR
 
-- **Fichier :** [pr-title.yml](../.github/workflows/pr-title.yml)
+- **Fichier :** [titre-pr.yml](../.github/workflows/titre-pr.yml)
 - **Quand :** à l'ouverture d'une PR, à chaque modification de son titre et à chaque push.
 - **Ce qu'il vérifie :** que le titre commence par un type connu (`feat:`, `fix:`, `perf:`, `docs:`, `style:`,
   `refactor:`, `test:`, `ci:`, `chore:`) suivi d'une description. Ce type décide du prochain numéro de version
@@ -41,7 +41,7 @@ Les fichiers des vérifications sont dans [.github/workflows](../.github/workflo
 
 ### Build et tests
 
-- **Fichier :** [ci.yml](../.github/workflows/ci.yml), tâche *Build et tests*.
+- **Fichier :** [verifications.yml](../.github/workflows/verifications.yml), tâche *Build et tests*.
 - **Quand :** à chaque PR et à chaque push dessus, après chaque fusion sur `main`, et sur la PR de release.
 - **Ce qu'il fait :**
   1. installe les dépendances (`npm ci`) et construit tout : `glass-cards.js`, les thèmes, le tableau de bord, la démo et le site ;
@@ -63,7 +63,7 @@ Les fichiers des vérifications sont dans [.github/workflows](../.github/workflo
 
 ### Vrai Home Assistant
 
-- **Fichiers :** [ci.yml](../.github/workflows/ci.yml), tâche *Vrai Home Assistant* ;
+- **Fichiers :** [verifications.yml](../.github/workflows/verifications.yml), tâche *Vrai Home Assistant* ;
   [scripts/vrai-ha.ts](../scripts/vrai-ha.ts) ; [.github/scripts/publier-vrai-ha.sh](../.github/scripts/publier-vrai-ha.sh).
 - **Quand :** à chaque PR ouverte depuis ce dépôt (pas depuis un fork) et après chaque fusion sur `main`.
 - **Ce qu'il fait :** il lance un Home Assistant neuf (image Docker `stable`) avec des appareils fictifs, puis :
@@ -124,7 +124,7 @@ la mise à jour du site par Cloudflare, et les deux automatismes ci-dessous.
 
 ### Release
 
-- **Fichier :** [release-please.yml](../.github/workflows/release-please.yml), avec
+- **Fichier :** [release.yml](../.github/workflows/release.yml), avec
   [release-please-config.json](../release-please-config.json).
 - **Ce qu'il fait :** il crée ou met à jour la PR « chore(main): release x.y.z » : prochain numéro de version calculé
   depuis les titres des PR fusionnées, `CHANGELOG.md`, et le numéro dans `package.json`, `src/version.ts` et le badge du README.
@@ -143,7 +143,7 @@ la mise à jour du site par Cloudflare, et les deux automatismes ci-dessous.
 
 ### Images du README
 
-- **Fichier :** [images.yml](../.github/workflows/images.yml).
+- **Fichier :** [images-readme.yml](../.github/workflows/images-readme.yml).
 - **Quand :** après une fusion qui touche `src/`, `demo/`, `themes/`, `dashboard/` ou `scripts/build-images.ts`.
 - **Ce qu'il fait :** il régénère les captures du README (`npm run images`). Si elles ont changé, il ouvre ou met à jour
   la PR « chore: images du README à jour » (branche `auto/images-readme`). L'animation GIF n'est mise à jour qu'avec les captures.
@@ -153,7 +153,7 @@ la mise à jour du site par Cloudflare, et les deux automatismes ci-dessous.
 
 ### Home Assistant bêta
 
-- **Fichier :** [vrai-ha-beta.yml](../.github/workflows/vrai-ha-beta.yml).
+- **Fichier :** [ha-beta.yml](../.github/workflows/ha-beta.yml).
 - **Quand :** chaque lundi à 6 h 17, heure de Paris en hiver (7 h 17 en été : GitHub compte en heure UTC).
   Se relance à la main depuis *Actions*.
 - **Ce qu'il fait :** la même vérification que [Vrai Home Assistant](#vrai-home-assistant), sur le code de `main`,

@@ -1,5 +1,6 @@
 name: Titre de la PR
 
+# Le titre devient le commit sur main et une ligne du CHANGELOG : il doit suivre Conventional Commits.
 on:
   pull_request_target:
     types: [opened, edited, synchronize, reopened]
@@ -28,3 +29,15 @@ jobs:
             chore
           requireScope: false
           subjectPattern: ^.+$
+
+      - name: Résumé
+        if: always()
+        env:
+          TITRE: ${{ github.event.pull_request.title }}
+          STATUT: ${{ job.status }}
+        run: |
+          if [ "$STATUT" = success ]; then
+            echo "## ✅ Titre valide : $TITRE" >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf '## ❌ Titre refusé : %s\n\nFormat attendu : `type: description`, avec feat, fix, perf, docs, style, refactor, test, ci ou chore.\n' "$TITRE" >> "$GITHUB_STEP_SUMMARY"
+          fi

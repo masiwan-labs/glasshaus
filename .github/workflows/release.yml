@@ -1,0 +1,94 @@
+name: Release
+
+# Après chaque fusion dans main : Release Please prépare la PR « chore(main): release x.y.z ».
+# Quand cette PR est fusionnée : tag, release GitHub, et les fichiers à installer joints.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  preparer:
+    name: Préparer la version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      publiee: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Résumé
+        env:
+          PUBLIEE: ${{ steps.release.outputs.release_created }}
+          TAG: ${{ steps.release.outputs.tag_name }}
+          PR: ${{ steps.release.outputs.pr }}
+        run: |
+          if [ "$PUBLIEE" = "true" ]; then
+            msg="## 🚀 Version $TAG publiée"
+          elif [ -n "$PR" ]; then
+            msg="## PR de release à jour : #$(echo "$PR" | jq -r .number), « $(echo "$PR" | jq -r .title) »"
+          else
+            msg="## PR de release inchangée"
+          fi
+          echo "$msg" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # GitHub ne lance pas les vérifications sur une PR créée par un workflow : on les déclenche ici.
+  # Elles finissent par un commentaire ✅ / ❌ sur la PR de release.
+  verifier:
+    name: Vérifier la PR de release
+    needs: preparer
+    if: needs.preparer.outputs.publiee != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      pull-requests: read
+    steps:
+      - name: Lancer « Vérifications » sur la PR de release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          branches=$(gh api "repos/$REPO/pulls?state=open&base=main" --jq '.[].head.ref | select(startswith("release-please--"))')
+          [ -z "$branches" ] && { echo "Aucune PR de release ouverte" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          for branche in $branches; do
+            gh workflow run verifications.yml --repo "$REPO" --ref "$branche"
+            echo "Vérifications lancées sur \`$branche\`" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+
+  # Les fichiers à installer ne sont pas dans le dépôt : ils sont construits depuis le commit de la release.
+  fichiers:
+    name: Joindre les fichiers à la release
+    needs: preparer
+    if: needs.preparer.outputs.publiee == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/preparer
+
+      - name: Construire
+        run: npm run build --silent
+
+      - name: Joindre à la release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.preparer.outputs.tag }}
+        run: |
+          fichiers="dist/glass-cards.js themes/glass-themes.yaml dashboard/glass-dashboard.yaml dashboard/entites.txt demo/glass-cards-demo.html"
+          gh release upload "$TAG" $fichiers --clobber
+          {
+            echo "## Fichiers joints à la release $TAG"
+            echo
+            for f in $fichiers; do echo "- \`${f##*/}\` ($(du -h "$f" | cut -f1))"; done
+          } | tee -a "$GITHUB_STEP_SUMMARY"

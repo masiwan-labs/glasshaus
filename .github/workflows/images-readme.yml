@@ -1,0 +1,76 @@
+name: Images du README
+
+# Après une fusion qui change le rendu : régénère les captures du README et, si elles ont changé,
+# propose la PR « chore: images du README à jour » (sans effet sur le numéro de version).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'demo/**'
+      - 'themes/**'
+      - 'dashboard/**'
+      - 'scripts/build-images.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: images-readme
+  cancel-in-progress: true
+
+jobs:
+  images:
+    name: Régénérer les images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/preparer
+        with:
+          navigateur: true
+
+      - name: Installer ffmpeg (pour l'animation)
+        run: sudo apt-get install -y -qq ffmpeg > /dev/null && echo "ffmpeg installé"
+
+      - name: Régénérer les images
+        run: npm run images --silent
+
+      # Le GIF varie légèrement d'une génération à l'autre : il n'est mis à jour qu'avec les captures.
+      - name: Garder l'animation si les captures n'ont pas changé
+        run: |
+          if git diff --quiet -- 'docs/images/*.png' 'docs/images/cards/*.png'; then
+            git checkout -- docs/images/demo-interactions.gif
+          fi
+          echo "Images modifiées : $(git status --porcelain -- docs/images | wc -l)"
+
+      - name: Proposer les nouvelles images
+        id: pr
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: auto/images-readme
+          delete-branch: true
+          add-paths: docs/images/**
+          commit-message: "chore: images du README à jour"
+          title: "chore: images du README à jour"
+          body: |
+            Images régénérées automatiquement par `npm run images` après les derniers changements de rendu.
+            Vérifiez-les dans l'onglet *Files changed*, puis fusionnez.
+          assignees: ${{ github.repository_owner }}
+
+      - name: Résumé
+        env:
+          OPERATION: ${{ steps.pr.outputs.pull-request-operation }}
+          URL: ${{ steps.pr.outputs.pull-request-url }}
+        run: |
+          case "$OPERATION" in
+            created) msg="## 🖼️ Nouvelles images proposées : $URL" ;;
+            updated) msg="## 🖼️ PR des images mise à jour : $URL" ;;
+            closed)  msg="## Images déjà à jour : PR des images fermée" ;;
+            *)       msg="## Images déjà à jour : rien à proposer" ;;
+          esac
+          echo "$msg" | tee -a "$GITHUB_STEP_SUMMARY"
