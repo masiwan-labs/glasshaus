@@ -8,6 +8,8 @@
 
 ## Checklist
 
+Ce qui se vérifie tout seul sur cette PR, et quoi faire si c'est rouge : [docs/AUTOMATISMES.md](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/blob/main/docs/AUTOMATISMES.md).
+
 - [ ] Le titre suit le format `type: description` (`feat:`, `fix:`, `docs:`, `chore:`…)
 - [ ] `npm test` passe
 - [ ] Le rendu est vérifié dans les trois thèmes, sur mobile et sur grand écran
