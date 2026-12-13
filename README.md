@@ -66,7 +66,7 @@ Le [guide d'installation](docs/INSTALLATION.md) détaille chaque étape, le tabl
 
 ## Les cards
 
-Les cards s'animent dans le thème de votre GitHub (Midnight en sombre, Frost en clair). Touchez-en une pour voir sa page : toutes les options et le configurateur.
+Touchez une card pour voir sa page : toutes les options et le configurateur.
 
 <!-- galerie:debut -->
 <!-- Générée depuis les fiches des cards par « npm run galerie » (et par le workflow « Images du README ») : ne pas modifier à la main. -->
@@ -74,7 +74,7 @@ Les cards s'animent dans le thème de votre GitHub (Midnight en sombre, Frost en
 <tr>
 <td width="50%" valign="top">
 
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/header/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/anim/header-midnight.webp"><source media="(prefers-color-scheme: light)" srcset="docs/images/anim/header-frost.webp"><img src="docs/images/cards/header.png" alt="Card En-tête" width="440"></picture></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/header/"><b>En-tête</b></a> : Salutation selon l'heure, titre, badges d'alerte
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/header/"><img src="docs/images/cards/header.png" alt="Card En-tête" width="440"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/header/"><b>En-tête</b></a> : Salutation selon l'heure, titre, badges d'alerte
 
 <details><summary>Voir le YAML</summary>
 
@@ -91,7 +91,7 @@ badges:
 </td>
 <td width="50%" valign="top">
 
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/chips/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/anim/chips-midnight.webp"><source media="(prefers-color-scheme: light)" srcset="docs/images/anim/chips-frost.webp"><img src="docs/images/cards/chips.png" alt="Card Pastilles" width="460"></picture></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/chips/"><b>Pastilles</b></a> : Pastilles de résumé (lumières allumées, présence, températures…)
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/chips/"><img src="docs/images/cards/chips.png" alt="Card Pastilles" width="460"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/chips/"><b>Pastilles</b></a> : Pastilles de résumé (lumières allumées, présence, températures…)
 
 <details><summary>Voir le YAML</summary>
 
@@ -111,7 +111,7 @@ chips:
 <tr>
 <td width="50%" valign="top">
 
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/weather/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/anim/weather-midnight.webp"><source media="(prefers-color-scheme: light)" srcset="docs/images/anim/weather-frost.webp"><img src="docs/images/cards/weather.png" alt="Card Météo" width="460"></picture></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/weather/"><b>Météo</b></a> : Météo illustrée (paysage qui change selon le temps et l'heure), prévisions
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/weather/"><img src="docs/images/cards/weather.png" alt="Card Météo" width="460"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/weather/"><b>Météo</b></a> : Météo illustrée (paysage qui change selon le temps et l'heure), prévisions
 
 <details><summary>Voir le YAML</summary>
 
@@ -127,7 +127,7 @@ days: 3
 </td>
 <td width="50%" valign="top">
 
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/media/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/anim/media-midnight.webp"><source media="(prefers-color-scheme: light)" srcset="docs/images/anim/media-frost.webp"><img src="docs/images/cards/media.png" alt="Card Média" width="460"></picture></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/media/"><b>Média</b></a> : Lecteur multimédia : titre, pochette, commandes, volume
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/media/"><img src="docs/images/anim/media.webp" alt="Card Média" width="460"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/media/"><b>Média</b></a> : Lecteur multimédia : titre, pochette, commandes, volume
 
 <details><summary>Voir le YAML</summary>
 
@@ -143,7 +143,7 @@ entity: media_player.salon
 <tr>
 <td width="50%" valign="top">
 
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/tile/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/anim/tile-midnight.webp"><source media="(prefers-color-scheme: light)" srcset="docs/images/anim/tile-frost.webp"><img src="docs/images/cards/tile.png" alt="Card Tuile" width="240"></picture></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/tile/"><b>Tuile</b></a> : Tuile pour lumière, serrure, thermostat, volet, prise, capteur…
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/tile/"><img src="docs/images/anim/tile.webp" alt="Card Tuile" width="240"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/tile/"><b>Tuile</b></a> : Tuile pour lumière, serrure, thermostat, volet, prise, capteur…
 
 <details><summary>Voir le YAML</summary>
 
@@ -157,7 +157,7 @@ entity: light.lampe_salon
 </td>
 <td width="50%" valign="top">
 
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/room/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/anim/room-midnight.webp"><source media="(prefers-color-scheme: light)" srcset="docs/images/anim/room-frost.webp"><img src="docs/images/cards/room.png" alt="Card Pièce" width="460"></picture></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/room/"><b>Pièce</b></a> : Pièce : température, humidité et boutons rapides
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/room/"><img src="docs/images/anim/room.webp" alt="Card Pièce" width="460"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/room/"><b>Pièce</b></a> : Pièce : température, humidité et boutons rapides
 
 <details><summary>Voir le YAML</summary>
 
@@ -181,7 +181,7 @@ buttons:
 <tr>
 <td width="50%" valign="top">
 
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/graph/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/anim/graph-midnight.webp"><source media="(prefers-color-scheme: light)" srcset="docs/images/anim/graph-frost.webp"><img src="docs/images/cards/graph.png" alt="Card Graphique" width="460"></picture></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/graph/"><b>Graphique</b></a> : Valeur + historique en barres (consommation, température…)
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/graph/"><img src="docs/images/cards/graph.png" alt="Card Graphique" width="460"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/graph/"><b>Graphique</b></a> : Valeur + historique en barres (consommation, température…)
 
 <details><summary>Voir le YAML</summary>
 
@@ -197,7 +197,7 @@ hours: 24
 </td>
 <td width="50%" valign="top">
 
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/alerts/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/anim/alerts-midnight.webp"><source media="(prefers-color-scheme: light)" srcset="docs/images/anim/alerts-frost.webp"><img src="docs/images/cards/alerts.png" alt="Card Alertes" width="460"></picture></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/alerts/"><b>Alertes</b></a> : Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/alerts/"><img src="docs/images/cards/alerts.png" alt="Card Alertes" width="460"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/alerts/"><b>Alertes</b></a> : Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso
 
 <details><summary>Voir le YAML</summary>
 
@@ -218,7 +218,7 @@ alerts:
 <tr>
 <td width="50%" valign="top">
 
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/transport/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/anim/transport-midnight.webp"><source media="(prefers-color-scheme: light)" srcset="docs/images/anim/transport-frost.webp"><img src="docs/images/cards/transport.png" alt="Card Transports" width="460"></picture></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/transport/"><b>Transports</b></a> : Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/transport/"><img src="docs/images/cards/transport.png" alt="Card Transports" width="460"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/transport/"><b>Transports</b></a> : Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche
 
 <details><summary>Voir le YAML</summary>
 
@@ -236,7 +236,7 @@ lines:
 </td>
 <td width="50%" valign="top">
 
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/nav/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/anim/nav-midnight.webp"><source media="(prefers-color-scheme: light)" srcset="docs/images/anim/nav-frost.webp"><img src="docs/images/cards/nav.png" alt="Card Navigation" width="460"></picture></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/nav/"><b>Navigation</b></a> : Barre de navigation flottante entre les vues
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/nav/"><img src="docs/images/cards/nav.png" alt="Card Navigation" width="460"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/nav/"><b>Navigation</b></a> : Barre de navigation flottante entre les vues
 
 <details><summary>Voir le YAML</summary>
 

@@ -1,5 +1,5 @@
 // Galerie des cards du README, générée depuis les fiches (src/cards/<nom>/fiche.ts) : nom, description, YAML dépliable,
-// animation (docs/images/anim/, Midnight ou Frost selon le thème GitHub du visiteur, capture fixe sinon)
+// animation de son geste (docs/images/anim/) ou capture fixe, en Midnight,
 // et lien vers la page de la card sur le site. Deux cards par ligne.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import catalogue from '../../src/catalogue.ts';
@@ -18,11 +18,10 @@ export function galerie(): string {
     const i = (c.images || []).find((x) => existe(`docs/images/cards/${x.fichier}.png`));
     let visuel = '';
     if (i) {
-      // Animation Midnight pour un GitHub en mode sombre, Frost en mode clair ; capture fixe sinon
-      const anim = (t: string) => `docs/images/anim/${i.fichier}-${t}.webp`;
-      const sources = ['midnight', 'frost'].every((t) => existe(anim(t)))
-        ? `<source media="(prefers-color-scheme: dark)" srcset="${anim('midnight')}"><source media="(prefers-color-scheme: light)" srcset="${anim('frost')}">` : '';
-      visuel = `<a href="${lien}"><picture>${sources}<img src="docs/images/cards/${i.fichier}.png" alt="Card ${html(c.nom)}" width="${(i.largeur || 420) + 40}"></picture></a><br>`;
+      // Animation du geste de la card s'il y en a une, capture fixe sinon (Midnight)
+      const anim = `docs/images/anim/${i.fichier}.webp`;
+      const src = existe(anim) ? anim : `docs/images/cards/${i.fichier}.png`;
+      visuel = `<a href="${lien}"><img src="${src}" alt="Card ${html(c.nom)}" width="${(i.largeur || 420) + 40}"></a><br>`;
     }
     const yaml = (i && i.exemple) || c.exemple;
     const details = yaml ? `\n<details><summary>Voir le YAML</summary>\n\n\`\`\`yaml\n${yaml.trim()}\n\`\`\`\n\n</details>\n` : '';
