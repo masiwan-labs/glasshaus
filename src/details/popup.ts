@@ -172,7 +172,7 @@ export class GlassPopup extends LitElement {
       show: (el, v) => {
         el.style.setProperty('--v', `${v}%`);
         const l = label(v); const vl = el.querySelector<HTMLElement>('.vl')!;
-        if (l && green) vl.textContent = l; else if (!green && (k === 'volume' || k === 'percentage')) vl.lastElementChild!.textContent = `${Math.round(v)} %`;
+        if (l && green) vl.textContent = l; else if (!green && (k === 'volume' || k === 'percentage')) vl.lastElementChild!.textContent = pct(Math.round(v));
       },
       startIdx: () => { this._drag = true; },
       endIdx: (v) => { this._drag = false; commit(v); },
@@ -197,7 +197,7 @@ export class GlassPopup extends LitElement {
         const fill = a.rgb_color ? `rgb(${a.rgb_color.join(',')})` : 'var(--_on)';
         let k = 0; let mn = 0; let mx = 0;
         if (ct) { mn = a.min_color_temp_kelvin || 2000; mx = a.max_color_temp_kelvin || 6500; k = a.color_temp_kelvin || mn; }
-        return html`<div class="main" style="--_fillc:${fill}">${dim ? this.vslider('brightness', br, s === 'on' ? `${br} %` : 'Éteinte', 'mdi:lightbulb') : ''}
+        return html`<div class="main" style="--_fillc:${fill}">${dim ? this.vslider('brightness', br, s === 'on' ? pct(br) : t('light|Off'), 'mdi:lightbulb') : ''}
           <div class="side"><button class=${this.orb(on ? 'on' : '')} data-act="toggle" aria-label=${t('Turn on or off')} style="width:${dim ? 92 : 150}px;height:${dim ? 92 : 150}px" @click=${toggle}>${icon(on ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline')}</button></div></div>${ct ? html`<div class="sec"><h3>${t('White temperature')}</h3>${this.hslider('kelvin', ((k - mn) / (mx - mn)) * 100, t('Warm'), t('Cold'), 'ct')}</div>` : ''}${col ? html`<div class="sec"><h3>${t('Colour')}</h3><div class="chips">${SWATCHES.map((c, i) => html`<button class="sw" data-sw=${i} aria-label=${t('Colour {n}', { n: i + 1 })} style="background:rgb(${c.join(',')})" @click=${() => this.call('light', 'turn_on', { rgb_color: SWATCHES[i] })}></button>`)}</div></div>` : ''}`;
       }
       case 'climate': {
@@ -236,7 +236,7 @@ export class GlassPopup extends LitElement {
           <div class="center"><div style="font-size:24px;font-weight:800">${stateLabel(this._hass, st)}</div><div class="sub m">${locked ? t('Tap to unlock') : t('Tap to lock')}</div></div>`;
       }
       case 'vacuum':
-        return html`<button class=${this.orb(on ? 'on' : '')} data-act="toggle" @click=${toggle}>${icon('mdi:robot-vacuum')}</button><div class="center sub m">${stateLabel(this._hass, st)}${a.battery_level != null ? ` · batterie ${a.battery_level} %` : ''}</div>
+        return html`<button class=${this.orb(on ? 'on' : '')} data-act="toggle" @click=${toggle}>${icon('mdi:robot-vacuum')}</button><div class="center sub m">${stateLabel(this._hass, st)}${a.battery_level != null ? ` · ${t('battery {value}', { value: pct(a.battery_level) })}` : ''}</div>
           <div class="ctl"><button class="rb" data-svc="start" aria-label=${t('Start')} @click=${svc('start')}>${icon('mdi:play')}</button><button class="rb" data-svc="pause" aria-label=${t('Pause')} @click=${svc('pause')}>${icon('mdi:pause')}</button><button class="rb" data-svc="return_to_base" aria-label=${t('Return to dock')} @click=${svc('return_to_base')}>${icon('mdi:home-import-outline')}</button></div>`;
       case 'scene': case 'script': case 'button': case 'input_button':
         return html`<button class=${this.orb('')} data-act="toggle" aria-label=${t('Run')} @click=${toggle}>${icon(defaultIcon(st))}</button><div class="center sub m">${t('Tap to run')}</div>`;

@@ -1,7 +1,7 @@
 import { GlassBase } from '../../core/base.ts';
 import { html } from 'lit';
 import { entIcon, icon, isActive, num, stateLabel } from '../../core/utils.ts';
-import { t } from '../../core/i18n.ts';
+import { pct, t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* 6. Room                                                             */
 /* ------------------------------------------------------------------ */
@@ -25,7 +25,7 @@ export class GlassRoomCard extends GlassBase {
     const parts = [];
     const t = this.st(c.temperature); const h = this.st(c.humidity);
     if (t) parts.push(`${num(t.state, 1)}°`);
-    if (h) parts.push(`${num(h.state, 0)} %`);
+    if (h) parts.push(pct(num(h.state, 0)));
     [].concat(c.info || []).forEach((id) => { const s = this.st(id); if (s) parts.push(stateLabel(this._hass, s)); });
     const active = c.active_entity && isActive(this.st(c.active_entity));
     const btns = (c.buttons || []).map((b) => {

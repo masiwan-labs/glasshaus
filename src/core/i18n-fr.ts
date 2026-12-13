@@ -467,4 +467,5 @@ export const FR: Record<string, string> = {
   "Next departures: metro, RER, train, tram and bus (Île-de-France Mobilités)": "Prochains départs : métro, RER, train, tram et bus (Île-de-France Mobilités)",
   "Illustrated weather with hourly and daily forecast": "Météo illustrée avec prévisions horaires et journalières",
   "Visual editor unavailable: use the YAML editor.": "Éditeur visuel indisponible : utilisez l’éditeur YAML.",
+  "battery {value}": "batterie {value}",
 };

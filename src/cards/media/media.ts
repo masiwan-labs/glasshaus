@@ -1,7 +1,7 @@
 import { GlassBase } from '../../core/base.ts';
 import { html, nothing } from 'lit';
 import { icon, stateLabel } from '../../core/utils.ts';
-import { t } from '../../core/i18n.ts';
+import { pct, t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* 4. Media                                                            */
 /* ------------------------------------------------------------------ */
@@ -56,7 +56,7 @@ export class GlassMediaCard extends GlassBase {
         <button id="prev" aria-label=${t('Previous')} @click=${() => call('media_previous_track')}>${icon('mdi:skip-previous')}</button>
         <button id="play" aria-label=${playing ? t('Pause') : t('Play')} @click=${() => call('media_play_pause')}>${icon(playing ? 'mdi:pause' : 'mdi:play')}</button>
         <button id="next" aria-label=${t('Next')} @click=${() => call('media_next_track')}>${icon('mdi:skip-next')}</button></div>
-        ${fw ? html`<div class="vol" id="vol" role="slider" aria-label=${t('Volume')} aria-valuenow=${vol} @click=${setVolume}><div style="width:${fw.from}%;background:var(--_text)" data-w="${fw.w}%"></div></div><span class="pct m">${vol} %</span>` : ''}
+        ${fw ? html`<div class="vol" id="vol" role="slider" aria-label=${t('Volume')} aria-valuenow=${vol} @click=${setVolume}><div style="width:${fw.from}%;background:var(--_text)" data-w="${fw.w}%"></div></div><span class="pct m">${pct(vol)}</span>` : ''}
       </div></div>`;
   }
   getCardSize() { return 3; }
