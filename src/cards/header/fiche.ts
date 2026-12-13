@@ -1,7 +1,7 @@
 // Fiche de la card glass-header-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
 import type { Fiche } from '../../types.ts';
 export default {
-  ordre: 10,
+  ordre: 10, groupe: 'Accueil',
   tag: 'glass-header-card', classe: 'GlassHeaderCard',
   nom: 'En-tête',
   resume: "Salutation, titre et badges d'alerte",

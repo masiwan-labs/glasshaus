@@ -1,42 +1,19 @@
 // Génère les images du README à partir de la démo : image d'en-tête (trois thèmes sur téléphone),
-// vue desktop, animation (glisser pour régler puis panneau de détails) et une capture par card.
+// vue desktop, animation des gestes (appui, glisser, appui long, panneau de détails) et une capture par card.
 // Lancer : npm run images (après npm run build). Navigateur facultatif : CHROME_PATH=/usr/bin/google-chrome
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { imagesVitrine, slugDe } from './lib/docs.ts';
+import { imagesVitrine } from './lib/docs.ts';
+import { configImage, ouvrirDemo, poserCard } from './lib/page-demo.ts';
 
 const racine = new URL('../', import.meta.url);
 const sortie = new URL('docs/images/', racine);
 const cardsDir = new URL('cards/', sortie);
 mkdirSync(cardsDir, { recursive: true });
-const demo = new URL('demo/glass-cards-demo.html', racine).href;
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
-const HEURE = new Date('2026-06-20T10:30:00');
 const THEMES = [['Glass Midnight', 'Midnight'], ['Glass Frost', 'Frost'], ['Glass Pastel', 'Pastel']];
-
-// Une page de démo prête : heure fixe (images identiques d'une fois sur l'autre), journée, animations coupées.
-async function ouvrir(viewport, { format = 'mobile', theme = 'Glass Midnight', animations = false } = {}) {
-  const context = await browser.newContext({
-    viewport, deviceScaleFactor: animations ? 1 : 2, reducedMotion: animations ? 'no-preference' : 'reduce',
-  });
-  const page = await context.newPage();
-  await page.clock.install({ time: HEURE });
-  await page.goto(demo);
-  await page.click(`button[data-layout="${format}"]`);
-  await page.click(`button[data-theme="${theme}"]`);
-  if (await page.isChecked('#night')) await page.click('#night');
-  await page.evaluate(() => {
-    document.querySelector('.bar')?.remove(); // barre d'outils de la démo
-    // Prénom neutre dans la salutation des images publiques
-    const trouver = (r) => [...r.querySelectorAll('*')].flatMap((el) => [el, ...(el.shadowRoot ? trouver(el.shadowRoot) : [])]);
-    const hass = trouver(document).map((el) => el._hass).find(Boolean);
-    if (hass) { hass.user = { ...hass.user, name: 'Alex' }; window.__glassHass = hass; }
-    window.__glassDemo.navigate(window.__glassDemo.path);
-  });
-  await page.waitForTimeout(300);
-  return { page, context };
-}
+const ouvrir = (viewport, options = {}) => ouvrirDemo(browser, viewport, options);
 const vue = async (page, p) => { await page.evaluate((x) => window.__glassDemo.navigate(`/maison/${x}`), p); await page.waitForTimeout(600); };
 const png = (buf) => `data:image/png;base64,${buf.toString('base64')}`;
 
@@ -65,24 +42,38 @@ for (const [theme, nom] of THEMES) {
 
 /* 2. Vue desktop */
 {
+  // Toute la vue : la fenêtre prend la hauteur de la page, pour que le fond et la barre de navigation (en pied de page) soient à leur place
   const { page, context } = await ouvrir({ width: 1440, height: 900 }, { format: 'desktop' });
   await vue(page, 'accueil');
+  const hauteur = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.setViewportSize({ width: 1440, height: hauteur });
+  await page.waitForTimeout(400);
   const buf = await page.screenshot();
   await context.close();
-  const p = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-  await p.setContent(`<body style="margin:0"><img src="${png(buf)}" style="width:1440px;height:900px;display:block"></body>`);
+  const p = await browser.newPage({ viewport: { width: 1440, height: hauteur }, deviceScaleFactor: 1 });
+  await p.setContent(`<body style="margin:0"><img src="${png(buf)}" style="width:1440px;height:${hauteur}px;display:block"></body>`);
   await p.screenshot({ path: new URL('apercu-desktop.png', sortie).pathname });
   await p.close();
 }
 
-/* 3. Animation : glisser pour régler une lumière, puis appui long → panneau de détails.
+/* 3. Animation « En action » : un doigt (rond blanc) fait les quatre gestes du README.
+   Appui court pour allumer, glisser pour régler, appui long pour ouvrir le panneau de détails,
+   choix d'une couleur dans le panneau, puis fermeture.
    Images capturées une à une (pas de vidéo), assemblées en GIF par ffmpeg. */
 {
   const tmp = new URL('tmp-gif/', sortie);
   rmSync(tmp, { recursive: true, force: true });
   mkdirSync(tmp, { recursive: true });
   const { page, context } = await ouvrir({ width: 390, height: 700 }, { animations: true });
-  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
+  await page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    const d = document.createElement('div');
+    d.id = 'doigt';
+    d.style.cssText = 'position:fixed;left:0;top:0;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;'
+      + 'background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(0,0,0,.35);'
+      + 'pointer-events:none;z-index:2147483647;opacity:0;transition:none';
+    document.body.appendChild(d);
+  });
   let n = 0;
   const photo = async (fois = 1) => {
     for (let i = 0; i < fois; i += 1) {
@@ -90,28 +81,88 @@ for (const [theme, nom] of THEMES) {
       n += 1;
     }
   };
+  // Le doigt suit la souris ; il rétrécit quand il appuie
+  let pos = { x: 300, y: 640 };
+  const doigt = (x, y, appui = false, visible = true) => page.evaluate(([x, y, appui, visible]) => {
+    const d = document.getElementById('doigt');
+    d.style.left = `${x}px`; d.style.top = `${y}px`;
+    d.style.transform = appui ? 'scale(.78)' : 'none';
+    d.style.opacity = visible ? '1' : '0';
+  }, [x, y, appui, visible]);
+  const aller = async (x, y, images = 6) => {
+    const de = pos;
+    for (let i = 1; i <= images; i += 1) {
+      const t = i / images, e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+      const p = { x: de.x + (x - de.x) * e, y: de.y + (y - de.y) * e };
+      await page.mouse.move(p.x, p.y);
+      await doigt(p.x, p.y);
+      await photo();
+    }
+    pos = { x, y };
+  };
+  const appui = async (long = false) => {
+    await doigt(pos.x, pos.y, true);
+    await page.mouse.down();
+    if (long) { for (let i = 0; i < 8; i += 1) { await page.waitForTimeout(80); await photo(); } }
+    else await photo(2);
+    await page.mouse.up();
+    await doigt(pos.x, pos.y);
+  };
+  const trouver = (filtre) => page.evaluateHandle((source) => {
+    const tous = (r) => [...r.querySelectorAll('*')].flatMap((el) => [el].concat(el.shadowRoot ? tous(el.shadowRoot) : []));
+    return tous(document).find(new Function('el', `return ${source}`));
+  }, filtre);
+  const centre = async (el, fx = 0.5, fy = 0.5) => {
+    const b = await el.boundingBox();
+    return { x: b.x + b.width * fx, y: b.y + b.height * fy };
+  };
+
   await vue(page, 'salon');
-  const tuile = await page.evaluateHandle(() => {
-    const trouver = (r) => [...r.querySelectorAll('*')].flatMap((el) => (el.localName === 'glass-tile-card' ? [el] : []).concat(el.shadowRoot ? trouver(el.shadowRoot) : []));
-    return trouver(document).find((t) => t._config?.entity === 'light.lampe_salon');
-  });
-  await tuile.evaluate((t) => t.scrollIntoView({ block: 'center' }));
+  const tuile = (id) => trouver(`el.localName === 'glass-tile-card' && el._config?.entity === '${id}'`);
+  const plafond = await tuile('light.salon_plafond');
+  const lampe = await tuile('light.lampe_salon');
+  await lampe.evaluate((t) => t.scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(800);
+  await doigt(pos.x, pos.y);
   await photo(8);
-  const b = await tuile.boundingBox();
+
+  // 1. Appui court : allume le plafonnier
+  let c = await centre(plafond);
+  await aller(c.x, c.y, 8);
+  await appui();
+  await photo(10);
+
+  // 2. Glisser : règle le lampadaire, vers le bas puis vers le haut
+  const b = await lampe.boundingBox();
   const y = b.y + b.height * 0.6;
-  await page.mouse.move(b.x + b.width * 0.75, y);
+  await aller(b.x + b.width * 0.75, y, 7);
+  await doigt(pos.x, pos.y, true);
   await page.mouse.down();
-  for (let i = 0; i <= 14; i += 1) { await page.mouse.move(b.x + b.width * (0.75 - 0.6 * (i / 14)), y); await photo(); }
-  for (let i = 0; i <= 14; i += 1) { await page.mouse.move(b.x + b.width * (0.15 + 0.7 * (i / 14)), y); await photo(); }
+  for (let i = 1; i <= 12; i += 1) { const x = b.x + b.width * (0.75 - 0.6 * (i / 12)); await page.mouse.move(x, y); await doigt(x, y, true); await photo(); }
+  for (let i = 1; i <= 12; i += 1) { const x = b.x + b.width * (0.15 + 0.7 * (i / 12)); await page.mouse.move(x, y); await doigt(x, y, true); await photo(); }
   await page.mouse.up();
+  pos = { x: b.x + b.width * 0.85, y };
+  await doigt(pos.x, pos.y);
+  await photo(6);
+
+  // 3. Appui long : ouvre le panneau de détails
+  await aller(b.x + b.width * 0.45, b.y + b.height * 0.45, 6);
+  await appui(true);
+  await photo(12);
+
+  // 4. Dans le panneau : une couleur, puis fermer
+  const rose = await trouver(`el.classList?.contains('sw') && el.dataset.sw === '4'`);
+  c = await centre(rose);
+  await aller(c.x, c.y, 8);
+  await appui();
+  await photo(12);
+  const fermer = await trouver(`el.localName === 'button' && el.classList.contains('x') && el.getRootNode().host?.localName === 'glass-popup'`);
+  c = await centre(fermer);
+  await aller(c.x, c.y, 8);
+  await appui();
   await photo(8);
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(650);
-  await page.mouse.up();
-  for (let i = 0; i < 14; i += 1) { await page.waitForTimeout(40); await photo(); }
-  await photo(16);
+  await doigt(pos.x, pos.y, false, false);
+  await photo(14);
   await context.close();
   const gif = new URL('demo-interactions.gif', sortie).pathname;
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '12', '-i', new URL('f%04d.png', tmp).pathname, '-vf',
@@ -119,29 +170,13 @@ for (const [theme, nom] of THEMES) {
   rmSync(tmp, { recursive: true, force: true });
 }
 
-/* 4. Galerie : chaque card seule, avec la configuration du tableau de bord */
-const { default: dash } = await import(new URL('dashboard/dashboard.ts', racine).href); // source, en grille Mise en page
-const toutes = dash.views.flatMap((v) => v.cards[0].cards);
-const premiere = (type: string, test: (c: any) => boolean = () => true) => toutes.find((c) => c.type === `custom:glass-${type}-card` && test(c));
-// Les captures à faire viennent des fiches des cards (champ « images » de src/cards/<nom>/fiche.ts)
-const GALERIE = imagesVitrine().map((i) => {
-  const cfg = i.config && i.config.type ? i.config : { ...premiere(slugDe(i.card.tag)), ...(i.config || {}) };
-  if (!cfg.type) throw new Error(`${i.fichier} : aucune card ${i.card.tag} dans le tableau de bord, donnez une « config » complète dans sa fiche`);
-  return [i.fichier, cfg, i.largeur || 420];
-});
+/* 4. Galerie : chaque card seule, avec la configuration de sa fiche (ou celle du tableau de bord) */
+const GALERIE = await Promise.all(imagesVitrine().map(async (i) => [i.fichier, await configImage(i), i.largeur || 420]));
 {
   const { page, context } = await ouvrir({ width: 900, height: 900 });
   await page.evaluate(() => window.__glassDemo.navigate('/maison/accueil'));
   for (const [nom, cfg, largeur] of GALERIE) {
-    await page.evaluate(([c, w]) => {
-      const hass = window.__glassHass;
-      const view = document.querySelector('.view');
-      view.innerHTML = `<div id="cadre" style="width:${w}px;padding:20px;box-sizing:content-box"></div>`;
-      const el = document.createElement(c.type.replace('custom:', ''));
-      el.setConfig({ ...c, span: undefined, mobile_span: undefined, row_span: undefined });
-      document.getElementById('cadre').appendChild(el);
-      el.hass = hass;
-    }, [cfg, largeur]);
+    await poserCard(page, cfg, largeur);
     await page.waitForTimeout(500);
     await page.locator('#cadre').screenshot({ path: new URL(`${nom}.png`, cardsDir).pathname });
   }

@@ -11,8 +11,10 @@ on:
       - 'themes/**'
       - 'dashboard/**'
       - 'scripts/build-images.ts'
+      - 'scripts/build-vignettes.ts'
       - 'scripts/build-galerie.ts'
       - 'scripts/lib/galerie.ts'
+      - 'scripts/lib/page-demo.ts'
   workflow_dispatch:
 
 permissions:
@@ -42,11 +44,11 @@ jobs:
       - name: Régénérer les images et la galerie des cards
         run: npm run images --silent
 
-      # Le GIF varie légèrement d'une génération à l'autre : il n'est mis à jour qu'avec les captures.
-      - name: Garder l'animation si les captures n'ont pas changé
+      # Les animations varient légèrement d'une génération à l'autre : elles ne sont mises à jour qu'avec les captures.
+      - name: Garder les animations si les captures n'ont pas changé
         run: |
-          if git diff --quiet -- 'docs/images/*.png' 'docs/images/cards/*.png'; then
-            git checkout -- docs/images/demo-interactions.gif
+          if git diff --quiet -- 'docs/images/*.png' 'docs/images/cards/*.png' && [ -z "$(git status --porcelain -- docs/images/cards)" ]; then
+            git checkout -- docs/images/demo-interactions.gif docs/images/vignettes
           fi
           echo "Fichiers modifiés : $(git status --porcelain -- docs/images README.md | wc -l)"
 

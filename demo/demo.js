@@ -408,6 +408,8 @@
   window.__glassDemo = {
     path: '/maison/accueil',
     navigate(p) { this.path = p; assistant = false; syncAssistant(); render(); window.dispatchEvent(new CustomEvent('location-changed')); },
+    // Une card posée hors des vues (captures du README) reçoit aussi les changements d'état
+    suivre(el) { el.hass = H; rendus.push(el); },
   };
 
   const applyTheme = (name) => {

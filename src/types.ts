@@ -121,12 +121,17 @@ export interface ImageFiche {
   etroit?: boolean;
   /** false : pas dans la galerie de la page d'accueil du site */
   vitrine?: false;
+  /** Geste montré par l'animation du README (docs/images/anim/) : glisser sur la card, ou appuyer au point (x, y),
+   *  en fractions de sa largeur et de sa hauteur. Sans geste : capture fixe. */
+  geste?: { type: 'glisser' | 'appui'; x?: number; y?: number };
 }
 /** La fiche d'une card : champs décrits dans src/catalogue.ts */
 export interface Fiche {
   tag: string;
   classe: string;
   ordre?: number;
+  /** Groupe de la card dans la galerie du README (sans groupe : « Et aussi ») */
+  groupe?: 'Accueil' | 'Appareils' | 'Mise en place';
   nom: string;
   resume: string;
   description: string;

@@ -1,7 +1,7 @@
 // Fiche de la card glass-chips-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
 import type { Fiche } from '../../types.ts';
 export default {
-  ordre: 20,
+  ordre: 20, groupe: 'Accueil',
   tag: 'glass-chips-card', classe: 'GlassChipsCard',
   nom: 'Pastilles',
   resume: 'Résumés rapides : lumières allumées, présence, climat…',

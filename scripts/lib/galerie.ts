@@ -1,8 +1,9 @@
-// Galerie des cards du README, générée depuis les fiches (src/cards/<nom>/fiche.ts) : nom, description,
-// première capture (docs/images/cards/) et lien vers la page de la card sur le site. Deux cards par ligne.
+// Galerie des cards du README, générée depuis les fiches (src/cards/<nom>/fiche.ts) : une mosaïque de vignettes
+// (docs/images/vignettes/, nom et accroche dans l'image), groupées par usage (champ « groupe » de la fiche),
+// chacune liée à la page de la card sur le site.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import catalogue from '../../src/catalogue.ts';
-import { pageDe } from './docs.ts';
+import { pageDe, slugDe } from './docs.ts';
 
 const racine = new URL('../../', import.meta.url);
 const SITE = 'https://ha-glass-cards.masiwan-aitahmed.workers.dev/';
@@ -10,16 +11,23 @@ export const DEBUT = '<!-- galerie:debut -->';
 export const FIN = '<!-- galerie:fin -->';
 const html = (t: string) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+const GROUPES = ['Accueil', 'Appareils', 'Mise en place'];
+
 export function galerie(): string {
-  const cases = catalogue.map((c) => {
+  const vignette = (c) => {
     const lien = SITE + pageDe(c.tag);
-    const image = (c.images || []).map((i) => i.fichier).find((f) => existsSync(new URL(`docs/images/cards/${f}.png`, racine)));
-    const img = image ? `<a href="${lien}"><img src="docs/images/cards/${image}.png" alt="Card ${html(c.nom)}" width="100%"></a><br>` : '';
-    return `<td width="50%" valign="top">${img}<a href="${lien}"><b>${html(c.nom)}</b></a> : ${html(c.description)}</td>`;
-  });
-  const lignes = [];
-  for (let i = 0; i < cases.length; i += 2) lignes.push(`<tr>\n${cases.slice(i, i + 2).join('\n')}\n</tr>`);
-  return `${DEBUT}\n<!-- Générée depuis les fiches des cards par « npm run galerie » (et par le workflow « Images du README ») : ne pas modifier à la main. -->\n<table>\n${lignes.join('\n')}\n</table>\n${FIN}`;
+    const image = `docs/images/vignettes/${slugDe(c.tag)}.webp`;
+    const texte = `${c.nom} : ${c.description}`;
+    return existsSync(new URL(image, racine))
+      ? `<a href="${lien}"><img src="${image}" alt="${html(texte)}" title="${html(c.nom)}" width="400"></a>`
+      : `<a href="${lien}"><b>${html(c.nom)}</b></a>`;
+  };
+  const blocs = [...GROUPES, ''].map((g) => {
+    const cards = catalogue.filter((c) => (c.groupe || '') === g);
+    if (!cards.length) return '';
+    return `<h3>${g || 'Et aussi'}</h3>\n<p>\n${cards.map(vignette).join('\n')}\n</p>`;
+  }).filter(Boolean);
+  return `${DEBUT}\n<!-- Générée depuis les fiches des cards par « npm run galerie » (et par le workflow « Images du README ») : ne pas modifier à la main. -->\n${blocs.join('\n\n')}\n${FIN}`;
 }
 
 /* Remplace la galerie dans le README ; renvoie true si elle a changé */
