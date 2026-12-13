@@ -36,6 +36,12 @@ const THEMES = [
   ['auto-clair', 'Glass Auto', 'light', 'Auto (clair)'], ['auto-sombre', 'Glass Auto', 'dark', 'Auto (sombre)'],
   ['ha-clair', 'default', 'light', 'Thème HA (clair)'], ['ha-sombre', 'default', 'dark', 'Thème HA (sombre)'],
 ].slice(0, RAPIDE ? 1 : undefined);
+// Heure figée, pour que deux vérifications du même code donnent les mêmes captures (l'avant/après ne montre alors
+// que de vrais changements) : le navigateur vit 2 jours après le démarrage, à l'heure pile, dans un fuseau où il est
+// toujours 14 h. Anciennetés (« il y a 2 j »), message d'accueil, horaires de départ et scène de la météo ne bougent plus.
+const HEURE = new Date(Math.ceil(Date.now() / 3600e3) * 3600e3 + 48 * 3600e3);
+const DECALAGE = (((14 - HEURE.getUTCHours()) % 24) + 24 + 12) % 24 - 12;
+const FUSEAU = DECALAGE ? `Etc/GMT${DECALAGE > 0 ? '-' : '+'}${Math.abs(DECALAGE)}` : 'Etc/UTC';
 const FORMATS = { mobile: { width: 412, height: 860 }, pc: { width: 1440, height: 900 } };
 
 if (!existsSync(join(SITE, 'ha', 'glass-cards.js'))) { console.error('Lancez d’abord « npm run site ».'); process.exit(1); }
@@ -137,12 +143,19 @@ try {
   for (let i = 0; i < 30; i++) { const e = await api('/api/states', { headers: auth }); if (e.some((x) => x.entity_id === 'weather.demo_weather_south')) break; await attendre(1000); }
   const etat = (id) => api(`/api/states/${id}`, { headers: auth });
 
+  // Soleil figé (jour) : l'intégration « sun » est retirée et sun.sun devient un état fixe
+  for (const e of await api('/api/config/config_entries/entry', { headers: auth })) {
+    if (e.domain === 'sun') await api(`/api/config/config_entries/entry/${e.entry_id}`, { method: 'DELETE', headers: auth });
+  }
+  await api('/api/states/sun.sun', { method: 'POST', headers: auth, body: JSON.stringify({ state: 'above_horizon', attributes: { friendly_name: 'Soleil', elevation: 40, rising: false } }) });
+
 
   // 2. Navigateur connecté
   const navigateur = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-  const contexte = await navigateur.newContext({ viewport: FORMATS.mobile, deviceScaleFactor: 2, locale: 'fr-FR', timezoneId: 'Europe/Paris' });
+  const contexte = await navigateur.newContext({ viewport: FORMATS.mobile, deviceScaleFactor: 2, locale: 'fr-FR', timezoneId: FUSEAU });
   await contexte.addInitScript((t) => localStorage.setItem('hassTokens', JSON.stringify({ ...t, hassUrl: location.origin, clientId: `${location.origin}/`, expires: Date.now() + 3600e3 })), jetons);
   const page = await contexte.newPage();
+  await page.clock.setFixedTime(HEURE);
   const erreursConsole = [];
   page.on('console', (m) => { if (m.type() === 'error' && /glass/i.test(m.text())) erreursConsole.push(m.text().slice(0, 160)); });
   page.on('pageerror', (e) => { if (/glass/i.test(`${e.message}${e.stack}`)) erreursConsole.push(e.message.slice(0, 160)); });
@@ -191,7 +204,7 @@ try {
   // Capteurs de départs, comme ceux de l'intégration « Île-de-France Mobilités » (absente de l'intégration demo)
   for (const [i, min] of [3, 7, 12, 18].entries()) {
     await api(`/api/states/sensor.idfm_gare_de_lyon_saint_denis_pleyel_${i}`, { method: 'POST', headers: auth, body: JSON.stringify({
-      state: new Date(Date.now() + min * 60e3).toISOString(),
+      state: new Date(HEURE.getTime() + min * 60e3).toISOString(),
       attributes: { friendly_name: `Départ ${i + 1}`, device_class: 'timestamp', destination: 'Saint-Denis Pleyel', direction: 'Saint-Denis Pleyel', at_stop: false, platform: '', details: '', status: i === 1 ? 'delayed' : 'onTime' } }) });
   }
   await api('/api/states/binary_sensor.idfm_14_gare_de_lyon', { method: 'POST', headers: auth, body: JSON.stringify({ state: 'off', attributes: { friendly_name: 'Métro 14', device_class: 'problem', severity: 0, description: '' } }) });
@@ -239,7 +252,7 @@ try {
     lisibilite.push({ theme: libelle, ecran: `${format} · ${nomEcran}`, total: l.total, illisibles: l.illisibles.length, faibles: l.faibles.length, details: l.illisibles, aSurveiller: l.faibles });
     const retirer = l.illisibles.length ? await entourer(page, l.illisibles) : null;
     const fichier = `${format}-${themeId}-${ecran}.jpg`;
-    await page.screenshot({ path: join(SORTIE, fichier), type: 'jpeg', quality: 80 });
+    await page.screenshot({ path: join(SORTIE, fichier), type: 'jpeg', quality: 80, animations: 'disabled' });
     if (retirer) await retirer();
     captures.push({ fichier, theme: libelle, format, ecran: nomEcran, illisibles: l.illisibles.length });
   };

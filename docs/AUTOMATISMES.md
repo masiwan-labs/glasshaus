@@ -94,10 +94,12 @@ Les fichiers des vérifications sont dans [.github/workflows](../.github/workflo
   `pr-<numéro>/` pour chaque PR ouverte ; les dossiers des PR fermées sont retirés). Elle ne garde qu'un seul commit,
   remplacé à chaque fois : ne la modifiez pas à la main.
 - **Ce n'est pas bloquant :** c'est une aide pour la relecture. Regardez si ce qui a changé est bien ce que la PR voulait changer.
-- **Limite connue :** certaines captures varient d'une fois à l'autre sans que le code change (heure, météo, lecture
-  en cours, animations). Même une PR qui ne touche que la documentation peut donc afficher **une trentaine de captures
-  « changées »**. Dans ce cas, ce n'est pas une régression : vérifiez simplement que les zones rouges correspondent à
-  ces contenus qui bougent.
+- **Captures reproductibles :** pour qu'une capture ne change que si le rendu change vraiment, la vérification fige
+  tout ce qui dépend du moment : le navigateur vit à une heure fixe (14 h, deux jours après le démarrage de Home Assistant),
+  le soleil est fixé « levé », les horaires de départ sont calculés depuis cette heure, et les animations sont arrêtées
+  au moment de la capture. Deux vérifications du même code donnent donc les mêmes images : une PR qui ne touche que
+  la documentation affiche « Aucune capture n'a changé ». Seule exception possible : les jours de la semaine des
+  prévisions météo, qui suivent la vraie date (quelques lettres, sous le seuil de 0,4 %).
 
 ### Aperçu Cloudflare
 
