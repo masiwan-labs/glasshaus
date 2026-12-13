@@ -149,6 +149,12 @@ trouvés tout seuls. Le numéro de ligne (`line: "14"`, `"A"`, `"T3a"`, `"91"`�
 les départs que vous ne pouvez plus attraper. Pour une nouvelle carte, *Ajouter une carte › Glass · Transports*
 ouvre un formulaire pour une ligne ; plusieurs lignes dans la même carte se règlent en YAML (voir le README).
 
+**Un seul sens, plusieurs terminus** (par exemple le RER C vers le sud) : choisissez la direction « any » dans
+l'intégration, puis cachez les terminus de l'autre sens avec `exclude_destinations: [Pontoise, Montigny]`
+(champ « Cacher ces destinations » du formulaire). À l'inverse, `destinations: […]` garde seulement celles-ci.
+Un bout de nom suffit, majuscules et accents ignorés. Comme les 4 capteurs sont partagés entre les deux sens,
+choisissez un nombre d'entités plus grand (8 par exemple) en ajoutant l'intégration.
+
 <details>
 <summary>Variante avancée, sans intégration : un capteur REST branché directement sur PRIM</summary>
 
