@@ -153,8 +153,8 @@ Une nouvelle card apparaît ainsi dans la galerie, avec sa capture, juste après
 
 **Ce qu'il fait :**
 
-1. ouvre la démo dans Chrome et refait chaque capture et l'animation ;
-2. regénère la galerie des cards du README depuis leurs fiches (nom, description, capture, lien vers la page du site) ;
+1. ouvre la démo dans Chrome et refait chaque capture et les animations (une par card, en Midnight et en Frost) ;
+2. regénère la galerie des cards du README depuis leurs fiches (animation, nom, description, YAML, lien vers la page du site) ;
 3. compare avec le dépôt : si rien n'a changé, il s'arrête ;
 4. sinon, propose les nouvelles images et la galerie dans une PR.
 

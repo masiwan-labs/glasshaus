@@ -11,7 +11,7 @@ entity: climate.salon      # + et − pour régler la consigne
 image: /local/appareils/thermostat.png   # optionnel : visuel d'appareil`,
   images: [
     {
-      fichier: 'tile', legende: 'Tuile · lumière', largeur: 200, etroit: true,
+      fichier: 'tile', legende: 'Tuile · lumière', largeur: 200, etroit: true, geste: { type: 'glisser' },
       config: { type: 'custom:glass-tile-card', entity: 'light.lampe_salon', icon: 'mdi:floor-lamp-outline' },
       accroche: 'Lumière, serrure, volet, prise, capteur : on touche, on glisse.',
       exemple: `type: custom:glass-tile-card

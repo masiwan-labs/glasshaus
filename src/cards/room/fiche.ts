@@ -20,7 +20,7 @@ buttons:
   - fan.salon`,
   notes: 'Dans l’éditeur visuel, choisir la pièce Home Assistant (`area`) remplit le nom, l’icône, les capteurs de température et d’humidité, la présence et les boutons.',
   images: [{
-    fichier: 'room', legende: 'Pièce', largeur: 420, accroche: 'Température, humidité et boutons rapides d’une pièce.',
+    fichier: 'room', legende: 'Pièce', largeur: 420, geste: { type: 'appui', x: 0.087, y: 0.72 }, accroche: 'Température, humidité et boutons rapides d’une pièce.',
     exemple: `type: custom:glass-room-card
 name: Salon
 icon: mdi:sofa-outline

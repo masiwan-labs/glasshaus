@@ -8,7 +8,7 @@ export default {
   description: 'Lecteur multimédia : titre, pochette, commandes, volume',
   exemple: `type: custom:glass-media-card
 entity: media_player.salon`,
-  images: [{ fichier: 'media', legende: 'Média', largeur: 420, accroche: 'Titre, pochette, commandes et volume du lecteur.' }],
+  images: [{ fichier: 'media', legende: 'Média', largeur: 420, geste: { type: 'appui', x: 0.208, y: 0.756 }, accroche: 'Titre, pochette, commandes et volume du lecteur.' }],
   // Configurateur du site vitrine : réglages proposés et valeurs de départ (voir site/configurateur.js)
   configurateur: ({ ent, txt, oui }) => ({ position: 4, init: { entity: 'media_player.salon' }, champs: [
     ent('entity', 'Lecteur', ['media_player']), txt('name', 'Nom'), oui('large_art', 'Grande pochette')] }),

@@ -4,39 +4,16 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { imagesVitrine, slugDe } from './lib/docs.ts';
+import { imagesVitrine } from './lib/docs.ts';
+import { configImage, ouvrirDemo, poserCard } from './lib/page-demo.ts';
 
 const racine = new URL('../', import.meta.url);
 const sortie = new URL('docs/images/', racine);
 const cardsDir = new URL('cards/', sortie);
 mkdirSync(cardsDir, { recursive: true });
-const demo = new URL('demo/glass-cards-demo.html', racine).href;
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
-const HEURE = new Date('2026-06-20T10:30:00');
 const THEMES = [['Glass Midnight', 'Midnight'], ['Glass Frost', 'Frost'], ['Glass Pastel', 'Pastel']];
-
-// Une page de démo prête : heure fixe (images identiques d'une fois sur l'autre), journée, animations coupées.
-async function ouvrir(viewport, { format = 'mobile', theme = 'Glass Midnight', animations = false } = {}) {
-  const context = await browser.newContext({
-    viewport, deviceScaleFactor: animations ? 1 : 2, reducedMotion: animations ? 'no-preference' : 'reduce',
-  });
-  const page = await context.newPage();
-  await page.clock.install({ time: HEURE });
-  await page.goto(demo);
-  await page.click(`button[data-layout="${format}"]`);
-  await page.click(`button[data-theme="${theme}"]`);
-  if (await page.isChecked('#night')) await page.click('#night');
-  await page.evaluate(() => {
-    document.querySelector('.bar')?.remove(); // barre d'outils de la démo
-    // Prénom neutre dans la salutation des images publiques
-    const trouver = (r) => [...r.querySelectorAll('*')].flatMap((el) => [el, ...(el.shadowRoot ? trouver(el.shadowRoot) : [])]);
-    const hass = trouver(document).map((el) => el._hass).find(Boolean);
-    if (hass) { hass.user = { ...hass.user, name: 'Alex' }; window.__glassHass = hass; }
-    window.__glassDemo.navigate(window.__glassDemo.path);
-  });
-  await page.waitForTimeout(300);
-  return { page, context };
-}
+const ouvrir = (viewport, options = {}) => ouvrirDemo(browser, viewport, options);
 const vue = async (page, p) => { await page.evaluate((x) => window.__glassDemo.navigate(`/maison/${x}`), p); await page.waitForTimeout(600); };
 const png = (buf) => `data:image/png;base64,${buf.toString('base64')}`;
 
@@ -119,29 +96,13 @@ for (const [theme, nom] of THEMES) {
   rmSync(tmp, { recursive: true, force: true });
 }
 
-/* 4. Galerie : chaque card seule, avec la configuration du tableau de bord */
-const { default: dash } = await import(new URL('dashboard/dashboard.ts', racine).href); // source, en grille Mise en page
-const toutes = dash.views.flatMap((v) => v.cards[0].cards);
-const premiere = (type: string, test: (c: any) => boolean = () => true) => toutes.find((c) => c.type === `custom:glass-${type}-card` && test(c));
-// Les captures à faire viennent des fiches des cards (champ « images » de src/cards/<nom>/fiche.ts)
-const GALERIE = imagesVitrine().map((i) => {
-  const cfg = i.config && i.config.type ? i.config : { ...premiere(slugDe(i.card.tag)), ...(i.config || {}) };
-  if (!cfg.type) throw new Error(`${i.fichier} : aucune card ${i.card.tag} dans le tableau de bord, donnez une « config » complète dans sa fiche`);
-  return [i.fichier, cfg, i.largeur || 420];
-});
+/* 4. Galerie : chaque card seule, avec la configuration de sa fiche (ou celle du tableau de bord) */
+const GALERIE = await Promise.all(imagesVitrine().map(async (i) => [i.fichier, await configImage(i), i.largeur || 420]));
 {
   const { page, context } = await ouvrir({ width: 900, height: 900 });
   await page.evaluate(() => window.__glassDemo.navigate('/maison/accueil'));
   for (const [nom, cfg, largeur] of GALERIE) {
-    await page.evaluate(([c, w]) => {
-      const hass = window.__glassHass;
-      const view = document.querySelector('.view');
-      view.innerHTML = `<div id="cadre" style="width:${w}px;padding:20px;box-sizing:content-box"></div>`;
-      const el = document.createElement(c.type.replace('custom:', ''));
-      el.setConfig({ ...c, span: undefined, mobile_span: undefined, row_span: undefined });
-      document.getElementById('cadre').appendChild(el);
-      el.hass = hass;
-    }, [cfg, largeur]);
+    await poserCard(page, cfg, largeur);
     await page.waitForTimeout(500);
     await page.locator('#cadre').screenshot({ path: new URL(`${nom}.png`, cardsDir).pathname });
   }

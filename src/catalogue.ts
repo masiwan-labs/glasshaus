@@ -28,7 +28,8 @@
 //   images                    captures de la galerie du site, dans docs/images/cards/<fichier>.png :
 //                             { fichier, legende, accroche (texte du site), largeur (px de la capture),
 //                               config (configuration capturée : complète si elle a un « type », sinon ajoutée à
-//                               la première card de ce type du tableau de bord), exemple (YAML du site), etroit }
+//                               la première card de ce type du tableau de bord), exemple (YAML du site), etroit,
+//                               geste (animation du README : { type: 'glisser' | 'appui', x, y }) }
 //   apercu: false             pas d'aperçu dans la liste de Home Assistant
 //   raccourci                 nom d'une liste dont un seul élément peut s'écrire directement dans la card (lines)
 //   configurateur             facultatif : ({ ent, txt, oui, nb, multi }) => ({ position, init, champs, vers })

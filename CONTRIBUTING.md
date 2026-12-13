@@ -101,8 +101,11 @@ npm test            # tout : build, syntaxe, types, cohérence, démo dans Chrom
 npm run site && npm run vrai-ha   # vrai Home Assistant (Docker) ; RAPIDE=1 pour un seul thème
 ```
 
-Les images du README et sa galerie des cards sont générées : ne pas les modifier à la main. Après chaque fusion, une PR automatique les met à jour.
-En local : `npm run galerie` (galerie seule, instantané) ou `npm run images` (captures et galerie, il faut `ffmpeg`).
+Les images du README et sa galerie des cards (animations, YAML dépliable) sont générées : ne pas les modifier à la main.
+Après chaque fusion, une PR automatique les met à jour. En local : `npm run galerie` (galerie seule, instantané)
+ou `npm run images` (captures, animations et galerie, il faut `ffmpeg`).
+L'animation d'une card montre son apparition et ses micro-animations ; le champ `geste` de sa capture (fiche) y ajoute
+un glisser ou un appui (voir `src/cards/tile/fiche.ts`).
 
 ## Le titre de la pull request
 
