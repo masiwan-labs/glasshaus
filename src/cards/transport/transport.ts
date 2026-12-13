@@ -62,6 +62,16 @@ export class GlassTransportCard extends GlassBase {
     return out.length ? out : [l.entity];
   }
   watched() { return [].concat(...this.lines().map((l) => [...this.sensors(l), l.traffic])).filter(Boolean); }
+  /* Filtre par destination : « destinations » garde seulement celles-ci, « exclude_destinations » les cache.
+     Un bout de nom suffit, sans tenir compte des majuscules ni des accents (« montigny » attrape « Montigny-Beauchamp »). */
+  gardee(l, dest) {
+    const norm = (x) => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const liste = (x) => [].concat(x || []).map(norm).filter(Boolean);
+    const d = norm(dest);
+    const garder = liste(l.destinations), cacher = liste(l.exclude_destinations);
+    if (garder.length && !garder.some((x) => d.includes(x))) return false;
+    return !cacher.some((x) => d.includes(x));
+  }
   departures(l) {
     const now = Date.now();
     const out = [];
@@ -76,7 +86,7 @@ export class GlassTransportCard extends GlassBase {
           if (l.line_ref && !String((j.LineRef || {}).value || '').includes(l.line_ref)) return;
           const val = (x) => (Array.isArray(x) ? x[0] && x[0].value : x && x.value) || '';
           const dest = val(j.DestinationName) || val(call.DestinationDisplay);
-          if (l.destinations && !l.destinations.some((d) => dest.toLowerCase().includes(String(d).toLowerCase()))) return;
+          if (!this.gardee(l, dest)) return;
           const t = Date.parse(call.ExpectedDepartureTime || call.ExpectedArrivalTime || call.AimedDepartureTime || call.AimedArrivalTime);
           if (!Number.isFinite(t)) return;
           out.push({ t, dest, status: normStatus(call.DepartureStatus || call.ArrivalStatus), atStop: !!call.VehicleAtStop,
@@ -87,7 +97,9 @@ export class GlassTransportCard extends GlassBase {
       /* Capteur horodaté de l'intégration « Île-de-France Mobilités » (un capteur par départ) */
       const t = Date.parse(st.state);
       if (!Number.isFinite(t)) return;
-      out.push({ t, dest: a.destination || a.direction || '', status: normStatus(a.status), atStop: a.at_stop === true, platform: a.platform || '', mission: a.details || '' });
+      const dest = a.destination || a.direction || '';
+      if (!this.gardee(l, dest)) return;
+      out.push({ t, dest, status: normStatus(a.status), atStop: a.at_stop === true, platform: a.platform || '', mission: a.details || '' });
     });
     return out.filter((d) => d.t > now - 45e3).sort((x, y) => x.t - y.t);
   }

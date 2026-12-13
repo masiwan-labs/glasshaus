@@ -251,6 +251,7 @@ export const EDITORS: Record<string, Editeur> = {
         stop: F('Arrêt (affiché)', { text: {} }),
         direction: F('Direction (sinon celle du capteur)', { text: {} }),
         destinations: F('Garder seulement ces destinations', { text: { multiple: true } }),
+        exclude_destinations: F('Cacher ces destinations', { text: { multiple: true } }),
         traffic: F('Capteur de perturbations', { entity: { domain: 'binary_sensor' } }),
         color: F('Couleur de la ligne', { text: { type: 'color' } }),
         ...ACTION_FIELDS,
