@@ -1,0 +1,209 @@
+# Everything that runs on its own
+
+Every check and automatic task of the project: when it starts, what it does, where to see its result
+and what to do when it's red. To propose a change step by step, see [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## At a glance
+
+| Automation | When | Where to see the result | Blocking? |
+|---|---|---|---|
+| [PR title](#pr-title) | PR opened or edited | at the bottom of the PR | yes |
+| [Build and tests](#build-and-tests) | every PR, every merge, the release PR | at the bottom of the PR, and the summary | yes |
+| [Real Home Assistant](#real-home-assistant) | every PR, every merge | "Real Home Assistant" comment | yes |
+| [HACS rules](#hacs-rules) | every PR, every merge, every Monday (public repository only) | at the bottom of the PR | yes |
+| [Cloudflare preview](#cloudflare-preview) | every push | *Preview URL* comment | yes |
+| [Release](#release) | every merge | "chore(main): release x.y.z" PR and its ✅ / ❌ comment | read it before publishing |
+| [README images](#readme-images) | a merge that changes the rendering or an info file | "chore: update README images" PR (screenshots and gallery) | — |
+| [Home Assistant beta](#home-assistant-beta) | every Monday, 6:17 am (Paris, winter time) | an issue, only when something breaks | — |
+| [Documentation review](#daily-documentation-review) | every day, 7:43 am (Paris) | a message in the maintainer's Claude project | — |
+
+### Common rules
+
+- **Blocking:** it's a rule, not a lock. We don't merge while a check is red.
+- **Summary:** each workflow writes what it did and its result at the top of its run page (*Actions* tab).
+- **New push on a PR:** the running check is cancelled and started again on the new code (never on `main`).
+- **Running by hand:** *Actions › (the workflow) › Run workflow*: available for *Checks*, *HACS rules*, *README images* and *Home Assistant beta*.
+- **Files:** workflows in [.github/workflows](../.github/workflows), shared setup (Node, dependencies, browser) in [.github/actions/setup](../.github/actions/setup/action.yml), long scripts in [.github/scripts](../.github/scripts).
+
+## On every pull request
+
+### PR title
+
+**What it's for:** after the merge, a PR's title becomes the commit message on `main` and a line in the CHANGELOG.
+Release Please reads its prefix (`feat:`, `fix:`…) to work out the next version number. So this workflow rejects
+a badly formed title before it reaches `main`.
+
+**What it does:** it reads the PR title, checks its format with the *semantic-pull-request* action, then writes
+"✅ Valid title" or "❌ Title rejected" in the summary, with the expected format. It doesn't look at the code.
+
+- **File:** [pr-title.yml](../.github/workflows/pr-title.yml)
+- **When:** when a PR is opened, on every title change and on every push
+- **Checks:** that the title starts with `feat:`, `fix:`, `perf:`, `docs:`, `style:`, `refactor:`, `test:`, `ci:` or `chore:`, followed by a description ([effect on the version](../CONTRIBUTING.md#the-pull-request-title))
+- **When it's red:** fix the PR title: the check runs again on its own
+
+### Build and tests
+
+**What it's for:** making sure a PR breaks nothing, without Home Assistant: the code builds, the types are right,
+the documentation matches the code, and every card renders without error in a real browser. It's the fastest
+check (a few minutes); it runs before everything else.
+
+**What it does:**
+
+1. sets up a fresh machine (Node, dependencies, Chrome);
+2. builds everything, the way the release will;
+3. runs the checks in the table below, one by one;
+4. writes the ✅ / ❌ table of the steps in the summary and keeps the screenshots and the demo;
+5. on the release PR only, writes the ✅ / ❌ comment.
+
+- **File:** [checks.yml](../.github/workflows/checks.yml), *Build and tests* job
+- **When:** on every PR and every push to it, after every merge into `main`, and on the release PR
+- **Result:** at the bottom of the PR; a ✅ / ❌ table of the steps in the summary; screenshots and demo in *Artifacts* (`preview-screenshots-and-demo`, 30 days)
+- **When it's red:** open the details: the ❌ step says what to fix. Locally, `npm test` does the same.
+
+One step per check. They all run, even when one fails, to show every problem at once:
+
+| Step | What it checks |
+|---|---|
+| Build | `glasshaus.js`, the themes, the dashboard, the demo and the website build |
+| Syntax, modules and version | the bundle and the website, demo and loader scripts are valid; the bundle carries the right version number; every card text has its French version |
+| TypeScript types | `tsc` finds no type error |
+| Docs ↔ code consistency | every card has its info file and editor; examples and configurator only use options that exist; every info text has its French version; screenshots and links are valid; card and view counts are right. Locally: `npm run consistency`. |
+| Demo in Chrome | 7 views × 3 themes × mobile and desktop, without JavaScript errors or empty cards; a details panel, the wizard and every visual editor open |
+| Each card on its own | its default configuration and the cases of `src/cards/<card>/test.ts`, in the 3 themes |
+| "new-card" command | tried on a copy of the project |
+
+### Real Home Assistant
+
+**What it's for:** the *Build and tests* demo imitates Home Assistant; this one uses the real thing. It catches what the demo
+can't see: a card that doesn't load in Home Assistant, unreadable text on a real background, an action with no effect,
+an editor that doesn't save. It also produces the before / after screenshots.
+
+**What it does** (about twenty minutes):
+
+1. downloads Home Assistant (Docker) and builds the website, like the Cloudflare preview;
+2. starts a fresh Home Assistant with made-up devices and runs the checks in the table below;
+3. writes the report in the summary;
+4. publishes the screenshots on the `ha-screenshots` branch and compares them with those of `main`;
+5. updates the PR's "Real Home Assistant" comment.
+
+- **Files:** [checks.yml](../.github/workflows/checks.yml), *Real Home Assistant* job; [scripts/real-ha.ts](../scripts/real-ha.ts); [publish-real-ha.sh](../.github/scripts/publish-real-ha.sh)
+- **When:** on every PR opened from this repository (not from a fork: it has to write the `ha-screenshots` branch) and after every merge into `main`
+- **Result:** the log has one line per step and per check; the PR's "Real Home Assistant" comment, updated on every push, has the full table, the [before / after](#before--after-screenshots), every screenshot and how to try the version at home
+- **When it's red:** the comment lists the failed tests and the unreadable texts, with where they are
+- **Locally:** `npm run site && npm run real-ha` (needs Docker); `QUICK=1 npm run real-ha` tests a single theme, without the editor or the wizard
+
+The checks run in this Home Assistant (Docker image `stable`, in English):
+
+| Check | Details |
+|---|---|
+| Installation | the version installs with the "Install version" button, like at home |
+| Loading | the 4 Glasshaus themes and every card load, without any card in error |
+| Readability | contrast of each text (cards, dialogs, menus, settings, editor) against what is really behind it, in 7 themes (Glasshaus, plus Home Assistant's own light and dark), mobile and PC. Below 1.5: unreadable, the check fails. Below 3: "to watch". |
+| Real actions | tap, slide, +/−, play/pause, long press, navigation: their effect is checked in Home Assistant |
+| Editor and wizard | every card found by searching "Glasshaus" in "Add card", each visual editor opened and saved, the setup wizard run to the end |
+
+#### Before / after screenshots
+
+- **File:** [scripts/compare-screenshots.ts](../scripts/compare-screenshots.ts), run by *Real Home Assistant* on a PR
+- **What it does:** compares each screenshot of the PR with the one from `main`. Those that changed by more than 0.4% are shown "before | after", with the changed areas veiled in red.
+- **Blocking?** No: it's a reviewing aid. Check that only what the PR meant to change has changed.
+- **Where the images are:** `ha-screenshots` branch: `main/` for the reference, `pr-<number>/` for each open PR. A single commit, replaced every time: don't edit it by hand.
+- **Reproducible:** time, sun and animations are frozen: the same code gives the same images. A documentation PR shows "No screenshot changed".
+
+### Cloudflare preview
+
+**What it's for:** seeing and trying the PR for real before merging it: on a phone, or in your own Home Assistant.
+
+**What it does:** on every push, Cloudflare fetches the branch, runs `npm run site` and publishes the result (website, demo,
+files to install) at an address of its own.
+
+- **File:** [wrangler.jsonc](../wrangler.jsonc). It's not a GitHub workflow: Cloudflare (*Workers Builds*) builds the website with `npm run site`.
+- **When:** on every push to a branch, and after every merge into `main`
+- **Result:** on a PR, a preview address (*Preview URL* comment, *Workers Builds* check); on `main`, the live website
+- **What it's for:** judging the look on a phone, and [trying the PR in your Home Assistant](../CONTRIBUTING.md#trying-a-pr-on-your-own-home-assistant) (each preview serves the files of the `/ha/` folder)
+
+### HACS rules
+
+**What it's for:** making sure Glasshaus stays installable from Home Assistant's *Marketplace* (built-in HACS).
+
+**What it does:** HACS's official action reads the repository the way the Marketplace would, and checks what it requires
+for a card library: [hacs.json](../hacs.json), a release that contains `glasshaus.js`, the license, the description,
+the topics and the README images.
+
+- **File:** [.github/workflows/hacs.yml](../.github/workflows/hacs.yml)
+- **When:** every PR, every merge into `main`, and every Monday. Skipped while the repository is private, since HACS only reads public repositories.
+- **When it's red:** the action's message names the rule that isn't met; most are fixed in the repository's *Settings* (description, topics, issues enabled).
+
+## After a merge into `main`
+
+*Build and tests* and *Real Home Assistant* run on `main` (the screenshots become the new reference),
+Cloudflare updates the website, and the two workflows below start.
+
+### Release
+
+**What it's for:** publishing a new version without doing anything by hand. It keeps a "release" PR up to date that
+gathers everything merged since the last version; merging that PR publishes the version.
+
+**What it does:** on every merge into `main`, it runs the three jobs below. The first always runs;
+the second only while the version isn't published; the third only right after it is.
+
+- **Files:** [release.yml](../.github/workflows/release.yml), with [release-please-config.json](../release-please-config.json)
+- **Result:** the "chore(main): release x.y.z" PR and its ✅ / ❌ comment; the summary says what was done
+- **To do:** only merge the release PR on a ✅. Details: [Versions](../CONTRIBUTING.md#versions).
+
+Three jobs, in order:
+
+| Job | What it does |
+|---|---|
+| Prepare the version | Release Please creates or updates the "chore(main): release x.y.z" PR: number worked out from the PR titles, `CHANGELOG.md`, number in `package.json`, `src/version.ts` and the READMEs |
+| Check the release PR | GitHub runs no check on a PR created by a workflow: this job starts *Build and tests* on it, which ends with the comment "✅ Version x.y.z checked: ready to publish" or "❌ do not publish", with the screenshots. *Real Home Assistant* doesn't run there: it already ran on `main`, which has the same code. |
+| Attach the files to the release | when the release PR is merged: builds from the release commit and attaches `glasshaus.js`, `glasshaus-themes.yaml`, `glasshaus-dashboard.yaml`, `entities.txt` and `glasshaus-demo.html` |
+
+### README images
+
+**What it's for:** keeping the README images and card gallery true to the current code, without redoing anything by hand.
+A new card shows up in the gallery, with its screenshot, right after its PR is merged.
+
+**What it does:**
+
+1. opens the demo in Chrome and retakes each screenshot, and each card's thumbnail in English and French (animated when it has a gesture);
+2. regenerates the card mosaic of both READMEs from their info files (thumbnails grouped by use, links to the website pages);
+3. compares with the repository: if nothing changed, it stops;
+4. otherwise, proposes the new images and gallery in a PR.
+
+- **File:** [readme-images.yml](../.github/workflows/readme-images.yml)
+- **When:** after a merge that touches `src/` (including the card info files), `demo/`, `themes/`, `dashboard/` or the image and gallery scripts
+- **To do:** look at the images and gallery in *Files changed*, then merge. This PR doesn't change the version number.
+
+## On a schedule
+
+### Home Assistant beta
+
+**What it's for:** catching a breakage before it reaches you. Home Assistant ships a new version every
+month, with a beta a week before: this workflow tries the cards on that beta.
+
+**What it does:** the same steps as [Real Home Assistant](#real-home-assistant), with the `beta` image instead of `stable` (the stable one when no beta is running)
+and without comparing screenshots; then it opens, updates or closes the issue depending on the result.
+
+- **File:** [ha-beta.yml](../.github/workflows/ha-beta.yml)
+- **When:** every Monday at 6:17 am, Paris winter time (7:17 am in summer: GitHub counts in UTC)
+- **Result:** if something breaks, the issue "Home Assistant beta: Glasshaus needs checking" opens or updates with the report and screenshots. It closes on its own when everything passes again.
+- **To do:** fix it before updating Home Assistant at home
+
+### Daily documentation review
+
+**What it's for:** spotting what scripts can't check, for example a README sentence describing
+an old behaviour.
+
+- **Where:** a scheduled Claude task, in the maintainer's Claude project (not in the *Actions* tab)
+- **When:** every day at 7:43 am, Paris time
+- **What it does:** builds the website, runs `npm run consistency`, then compares the READMEs, the website texts and the guides with the real features
+- **Result:** a message in the project: "Nothing to report", or the differences with a suggested fix. It never pushes anything without approval.
+
+## Good to know
+
+- **Before merging a PR:** everything is green at the bottom, the Cloudflare preview has been looked at, and the before / after in the "Real Home Assistant" comment makes sense
+- **PR template:** [pull_request_template.md](../.github/pull_request_template.md): a checklist, a reminder that nothing checks
+- **Retention:** screenshots and demos attached to the checks (*Artifacts*): 30 days
+- **Changing a workflow:** the change only applies to the following runs
+- **Adding an automation:** describe it here, in the table at the top and in its own section

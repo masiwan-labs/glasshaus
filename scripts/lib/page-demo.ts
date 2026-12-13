@@ -6,13 +6,13 @@ const demo = new URL('../../demo/glasshaus-demo.html', import.meta.url).href;
 export const HOUR = new Date('2026-06-20T10:30:00');
 
 export async function openDemo(browser: Browser, viewport: { width: number; height: number },
-  { format = 'mobile', theme = 'Glasshaus Midnight', animations = false, scale = 0 } = {}) {
+  { format = 'mobile', theme = 'Glasshaus Midnight', animations = false, scale = 0, lang = 'en' } = {}) {
   const context = await browser.newContext({
     viewport, deviceScaleFactor: scale || (animations ? 1 : 2), reducedMotion: animations ? 'no-preference' : 'reduce',
   });
   const page = await context.newPage();
   await page.clock.install({ time: HOUR });
-  await page.goto(demo);
+  await page.goto(lang === 'en' ? demo : `${demo}${demo.includes('?') ? '&' : '?'}lang=${lang}`);
   await page.click(`button[data-layout="${format}"]`);
   await page.click(`button[data-theme="${theme}"]`);
   if (await page.isChecked('#night')) await page.click('#night');

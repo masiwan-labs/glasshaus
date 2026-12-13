@@ -1,5 +1,6 @@
 // Documentation generated from the cards' info (src/cards/<name>/info.ts) and their visual editors:
-// one page per card on the site (cards/<name>/), the site's gallery and configurator.
+// one page per card on the site (cards/<name>/, and fr/cards/<name>/ in French), the site's gallery and configurator.
+// French texts come from scripts/lib/docs-fr.ts (info texts) and src/core/i18n-fr.ts (editor labels).
 // None of this is committed: it is built by `npm run site` (Cloudflare) on every deployment.
 // Used by scripts/build-site.ts (writes the pages) and scripts/check-consistency.ts (checks the info files).
 import { readFileSync } from 'node:fs';
@@ -7,6 +8,9 @@ import { marked } from 'marked';
 import catalog from '../../src/catalog.ts';
 import dash from '../../dashboard/dashboard.ts';
 import { loadCards } from './bundle.ts';
+import { fr } from './docs-fr.ts';
+
+export type Lang = 'en' | 'fr';
 
 const root = new URL('../../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
@@ -21,22 +25,47 @@ export const dashboardSummary = () => {
   return { viewList: dash.views.length, cards: n };
 };
 
+/* ---------- Fixed texts of the card pages, per language ---------- */
+const PAGE_TEXT = {
+  en: {
+    entityList: 'list of entities', entity: 'entity', textList: 'list of texts', colour: 'colour', text: 'text', icon: 'icon (`mdi:…`)',
+    boolean: 'yes / no', number: 'number', to: 'to', choice: 'one of:', area: 'Home Assistant area', action: 'Home Assistant action',
+    listBelow: 'list (see below)', cardList: 'list of cards', object: 'object:', required: '(required)',
+    gridCards: 'Cards of the grid (any Home Assistant card)', header: '| Option | Purpose | Type | Default |',
+    eachItem: 'Each item of the list accepts:', example: 'Example',
+    editor: (name) => `Everything can also be set in Home Assistant’s visual editor: *Edit dashboard › Add card › Glasshaus · ${name}*.`,
+    actions: 'Actions (`tap_action`, `hold_action`) accept Home Assistant’s usual actions.',
+  },
+  fr: {
+    entityList: 'liste d’entités', entity: 'entité', textList: 'liste de textes', colour: 'couleur', text: 'texte', icon: 'icône (`mdi:…`)',
+    boolean: 'oui / non', number: 'nombre', to: 'à', choice: 'choix :', area: 'pièce Home Assistant', action: 'action Home Assistant',
+    listBelow: 'liste (voir plus bas)', cardList: 'liste de cards', object: 'objet :', required: '(requis)',
+    gridCards: 'Cards de la grille (n’importe quelle card Home Assistant)', header: '| Option | Rôle | Type | Par défaut |',
+    eachItem: 'Chaque élément de la liste accepte :', example: 'Exemple',
+    editor: (name) => `Tout se règle aussi dans l’éditeur visuel de Home Assistant : *Modifier le tableau de bord › Ajouter une carte › Glasshaus · ${name}*.`,
+    actions: 'Les actions (`tap_action`, `hold_action`) acceptent les actions habituelles de Home Assistant.',
+  },
+};
+/* A text of the info files or of the editor, in the page's language */
+export const inLang = (lang: Lang, text: string): string => (lang === 'fr' ? fr(text) : text);
+
 /* ---------- A card's options, read from its visual editor schema ---------- */
 const cell = (s) => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
-const describeSelector = (selector: Record<string, any> = {}) => {
+const describeSelector = (selector: Record<string, any> = {}, lang: Lang = 'en') => {
+  const T = PAGE_TEXT[lang];
   const [type, o = {}] = (Object.entries(selector)[0] || []) as [string?, any?];
   const dom = o.domain ? ` \`${[].concat(o.domain).join('`, `')}\`` : '';
   const dc = o.device_class ? ` (${o.device_class})` : '';
   switch (type) {
-    case 'entity': return o.multiple ? `liste d'entités${dom}${dc}` : `entité${dom}${dc}`;
-    case 'text': return o.multiple ? 'liste de textes' : o.type === 'color' ? 'couleur' : 'texte';
-    case 'icon': return 'icône (`mdi:…`)';
-    case 'boolean': return 'oui / non';
-    case 'number': return `nombre${o.min !== undefined ? ` ${o.min} à ${o.max}` : ''}${o.unit_of_measurement ? ` ${o.unit_of_measurement}` : ''}`;
-    case 'select': return `choix : ${o.options.map((x) => `\`${x.value ?? x}\``).join(', ')}`;
-    case 'area': return 'pièce Home Assistant';
-    case 'ui_action': return 'action Home Assistant';
-    case 'object': return 'liste (voir plus bas)';
+    case 'entity': return o.multiple ? `${T.entityList}${dom}${dc}` : `${T.entity}${dom}${dc}`;
+    case 'text': return o.multiple ? T.textList : o.type === 'color' ? T.colour : T.text;
+    case 'icon': return T.icon;
+    case 'boolean': return T.boolean;
+    case 'number': return `${T.number}${o.min !== undefined ? ` ${o.min} ${T.to} ${o.max}` : ''}${o.unit_of_measurement ? ` ${o.unit_of_measurement}` : ''}`;
+    case 'select': return `${T.choice} ${o.options.map((x) => `\`${x.value ?? x}\``).join(', ')}`;
+    case 'area': return T.area;
+    case 'ui_action': return T.action;
+    case 'object': return T.listBelow;
     default: return type || '';
   }
 };
@@ -69,81 +98,103 @@ export const optionNames = (tag) => {
   return { names, lists: Object.fromEntries(optionsOf(def.schema).filter((o) => o.sub).map((o) => [o.name, new Set(o.sub.map((s) => s.name))])) };
 };
 
-const pageCard = (c) => {
+const pageCard = (c, lang: Lang = 'en') => {
+  const T = PAGE_TEXT[lang];
+  const l = (text) => (text ? inLang(lang, text) : text);
   const { EDITORS, LABELS, DEFAULTS } = internal();
   const def = EDITORS[c.tag] || {};
   const defaults = DEFAULTS[c.tag] || {};
   const opts = optionsOf(def.schema);
-  if (def.cards) opts.push({ name: 'cards', picker: { cards: {} }, label: 'Cards de la grille (n’importe quelle card Home Assistant)' });
+  if (def.cards) opts.push({ name: 'cards', picker: { cards: {} }, label: T.gridCards });
   const val = (v) => (v === undefined ? '' : `\`${typeof v === 'string' ? v : JSON.stringify(v)}\``);
   const lineCfgs = opts.map((o) => {
-    const type = o.picker ? (o.picker.cards ? 'liste de cards' : describeSelector(o.picker)) : `objet : ${o.sub.map((s) => `\`${s.name}\``).join(', ')}`;
-    return `| \`${o.name}\` | ${cell(o.label || LABELS[o.name] || o.title || '')} | ${cell(type)} | ${val(defaults[o.name])} |`;
+    const type = o.picker ? (o.picker.cards ? T.cardList : describeSelector(o.picker, lang)) : `${T.object} ${o.sub.map((s) => `\`${s.name}\``).join(', ')}`;
+    return `| \`${o.name}\` | ${cell(l(o.label || LABELS[o.name] || o.title || ''))} | ${cell(type)} | ${val(defaults[o.name])} |`;
   });
-  const lists = opts.filter((o) => o.sub && o.picker).map((o) => `### \`${o.name}\` : ${cell(LABELS[o.name] || o.name)}
+  const lists = opts.filter((o) => o.sub && o.picker).map((o) => `### \`${o.name}\`: ${cell(l(LABELS[o.name] || o.name))}
 
-Chaque élément de la liste accepte :
+${T.eachItem}
 
-| Option | Rôle | Type | Par défaut |
+${T.header}
 |---|---|---|---|
-${o.sub.map((s) => `| \`${s.name}\`${s.requiredList ? ' (requis)' : ''} | ${cell(s.label || '')} | ${cell(describeSelector(s.picker))} | ${val(s.default ?? s.fallback)} |`).join('\n')}
+${o.sub.map((s) => `| \`${s.name}\`${s.requiredList ? ` ${T.required}` : ''} | ${cell(l(s.label || ''))} | ${cell(describeSelector(s.picker, lang))} | ${val(s.default ?? s.fallback)} |`).join('\n')}
 `);
-  const images = (c.images || []).map((i) => `<img src="../../images/cards/${i.file}.png" alt="${i.caption}" width="${Math.min(i.width || 380, 380)}">`).join(' ');
-  return `# Glasshaus · ${c.name}
+  const images = (c.images || []).map((i) => `<img src="${lang === 'fr' ? '../' : ''}../../images/cards/${i.file}.png" alt="${l(i.caption)}" width="${Math.min(i.width || 380, 380)}">`).join(' ');
+  const name = l(c.name);
+  return `# Glasshaus · ${name}
 
-${c.description}.
+${l(c.description)}.
 ${images ? `\n${images}\n` : ''}
-## Exemple
+## ${T.example}
 
 \`\`\`yaml
 ${c.example}
 \`\`\`
-${c.notes ? `\n${c.notes}\n` : ''}${def.note ? `\n${def.note}\n` : ''}
+${c.notes ? `\n${l(c.notes)}\n` : ''}${def.note ? `\n${l(def.note)}\n` : ''}
 ## Options
 
-| Option | Rôle | Type | Par défaut |
+${T.header}
 |---|---|---|---|
 ${lineCfgs.join('\n')}
 ${lists.length ? `\n${lists.join('\n')}` : ''}
-Tout se règle aussi dans l'éditeur visuel de Home Assistant : *Modifier le tableau de bord › Ajouter une carte › Glasshaus · ${c.name}*.
-Les actions (\`tap_action\`, \`hold_action\`) acceptent les actions habituelles de Home Assistant.
+${T.editor(name)}
+${T.actions}
 `;
 };
 
 /* Links in notes: "/…" leads to a site page, a repository path (docs/INSTALLATION.md) to GitHub */
 export const noteLinks = (text = '') => [...text.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]);
-const siteLink = (targetEl) => {
+const siteLink = (targetEl, lang: Lang = 'en') => {
   if (/^(https?:|mailto:|#)/.test(targetEl)) return targetEl;
   if (targetEl.startsWith('/')) return `../..${targetEl}`;
+  // A repository document: its French version when there is one (docs/INSTALLATION.md -> docs/INSTALLATION.fr.md)
+  if (lang === 'fr' && /^(docs\/INSTALLATION|README)\.md\b/.test(targetEl)) targetEl = targetEl.replace('.md', '.fr.md');
   return `${DEPOT}/blob/main/${targetEl}`;
 };
 
-/* A card's HTML page for the site: the Markdown from its info file, in the site/card.html template */
-export const pageHtml = (c, template, version) => {
+/* A card's HTML page for the site: the Markdown from its info file, in the site/card.html (or site/fr/card.html) template */
+export const pageHtml = (c, template, version, lang: Lang = 'en') => {
   const rendered = new marked.Renderer();
   const link = rendered.link.bind(rendered);
-  rendered.link = (t) => link({ ...t, href: siteLink(t.href) });
-  const html = marked.parse(pageCard(c), { renderer: rendered });
+  rendered.link = (t) => link({ ...t, href: siteLink(t.href, lang) });
+  const html = marked.parse(pageCard(c, lang), { renderer: rendered });
   const esc = (v) => String(v).replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
-  const replaceIn = { TITLE: esc(`Glasshaus · ${c.name}`), DESCRIPTION: esc(c.description), TAG: c.tag, VERSION: version, CONTENT: html };
+  const replaceIn = {
+    TITLE: esc(`Glasshaus · ${inLang(lang, c.name)}`), DESCRIPTION: esc(inLang(lang, c.description)), TAG: c.tag, VERSION: version, CONTENT: html, PAGE: pageOf(c.tag),
+  };
   return template.replace(/\{\{([A-Z]+)\}\}/g, (m, k) => (k in replaceIn ? replaceIn[k] : m));
 };
 
-/* The pages of all cards: { 'cards/<name>/index.html': html } */
-export const generatePages = (template, version) => Object.fromEntries(catalog.map((c) => [`${pageOf(c.tag)}index.html`, pageHtml(c, template, version)]));
+/* The pages of all cards: { 'cards/<name>/index.html': html, 'fr/cards/<name>/index.html': html } */
+export const generatePages = (templates: Record<Lang, string>, version) => Object.fromEntries(catalog.flatMap((c) => [
+  [`${pageOf(c.tag)}index.html`, pageHtml(c, templates.en, version, 'en')],
+  [`fr/${pageOf(c.tag)}index.html`, pageHtml(c, templates.fr, version, 'fr')],
+]));
 
 /* The site's catalog.js file: gallery, card list and configurator, taken from the info files */
-export const siteCatalog = () => {
+export const siteCatalog = (lang: Lang = 'en') => {
+  const l = (text) => inLang(lang, text);
   const gallery = showcaseImages().filter((i) => i.showcase !== false).map((i) => ({
-    name: i.caption, tag: i.card.tag, img: i.file, narrow: !!i.narrow, text: i.tagline || i.card.description, yaml: i.example || i.card.example, page: pageOf(i.card.tag),
+    name: l(i.caption), tag: i.card.tag, img: i.file, narrow: !!i.narrow, text: l(i.tagline || i.card.description), yaml: i.example || i.card.example, page: pageOf(i.card.tag),
   }));
-  const cardCfgs = catalog.map((c) => ({ name: c.name, tag: c.tag, text: c.description, page: pageOf(c.tag) }));
+  const cardCfgs = catalog.map((c) => ({ name: l(c.name), tag: c.tag, text: l(c.description), page: pageOf(c.tag) }));
   const config = catalog.filter((c) => c.configurator).map((c) => `  [${JSON.stringify(c.tag)}, ${JSON.stringify(c.name)}, ${c.configurator.toString()}],`);
+  // French site: the French version of the configurator's labels, applied by site/configurator.js
+  const translations = lang === 'fr' ? `// French labels of the configurator (scripts/lib/docs-fr.ts)
+window.GLASSHAUS_TRANSLATIONS = ${JSON.stringify(Object.fromEntries(configuratorTexts().map((t) => [t, fr(t)])), null, 1)};
+` : '';
   return `// Generated by scripts/build-site.ts from the cards' info (src/cards/<name>/info.ts)
 window.GLASSHAUS_CATALOG = ${JSON.stringify({ gallery, cardCfgs }, null, 1)};
-// Configurator settings, formatted by configurator.js: [tag, name, info function]
+${translations}// Configurator settings, formatted by configurator.js: [tag, name, info function]
 window.GLASSHAUS_CONFIGURATOR_CARDS = [
 ${config.join('\n')}
 ];
 `;
+};
+
+/* Every text shown by the configurator: card names, field labels, labels of choice lists */
+export const configuratorTexts = () => {
+  const recorder = Object.fromEntries(['ent', 'txt', 'yes', 'num', 'multi'].map((k) => [k, (n, label) => ({ label })]));
+  return [...new Set(catalog.filter((c) => c.configurator).flatMap((c) => [c.name,
+    ...c.configurator(recorder as any).fields.flatMap((f: any) => [f.label, ...(f.opts || []).map((o) => o[1])])]))].filter(Boolean);
 };

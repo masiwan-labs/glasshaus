@@ -44,6 +44,27 @@ const build = () => {
   }
 };
 
+/* ---------- French texts: each new card gets its block in scripts/lib/docs-fr.ts, to translate ---------- */
+const FR_FILE = 'scripts/lib/docs-fr.ts';
+const frStart = (slug) => `  // ${slug} card (npm run new-card): TODO write the French texts`;
+const frEnd = (slug) => `  // end of the ${slug} card`;
+const addFrench = (slug, texts) => {
+  const known = read(FR_FILE) + read('src/core/i18n-fr.ts');
+  const missing = [...new Set(texts)].filter((t) => t && !known.includes(`${JSON.stringify(t)}:`));
+  if (!missing.length) return;
+  const block = [frStart(slug), ...missing.map((t) => `  ${JSON.stringify(t)}: ${JSON.stringify(t)},`), frEnd(slug)].join('\n');
+  writeFileSync(path(FR_FILE), read(FR_FILE).replace(/\n};\n/, `\n${block}\n};\n`));
+  console.log(`  updated  ${FR_FILE} (French texts to write)`);
+};
+const removeFrench = (slug) => {
+  const text = read(FR_FILE);
+  const a = text.indexOf(frStart(slug));
+  const b = text.indexOf(frEnd(slug));
+  if (a < 0 || b < 0) return;
+  writeFileSync(path(FR_FILE), text.slice(0, a) + text.slice(b + frEnd(slug).length + 1));
+  console.log(`  updated  ${FR_FILE}`);
+};
+
 /* ---------- Removing a card: delete its folder ---------- */
 if (opt.remove) {
   const slug = toSlug(opt.remove);
@@ -51,6 +72,7 @@ if (opt.remove) {
   if (!existsSync(path(`${folder}info.ts`))) stopAll(`${folder} is not a card folder`);
   rmSync(path(folder), { recursive: true, force: true });
   console.log(`  deleted  ${folder}`);
+  removeFrench(slug);
   if (!opt['no-build']) build();
   console.log(`\n✓ glasshaus-${slug}-card removed.`);
   process.exit(0);
@@ -110,6 +132,8 @@ for (const [f, content] of written) {
   console.log(`  created  ${f}`);
 }
 if (opt.trial) process.exit(0);
+// The info texts shown on the site and in the README must exist in French (npm run consistency checks it)
+addFrench(slug, [name, description, 'Entity', 'Name', 'Icon']);
 if (!opt['no-build']) build();
 
 console.log(`
@@ -117,7 +141,8 @@ console.log(`
   1. Design it in ${folder}${slug}.ts (the places to review are marked "TODO").
   2. Open demo/index.html after \`npm run build\`, or the site (npm run site): it is in the configurator.
   3. Complete its test cases in ${folder}test.ts, then: npm test
-  4. Complete its info ${folder}info.ts (description, example, notes, screenshot, position in the lists):
+  4. Complete its info ${folder}info.ts (description, example, notes, screenshot, position in the lists),
+     and write the French version of its texts in ${FR_FILE} (marked "TODO"):
      its page and thumbnail on the site, and its spot in the README gallery (after merge), are generated from it;
      its options come automatically from its visual editor.
   5. Optional: place it in the "Home" dashboard (dashboard/dashboard.ts).

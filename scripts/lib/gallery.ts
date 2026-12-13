@@ -1,42 +1,48 @@
 // README card gallery, generated from the info files (src/cards/<name>/info.ts): a mosaic of thumbnails
 // (docs/images/thumbnails/, name and tagline in the image), grouped by use ("group" field of the info),
-// each linked to the card's page on the site.
+// each linked to the card's page on the site. Written in README.md (English) and README.fr.md (French).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import catalog from '../../src/catalog.ts';
 import { pageOf, slugDe } from './docs.ts';
+import { fr } from './docs-fr.ts';
 
 const root = new URL('../../', import.meta.url);
 const SITE = 'https://glasshaus.masiwan-labs.workers.dev/';
-export const START = '<!-- galerie:debut -->';
-export const END = '<!-- galerie:fin -->';
+export const START = '<!-- gallery:start -->';
+export const END = '<!-- gallery:end -->';
+export const READMES = { en: 'README.md', fr: 'README.fr.md' } as const;
 const html = (t: string) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const GROUPS = ['Home', 'Devices', 'Setup'];
 
-export function gallery(): string {
+export function gallery(lang: keyof typeof READMES = 'en'): string {
+  const tr = (s: string) => (lang === 'fr' ? fr(s) : s);
   const thumbnail = (c) => {
-    const link = SITE + pageOf(c.tag);
-    const image = `docs/images/thumbnails/${slugDe(c.tag)}.webp`;
-    const text = `${c.name} : ${c.description}`;
+    const link = SITE + (lang === 'fr' ? 'fr/' : '') + pageOf(c.tag);
+    const image = `docs/images/thumbnails/${lang === 'fr' ? 'fr/' : ''}${slugDe(c.tag)}.webp`;
+    const text = `${tr(c.name)}: ${tr(c.description)}`;
     return existsSync(new URL(image, root))
-      ? `<a href="${link}"><img src="${image}" alt="${html(text)}" title="${html(c.name)}" width="400"></a>`
-      : `<a href="${link}"><b>${html(c.name)}</b></a>`;
+      ? `<a href="${link}"><img src="${image}" alt="${html(text)}" title="${html(tr(c.name))}" width="400"></a>`
+      : `<a href="${link}"><b>${html(tr(c.name))}</b></a>`;
   };
-  const blocs = [...GROUPS, ''].map((g) => {
+  const blocks = [...GROUPS, ''].map((g) => {
     const cards = catalog.filter((c) => (c.group || '') === g);
     if (!cards.length) return '';
-    return `<h3>${g || 'Et aussi'}</h3>\n<p>\n${cards.map(thumbnail).join('\n')}\n</p>`;
+    return `<h3>${tr(g || 'And also')}</h3>\n<p>\n${cards.map(thumbnail).join('\n')}\n</p>`;
   }).filter(Boolean);
-  return `${START}\n<!-- Générée depuis les fiches des cards par « npm run gallery » (et par le workflow « Images du README ») : ne pas modifier à la main. -->\n${blocs.join('\n\n')}\n${END}`;
+  return `${START}\n<!-- Generated from the card info files by "npm run gallery" (and by the "README images" workflow): do not edit by hand. -->\n${blocks.join('\n\n')}\n${END}`;
 }
 
-/* Replaces the gallery in the README; returns true if it changed */
+/* Replaces the gallery in both READMEs; returns true if one changed */
 export function updateGallery(): boolean {
-  const file = new URL('README.md', root);
-  const readme = readFileSync(file, 'utf8');
-  const startIdx = readme.indexOf(START), endIdx = readme.indexOf(END);
-  if (startIdx < 0 || endIdx < startIdx) throw new Error(`README.md : marques de la galerie introuvables (${START} … ${END})`);
-  const fresh = readme.slice(0, startIdx) + gallery() + readme.slice(endIdx + END.length);
-  if (fresh !== readme) writeFileSync(file, fresh);
-  return fresh !== readme;
+  let changed = false;
+  for (const [lang, name] of Object.entries(READMES)) {
+    const file = new URL(name, root);
+    const readme = readFileSync(file, 'utf8');
+    const startIdx = readme.indexOf(START), endIdx = readme.indexOf(END);
+    if (startIdx < 0 || endIdx < startIdx) throw new Error(`${name}: gallery markers not found (${START} … ${END})`);
+    const fresh = readme.slice(0, startIdx) + gallery(lang as keyof typeof READMES) + readme.slice(endIdx + END.length);
+    if (fresh !== readme) { writeFileSync(file, fresh); changed = true; }
+  }
+  return changed;
 }

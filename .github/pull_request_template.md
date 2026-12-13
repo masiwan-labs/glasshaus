@@ -1,16 +1,17 @@
-## Ce que change cette PR
+## What this PR changes
 
-<!-- Une ou deux phrases. « Corrige #12 » si elle répond à une issue. -->
+<!-- One or two sentences. "Fixes #12" if it answers an issue. -->
 
-## Comment le vérifier
+## How to check it
 
-<!-- Vue à ouvrir dans l'aperçu Cloudflare, quoi toucher, quoi regarder. -->
+<!-- View to open in the Cloudflare preview, what to tap, what to look at. -->
 
 ## Checklist
 
-- [ ] Titre `type: description` (`feat:`, `fix:`, `docs:`…)
-- [ ] `npm test` passe
-- [ ] Rendu vérifié dans les trois thèmes, mobile et grand écran
-- [ ] Si un comportement change : fiche de la card, README, site, `docs/INSTALLATION.md` et `CONTRIBUTING.md` relus
+- [ ] Title `type: description` (`feat:`, `fix:`, `docs:`…)
+- [ ] `npm test` passes
+- [ ] Look checked in the three themes, on mobile and a large screen
+- [ ] New or changed texts translated (`src/core/i18n-fr.ts`, `scripts/lib/docs-fr.ts`)
+- [ ] If a behaviour changes: card info, READMEs, website, `docs/INSTALLATION.md` and `CONTRIBUTING.md` reread
 
-Vérifications automatiques et quoi faire si c'est rouge : [docs/AUTOMATISMES.md](https://github.com/masiwan-labs/glasshaus/blob/main/docs/AUTOMATISMES.md).
+Automatic checks and what to do when they're red: [docs/AUTOMATION.md](https://github.com/masiwan-labs/glasshaus/blob/main/docs/AUTOMATION.md).

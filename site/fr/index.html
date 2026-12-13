@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glasshaus pour Home Assistant</title>
+<meta name="claude:search" content="Site de présentation d’une bibliothèque de cards Home Assistant au style verre dépoli (glassmorphism). On y essaie une démo en direct dans un téléphone, on change de thème (Midnight, Frost, Pastel), on parcourt la galerie des cards avec leur YAML et on compose une card dans un configurateur avec aperçu en direct et on suit l’installation. Fond nuit, panneaux de verre translucides, typographie Manrope.">
+<meta name="description" content="Des cards Home Assistant au style verre dépoli : élégantes, minimalistes, prêtes à l’emploi. Un seul fichier JavaScript, trois thèmes assortis et un tableau de bord complet.">
+<meta property="og:title" content="Glasshaus pour Home Assistant">
+<meta property="og:description" content="Des tableaux de bord Home Assistant en verre dépoli, élégants et minimalistes.">
+<meta property="og:image" content="../images/preview-themes.png">
+<meta name="theme-color" content="#0b111e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='16' fill='%237cc4ff' fill-opacity='.35' stroke='%23f4f6fb' stroke-opacity='.6' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='7' fill='%23f2c46d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" hreflang="en" href="../">
+</head>
+<body data-theme-demo="Midnight">
+<div class="backdrop" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<header class="nav">
+  <a class="logo" href="#top"><span class="logo-dot" aria-hidden="true"></span>Glasshaus</a>
+  <nav aria-label="Sections">
+    <a href="#features">Fonctions</a>
+    <a href="#cards">Cards</a>
+    <a href="#configurator">Configurateur</a>
+    <a href="#themes">Thèmes</a>
+    <a href="#installation">Installation</a>
+  </nav>
+  <a class="lang" href="../" hreflang="en" lang="en" title="English version">EN</a>
+  <a class="btn btn-small" href="../demo/index.html?lang=fr">Démo</a>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Cards pour Home Assistant · v{{VERSION}}</p>
+      <h1>Votre maison,<br>derrière une vitre.</h1>
+      <p class="intro">Des cards au style verre dépoli, élégantes et minimalistes. Un seul fichier JavaScript,
+        trois thèmes assortis et un tableau de bord complet, prêt à coller.</p>
+      <div class="actions">
+        <a class="btn" href="../demo/index.html?lang=fr"><i data-i="play"></i>Essayer la démo</a>
+        <a class="btn glass" href="#installation"><i data-i="download"></i>Installer</a>
+      </div>
+      <ul class="stats">
+        <li><strong>1</strong> fichier JS</li>
+        <li><strong>0</strong> dépendance</li>
+        <li><strong>{{NB_CARDS}}</strong> cards</li>
+        <li><strong>3</strong> thèmes</li>
+      </ul>
+    </div>
+
+    <figure class="phone-area">
+      <div class="phone"><div class="screen">
+        <iframe id="demo" title="Démo interactive des cards" src="../demo/index.html?lang=fr&amp;embed&amp;theme=Midnight" loading="eager"></iframe>
+      </div></div>
+      <figcaption>
+        <div class="theme-picker" role="group" aria-label="Thème de la démo">
+          <button type="button" data-theme="Midnight" aria-pressed="true">Midnight</button>
+          <button type="button" data-theme="Frost" aria-pressed="false">Frost</button>
+          <button type="button" data-theme="Pastel" aria-pressed="false">Pastel</button>
+        </div>
+        <p class="caption">En direct : touchez, glissez, maintenez. Données fictives.</p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section id="features" class="block">
+    <h2>Pensé pour le doigt, pas pour la souris.</h2>
+    <p class="lead">Chaque card réagit comme une app native : un geste court agit, un geste long détaille, un glissement règle.</p>
+    <div class="bento">
+      <article class="glass-panel big reveal">
+        <div>
+          <i data-i="swipe" class="ico"></i>
+          <h3>Appuyer, glisser, détailler</h3>
+          <p>Un appui allume. Un glissé sur la tuile règle l’intensité d’une lumière, la position d’un volet, la vitesse d’un ventilateur ou le volume d’une enceinte. Un appui long ouvre le panneau de détails, ici pour choisir une couleur.</p>
+        </div>
+        <img src="../images/demo-interactions.gif" alt="Un appui allume le plafonnier, un glissé règle le lampadaire, un appui long ouvre son panneau de détails où l’on choisit une couleur" width="320" height="574" loading="lazy">
+      </article>
+      <article class="glass-panel reveal">
+        <i data-i="hold" class="ico"></i>
+        <h3>Panneaux de détails</h3>
+        <p>Un appui long ouvre un panneau glass adapté à l’appareil : couleurs d’une lumière, consigne et modes d’un thermostat, historique d’un capteur, prévisions météo.</p>
+      </article>
+      <article class="glass-panel reveal">
+        <i data-i="sparkle" class="ico"></i>
+        <h3>Animations discrètes</h3>
+        <p>Halo doux sur ce qui est allumé, ventilateur qui tourne, volet dont le tablier suit la position, pluie dans la météo. Coupées si l’appareil demande moins d’animations.</p>
+      </article>
+      <article class="glass-panel reveal">
+        <i data-i="alert" class="ico"></i>
+        <h3>Alertes qui veillent</h3>
+        <p>Fuite, fumée, porte ouverte trop longtemps, serrure oubliée, batterie faible. Et vos propres règles, avec un bouton pour agir.</p>
+      </article>
+      <article class="glass-panel reveal">
+        <i data-i="editor" class="ico"></i>
+        <h3>Éditeur visuel</h3>
+        <p>Chaque option se règle dans un formulaire, listes comprises : plus besoin de YAML. Choisir une pièce remplit tout seul son nom, ses capteurs et ses boutons.</p>
+      </article>
+      <article class="glass-panel large reveal">
+        <div>
+          <i data-i="screens" class="ico"></i>
+          <h3>Du téléphone au grand écran</h3>
+          <p>Une colonne sur mobile, jusqu’à quatre sur ordinateur ou tablette murale. Pour tout réorganiser, glissez une card, touchez-la pour la modifier, réglez sa largeur dans Disposition.</p>
+        </div>
+        <img src="../images/preview-desktop.png" alt="Le tableau de bord sur ordinateur, en quatre colonnes" width="1440" height="900" loading="lazy">
+      </article>
+      <article class="glass-panel reveal">
+        <i data-i="code" class="ico"></i>
+        <h3>Léger et autonome</h3>
+        <p>Un seul fichier, aucune dépendance, aucune autre card à installer. Les actions habituelles de Home Assistant fonctionnent partout.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="cards" class="block">
+    <h2>Une card pour chaque pièce.</h2>
+    <p class="lead">Lumières, chauffage, volets, musique, météo, transports : tout partage le même verre. Touchez « YAML » pour voir la configuration.</p>
+    <div class="gallery" id="gallery"></div>
+    <div class="all-cards" id="all-cards">
+      <h3>Toutes les cards et leurs options</h3>
+      <ul class="card-list" id="card-list"></ul>
+    </div>
+  </section>
+
+  <section id="configurator" class="block">
+    <h2>Composez votre card, copiez le YAML.</h2>
+    <p class="lead">Choisissez une card et ses réglages : l’aperçu réagit en direct, avec de fausses entités, et le YAML est prêt à coller dans Home Assistant.</p>
+    <div class="config">
+      <div class="glass-panel config-form">
+        <div class="card-types" id="card-types" role="group" aria-label="Card à composer"></div>
+        <form id="fields" autocomplete="off"></form>
+        <button type="button" class="text-button" id="reset"><i data-i="restore"></i>Revenir aux réglages d’origine</button>
+      </div>
+      <div class="config-output">
+        <div class="glass-panel config-preview">
+          <div class="card-screen"><iframe id="preview" title="Aperçu de la card composée" src="../demo/index.html?lang=fr&amp;embed&amp;card&amp;theme=Midnight" loading="lazy"></iframe></div>
+        </div>
+        <div class="code" id="yaml-config"><button type="button" class="copy" aria-label="Copier le YAML"><i data-i="copy"></i></button><pre><code></code></pre></div>
+        <p class="caption">Remplacez les noms d’entités par les vôtres. Appui long dans l’aperçu : panneau de détails.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="themes" class="block">
+    <h2>Trois ambiances, un même verre.</h2>
+    <p class="lead">Des thèmes Home Assistant assortis, à choisir dans votre profil. <strong>Glasshaus Auto</strong> suit le mode clair ou sombre de l’appareil.</p>
+    <img class="themes-image reveal" src="../images/preview-themes.png" alt="L’accueil sur téléphone dans les thèmes Midnight, Frost et Pastel" width="1920" height="1140" loading="lazy">
+    <div class="themes-list">
+      <div class="reveal"><span class="swatch midnight"></span><h3>Glasshaus Midnight</h3><p>Verre sombre sur un fond nuit, bleu et ambre.</p></div>
+      <div class="reveal"><span class="swatch frost"></span><h3>Glasshaus Frost</h3><p>Verre blanc dépoli, lumineux et aéré.</p></div>
+      <div class="reveal"><span class="swatch pastel"></span><h3>Glasshaus Pastel</h3><p>Fond lavande et boutons ronds sombres.</p></div>
+    </div>
+  </section>
+
+  <section class="block dashboard-block">
+    <div class="glass-panel dashboard-panel reveal">
+      <i data-i="dashboard" class="ico"></i>
+      <div>
+        <h2>Tout le tableau de bord, en trois étapes.</h2>
+        <p>L’assistant de démarrage détecte vos pièces et vos appareils, vous laisse choisir le thème, puis crée un accueil et une page par pièce. Sans écrire une ligne de YAML.</p>
+      </div>
+      <div class="actions">
+        <a class="btn" href="../demo/index.html?lang=fr&amp;assistant"><i data-i="play"></i>Essayer l’assistant</a>
+        <a class="btn glass" href="https://github.com/masiwan-labs/glasshaus/releases/latest/download/glasshaus-dashboard.yaml">Exemple en YAML<i data-i="arrow"></i></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="installation" class="block">
+    <h2>Installé en cinq minutes.</h2>
+    <p class="lead">Les cards s’installent depuis le Marketplace de Home Assistant, les thèmes se copient à la main. Le guide complet détaille chaque étape.</p>
+    <ol class="steps">
+      <li class="glass-panel reveal">
+        <h3>Ajouter le dépôt</h3>
+        <p><em>Paramètres › Marketplace › ⋮ › Dépôts personnalisés</em> : ajoutez <code>https://github.com/masiwan-labs/glasshaus</code>, catégorie <strong>Dashboard</strong>.</p>
+      </li>
+      <li class="glass-panel reveal">
+        <h3>Télécharger les cards</h3>
+        <p>Cherchez <strong>Glasshaus</strong>, touchez <strong>Télécharger</strong>, puis rechargez la page. Le Marketplace vous préviendra de chaque nouvelle version.</p>
+      </li>
+      <li class="glass-panel reveal">
+        <h3>Ajouter les thèmes</h3>
+        <p>Copiez <code>glasshaus-themes.yaml</code> (<a href="https://github.com/masiwan-labs/glasshaus/releases/latest">dernière version</a>) dans <code>/config/themes/</code>, puis dans <code>configuration.yaml</code> :</p>
+        <div class="code"><button type="button" class="copy" aria-label="Copier"><i data-i="copy"></i></button><pre><code>frontend:
+  themes: !include_dir_merge_named themes</code></pre></div>
+      </li>
+      <li class="glass-panel reveal">
+        <h3>Choisir le thème</h3>
+        <p>Redémarrez Home Assistant, puis choisissez <strong>Glasshaus Midnight</strong>, <strong>Frost</strong>, <strong>Pastel</strong> ou <strong>Auto</strong> dans <em>Profil › Thème</em>.</p>
+      </li>
+      <li class="glass-panel reveal">
+        <h3>Lancer l’assistant</h3>
+        <p>Ajoutez la card <strong>Glasshaus · Assistant de démarrage</strong> sur n’importe quel tableau de bord : elle crée le vôtre, complet, en trois étapes.</p>
+      </li>
+    </ol>
+    <p class="more"><a href="https://github.com/masiwan-labs/glasshaus/blob/main/docs/INSTALLATION.fr.md">Lire le guide d’installation complet<i data-i="arrow"></i></a></p>
+  </section>
+
+  <section class="block closing">
+    <h2>Le plus simple, c’est d’essayer.</h2>
+    <p class="lead">Trois thèmes, mobile ou desktop, météo et alertes simulées. Aucune installation.</p>
+    <div class="actions center">
+      <a class="btn" href="../demo/index.html?lang=fr"><i data-i="play"></i>Ouvrir la démo</a>
+      <a class="btn glass" href="https://github.com/masiwan-labs/glasshaus"><i data-i="github"></i>Code source</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span>Glasshaus · v{{VERSION}}</span>
+  <span>Cards personnalisées pour <a href="https://www.home-assistant.io/">Home Assistant</a>, projet indépendant.</span>
+  <a href="https://github.com/masiwan-labs/glasshaus/issues/new/choose">Signaler un bug ou proposer une idée</a>
+</footer>
+
+<script src="../icons.js"></script>
+<script src="catalog.js"></script>
+<script src="../configurator.js"></script>
+<script src="../site.js"></script>
+</body>
+</html>

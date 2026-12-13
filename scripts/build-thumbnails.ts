@@ -1,12 +1,14 @@
 // README gallery thumbnails, all the same size, in Midnight: the card centred on the theme background,
 // its name and tagline below. A card whose screenshot has a "gesture" (info: drag, tap) is animated,
 // looping seamlessly; the others are still.
-// Output: docs/images/thumbnails/<card>.webp (animated or still). Run: npm run images (after npm run build).
+// Output: docs/images/thumbnails/<card>.webp in English and docs/images/thumbnails/fr/<card>.webp in French
+// (animated or still). Run: npm run images (after npm run build).
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { chromium } from 'playwright';
 import catalog from '../src/catalog.ts';
 import { slugDe } from './lib/docs.ts';
+import { fr } from './lib/docs-fr.ts';
 import { imageConfig, openDemo, placeCard } from './lib/page-demo.ts';
 
 const WIDTH = 400, HEIGHT = 280; // thumbnail size (CSS px; images at scale 2)
@@ -17,11 +19,14 @@ const tmp = new URL('../docs/images/tmp-thumbnails/', import.meta.url);
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 
 let total = 0;
-for (const c of catalog) {
+for (const lang of ['en', 'fr']) for (const c of catalog) {
   const i = c.images?.[0];
   if (!i) continue;
+  const tr = (s: string) => (lang === 'fr' ? fr(s) : s);
+  const dir = lang === 'en' ? output : new URL('fr/', output);
+  mkdirSync(dir, { recursive: true });
   const cfg = await imageConfig({ ...i, card: c });
-  const { page, context } = await openDemo(browser, { width: 900, height: 900 }, { theme: 'Glasshaus Midnight', animations: !!i.gesture, scale: 2 });
+  const { page, context } = await openDemo(browser, { width: 900, height: 900 }, { theme: 'Glasshaus Midnight', animations: !!i.gesture, scale: 2, lang });
   await page.evaluate(() => (window as any).__glasshausDemo.navigate('/my-home/home'));
   await page.waitForTimeout(400);
   await placeCard(page, cfg, i.width || 420);
@@ -54,7 +59,7 @@ for (const c of catalog) {
       frame.style.zoom = String(Math.min(1, fitsWidth));
       zone.style.cssText += ';align-items:flex-start;overflow:hidden;-webkit-mask-image:linear-gradient(#000 65%,transparent);mask-image:linear-gradient(#000 65%,transparent)';
     } else frame.style.zoom = String(Math.min(1, fitsWidth, fitsHeight));
-  }, { w: WIDTH, h: HEIGHT, name: c.name, tagline: i.tagline || c.description });
+  }, { w: WIDTH, h: HEIGHT, name: tr(c.name), tagline: tr(i.tagline || c.description) });
   await page.waitForTimeout(1200); // entrance done: a loop starts on the settled card
   const tileCfg = page.locator('#tile');
   const name = slugDe(c.tag);
@@ -98,11 +103,11 @@ for (const c of catalog) {
     await photo(10);
   }
   await context.close();
-  const file = new URL(`${name}.webp`, output).pathname;
+  const file = new URL(`${name}.webp`, dir).pathname;
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '12', '-i', new URL('f%04d.png', tmp).pathname,
     ...(n > 1 ? ['-c:v', 'libwebp_anim', '-loop', '0'] : ['-c:v', 'libwebp', '-frames:v', '1']), '-quality', '82', '-compression_level', '6', file]);
   total += statSync(file).size;
 }
 rmSync(tmp, { recursive: true, force: true });
 await browser.close();
-console.log(`README thumbnails: ${readdirSync(output).length} cards, ${(total / 1e6).toFixed(1)} MB`);
+console.log(`README thumbnails: ${readdirSync(output).filter((f) => f.endsWith('.webp')).length} cards in English and French, ${(total / 1e6).toFixed(1)} MB`);
