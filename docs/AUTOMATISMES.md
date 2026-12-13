@@ -46,7 +46,7 @@ Les fichiers des vérifications sont dans [.github/workflows](../.github/workflo
 - **Ce qu'il fait :**
   1. installe les dépendances (`npm ci`) et construit tout : `glass-cards.js`, les thèmes, le tableau de bord, la démo et le site ;
   2. lance la [vérification de cohérence](#cohérence-doc--code) ;
-  3. lance `npm test` : syntaxe et numéro de version, la démo ouverte dans Chrome (7 vues × 3 thèmes,
+  3. lance `npm test` : syntaxe et numéro de version, types TypeScript (`tsc`), la démo ouverte dans Chrome (7 vues × 3 thèmes,
      mobile et desktop, sans erreur JavaScript ni card vide, un panneau de détails ouvert), chaque card seule
      avec ses cas de `src/cards/<card>/test.ts` dans les 3 thèmes, et la commande `nouvelle-card` essayée sur une copie du projet.
 - **Où voir le résultat :** en bas de la PR ; le résumé des tests s'affiche sur la page de la vérification.

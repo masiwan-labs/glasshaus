@@ -1,5 +1,6 @@
 import { GlassBase } from '../../socle/base.ts';
-import { entIcon, esc, icon, isActive, num, stateLabel } from '../../socle/outils.ts';
+import { html } from 'lit';
+import { entIcon, icon, isActive, num, stateLabel } from '../../socle/outils.ts';
 /* ------------------------------------------------------------------ */
 /* 6. Pièce                                                            */
 /* ------------------------------------------------------------------ */
@@ -26,27 +27,16 @@ export class GlassRoomCard extends GlassBase {
     if (h) parts.push(`${num(h.state, 0)} %`);
     [].concat(c.info || []).forEach((id) => { const s = this.st(id); if (s) parts.push(stateLabel(this._hass, s)); });
     const active = c.active_entity && isActive(this.st(c.active_entity));
-    const btns = (c.buttons || []).map((b, i) => {
+    const btns = (c.buttons || []).map((b) => {
       const cfg = typeof b === 'string' ? { entity: b } : b;
       const st = this.st(cfg.entity);
       const on = isActive(st);
-      return `<button class="rb ${on ? 'on' : ''}${this.anim(cfg.entity)}" data-i="${i}" aria-label="${esc(cfg.name || (st && st.attributes.friendly_name) || cfg.entity)}" aria-pressed="${on}">${entIcon(st, cfg.icon, 20)}</button>`;
-    }).join('');
-    return `<div class="card">${active ? '<div class="tint"></div>' : ''}
-      <div class="hd press" tabindex="0" role="button"><div class="ic">${icon(c.icon || 'mdi:home-outline')}</div>
-        <div><div class="name">${esc(c.name)}</div><div class="lbl m">${esc(parts.join(' · ') || ' ')}</div></div></div>
-      ${btns ? `<div class="btns">${btns}</div>` : ''}</div>`;
-  }
-  bind() {
-    const c = this._config;
-    const hd = this.shadowRoot.querySelector<HTMLElement>('.hd');
-    const def = c.navigation_path ? { action: 'navigate', navigation_path: c.navigation_path } : { action: 'more-info', entity: c.temperature };
-    this.press(hd, c.temperature, c.tap_action || def, c.hold_action);
-    this.shadowRoot.querySelectorAll<HTMLElement>('.rb').forEach((el) => {
-      const b = c.buttons[Number(el.dataset.i)];
-      const cfg = typeof b === 'string' ? { entity: b } : b;
-      this.press(el, cfg.entity, cfg.tap_action, cfg.hold_action);
+      return html`<button class="rb ${on ? 'on' : ''}${this.anim(cfg.entity)}" aria-label=${cfg.name || (st && st.attributes.friendly_name) || cfg.entity} aria-pressed=${String(on)} ${this.appui(cfg.entity, cfg.tap_action, cfg.hold_action)}>${entIcon(st, cfg.icon, 20)}</button>`;
     });
+    const def = c.navigation_path ? { action: 'navigate', navigation_path: c.navigation_path } : { action: 'more-info', entity: c.temperature };
+    return html`<div class="card">${active ? html`<div class="tint"></div>` : ''}
+      <div class="hd press" tabindex="0" role="button" ${this.appui(c.temperature, c.tap_action || def, c.hold_action)}><div class="ic">${icon(c.icon || 'mdi:home-outline')}</div>
+        <div><div class="name">${c.name}</div><div class="lbl m">${parts.join(' · ') || ' '}</div></div></div>
+      ${btns.length ? html`<div class="btns">${btns}</div>` : ''}</div>`;
   }
 }
-

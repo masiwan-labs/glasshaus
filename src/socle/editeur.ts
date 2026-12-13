@@ -1,3 +1,4 @@
+import { LitElement, html, nothing } from 'lit';
 import { domainOf } from './outils.ts';
 import type { CardConfig, Hass, HassArea, HassDevice, HassEntityRegistryEntry } from '../types.ts';
 /* ------------------------------------------------------------------ */
@@ -318,74 +319,83 @@ export const loadStackEditor = async () => {
   } catch (e) { return null; }
 };
 
-export class GlassCardEditor extends HTMLElement {
+/* L'éditeur visuel de toutes les cards : le formulaire ha-form de Home Assistant, rempli depuis EDITORS.
+   Il s'affiche dans la page (pas de shadow DOM), comme les éditeurs des cards de Home Assistant. */
+export class GlassCardEditor extends LitElement {
   declare _config: CardConfig;
-  declare _drawing: boolean;
-  /** Formulaire ha-form et éditeur de cards imbriquées de Home Assistant (éléments de HA, non typés) */
-  declare _form: any;
+  declare _hass: Hass;
+  /** ha-form est chargé (null : pas encore ; false : indisponible, l'éditeur YAML reste possible) */
+  declare _pret: boolean | null;
+  declare _chargement: boolean;
+  /** Éditeur de cards imbriquées de Home Assistant (celui de la pile verticale), élément de HA non typé */
   declare _stack: any;
   declare _stackCards: unknown[];
-  declare _hass: Hass;
   /** Balise de la card éditée (glass-tile-card…) */
   declare cardType: string;
+  constructor() { super(); this._pret = null; }
+  protected createRenderRoot() { return this; }
   setConfig(config: CardConfig) {
     this._config = config;
     if (this._stack && this._stackCards !== config.cards) { this._stackCards = config.cards; this._stack.setConfig({ type: 'vertical-stack', cards: config.cards || [] }); }
-    this._draw();
+    this._charger();
+    this.requestUpdate();
   }
-  set hass(h: Hass) { this._hass = h; if (this._form) this._form.hass = h; if (this._stack) this._stack.hass = h; if (!this._form) this._draw(); }
+  /* Un nouvel état de Home Assistant ne redessine pas le formulaire : il lui est seulement transmis */
+  set hass(h: Hass) {
+    const premier = !this._hass;
+    this._hass = h;
+    if (this._stack) this._stack.hass = h;
+    const form = this.querySelector('ha-form') as (HTMLElement & { hass: Hass }) | null;
+    if (form) form.hass = h;
+    this._charger();
+    if (premier) this.requestUpdate();
+  }
+  get _def(): Editeur { return EDITORS[this.cardType] || { schema: [] }; }
   _emit(next: CardConfig) {
     this._config = next;
     this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: next }, bubbles: true, composed: true }));
   }
-  async _draw() {
-    if (!this._config || !this._hass || this._drawing) return;
-    const def = EDITORS[this.cardType] || { schema: [] };
-    if (!this._form) {
-      this._drawing = true;
-      await loadHaForm();
-      this._drawing = false;
-      if (!customElements.get('ha-form')) { this.innerHTML = '<p>Éditeur visuel indisponible : utilisez l’éditeur YAML.</p>'; return; }
-      this.innerHTML = '';
-      if (def.note) {
-        const p = document.createElement('p');
-        p.style.cssText = 'margin:0 0 12px;opacity:.7;font-size:13px';
-        p.textContent = def.note;
-        this.appendChild(p);
-      }
-      this._form = document.createElement('ha-form');
-      this._form.computeLabel = (s) => s.title || LABELS[s.name] || s.name;
-      this._form.addEventListener('value-changed', (ev) => {
-        ev.stopPropagation();
-        const v = ev.detail.value;
-        const old = this._formData();
-        const suggested = SUGGEST[this.cardType] ? SUGGEST[this.cardType](this._hass, v, old) : v;
-        const next = def.fromForm ? def.fromForm(suggested, old) : { ...suggested };
-        if (def.cards) next.cards = this._config.cards || [];
-        this._emit(clean(withoutDefaults(this.cardType, { type: this._config.type, ...next })));
-        this._form.data = this._formData();
-      });
-      this.appendChild(this._form);
-      if (def.cards) {
-        const stack = await loadStackEditor();
-        if (stack) {
-          stack.style.cssText = 'display:block;margin-top:16px';
-          stack.hass = this._hass;
-          this._stackCards = this._config.cards;
-          stack.setConfig({ type: 'vertical-stack', cards: this._config.cards || [] });
-          stack.addEventListener('config-changed', (ev) => {
-            ev.stopPropagation();
-            this._stackCards = ev.detail.config.cards || [];
-            this._emit({ ...this._config, cards: this._stackCards });
-          });
-          this._stack = stack;
-          this.appendChild(stack);
-        }
+  /* Charge ha-form (et l'éditeur de cards imbriquées pour la mise en page), une seule fois */
+  async _charger() {
+    if (!this._config || !this._hass || this._chargement || this._pret !== null) return;
+    this._chargement = true;
+    await loadHaForm();
+    if (!customElements.get('ha-form')) { this._pret = false; this.requestUpdate(); return; }
+    if (this._def.cards) {
+      const stack = await loadStackEditor();
+      if (stack) {
+        stack.style.cssText = 'display:block;margin-top:16px';
+        stack.hass = this._hass;
+        this._stackCards = this._config.cards;
+        stack.setConfig({ type: 'vertical-stack', cards: this._config.cards || [] });
+        stack.addEventListener('config-changed', (ev: CustomEvent) => {
+          ev.stopPropagation();
+          this._stackCards = ev.detail.config.cards || [];
+          this._emit({ ...this._config, cards: this._stackCards });
+        });
+        this._stack = stack;
       }
     }
-    this._form.hass = this._hass;
-    this._form.schema = def.schema;
-    this._form.data = this._formData();
+    this._pret = true;
+    this.requestUpdate();
+  }
+  _valeur(ev: CustomEvent) {
+    ev.stopPropagation();
+    const def = this._def;
+    const v = ev.detail.value;
+    const old = this._formData();
+    const suggested = SUGGEST[this.cardType] ? SUGGEST[this.cardType](this._hass, v, old) : v;
+    const next = def.fromForm ? def.fromForm(suggested, old) : { ...suggested };
+    if (def.cards) next.cards = this._config.cards || [];
+    this._emit(clean(withoutDefaults(this.cardType, { type: this._config.type, ...next })));
+    this.requestUpdate();
+  }
+  protected render() {
+    if (!this._config || !this._hass || this._pret === null) return nothing;
+    if (this._pret === false) return html`<p>Éditeur visuel indisponible : utilisez l’éditeur YAML.</p>`;
+    const def = this._def;
+    return html`${def.note ? html`<p style="margin:0 0 12px;opacity:.7;font-size:13px">${def.note}</p>` : nothing}<ha-form .hass=${this._hass} .schema=${def.schema} .data=${this._formData()}
+      .computeLabel=${(s: Champ) => s.title || LABELS[s.name] || s.name} @value-changed=${this._valeur}></ha-form>${this._stack || nothing}`;
   }
   _formData() {
     const def: Partial<Editeur> = EDITORS[this.cardType] || {};

@@ -1,5 +1,6 @@
 import { GlassBase } from '../../socle/base.ts';
-import { esc, icon, stateLabel } from '../../socle/outils.ts';
+import { html, nothing } from 'lit';
+import { icon, stateLabel } from '../../socle/outils.ts';
 /* ------------------------------------------------------------------ */
 /* 4. Média                                                            */
 /* ------------------------------------------------------------------ */
@@ -32,38 +33,30 @@ export class GlassMediaCard extends GlassBase {
   template() {
     const c = this._config;
     const st = this.st(c.entity);
-    if (!st) return `<div class="card">Lecteur introuvable : ${esc(c.entity)}</div>`;
+    if (!st) return html`<div class="card">Lecteur introuvable : ${c.entity}</div>`;
     const a = st.attributes;
+    const id = c.entity;
+    const call = (s: string, d = {}) => this._hass.callService('media_player', s, { entity_id: id, ...d });
     const playing = st.state === 'playing';
     const title = a.media_title || (st.state === 'off' ? 'Éteint' : 'Rien en lecture');
     const sub = [c.name || a.friendly_name, a.media_artist || stateLabel(this._hass, st)].filter(Boolean).join(' · ');
     const pic = a.entity_picture_local || a.entity_picture;
     const vol = a.volume_level != null ? Math.round(a.volume_level * 100) : null;
-    return `<div class="card"><div class="glow"></div>
-      <div class="top"><div class="ic">${icon(c.icon || (a.device_class === 'tv' ? 'mdi:television' : 'mdi:music'))}</div>
-        <div class="t"><div class="lbl m">${playing ? '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>' : ''}${esc(sub)}</div><div class="title">${esc(title)}</div></div>
-        <div class="disc ${playing ? 'spin' : ''}" ${pic ? `style="background-image:url('${esc(pic)}')"` : ''}></div></div>
-      <div class="ctl"><div class="grp">
-        <button id="prev" aria-label="Précédent">${icon('mdi:skip-previous')}</button>
-        <button id="play" aria-label="${playing ? 'Pause' : 'Lecture'}">${icon(playing ? 'mdi:pause' : 'mdi:play')}</button>
-        <button id="next" aria-label="Suivant">${icon('mdi:skip-next')}</button></div>
-        ${vol != null ? `<div class="vol" id="vol" role="slider" aria-label="Volume" aria-valuenow="${vol}"><div ${this.fillW('v', vol, 'var(--_text)')}></div></div><span class="pct m">${vol} %</span>` : ''}
-      </div></div>`;
-  }
-  bind() {
-    const id = this._config.entity;
-    const call = (s, d = {}) => this._hass.callService('media_player', s, { entity_id: id, ...d });
-    const $ = (s) => this.shadowRoot.getElementById(s);
-    $('prev') && $('prev').addEventListener('click', () => call('media_previous_track'));
-    $('play') && $('play').addEventListener('click', () => call('media_play_pause'));
-    $('next') && $('next').addEventListener('click', () => call('media_next_track'));
-    const vol = $('vol');
-    if (vol) vol.addEventListener('click', (e) => {
-      const r = vol.getBoundingClientRect();
+    const fw = vol != null ? this.fillW('v', vol) : null;
+    const reglerVolume = (e: MouseEvent) => {
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
       call('volume_set', { volume_level: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) });
-    });
-    const top = this.shadowRoot.querySelector<HTMLElement>('.top');
-    if (top) { top.classList.add('press'); this.press(top, id, this._config.tap_action, this._config.hold_action, { action: 'more-info' }); }
+    };
+    return html`<div class="card"><div class="glow"></div>
+      <div class="top press" ${this.appui(id, c.tap_action, c.hold_action, { action: 'more-info' })}><div class="ic">${icon(c.icon || (a.device_class === 'tv' ? 'mdi:television' : 'mdi:music'))}</div>
+        <div class="t"><div class="lbl m">${playing ? html`<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>` : ''}${sub}</div><div class="title">${title}</div></div>
+        <div class="disc ${playing ? 'spin' : ''}" style=${pic ? `background-image:url('${pic}')` : nothing}></div></div>
+      <div class="ctl"><div class="grp">
+        <button id="prev" aria-label="Précédent" @click=${() => call('media_previous_track')}>${icon('mdi:skip-previous')}</button>
+        <button id="play" aria-label=${playing ? 'Pause' : 'Lecture'} @click=${() => call('media_play_pause')}>${icon(playing ? 'mdi:pause' : 'mdi:play')}</button>
+        <button id="next" aria-label="Suivant" @click=${() => call('media_next_track')}>${icon('mdi:skip-next')}</button></div>
+        ${fw ? html`<div class="vol" id="vol" role="slider" aria-label="Volume" aria-valuenow=${vol} @click=${reglerVolume}><div style="width:${fw.from}%;background:var(--_text)" data-w="${fw.w}%"></div></div><span class="pct m">${vol} %</span>` : ''}
+      </div></div>`;
   }
   getCardSize() { return 3; }
 }

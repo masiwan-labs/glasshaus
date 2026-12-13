@@ -1,6 +1,8 @@
 import { since } from '../../details/historique.ts';
 import { GlassBase } from '../../socle/base.ts';
-import { defaultIcon, domainOf, esc, icon, num, runAction, stateLabel, stop } from '../../socle/outils.ts';
+import { html, type PropertyValues } from 'lit';
+import { arret } from '../../socle/lit.ts';
+import { defaultIcon, domainOf, icon, num, runAction, stateLabel } from '../../socle/outils.ts';
 /* ------------------------------------------------------------------ */
 /* 11. Bandeau d'alertes                                               */
 /* ------------------------------------------------------------------ */
@@ -19,9 +21,9 @@ export class GlassAlertsCard extends GlassBase {
   declare _tick: any;
   static getStubConfig() { return { auto: true }; }
   constructor() { super(); this._open = false; }
-  connectedCallback() { this._tick = setInterval(() => this._render(), 60e3); }
-  disconnectedCallback() { clearInterval(this._tick); }
-  shouldUpdate(o, n) { return o.states !== n.states; }
+  connectedCallback() { super.connectedCallback(); this._tick = setInterval(() => this.redessiner(), 60e3); }
+  disconnectedCallback() { super.disconnectedCallback(); clearInterval(this._tick); }
+  aRedessiner(o, n) { return o.states !== n.states; }
   alerts() {
     const c = this._config; const h = this._hass; const out = [];
     const excl = new Set(c.exclude || []);
@@ -79,31 +81,25 @@ export class GlassAlertsCard extends GlassBase {
     .ok{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:999px;width:fit-content}.ok ha-icon{color:var(--_okI);--mdc-icon-size:18px}
     @media (prefers-reduced-motion:reduce){.critical .ic{animation:none}}`;
   }
+  protected willUpdate(changed: PropertyValues) {
+    super.willUpdate(changed);
+    this._list = this.alerts();
+    /* Sans alerte (et sans « Tout va bien »), la card disparaît du tableau de bord */
+    this.style.display = this._list.length || this._config.show_empty ? '' : 'none';
+  }
   template() {
-    const list = this.alerts();
-    this._list = list;
-    this.style.display = list.length || this._config.show_empty ? '' : 'none';
-    if (!list.length) return this._config.show_empty ? `<div class="card ok">${icon('mdi:check-circle-outline')}<span class="lbl">${esc(this._config.empty_message || 'Tout va bien à la maison')}</span></div>` : '';
+    const list = this._list;
+    if (!list.length) return this._config.show_empty ? html`<div class="card ok">${icon('mdi:check-circle-outline')}<span class="lbl">${this._config.empty_message || 'Tout va bien à la maison'}</span></div>` : html``;
     const max = this._config.max ?? 3;
     const shown = this._open ? list : list.slice(0, max);
-    return `<div class="list">${shown.map((x, i) => `<div class="card al ${x.sev} press" data-i="${i}" tabindex="0" role="button"><div class="tint"></div>
-        <div class="ic">${icon(x.icon)}</div><div class="tx"><div class="tt">${esc(x.title)}</div><div class="lbl m">${esc(x.sub)}</div></div>
-        ${x.action ? `<button class="act" data-a="${i}">${esc(x.action.label)}</button>` : ''}</div>`).join('')}
-      ${list.length > max ? `<button class="more">${this._open ? 'Réduire' : `+ ${list.length - max} autre${list.length - max > 1 ? 's' : ''}`}</button>` : ''}</div>`;
-  }
-  bind() {
-    const R = this.shadowRoot;
-    R.querySelectorAll<HTMLElement>('.al').forEach((el) => { const x = this._list[Number(el.dataset.i)]; this.press(el, x.id, { action: 'more-info' }); });
-    R.querySelectorAll<HTMLElement>('.act').forEach((b) => {
-      stop(b);
-      b.addEventListener('click', () => {
-        const x = this._list[Number(b.dataset.a)];
-        if (x.action.svc) this._hass.callService(x.action.svc[0], x.action.svc[1], { entity_id: x.id });
-        else runAction(this, this._hass, x.action.run, x.id);
-      });
-    });
-    const more = R.querySelector<HTMLElement>('.more');
-    if (more) more.addEventListener('click', () => { this._open = !this._open; this._render(); });
+    const agir = (x) => () => {
+      if (x.action.svc) this._hass.callService(x.action.svc[0], x.action.svc[1], { entity_id: x.id });
+      else runAction(this, this._hass, x.action.run, x.id);
+    };
+    return html`<div class="list">${shown.map((x) => html`<div class="card al ${x.sev} press" tabindex="0" role="button" ${this.appui(x.id, { action: 'more-info' })}><div class="tint"></div>
+        <div class="ic">${icon(x.icon)}</div><div class="tx"><div class="tt">${x.title}</div><div class="lbl m">${x.sub}</div></div>
+        ${x.action ? html`<button class="act" ${arret()} @click=${agir(x)}>${x.action.label}</button>` : ''}</div>`)}
+      ${list.length > max ? html`<button class="more" @click=${() => { this._open = !this._open; this.redessiner(); }}>${this._open ? 'Réduire' : `+ ${list.length - max} autre${list.length - max > 1 ? 's' : ''}`}</button>` : ''}</div>`;
   }
   getCardSize() { return 1; }
 }

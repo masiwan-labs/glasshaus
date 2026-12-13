@@ -1,5 +1,6 @@
 import { GlassBase } from '../../socle/base.ts';
-import { countMatching, defaultIcon, domainOf, esc, icon, isActive, num, stateLabel } from '../../socle/outils.ts';
+import { html } from 'lit';
+import { countMatching, defaultIcon, domainOf, icon, isActive, num, stateLabel } from '../../socle/outils.ts';
 /* ------------------------------------------------------------------ */
 /* 2. Pastilles d'état                                                 */
 /* ------------------------------------------------------------------ */
@@ -54,17 +55,11 @@ export class GlassChipsCard extends GlassBase {
       ic = c.icon || COUNT_ICON[c.domain] || 'mdi:circle-outline';
       on = n > 0 && c.domain === 'light';
     }
-    return `<div class="card pill press" data-i="${i}" tabindex="0" role="button">
-      <div class="ic ${on ? 'on' : ''}">${icon(ic)}</div><div><div class="n">${esc(name)}</div><div class="v m">${esc(value)}</div></div></div>`;
+    const ent = c.entity || (c.temperature ? [].concat(c.temperature)[0] : undefined);
+    return html`<div class="card pill press" data-i=${i} tabindex="0" role="button" ${this.appui(ent, c.tap_action, c.hold_action, { action: ent ? 'more-info' : 'none' })}>
+      <div class="ic ${on ? 'on' : ''}">${icon(ic)}</div><div><div class="n">${name}</div><div class="v m">${value}</div></div></div>`;
   }
-  template() { return `<div class="wrap">${this._config.chips.map((c, i) => this.chip(c, i)).join('')}</div>`; }
-  bind() {
-    this.shadowRoot.querySelectorAll<HTMLElement>('.pill').forEach((el) => {
-      const c = this._config.chips[Number(el.dataset.i)];
-      const ent = c.entity || (c.temperature ? [].concat(c.temperature)[0] : undefined);
-      this.press(el, ent, c.tap_action, c.hold_action, { action: ent ? 'more-info' : 'none' });
-    });
-  }
+  template() { return html`<div class="wrap">${this._config.chips.map((c, i) => this.chip(c, i))}</div>`; }
   getCardSize() { return 1; }
 }
 

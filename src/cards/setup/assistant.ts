@@ -1,7 +1,10 @@
 import { aConvertir, compterCards, convertirTableau, detecterPieces, genererTableau, nbAppareils, resumePiece, slug, tableauEnYaml } from './generateur.ts';
 import { GlassBase } from '../../socle/base.ts';
 import { G, SELECT, T, sel } from '../../socle/editeur.ts';
-import { esc, icon, navigate, num } from '../../socle/outils.ts';
+import { html, nothing, type TemplateResult } from 'lit';
+import { keyed } from 'lit/directives/keyed.js';
+import { live } from 'lit/directives/live.js';
+import { icon, navigate, num } from '../../socle/outils.ts';
 /* ------------------------------------------------------------------ */
 /* 13. Assistant de démarrage                                          */
 /* ------------------------------------------------------------------ */
@@ -37,7 +40,7 @@ export class GlassSetupCard extends GlassBase {
     this._choix = null;
     this._statut = null; // null | 'travail' | 'conflit' | 'ok' | 'erreur'
   }
-  shouldUpdate(o, n) { return !this._choix || super.shouldUpdate(o, n); }
+  aRedessiner(o, n) { return !this._choix || super.aRedessiner(o, n); }
   getCardSize() { return 8; }
 
   _init() {
@@ -69,13 +72,13 @@ export class GlassSetupCard extends GlassBase {
         } catch (err) { /* tableau de bord vide ou automatique : rien à convertir */ }
       }
       this._anciens = trouves;
-      if (trouves.length && !this._etape && !this._statut) this._render();
+      if (trouves.length && !this._etape && !this._statut) this.redessiner();
     } catch (err) { /* liste indisponible : on n'insiste pas */ }
   }
   async convertir(i) {
     const a = this._anciens[i];
     this._converti = a;
-    this._statut = 'travail'; this._render();
+    this._statut = 'travail'; this.redessiner();
     try {
       await this._hass.callWS({ type: 'lovelace/config/save', url_path: a.url, config: convertirTableau(a.config) });
       this._anciens.splice(i, 1);
@@ -84,7 +87,7 @@ export class GlassSetupCard extends GlassBase {
       this._statut = 'erreur';
       this._erreur = (err && (err.message || err.code)) || 'Erreur inconnue';
     }
-    this._render();
+    this.redessiner();
   }
   _liste() {
     const det = this._det;
@@ -155,12 +158,23 @@ export class GlassSetupCard extends GlassBase {
   template() {
     this._init();
     const e = this._etape;
-    const prog = e ? `<div class="prog" aria-hidden="true">${ETAPES.slice(1).map((_, i) => `<i class="${i < e ? 'on' : ''}"></i>`).join('')}</div>` : '';
+    const prog = e ? html`<div class="prog" aria-hidden="true">${ETAPES.slice(1).map((_, i) => html`<i class=${i < e ? 'on' : ''}></i>`)}</div>` : '';
     const corps = this._statut ? this.tStatut() : [this.t0, this.t1, this.t2, this.t3][e].call(this);
-    return `<div class="card">${this._statut === 'ok' ? '' : prog}<div class="step" role="group" aria-label="${esc(this._statut ? 'Création' : `Étape ${e + 1} sur 4 : ${ETAPES[e]}`)}">${corps}</div></div>`;
+    /* Chaque étape (et chaque thème choisi) a son propre bloc : il apparaît en douceur (animation as-in) */
+    return html`<div class="card">${this._statut === 'ok' ? '' : prog}${keyed(`${e}|${this._statut}|${this._choix.theme}`, html`<div class="step" role="group" aria-label=${this._statut ? 'Création' : `Étape ${e + 1} sur 4 : ${ETAPES[e]}`}>${corps}</div>`)}</div>`;
   }
-  titre(eyebrow, h, p) { return `<div><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(h)}</h2></div>${p ? `<p class="m">${p}</p>` : ''}`; }
-  acts(gauche, droite) { return `<div class="acts">${gauche || '<span></span>'}<div class="r">${droite}</div></div>`; }
+  titre(eyebrow: string, h: string, p?: unknown) { return html`<div><div class="eyebrow">${eyebrow}</div><h2>${h}</h2></div>${p ? html`<p class="m">${p}</p>` : ''}`; }
+  acts(gauche: unknown, droite: unknown) { return html`<div class="acts">${gauche || html`<span></span>`}<div class="r">${droite}</div></div>`; }
+  /* Boutons d'étape : aller à l'étape e */
+  aller(e: number) { return () => { this._etape = e; this._statut = null; this._converti = null; this.redessiner(); }; }
+  retour(e: number, texte = 'Retour') { return html`<button class="btn g" data-go=${e} @click=${this.aller(e)}>${texte}</button>`; }
+  boutonCopier(texte: string) {
+    const copier = async (ev: Event) => {
+      const lbl = (ev.currentTarget as HTMLElement).querySelector<HTMLElement>('span');
+      try { await navigator.clipboard.writeText(tableauEnYaml(this._config2())); if (lbl) lbl.textContent = 'Copié'; } catch (err) { if (lbl) lbl.textContent = 'Copie impossible'; }
+    };
+    return html`<button class="btn" data-copier @click=${copier}>${icon('mdi:content-copy')}<span .textContent=${live(texte)}></span></button>`;
+  }
 
   /* 1. Bienvenue */
   t0() {
@@ -175,33 +189,34 @@ export class GlassSetupCard extends GlassBase {
     ].filter(([, n], i) => n || i === 0);
     const nom = this._hass.user && this._hass.user.name;
     const vide = !liste.length;
-    return `<div class="hero">${icon('mdi:creation-outline')}</div>
+    return html`<div class="hero">${icon('mdi:creation-outline')}</div>
       ${this.titre('Assistant de démarrage', nom ? `Bonjour ${nom}, créons ton tableau de bord` : 'Créons ton tableau de bord',
         vide ? "Je n'ai trouvé aucun appareil pour l'instant. Ajoute tes appareils dans Home Assistant, puis reviens ici."
-          : `J'ai trouvé <b>${this._det.total} appareils</b>${pieces.length ? ` répartis dans <b>${pieces.length} ${pieces.length > 1 ? 'pièces' : 'pièce'}</b>` : ''}. En trois choix, ton tableau de bord Glass sera prêt.`)}
-      ${vide ? '' : `<div class="stats">${stats.map(([ic, n, l]) => `<div class="stat"><div class="ic">${icon(ic)}</div><div><b>${n}</b><span class="m">${l}</span></div></div>`).join('')}</div>`}
-      ${(this._anciens || []).map((a, i) => `<div class="conv"><div class="hint">${icon('mdi:cursor-move')}<span class="m">Ton tableau de bord <b>${esc(a.titre)}</b> utilise l’ancienne mise en page : ses cards ne se déplacent pas une par une. Convertis-le pour les déplacer et les modifier simplement, en gardant tout leur contenu.</span></div>
-        <button class="btn" data-convertir="${i}">${icon('mdi:auto-fix')}Convertir « ${esc(a.titre)} »</button></div>`).join('')}
-      ${this.acts('', `<button class="btn p" data-go="1" ${vide ? 'disabled' : ''}>Commencer ${icon('mdi:arrow-right')}</button>`)}`;
+          : html`J'ai trouvé <b>${this._det.total} appareils</b>${pieces.length ? html` répartis dans <b>${pieces.length} ${pieces.length > 1 ? 'pièces' : 'pièce'}</b>` : ''}. En trois choix, ton tableau de bord Glass sera prêt.`)}
+      ${vide ? '' : html`<div class="stats">${stats.map(([ic, n, l]) => html`<div class="stat"><div class="ic">${icon(ic as string)}</div><div><b>${n}</b><span class="m">${l}</span></div></div>`)}</div>`}
+      ${(this._anciens || []).map((a, i) => html`<div class="conv"><div class="hint">${icon('mdi:cursor-move')}<span class="m">Ton tableau de bord <b>${a.titre}</b> utilise l’ancienne mise en page : ses cards ne se déplacent pas une par une. Convertis-le pour les déplacer et les modifier simplement, en gardant tout leur contenu.</span></div>
+        <button class="btn" data-convertir=${i} @click=${() => this.convertir(i)}>${icon('mdi:auto-fix')}Convertir « ${a.titre} »</button></div>`)}
+      ${this.acts('', html`<button class="btn p" data-go="1" ?disabled=${vide} @click=${this.aller(1)}>Commencer ${icon('mdi:arrow-right')}</button>`)}`;
   }
 
   /* 2. Pièces */
   t1() {
     const liste = this._liste();
     const act = this._choix.actives;
+    const basculer = (id: string) => () => { if (act.has(id)) act.delete(id); else act.add(id); this.redessiner(); };
     const rows = liste.map((p) => {
       const on = act.has(p.id);
       const t = p.temperature && this.st(p.temperature);
       const info = [resumePiece(p), t && `${num(t.state, 1)}°`].filter(Boolean).join(' · ');
-      return `<button class="row ${on ? '' : 'off'}" data-p="${esc(p.id)}" role="switch" aria-checked="${on}">
-        <div class="ic">${icon(p.icone)}</div><div class="t"><div class="name">${esc(p.nom)}</div><div class="lbl m">${esc(info)}</div></div><span class="sw"></span></button>`;
-    }).join('');
+      return html`<button class="row ${on ? '' : 'off'}" data-p=${p.id} role="switch" aria-checked=${String(on)} @click=${basculer(p.id)}>
+        <div class="ic">${icon(p.icone)}</div><div class="t"><div class="name">${p.nom}</div><div class="lbl m">${info}</div></div><span class="sw"></span></button>`;
+    });
     const n = liste.filter((p) => act.has(p.id)).length;
     const sans = this._det.pieces.length && nbAppareils(this._det.sansPiece);
-    return `${this.titre('Étape 1 sur 3', 'Quelles pièces afficher ?', 'Chaque pièce aura sa propre page, et une carte sur l’accueil.')}
+    return html`${this.titre('Étape 1 sur 3', 'Quelles pièces afficher ?', 'Chaque pièce aura sa propre page, et une carte sur l’accueil.')}
       <div class="rows">${rows}</div>
-      ${sans ? `<div class="hint">${icon('mdi:information-outline')}<span class="m">${nbAppareils(this._det.sansPiece)} appareils n’ont pas de pièce. Attribue-leur une pièce dans Paramètres › Zones et pièces pour mieux les ranger.</span></div>` : ''}
-      ${this.acts('<button class="btn g" data-go="0">Retour</button>', `<button class="btn p" data-go="2" ${n ? '' : 'disabled'}>Continuer ${icon('mdi:arrow-right')}</button>`)}`;
+      ${sans ? html`<div class="hint">${icon('mdi:information-outline')}<span class="m">${nbAppareils(this._det.sansPiece)} appareils n’ont pas de pièce. Attribue-leur une pièce dans Paramètres › Zones et pièces pour mieux les ranger.</span></div>` : ''}
+      ${this.acts(this.retour(0), html`<button class="btn p" data-go="2" ?disabled=${!n} @click=${this.aller(2)}>Continuer ${icon('mdi:arrow-right')}</button>`)}`;
   }
 
   /* 3. Style */
@@ -209,13 +224,21 @@ export class GlassSetupCard extends GlassBase {
     const c = this._choix;
     const installes = this._hass.themes && this._hass.themes.themes;
     const manque = installes && !installes[c.theme];
-    return `${this.titre('Étape 2 sur 3', 'Choisis ton style', '')}
-      <div class="themes" role="group" aria-label="Thème">${THEMES_ASSISTANT.map(([id, nom, desc, bg]) => `<button class="th" data-th="${id}" aria-pressed="${c.theme === id}">
-        <div class="sample" style="background:${bg}"></div><b>${nom}${id === 'Glass Auto' ? '<span class="rec">Conseillé</span>' : ''}</b><span class="m">${desc}</span></button>`).join('')}</div>
-      ${manque ? `<div class="hint">${icon('mdi:palette-outline')}<span class="m">Les thèmes Glass ne sont pas encore installés : le tableau de bord gardera ton thème actuel jusqu’à leur installation (voir le guide).</span></div>` : ''}
-      <label class="f">Nom du tableau de bord<input id="titre" value="${esc(c.titre)}" maxlength="40" autocomplete="off"></label>
-      <div class="url m">Adresse : /<span id="url">${esc(c.url)}</span></div>
-      ${this.acts('<button class="btn g" data-go="1">Retour</button>', `<button class="btn p" data-go="3">Continuer ${icon('mdi:arrow-right')}</button>`)}`;
+    /* Le nom se tape sans redessiner la card (le curseur reste en place) : seule l'adresse suit */
+    const saisie = (ev: Event) => {
+      const champ = ev.currentTarget as HTMLInputElement;
+      c.titre = champ.value.trim() || 'Maison';
+      c.url = slug(c.titre);
+      const url = this.shadowRoot.getElementById('url');
+      if (url) url.textContent = c.url;
+    };
+    return html`${this.titre('Étape 2 sur 3', 'Choisis ton style', '')}
+      <div class="themes" role="group" aria-label="Thème">${THEMES_ASSISTANT.map(([id, nom, desc, bg]) => html`<button class="th" data-th=${id} aria-pressed=${String(c.theme === id)} @click=${() => { c.theme = id; this.redessiner(); }}>
+        <div class="sample" style="background:${bg}"></div><b>${nom}${id === 'Glass Auto' ? html`<span class="rec">Conseillé</span>` : ''}</b><span class="m">${desc}</span></button>`)}</div>
+      ${manque ? html`<div class="hint">${icon('mdi:palette-outline')}<span class="m">Les thèmes Glass ne sont pas encore installés : le tableau de bord gardera ton thème actuel jusqu’à leur installation (voir le guide).</span></div>` : ''}
+      <label class="f">Nom du tableau de bord<input id="titre" .value=${c.titre} maxlength="40" autocomplete="off" @input=${saisie}></label>
+      <div class="url m">Adresse : /<span id="url" .textContent=${live(c.url)}></span></div>
+      ${this.acts(this.retour(1), html`<button class="btn p" data-go="3" @click=${this.aller(3)}>Continuer ${icon('mdi:arrow-right')}</button>`)}`;
   }
 
   /* 4. Récapitulatif */
@@ -224,74 +247,42 @@ export class GlassSetupCard extends GlassBase {
     const nbCards = compterCards(cfg);
     const theme = THEMES_ASSISTANT.find(([id]) => id === this._choix.theme);
     const admin = !this._hass.user || this._hass.user.is_admin !== false;
-    return `${this.titre('Étape 3 sur 3', 'Tout est prêt', `Le tableau de bord <b>${esc(this._choix.titre)}</b> aura ${cfg.views.length} pages et ${nbCards} cartes, avec le thème ${esc(theme ? theme[1] : this._choix.theme)}.`)}
-      <div class="views">${cfg.views.map((v) => `<span>${icon(v.icon)}${esc(v.title)}</span>`).join('')}</div>
-      ${admin ? '' : `<div class="hint">${icon('mdi:shield-account-outline')}<span class="m">Seul un administrateur peut créer un tableau de bord. Tu peux copier sa configuration et la transmettre.</span></div>`}
-      ${this.acts('<button class="btn g" data-go="2">Retour</button>', `<button class="btn" data-copier>${icon('mdi:content-copy')}<span>YAML</span></button>
-        <button class="btn p" data-creer ${admin ? '' : 'disabled'}>Créer ${icon('mdi:check')}</button>`)}`;
+    return html`${this.titre('Étape 3 sur 3', 'Tout est prêt', html`Le tableau de bord <b>${this._choix.titre}</b> aura ${cfg.views.length} pages et ${nbCards} cartes, avec le thème ${theme ? theme[1] : this._choix.theme}.`)}
+      <div class="views">${cfg.views.map((v) => html`<span>${icon(v.icon)}${v.title}</span>`)}</div>
+      ${admin ? '' : html`<div class="hint">${icon('mdi:shield-account-outline')}<span class="m">Seul un administrateur peut créer un tableau de bord. Tu peux copier sa configuration et la transmettre.</span></div>`}
+      ${this.acts(this.retour(2), html`${this.boutonCopier('YAML')}
+        <button class="btn p" data-creer ?disabled=${!admin} @click=${() => this.creer(false)}>Créer ${icon('mdi:check')}</button>`)}`;
   }
 
-  tStatut() {
+  tStatut(): TemplateResult {
     const s = this._statut;
-    if (s === 'travail') return `<div class="step center"><div class="spin8"></div><p class="m">${this._converti ? 'Conversion' : 'Création'} de ton tableau de bord…</p></div>`;
+    if (s === 'travail') return html`<div class="step center"><div class="spin8"></div><p class="m">${this._converti ? 'Conversion' : 'Création'} de ton tableau de bord…</p></div>`;
     if (s === 'ok' && this._converti) {
-      return `<div class="step center"><svg class="check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M21 33l7 7 15-16"/></svg>
+      return html`<div class="step center"><svg class="check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M21 33l7 7 15-16"/></svg>
         <div><h2>C’est converti</h2></div><p class="m">En mode modification (crayon), maintiens une card pour la déplacer, touche-la pour la modifier, et règle sa taille dans l’onglet Disposition.</p>
-        <div class="acts"><button class="btn g" data-go="0">Retour</button><div class="r"><button class="btn p" data-ouvrir-conv>Ouvrir ${icon('mdi:arrow-right')}</button></div></div></div>`;
+        <div class="acts">${this.retour(0)}<div class="r"><button class="btn p" data-ouvrir-conv @click=${() => navigate(`/${this._converti.url || 'lovelace'}`)}>Ouvrir ${icon('mdi:arrow-right')}</button></div></div></div>`;
     }
     if (s === 'conflit') {
-      return `${this.titre('Adresse déjà prise', 'Ce tableau de bord existe déjà', `Un tableau de bord utilise déjà l’adresse <b>/${esc(this._choix.url)}</b>. Tu peux remplacer son contenu ou choisir un autre nom.`)}
-        ${this.acts('<button class="btn g" data-go="2">Changer le nom</button>', '<button class="btn p" data-remplacer>Remplacer</button>')}`;
+      return html`${this.titre('Adresse déjà prise', 'Ce tableau de bord existe déjà', html`Un tableau de bord utilise déjà l’adresse <b>/${this._choix.url}</b>. Tu peux remplacer son contenu ou choisir un autre nom.`)}
+        ${this.acts(this.retour(2, 'Changer le nom'), html`<button class="btn p" data-remplacer @click=${() => this.creer(true)}>Remplacer</button>`)}`;
     }
     if (s === 'erreur') {
-      return `${this.titre('Oups', 'La création n’a pas abouti', `<span class="err">${esc(this._erreur)}</span>`)}
-        ${this.acts(`<button class="btn g" data-go="${this._converti ? 0 : 3}">Retour</button>`, this._converti ? '' : `<button class="btn" data-copier>${icon('mdi:content-copy')}<span>Copier le YAML</span></button>`)}`;
+      return html`${this.titre('Oups', 'La création n’a pas abouti', html`<span class="err">${this._erreur}</span>`)}
+        ${this.acts(this.retour(this._converti ? 0 : 3), this._converti ? '' : this.boutonCopier('Copier le YAML'))}`;
     }
-    return `<div class="step center"><svg class="check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M21 33l7 7 15-16"/></svg>
-      <div><h2>Ton tableau de bord est prêt</h2></div><p class="m">Il apparaît aussi dans la barre latérale, sous le nom « ${esc(this._choix.titre)} ».</p>
-      <button class="btn p" data-ouvrir>Ouvrir ${icon('mdi:arrow-right')}</button></div>`;
-  }
-
-  bind() {
-    const $ = (s) => this.shadowRoot.querySelectorAll<HTMLElement>(s);
-    const aller = (e) => { this._etape = e; this._statut = null; this._converti = null; this._render(); };
-    $('[data-convertir]').forEach((b) => b.addEventListener('click', () => this.convertir(Number(b.dataset.convertir))));
-    $('[data-ouvrir-conv]').forEach((b) => b.addEventListener('click', () => navigate(`/${this._converti.url || 'lovelace'}`)));
-    $('[data-go]').forEach((b) => b.addEventListener('click', () => aller(Number(b.dataset.go))));
-    $('[data-p]').forEach((b) => b.addEventListener('click', () => {
-      const a = this._choix.actives; const id = b.dataset.p;
-      if (a.has(id)) a.delete(id); else a.add(id);
-      const on = a.has(id);
-      b.classList.toggle('off', !on); b.setAttribute('aria-checked', String(on));
-      const n = this._liste().filter((p) => a.has(p.id)).length;
-      const suiv = this.shadowRoot.querySelector<HTMLButtonElement>('[data-go="2"]'); if (suiv) suiv.disabled = !n;
-    }));
-    $('[data-th]').forEach((b) => b.addEventListener('click', () => { this._choix.theme = b.dataset.th; this._render(); }));
-    const titre = this.shadowRoot.getElementById('titre') as HTMLInputElement | null;
-    if (titre) {
-      titre.addEventListener('input', () => {
-        this._choix.titre = titre.value.trim() || 'Maison';
-        this._choix.url = slug(this._choix.titre);
-        this.shadowRoot.getElementById('url').textContent = this._choix.url;
-      });
-    }
-    $('[data-copier]').forEach((b) => b.addEventListener('click', async () => {
-      const lbl = b.querySelector<HTMLElement>('span');
-      try { await navigator.clipboard.writeText(tableauEnYaml(this._config2())); if (lbl) lbl.textContent = 'Copié'; } catch (err) { if (lbl) lbl.textContent = 'Copie impossible'; }
-    }));
-    $('[data-creer]').forEach((b) => b.addEventListener('click', () => this.creer(false)));
-    $('[data-remplacer]').forEach((b) => b.addEventListener('click', () => this.creer(true)));
-    $('[data-ouvrir]').forEach((b) => b.addEventListener('click', () => navigate(`/${this._choix.url}/accueil`)));
+    return html`<div class="step center"><svg class="check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M21 33l7 7 15-16"/></svg>
+      <div><h2>Ton tableau de bord est prêt</h2></div><p class="m">Il apparaît aussi dans la barre latérale, sous le nom « ${this._choix.titre} ».</p>
+      <button class="btn p" data-ouvrir @click=${() => navigate(`/${this._choix.url}/accueil`)}>Ouvrir ${icon('mdi:arrow-right')}</button></div>`;
   }
 
   async creer(remplacer) {
     const h = this._hass; const url = this._choix.url;
-    this._statut = 'travail'; this._render();
+    this._statut = 'travail'; this.redessiner();
     try {
       const liste = await h.callWS({ type: 'lovelace/dashboards/list' });
       const existant = (liste || []).find((d) => d.url_path === url);
       if (existant && existant.mode === 'yaml') throw new Error(`Le tableau de bord /${url} est géré en YAML : choisis un autre nom.`);
-      if (existant && !remplacer) { this._statut = 'conflit'; this._render(); return; }
+      if (existant && !remplacer) { this._statut = 'conflit'; this.redessiner(); return; }
       if (!existant) {
         await h.callWS({ type: 'lovelace/dashboards/create', url_path: url, title: this._choix.titre, icon: 'mdi:home-variant-outline',
           show_in_sidebar: true, require_admin: false, mode: 'storage', ...(url.includes('-') ? {} : { allow_single_word: true }) });
@@ -302,7 +293,7 @@ export class GlassSetupCard extends GlassBase {
       this._statut = 'erreur';
       this._erreur = (err && (err.message || err.code)) || 'Erreur inconnue';
     }
-    this._render();
+    this.redessiner();
   }
 }
 

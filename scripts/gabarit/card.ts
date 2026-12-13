@@ -1,13 +1,15 @@
 import { GlassBase } from '../../socle/base.ts';
 import { ACTIONS, E, G, I, T, type Editeur } from '../../socle/editeur.ts';
-import { defaultIcon, esc, icon, isActive, stateLabel } from '../../socle/outils.ts';
+import { html } from 'lit';
+import { defaultIcon, icon, isActive, stateLabel } from '../../socle/outils.ts';
 import type { CardConfig, Hass } from '../../types.ts';
 /* ------------------------------------------------------------------ */
 /* __NOM__ (__TAG__)                                                   */
 /* ------------------------------------------------------------------ */
 /* Créée par « npm run nouvelle-card ». C'est un point de départ qui fonctionne déjà :
  * une entité, son icône, son nom et son état. Adaptez-la, les endroits à revoir sont marqués « À FAIRE ».
- * Outils disponibles (src/socle/) : esc, icon, stateLabel, defaultIcon, isActive, domainOf, num…
+ * La card est un composant Lit : le contenu s'écrit avec html`…` (le texte y est échappé automatiquement).
+ * Outils disponibles (src/socle/) : icon, stateLabel, defaultIcon, isActive, domainOf, num…
  * Styles communs : .card (verre), .ic (icône ronde, .on allumée), .name, .lbl, .m (texte atténué), .press. */
 export class __CLASSE__ extends GlassBase {
   /* Configuration proposée quand on ajoute la card depuis Home Assistant */
@@ -36,24 +38,19 @@ export class __CLASSE__ extends GlassBase {
     .t{min-width:0;flex:1}`;
   }
 
-  /* À FAIRE : le contenu. Échappez toujours le texte venant de Home Assistant avec esc(). */
+  /* À FAIRE : le contenu, en gabarit Lit html`…`. Le texte venant de Home Assistant est échappé automatiquement.
+   * Appui court : allume / éteint (ou l'action « tap_action »). Appui long : panneau de détails glass. */
   template() {
     const c = this._config;
     const st = this.st(c.entity);
     if (!st) {
-      return `<div class="card"><div class="ic">${icon('mdi:help-circle-outline')}</div>
-        <div class="t"><div class="lbl m">Entité introuvable</div><div class="name">${esc(c.entity)}</div></div></div>`;
+      return html`<div class="card"><div class="ic">${icon('mdi:help-circle-outline')}</div>
+        <div class="t"><div class="lbl m">Entité introuvable</div><div class="name">${c.entity}</div></div></div>`;
     }
-    return `<div class="card press" tabindex="0" role="button">
+    return html`<div class="card press" tabindex="0" role="button" ${this.appui(c.entity, c.tap_action, c.hold_action)}>
       <div class="ic${isActive(st) ? ' on' : ''} ${this.anim(c.entity)}">${icon(c.icon || defaultIcon(st))}</div>
-      <div class="t"><div class="lbl m">${esc(stateLabel(this._hass, st))}</div>
-      <div class="name">${esc(c.name || st.attributes.friendly_name || c.entity)}</div></div></div>`;
-  }
-
-  /* Appui court : allume / éteint (ou l'action « tap_action »). Appui long : panneau de détails glass. */
-  bind() {
-    const el = this.shadowRoot.querySelector<HTMLElement>('.press');
-    if (el) this.press(el, this._config.entity, this._config.tap_action, this._config.hold_action);
+      <div class="t"><div class="lbl m">${stateLabel(this._hass, st)}</div>
+      <div class="name">${c.name || st.attributes.friendly_name || c.entity}</div></div></div>`;
   }
 
   getCardSize() { return 1; }

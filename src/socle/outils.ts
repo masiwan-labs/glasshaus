@@ -1,4 +1,5 @@
 import { openPopup } from '../details/popup.ts';
+import { html, type TemplateResult } from 'lit';
 import type { ActionConfig, Hass, HassEntity } from '../types.ts';
 /* ------------------------------------------------------------------ */
 /* Outils                                                              */
@@ -11,23 +12,24 @@ export const num = (v: unknown, d = 0): string => {
   const n = Number(v);
   return Number.isFinite(n) ? n.toLocaleString('fr-FR', { maximumFractionDigits: d, minimumFractionDigits: 0 }) : (v as string);
 };
-export const icon = (name: string, cls = ''): string => `<ha-icon class="${cls}" icon="${esc(name)}"></ha-icon>`;
+/* Icône Material Design de Home Assistant */
+export const icon = (name: string, cls = ''): TemplateResult => html`<ha-icon class=${cls} icon=${name}></ha-icon>`;
 
-/* Icône de volet dessinée : le tablier descend réellement selon la position (0 = fermé, 100 = ouvert) */
+/* Icône de volet dessinée : le tablier descend réellement selon la position (0 = fermé, 100 = ouvert).
+   Il part de sa position précédente (SHUT_PREV) et glisse jusqu'à la nouvelle (data-tf, appliqué après l'affichage). */
 export const SHUT_PREV: Record<string, number> = {};
-export const shutterIcon = Object.assign((id: string, pos: number, size = 22): string => {
+export const shutterIcon = Object.assign((id: string, pos: number, size = 22): TemplateResult => {
   id = `${id}:${size}:${shutterIcon.ctx || ''}`;
   const ty = -Math.round((Math.max(0, Math.min(100, pos)) / 100) * 15 * 10) / 10;
   const from = SHUT_PREV[id] ?? ty; SHUT_PREV[id] = ty;
-  const slats = Array.from({ length: 6 }, (_, i) => `<line x1="5" x2="19" y1="${6.2 + i * 2.5}" y2="${6.2 + i * 2.5}"/>`).join('');
-  return `<svg class="shut" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+  return html`<svg class="shut" viewBox="0 0 24 24" width=${size} height=${size} aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
     <rect x="3.5" y="3" width="17" height="18" rx="2"/><line x1="3.5" y1="5" x2="20.5" y2="5"/>
     <svg x="4.5" y="5" width="15" height="15" viewBox="4.5 5 15 15" overflow="hidden"><g class="slats" style="transform:translateY(${from}px)" data-tf="translateY(${ty}px)">
-      <rect x="4.5" y="5" width="15" height="15" fill="currentColor" fill-opacity=".22" stroke="none"/>${slats}</g></svg></svg>`;
+      <rect x="4.5" y="5" width="15" height="15" fill="currentColor" fill-opacity=".22" stroke="none"/><line x1="5" x2="19" y1="6.2" y2="6.2"/><line x1="5" x2="19" y1="8.7" y2="8.7"/><line x1="5" x2="19" y1="11.2" y2="11.2"/><line x1="5" x2="19" y1="13.7" y2="13.7"/><line x1="5" x2="19" y1="16.2" y2="16.2"/><line x1="5" x2="19" y1="18.7" y2="18.7"/></g></svg></svg>`;
 }, { ctx: undefined as string | undefined });
 export const isShutter = (st: HassEntity | undefined, cfgIcon?: string): boolean => !cfgIcon && st && domainOf(st.entity_id) === 'cover' && !['garage', 'gate', 'door'].includes(st.attributes.device_class);
 export const coverPos = (st: HassEntity): number => (st.attributes.current_position != null ? st.attributes.current_position : ['open', 'opening'].includes(st.state) ? 100 : 0);
-export const entIcon = (st: HassEntity | undefined, cfgIcon?: string, size?: number, ctx?: string): string => { shutterIcon.ctx = ctx; return (isShutter(st, cfgIcon) ? shutterIcon(st.entity_id, coverPos(st), size) : icon(cfgIcon || defaultIcon(st))); };
+export const entIcon = (st: HassEntity | undefined, cfgIcon?: string, size?: number, ctx?: string): TemplateResult => { shutterIcon.ctx = ctx; return (isShutter(st, cfgIcon) ? shutterIcon(st.entity_id, coverPos(st), size) : icon(cfgIcon || defaultIcon(st))); };
 
 export const navigate = (path: string | undefined, replace = false) => {
   if (!path) return;

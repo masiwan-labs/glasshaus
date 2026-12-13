@@ -69,7 +69,8 @@ export const modulesAssembles = () => Object.keys(construire().metafile.inputs)
   .filter((f) => f.startsWith('src/') || !f.startsWith('<'))
   .map((f) => f.replace(/^.*?src\//, ''));
 
-/* Charge les cards dans Node, sans navigateur, pour lire leurs éditeurs visuels (schémas, libellés, valeurs par défaut) */
+/* Charge les cards dans Node, sans navigateur, pour lire leurs éditeurs visuels (schémas, libellés, valeurs par défaut).
+   Juste ce qu'il faut de faux navigateur pour que les modules (et Lit) se chargent : aucune card n'est affichée. */
 export const chargerCards = () => {
   const definies = new Map<string, any>();
   const noeud = () => ({ setAttribute() {}, appendChild() {}, addEventListener() {}, style: {}, classList: { add() {} } });
@@ -77,7 +78,9 @@ export const chargerCards = () => {
     console: { ...console, info() {} }, setTimeout, clearTimeout, navigator: {}, location: {},
     HTMLElement: class {},
     customElements: { define: (t: string, c: unknown) => definies.set(t, c), get: (t: string) => definies.get(t) },
-    document: { getElementById: () => null, createElement: noeud, head: noeud(), documentElement: noeud(), addEventListener() {} },
+    document: { getElementById: () => null, createElement: noeud, head: noeud(), documentElement: noeud(), addEventListener() {},
+      createTreeWalker: () => ({}), createComment: () => ({}) },
+    CSSStyleSheet: class { replaceSync() {} },
     matchMedia: () => ({ matches: false, addEventListener() {} }),
   };
   ctx.window = ctx;

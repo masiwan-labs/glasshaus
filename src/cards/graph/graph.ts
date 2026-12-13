@@ -1,5 +1,6 @@
 import { GlassBase } from '../../socle/base.ts';
-import { defaultIcon, esc, icon, stateLabel } from '../../socle/outils.ts';
+import { html } from 'lit';
+import { defaultIcon, icon, stateLabel } from '../../socle/outils.ts';
 /* ------------------------------------------------------------------ */
 /* 8. Graphique / énergie                                              */
 /* ------------------------------------------------------------------ */
@@ -34,7 +35,7 @@ export class GlassGraphCard extends GlassBase {
         out.push(vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : last);
       }
       this._bars = out;
-      this._render();
+      this.redessiner();
     } catch (e) { /* historique indisponible */ }
   }
   css() {
@@ -54,13 +55,12 @@ export class GlassGraphCard extends GlassBase {
     const hi = Math.max(...vals, 0) || 1; const lo0 = Math.min(...vals, hi);
     const lo = lo0 >= 0 && lo0 < hi * 0.4 ? 0 : lo0 - (hi - lo0) * 0.15;
     const pct = (b) => Math.max(3, Math.round(((b - lo) / (hi - lo || 1)) * 100));
-    return `<div class="card press" tabindex="0" role="button">
+    return html`<div class="card press" tabindex="0" role="button" ${this.appui(c.entity, c.tap_action, c.hold_action, { action: 'more-info' })}>
       <div class="hd"><div class="ic">${icon(c.icon || defaultIcon(st))}</div>
-        <div class="t"><div class="lbl m">${esc(c.name || (st && st.attributes.friendly_name) || c.entity)}</div><div class="v">${esc(stateLabel(this._hass, st))}</div></div>
-        ${sec ? `<div class="r"><div class="lbl m">${esc(c.secondary_name || sec.attributes.friendly_name)}</div><div class="v2">${esc(stateLabel(this._hass, sec))}</div></div>` : ''}</div>
-      <div class="bars" aria-hidden="true">${bars.map((b) => `<div style="height:${pct(b)}%"></div>`).join('')}</div></div>`;
+        <div class="t"><div class="lbl m">${c.name || (st && st.attributes.friendly_name) || c.entity}</div><div class="v">${stateLabel(this._hass, st)}</div></div>
+        ${sec ? html`<div class="r"><div class="lbl m">${c.secondary_name || sec.attributes.friendly_name}</div><div class="v2">${stateLabel(this._hass, sec)}</div></div>` : ''}</div>
+      <div class="bars" aria-hidden="true">${bars.map((b) => html`<div style="height:${pct(b)}%"></div>`)}</div></div>`;
   }
-  bind() { this.press(this.shadowRoot.querySelector<HTMLElement>('.card'), this._config.entity, this._config.tap_action, this._config.hold_action, { action: 'more-info' }); }
   getCardSize() { return 2; }
 }
 

@@ -33,7 +33,7 @@ flowchart TD
 
 ### 1. Préparer son poste
 
-Il faut [Node.js](https://nodejs.org) 22 ou plus récent et Git.
+Il faut [Node.js](https://nodejs.org) 22.18 ou plus récent (il lance directement les scripts TypeScript) et Git.
 
 ```bash
 git clone https://github.com/masiwanaitahmed-glitch/ha-glass-cards.git
@@ -54,14 +54,14 @@ Personne ne pousse directement sur `main`.
 
 | Pour changer… | Modifier | |
 |---|---|---|
-| une card | `src/cards/<card>/` | un dossier par card : son code (`.js`), sa fiche (`fiche.ts`), ses tests (`test.ts`) |
+| une card | `src/cards/<card>/` | un dossier par card : son code (`.ts`), sa fiche (`fiche.ts`), ses tests (`test.ts`) |
 | la description, l'exemple, la capture d'une card | `src/cards/<card>/fiche.ts` | sa page et sa vignette sur le site en sont générées |
 | sa place dans le configurateur du site | `src/cards/<card>/fiche.ts` | champ `configurateur` |
 | les tests d'une card | `src/cards/<card>/test.ts` | cas affichés dans les 3 thèmes |
 | les options d'une card | son éditeur visuel | leur documentation en est générée |
-| un panneau de détails | `src/details/popup.js` | |
-| les styles communs, animations | `src/socle/styles.js` | |
-| l'éditeur visuel | `src/socle/editeur.js` | schémas `ha-form` et libellés |
+| un panneau de détails | `src/details/popup.ts` | |
+| les styles communs, animations | `src/socle/styles.ts` | |
+| l'éditeur visuel | `src/socle/editeur.ts` | schémas `ha-form` et libellés |
 | les couleurs des thèmes | `scripts/build-themes.ts` | |
 | le tableau de bord « Maison » | `dashboard/dashboard.ts` | |
 | les fausses données de la démo | `demo/demo.js` | ou le champ `demo` de la fiche d'une card |
@@ -89,7 +89,7 @@ npm run nouvelle-card -- personnes --nom "Personnes" --description "Qui est à l
 
 | Créé | Pour quoi |
 |---|---|
-| `src/cards/personnes/personnes.js` | la card, qui fonctionne déjà : icône, nom et état d'une entité, appui court et appui long ; son éditeur visuel est dedans (`static get editeur`) |
+| `src/cards/personnes/personnes.ts` | la card, qui fonctionne déjà : icône, nom et état d'une entité, appui court et appui long ; son éditeur visuel est dedans (`static get editeur`) |
 | `src/cards/personnes/fiche.ts` | sa fiche : nom, description, exemple, captures, réglages du configurateur du site, et une fausse entité pour la démo si elle n'en a aucune du type choisi |
 | `src/cards/personnes/test.ts` | ses cas de test, affichés dans les 3 thèmes par `npm test` |
 
@@ -100,7 +100,7 @@ Deux pull requests qui ajoutent chacune une card peuvent donc être fusionnées 
 
 Il reste à :
 
-1. dessiner la card dans `src/cards/personnes/personnes.js` (les endroits à revoir sont marqués « À FAIRE ») ;
+1. dessiner la card dans `src/cards/personnes/personnes.ts` (les endroits à revoir sont marqués « À FAIRE ») ;
 2. compléter ses cas de test, et sa fiche (description, exemple, notes, capture, `ordre` pour sa place dans les listes) ;
 3. si besoin, la placer dans `dashboard/dashboard.ts` (tableau de bord « Maison »), ce qui la fait
    aussi entrer dans le test des vues.
@@ -108,17 +108,29 @@ Il reste à :
 Options : `--essai` montre ce qui serait fait sans rien écrire, `--sans-build` ne reconstruit pas,
 et `npm run nouvelle-card -- --retirer personnes` supprime le dossier de la card.
 
-Une card peut tenir en plusieurs fichiers `.js` dans son dossier : ils sont assemblés par ordre alphabétique,
-ou dans l'ordre du champ `modules` de sa fiche (voir `src/cards/setup/`).
+Une card peut tenir en plusieurs fichiers `.ts` dans son dossier (voir `src/cards/setup/`) : ils s'importent entre eux,
+et tous ceux qui ne sont ni `fiche.ts` ni `test.ts` sont assemblés dans `glass-cards.js`.
 
 Un cas de test ressemble à ceci (les entités sont celles de `demo/demo.js` et du champ `demo` de la fiche) :
 
-```js
+```ts
 export default [
   { nom: 'présent', config: { entity: 'person.masiwan' }, contient: ['Masiwan'] },
   { nom: 'sans entité', config: {}, erreur: 'entité' },   // la configuration doit être refusée
 ];
 ```
+
+### Comment une card est écrite
+
+Le code est en **TypeScript**, et chaque card est un composant **[Lit](https://lit.dev)** qui hérite de `GlassBase`
+(`src/socle/base.ts`). Lit est inclus dans `glass-cards.js` : rien à installer dans Home Assistant.
+esbuild assemble tout en un seul fichier (`scripts/lib/bundle.ts`) ; `tsc` vérifie seulement les types (`npm run types`).
+
+- `template()` renvoie le contenu avec `` html`…` `` : le texte venant de Home Assistant y est **échappé automatiquement**.
+- `css()` renvoie le style propre à la card (il peut dépendre de sa configuration) ; les styles communs sont dans `src/socle/styles.ts`.
+- `watched()` liste les entités suivies : la card ne se redessine que quand l'une d'elles change.
+- Appui court et appui long : `${this.appui(entité, tap_action, hold_action)}` sur l'élément ; les autres
+  événements s'écrivent `@click=${…}`. Les directives communes (appui, curseur à glisser…) sont dans `src/socle/lit.ts`.
 
 ### 5. Les images du README
 
@@ -130,7 +142,8 @@ automatique « chore: images du README à jour » propose les nouvelles images.
 
 ```bash
 npm run coherence   # en quelques secondes : documentation, site et code d'accord
-npm test   # construit tout, puis : syntaxe, modules, version, cohérence, la démo dans Chrome
+npm run types   # vérification des types TypeScript (tsc), en quelques secondes
+npm test   # construit tout, puis : syntaxe, modules, version, types, cohérence, la démo dans Chrome
            # (7 vues × 3 thèmes × mobile et desktop), chaque card seule et ses cas de test, et « nouvelle-card »
 ```
 

@@ -1,5 +1,8 @@
 import { GlassBase } from '../../socle/base.ts';
-import { DOMAIN_FR, HVAC_ACTION_FR, STATE_FR, domainOf, entIcon, esc, icon, isActive, num, stateLabel, stop } from '../../socle/outils.ts';
+import { html, type TemplateResult } from 'lit';
+import { live } from 'lit/directives/live.js';
+import { arret } from '../../socle/lit.ts';
+import { DOMAIN_FR, HVAC_ACTION_FR, STATE_FR, domainOf, entIcon, icon, isActive, num, stateLabel } from '../../socle/outils.ts';
 /* ------------------------------------------------------------------ */
 /* 5. Tuile (lumière, serrure, thermostat, volet, capteur…)            */
 /* ------------------------------------------------------------------ */
@@ -38,7 +41,7 @@ export class GlassTileCard extends GlassBase {
     if (['switch', 'fan', 'input_boolean', 'vacuum'].includes(d)) return isActive(st) ? { fill: 100, bg: 'var(--_warm)', ic: 'on' } : {};
     return {};
   }
-  slideInfo(st) {
+  slideInfo(st): Glisse | null {
     if (!st || this._config.slider === false || ['unavailable', 'unknown'].includes(st.state)) return null;
     const d = domainOf(st.entity_id); const a = st.attributes;
     if (d === 'light') {
@@ -64,80 +67,78 @@ export class GlassTileCard extends GlassBase {
   template() {
     const c = this._config;
     const st = this.st(c.entity);
-    if (!st) return `<div class="card"><div class="lbl m">Introuvable</div><div class="name">${esc(c.entity)}</div></div>`;
+    if (!st) return html`<div class="card"><div class="lbl m">Introuvable</div><div class="name">${c.entity}</div></div>`;
     const d = domainOf(c.entity);
     const a = st.attributes;
     const lk = this.look(st);
     let label = c.label || (d === 'switch' && a.device_class === 'outlet' ? 'Prise' : DOMAIN_FR[d]) || '';
     let big = stateLabel(this._hass, st);
     let xl = false;
-    let extra = '';
+    let extra: TemplateResult | string = '';
     if (d === 'climate') {
       const act = HVAC_ACTION_FR[a.hvac_action] || STATE_FR[st.state] || '';
       label = c.label || [act, a.current_temperature != null ? `actuel ${num(a.current_temperature, 1)}°` : ''].filter(Boolean).join(' · ');
       big = st.state === 'off' ? 'Éteint' : a.temperature != null ? `${num(a.temperature, 1)}°` : STATE_FR[st.state] || st.state;
       xl = st.state !== 'off';
       if (st.state !== 'off' && a.temperature != null && c.controls !== false) {
-        extra = `<div class="step"><button class="rb" id="dn" aria-label="Baisser">${icon('mdi:minus')}</button><button class="rb" id="up" aria-label="Monter">${icon('mdi:plus')}</button></div>`;
+        const consigne = (sens: number) => () => {
+          const step = st.attributes.target_temp_step || c.step || 0.5;
+          const t = Number(st.attributes.temperature) + sens * step;
+          this._hass.callService('climate', 'set_temperature', { entity_id: c.entity, temperature: Math.round(t * 10) / 10 });
+        };
+        extra = html`<div class="step"><button class="rb" id="dn" aria-label="Baisser" ${arret()} @click=${consigne(-1)}>${icon('mdi:minus')}</button><button class="rb" id="up" aria-label="Monter" ${arret()} @click=${consigne(1)}>${icon('mdi:plus')}</button></div>`;
       }
     }
     if (d === 'light' && st.state === 'on' && a.brightness == null) big = 'Allumée';
     const sl = this.slideInfo(st);
     const showFill = (sl && !sl.vol) || (lk.fill != null && lk.bg);
     const fw = sl && !sl.vol ? sl.v : lk.fill != null && lk.bg ? lk.fill : 0;
-    const fill = showFill ? `<div class="fill" ${this.fillW('t', fw, lk.bg || sl.bg)}></div>` : '';
-    return `<div class="card press ${sl ? 'sl' : ''}" tabindex="0" role="button" aria-label="${esc(c.name || a.friendly_name)}">${fill}${sl ? '<div class="hint"><div class="fill" style="border-radius:2px;background:var(--_text)"></div></div>' : ''}
-      ${c.image ? `<img class="img" src="${esc(c.image)}" alt="">` : ''}
+    const f = showFill ? this.fillW('t', fw) : null;
+    const fill = f ? html`<div class="fill" style="width:${f.from}%;background:${lk.bg || sl.bg}" data-w="${f.w}%"></div>` : '';
+    return html`<div class="card press ${sl ? 'sl' : ''}" tabindex="0" role="button" aria-label=${c.name || a.friendly_name}
+      ${this.appui(c.entity, c.tap_action, c.hold_action)} @pointerdown=${sl ? (e: PointerEvent) => this.glisseDebut(e, sl) : null}
+      @pointermove=${sl ? (e: PointerEvent) => this.glisse(e, sl) : null} @pointerup=${sl ? () => this.glisseFin(sl) : null} @pointercancel=${sl ? () => this.glisseFin(sl) : null}
+      >${fill}${sl ? html`<div class="hint"><div class="fill" style="border-radius:2px;background:var(--_text)"></div></div>` : ''}
+      ${c.image ? html`<img class="img" src=${c.image} alt="">` : ''}
       <div class="z row"><div class="ic ${lk.ic || ''}${this.anim(c.entity)}">${entIcon(st, c.icon)}</div>${extra}</div>
-      <div class="z"><div class="lbl m">${esc(label)}</div><div class="name">${esc(c.name || a.friendly_name || c.entity)}</div>
-      <div class="big ${xl ? 'xl' : ''}">${esc(big)}</div></div></div>`;
+      <div class="z"><div class="lbl m">${label}</div><div class="name">${c.name || a.friendly_name || c.entity}</div>
+      <div class="big ${xl ? 'xl' : ''}" .textContent=${live(big)}></div></div></div>`;
   }
-  bind() {
-    const c = this._config;
-    const card = this.shadowRoot.querySelector<HTMLElement>('.card');
-    this.press(card, c.entity, c.tap_action, c.hold_action);
-    const st = this.st(c.entity);
-    const sl = this.slideInfo(st);
-    if (sl && card) {
-      const fill = card.querySelector<HTMLElement>(':scope > .fill');
-      const hint = card.querySelector<HTMLElement>('.hint .fill');
-      const big = card.querySelector<HTMLElement>('.big');
-      let x0 = 0; let y0 = 0; let v0 = 0; let cur = null; let down = false;
-      card.addEventListener('pointerdown', (e) => { down = true; x0 = e.clientX; y0 = e.clientY; v0 = sl.v; cur = null; });
-      card.addEventListener('pointermove', (e) => {
-        if (!down) return;
-        const dx = e.clientX - x0; const dy = e.clientY - y0;
-        if (cur == null) {
-          if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
-          card._slid = true; if (card._cancelHold) card._cancelHold();
-          this._drag = true; card.classList.add('sliding');
-          try { card.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-        }
-        const w = card.getBoundingClientRect().width;
-        cur = Math.max(0, Math.min(100, v0 + (dx / w) * 100));
-        if (fill && !sl.vol) fill.style.width = `${cur}%`;
-        if (hint) hint.style.width = `${cur}%`;
-        if (big) big.textContent = sl.label(cur);
-      });
-      const end = () => {
-        down = false;
-        if (cur == null) return;
-        const v = cur; cur = null; card.classList.remove('sliding');
-        this._drag = false; sl.commit(v);
-        if (this._pending) { this._pending = false; this._render(); }
-      };
-      card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
+
+  /* Glisser le doigt sur la tuile règle la luminosité, la position, la vitesse ou le volume */
+  declare _g: { x0: number; y0: number; v0: number; cur: number | null; down: boolean };
+  glisseDebut(e: PointerEvent, sl: Glisse) { this._g = { down: true, x0: e.clientX, y0: e.clientY, v0: sl.v, cur: null }; }
+  glisse(e: PointerEvent, sl: Glisse) {
+    const g = this._g;
+    if (!g || !g.down) return;
+    const card = e.currentTarget as HTMLElement;
+    const dx = e.clientX - g.x0; const dy = e.clientY - g.y0;
+    if (g.cur == null) {
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
+      card._slid = true; if (card._cancelHold) card._cancelHold();
+      this._drag = true; card.classList.add('sliding');
+      try { card.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     }
-    ['up', 'dn'].forEach((k) => {
-      const b = this.shadowRoot.getElementById(k);
-      if (!b || !st) return;
-      stop(b);
-      b.addEventListener('click', () => {
-        const step = st.attributes.target_temp_step || c.step || 0.5;
-        const t = Number(st.attributes.temperature) + (k === 'up' ? step : -step);
-        this._hass.callService('climate', 'set_temperature', { entity_id: c.entity, temperature: Math.round(t * 10) / 10 });
-      });
-    });
+    const w = card.getBoundingClientRect().width;
+    g.cur = Math.max(0, Math.min(100, g.v0 + (dx / w) * 100));
+    const fill = card.querySelector<HTMLElement>(':scope > .fill');
+    const hint = card.querySelector<HTMLElement>('.hint .fill');
+    const big = card.querySelector<HTMLElement>('.big');
+    if (fill && !sl.vol) fill.style.width = `${g.cur}%`;
+    if (hint) hint.style.width = `${g.cur}%`;
+    if (big) big.textContent = sl.label(g.cur);
+  }
+  glisseFin(sl: Glisse) {
+    const g = this._g;
+    if (!g) return;
+    g.down = false;
+    if (g.cur == null) return;
+    const v = g.cur; g.cur = null;
+    this.shadowRoot.querySelector<HTMLElement>('.card')?.classList.remove('sliding');
+    this._drag = false; sl.commit(v);
+    this.finGlisse();
   }
 }
 
+/** Ce qu'un glissé règle sur la tuile */
+interface Glisse { v: number; bg: string; vol?: boolean; label: (v: number) => string; commit: (v: number) => unknown }

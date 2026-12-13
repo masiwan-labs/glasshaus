@@ -1,9 +1,12 @@
 import { GlassBase } from '../../socle/base.ts';
-import { WEATHER_FR, WEATHER_ICON, esc, icon, num } from '../../socle/outils.ts';
+import { html, svg } from 'lit';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
+import { WEATHER_FR, WEATHER_ICON, icon, num } from '../../socle/outils.ts';
 /* ------------------------------------------------------------------ */
 /* 3. Météo                                                            */
 /* ------------------------------------------------------------------ */
-export const weatherArt = (cond, night) => {
+/* Paysage dessiné selon la météo et l'heure (SVG, en texte : aussi utilisé par la démo via window.GlassCards.weatherArt) */
+export const weatherArt = (cond: string, night: boolean): string => {
   const sk = {
     sunny: ['#5f9fe3', '#cfe3f5'], 'clear-night': ['#0e1830', '#3b4272'], partlycloudy: ['#6e9fd6', '#d6e2ee'],
     cloudy: ['#7d8a9c', '#c8d0da'], fog: ['#a3acb8', '#dde2e8'], rainy: ['#55657a', '#98a5b4'], pouring: ['#465468', '#808d9c'],
@@ -50,13 +53,13 @@ export class GlassWeatherCard extends GlassBase {
   validate(c) { if (!c.entity) throw new Error('"entity" (weather.xxx) est requis'); }
   constructor() { super(); this._fc = {}; }
   watched() { return [this._config.entity, 'sun.sun']; }
-  connectedCallback() { this._subscribe(); }
-  disconnectedCallback() { this._unsubscribe(); }
+  connectedCallback() { super.connectedCallback(); this._subscribe(); }
+  disconnectedCallback() { super.disconnectedCallback(); this._unsubscribe(); }
   hassChanged(old) { if (!old) this._subscribe(); }
   _subscribe() {
     if (this._subs || !this._hass || !this._config || !this._hass.connection || !this.isConnected) return;
     this._subs = ['hourly', 'daily'].map((type) => this._hass.connection
-      .subscribeMessage((ev) => { this._fc[type] = ev.forecast; this._render(); }, { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: this._config.entity })
+      .subscribeMessage((ev) => { this._fc[type] = ev.forecast; this.redessiner(); }, { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: this._config.entity })
       .catch(() => null));
   }
   _unsubscribe() {
@@ -93,7 +96,7 @@ export class GlassWeatherCard extends GlassBase {
   template() {
     const c = this._config;
     const st = this.st(c.entity);
-    if (!st) return `<div class="card"><div class="z">Entité météo introuvable : ${esc(c.entity)}</div></div>`;
+    if (!st) return html`<div class="card"><div class="z">Entité météo introuvable : ${c.entity}</div></div>`;
     const sun = this.st('sun.sun');
     const night = sun ? sun.state === 'below_horizon' : (new Date().getHours() < 7 || new Date().getHours() >= 20);
     const cond = st.state;
@@ -102,28 +105,27 @@ export class GlassWeatherCard extends GlassBase {
     const daily = this._fc.daily || [];
     const today = daily[0];
     const img = c.images && (c.images[night ? `${cond}-night` : cond] || c.images[cond] || c.images.default);
-    const bg = img ? `<img class="img" src="${esc(img)}" alt="">` : weatherArt(cond, night);
+    const bg = img ? html`<img class="img" src=${img} alt="">` : unsafeHTML(weatherArt(cond, night));
     const hilo = today ? ` · ${num(today.temperature, 0)}° / ${num(today.templow, 0)}°` : '';
-    let curve = '';
+    let curve = html``;
     if (hourly.length > 1 && c.show_curve !== false) {
       const ts = hourly.map((f) => Number(f.temperature));
       const lo = Math.min(...ts); const hi = Math.max(...ts); const span = hi - lo || 1;
       const pts = ts.map((t, i) => `${((i + 0.5) / ts.length) * 100},${28 - ((t - lo) / span) * 22}`).join(' ');
-      curve = `<svg class="curve" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--_accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+      curve = html`<svg class="curve" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true">${svg`<polyline points=${pts} fill="none" stroke="var(--_accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}</svg>`;
     }
-    const hours = hourly.length && c.show_hourly !== false ? `<div class="hours">
-        <div class="hrow">${hourly.map((f) => `<div class="h">${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span>${num(f.temperature, 0)}°</span></div>`).join('')}</div>
+    const hours = hourly.length && c.show_hourly !== false ? html`<div class="hours">
+        <div class="hrow">${hourly.map((f) => html`<div class="h">${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span>${num(f.temperature, 0)}°</span></div>`)}</div>
         ${curve}
-        <div class="hrow">${hourly.map((f, i) => `<div class="h"><span class="t">${i === 0 ? 'Maint.' : new Date(f.datetime).getHours() + 'h'}</span></div>`).join('')}</div>
+        <div class="hrow">${hourly.map((f, i) => html`<div class="h"><span class="t">${i === 0 ? 'Maint.' : new Date(f.datetime).getHours() + 'h'}</span></div>`)}</div>
       </div>` : '';
-    const days = c.show_daily && daily.length ? `<div class="days">${daily.slice(0, c.days || 3).map((f, i) => `<div class="d"><span>${i === 0 ? 'Auj.' : new Date(f.datetime).toLocaleDateString('fr-FR', { weekday: 'short' })}</span>${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span>${num(f.temperature, 0)}°</span><div class="bar"></div><span>${num(f.templow, 0)}°</span></div>`).join('')}</div>` : '';
-    return `<div class="cq"><div class="card press" tabindex="0" role="button">${bg}
-      <div class="z"><div class="loc">${esc(c.name || a.friendly_name || 'Météo')}</div>
+    const days = c.show_daily && daily.length ? html`<div class="days">${daily.slice(0, c.days || 3).map((f, i) => html`<div class="d"><span>${i === 0 ? 'Auj.' : new Date(f.datetime).toLocaleDateString('fr-FR', { weekday: 'short' })}</span>${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span>${num(f.temperature, 0)}°</span><div class="bar"></div><span>${num(f.templow, 0)}°</span></div>`)}</div>` : '';
+    return html`<div class="cq"><div class="card press" tabindex="0" role="button" ${this.appui(c.entity, c.tap_action, c.hold_action, { action: 'more-info' })}>${bg}
+      <div class="z"><div class="loc">${c.name || a.friendly_name || 'Météo'}</div>
         <div class="temp">${num(a.temperature, 0)}°</div>
-        <div class="cond">${esc(WEATHER_FR[cond] || cond)}${hilo}</div></div>
+        <div class="cond">${WEATHER_FR[cond] || cond}${hilo}</div></div>
       <div class="z bottom">${hours}${days}</div></div></div>`;
   }
-  bind() { this.press(this.shadowRoot.querySelector<HTMLElement>('.card'), this._config.entity, this._config.tap_action, this._config.hold_action, { action: 'more-info' }); }
   getCardSize() { return 4; }
 }
 

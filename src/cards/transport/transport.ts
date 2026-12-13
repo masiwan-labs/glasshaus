@@ -1,5 +1,7 @@
 import { GlassBase } from '../../socle/base.ts';
-import { bindPress, esc, runAction } from '../../socle/outils.ts';
+import { html } from 'lit';
+import { appui } from '../../socle/lit.ts';
+import { runAction } from '../../socle/outils.ts';
 /* ------------------------------------------------------------------ */
 /* 12. Transports (prochains départs Île-de-France Mobilités)          */
 /* ------------------------------------------------------------------ */
@@ -47,8 +49,8 @@ export class GlassTransportCard extends GlassBase {
     lines.forEach((l, i) => { if (!l.entity && !l.entities) throw new Error(`Ligne ${i + 1} : "entity" (capteur IDFM) est requis`); });
   }
   constructor() { super(); this._open = new Set(); this._prev = {}; }
-  connectedCallback() { clearInterval(this._tick); this._tick = setInterval(() => this._render(), 15e3); }
-  disconnectedCallback() { clearInterval(this._tick); }
+  connectedCallback() { super.connectedCallback(); clearInterval(this._tick); this._tick = setInterval(() => this.redessiner(), 15e3); }
+  disconnectedCallback() { super.disconnectedCallback(); clearInterval(this._tick); }
   lines() { const c = this._config; return c.lines || [c]; }
   /* Capteurs d'une ligne : la liste donnée, ou sensor.xxx_0 suivi de ses frères _1, _2… créés par l'intégration */
   sensors(l) {
@@ -131,8 +133,10 @@ export class GlassTransportCard extends GlassBase {
     const rows = this.lines().map((l, i) => {
       const mode = modeOf(l);
       const col = lineColor(l, mode);
-      const lineTxt = esc(String(l.line ?? MODE_FR[mode] ?? '')).replace(/bis$/i, '<small>bis</small>');
-      const badge = `<div class="bd ${mode}" style="${col ? `--_l:${col};--_lt:${inkFor(col)}` : ''}" aria-label="${esc(`${MODE_FR[mode] || ''} ${l.line ?? ''}`)}">${lineTxt}</div>`;
+      const ligne = String(l.line ?? MODE_FR[mode] ?? '');
+      const bis = /bis$/i.exec(ligne);
+      const lineTxt = bis ? html`${ligne.slice(0, bis.index)}<small>bis</small>` : ligne;
+      const badge = html`<div class="bd ${mode}" style=${col ? `--_l:${col};--_lt:${inkFor(col)}` : ''} aria-label=${`${MODE_FR[mode] || ''} ${l.line ?? ''}`}>${lineTxt}</div>`;
       const all = this.departures(l);
       const live = all.filter((d) => d.status !== 'cancelled');
       const reach = walk ? live.filter((d) => d.t - now >= walk * 60e3 - 30e3) : live;
@@ -140,55 +144,50 @@ export class GlassTransportCard extends GlassBase {
       const traffic = this.st(l.traffic);
       const disrupted = traffic && traffic.state === 'on';
       const dir = l.direction || (first && first.dest) || (all[0] && all[0].dest) || l.name || 'Prochains départs';
-      let sub = esc(l.stop || (first && first.platform ? `Quai ${first.platform}` : MODE_FR[mode] || ''));
+      let sub: unknown = l.stop || (first && first.platform ? `Quai ${first.platform}` : MODE_FR[mode] || '');
       if (first && walk) {
         const leave = Math.floor((first.t - now) / 60e3) - walk;
-        sub = leave <= 0 ? '<span class="go">Partez maintenant</span>' : leave <= 3 ? `<span class="go">Partir dans ${leave} min</span>` : `Partir dans ${leave} min`;
+        sub = leave <= 0 ? html`<span class="go">Partez maintenant</span>` : leave <= 3 ? html`<span class="go">Partir dans ${leave} min</span>` : `Partir dans ${leave} min`;
       }
-      if (first && first.status === 'delayed') sub = `<span class="tag">Retard</span>${l.stop ? ` · ${esc(l.stop)}` : ''}`;
-      if (all.length > live.length && !(first && first.status === 'delayed')) sub = `<span class="tag">${all.length - live.length} supprimé${all.length - live.length > 1 ? 's' : ''}</span> · ${sub}`;
-      if (disrupted) sub = `<span class="dot"></span><span class="tag">Trafic perturbé</span>`;
-      let when = '<div class="min m" style="font-size:14px;font-weight:600">—</div>';
+      if (first && first.status === 'delayed') sub = html`<span class="tag">Retard</span>${l.stop ? ` · ${l.stop}` : ''}`;
+      if (all.length > live.length && !(first && first.status === 'delayed')) sub = html`<span class="tag">${all.length - live.length} supprimé${all.length - live.length > 1 ? 's' : ''}</span> · ${sub}`;
+      if (disrupted) sub = html`<span class="dot"></span><span class="tag">Trafic perturbé</span>`;
+      let when = html`<div class="min m" style="font-size:14px;font-weight:600">—</div>`;
       if (first) {
         const mins = Math.max(0, Math.floor((first.t - now) / 60e3));
         const key = `${i}:${first.t}:${mins}`;
         const tk = this._prev[i] && this._prev[i] !== key ? ' tk' : '';
         this._prev[i] = key;
         const late = first.status === 'delayed' ? ' late' : '';
-        const big = first.atStop ? `<div class="min soon${tk}"><i></i>À quai</div>`
-          : mins < 1 ? `<div class="min soon${tk}"><i></i>À l’approche</div>`
-            : mins > 59 ? `<div class="min${late}${tk}">${hhmm(first.t)}</div>`
-              : `<div class="min${late}${tk}">${mins}<span>min</span></div>`;
+        const big = first.atStop ? html`<div class="min soon${tk}"><i></i>À quai</div>`
+          : mins < 1 ? html`<div class="min soon${tk}"><i></i>À l’approche</div>`
+            : mins > 59 ? html`<div class="min${late}${tk}">${hhmm(first.t)}</div>`
+              : html`<div class="min${late}${tk}">${mins}<span>min</span></div>`;
         const next = reach.slice(1, count).map((d) => { const m = Math.floor((d.t - now) / 60e3); return m > 59 ? hhmm(d.t) : m; });
-        when = `${big}${next.length ? `<div class="nx">puis ${next.join(' · ')}${typeof next[next.length - 1] === 'number' ? ' min' : ''}</div>` : ''}`;
+        when = html`${big}${next.length ? html`<div class="nx">puis ${next.join(' · ')}${typeof next[next.length - 1] === 'number' ? ' min' : ''}</div>` : ''}`;
       }
       const open = this._open.has(i);
-      const row = `<div class="row press${first ? '' : ' off'}" data-i="${i}" tabindex="0" role="button" aria-expanded="${open}">${badge}
-        <div class="tx"><div class="dir">${esc(dir)}</div><div class="lbl m sub">${sub || ' '}</div></div><div class="when">${when}</div></div>`;
+      const appuiCourt = () => {
+        if (l.tap_action) { runAction(this, this._hass, l.tap_action, this.sensors(l)[0]); return; }
+        if (this._open.has(i)) this._open.delete(i); else { this._open.add(i); this._fresh = i; }
+        this.redessiner();
+      };
+      const appuiLong = () => runAction(this, this._hass, l.hold_action || { action: 'more-info' }, l.traffic && this.st(l.traffic) && this.st(l.traffic).state === 'on' ? l.traffic : this.sensors(l)[0]);
+      const row = html`<div class="row press${first ? '' : ' off'}" tabindex="0" role="button" aria-expanded=${String(open)} ${appui(appuiCourt, appuiLong)}>${badge}
+        <div class="tx"><div class="dir">${dir}</div><div class="lbl m sub">${sub || ' '}</div></div><div class="when">${when}</div></div>`;
       if (!open) return row;
       const deps = all.slice(0, Math.max(count + 2, 5)).map((d) => {
         const late = walk && d.t - now < walk * 60e3 - 30e3;
         const extra = [d.mission, d.platform && `quai ${d.platform}`, d.status === 'delayed' && 'retard', d.status === 'cancelled' && 'supprimé', late && 'trop tard'].filter(Boolean).join(' · ');
-        return `<div class="dep${d.status === 'cancelled' || late ? ' x' : ''}"><b>${hhmm(d.t)}</b><span class="d m">${esc(d.dest)}</span><span class="lbl m">${esc(extra)}</span></div>`;
-      }).join('');
-      const msg = disrupted ? `<div class="msg">${esc(traffic.attributes.description || traffic.attributes.message || 'Trafic perturbé sur la ligne.')}</div>` : '';
-      return `${row}<div class="more${this._fresh === i ? '' : ' still'}">${msg}${deps || '<div class="lbl m">Aucun départ prévu pour le moment.</div>'}</div>`;
-    }).join('');
+        return html`<div class="dep${d.status === 'cancelled' || late ? ' x' : ''}"><b>${hhmm(d.t)}</b><span class="d m">${d.dest}</span><span class="lbl m">${extra}</span></div>`;
+      });
+      const msg = disrupted ? html`<div class="msg">${traffic.attributes.description || traffic.attributes.message || 'Trafic perturbé sur la ligne.'}</div>` : '';
+      return html`${row}<div class="more${this._fresh === i ? '' : ' still'}">${msg}${deps.length ? deps : html`<div class="lbl m">Aucun départ prévu pour le moment.</div>`}</div>`;
+    });
     this._fresh = null;
     const title = c.title ?? (this.lines().length === 1 && this.lines()[0].stop) ?? 'Transports';
-    return `<div class="card"><div class="hd"><div><div class="lbl m">Prochains départs</div><div class="name">${esc(title || 'Transports')}</div></div>
+    return html`<div class="card"><div class="hd"><div><div class="lbl m">Prochains départs</div><div class="name">${title || 'Transports'}</div></div>
       <div class="clock m">${hhmm(now)}</div></div>${rows}</div>`;
-  }
-  bind() {
-    this.shadowRoot.querySelectorAll<HTMLElement>('.row').forEach((el) => {
-      const i = Number(el.dataset.i);
-      const l = this.lines()[i];
-      bindPress(el, () => {
-        if (l.tap_action) { runAction(this, this._hass, l.tap_action, this.sensors(l)[0]); return; }
-        if (this._open.has(i)) this._open.delete(i); else { this._open.add(i); this._fresh = i; }
-        this._render();
-      }, () => runAction(this, this._hass, l.hold_action || { action: 'more-info' }, l.traffic && this.st(l.traffic) && this.st(l.traffic).state === 'on' ? l.traffic : this.sensors(l)[0]));
-    });
   }
   getCardSize() { return 1 + this.lines().length * 1.5; }
 }
