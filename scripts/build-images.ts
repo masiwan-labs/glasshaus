@@ -1,5 +1,5 @@
 // Génère les images du README à partir de la démo : image d'en-tête (trois thèmes sur téléphone),
-// vue desktop, animation (glisser pour régler puis panneau de détails) et une capture par card.
+// vue desktop, animation des gestes (appui, glisser, appui long, panneau de détails) et une capture par card.
 // Lancer : npm run images (après npm run build). Navigateur facultatif : CHROME_PATH=/usr/bin/google-chrome
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -56,14 +56,24 @@ for (const [theme, nom] of THEMES) {
   await p.close();
 }
 
-/* 3. Animation : glisser pour régler une lumière, puis appui long → panneau de détails.
+/* 3. Animation « En action » : un doigt (rond blanc) fait les quatre gestes du README.
+   Appui court pour allumer, glisser pour régler, appui long pour ouvrir le panneau de détails,
+   choix d'une couleur dans le panneau, puis fermeture.
    Images capturées une à une (pas de vidéo), assemblées en GIF par ffmpeg. */
 {
   const tmp = new URL('tmp-gif/', sortie);
   rmSync(tmp, { recursive: true, force: true });
   mkdirSync(tmp, { recursive: true });
   const { page, context } = await ouvrir({ width: 390, height: 700 }, { animations: true });
-  await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
+  await page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    const d = document.createElement('div');
+    d.id = 'doigt';
+    d.style.cssText = 'position:fixed;left:0;top:0;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;'
+      + 'background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(0,0,0,.35);'
+      + 'pointer-events:none;z-index:2147483647;opacity:0;transition:none';
+    document.body.appendChild(d);
+  });
   let n = 0;
   const photo = async (fois = 1) => {
     for (let i = 0; i < fois; i += 1) {
@@ -71,28 +81,88 @@ for (const [theme, nom] of THEMES) {
       n += 1;
     }
   };
+  // Le doigt suit la souris ; il rétrécit quand il appuie
+  let pos = { x: 300, y: 640 };
+  const doigt = (x, y, appui = false, visible = true) => page.evaluate(([x, y, appui, visible]) => {
+    const d = document.getElementById('doigt');
+    d.style.left = `${x}px`; d.style.top = `${y}px`;
+    d.style.transform = appui ? 'scale(.78)' : 'none';
+    d.style.opacity = visible ? '1' : '0';
+  }, [x, y, appui, visible]);
+  const aller = async (x, y, images = 6) => {
+    const de = pos;
+    for (let i = 1; i <= images; i += 1) {
+      const t = i / images, e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+      const p = { x: de.x + (x - de.x) * e, y: de.y + (y - de.y) * e };
+      await page.mouse.move(p.x, p.y);
+      await doigt(p.x, p.y);
+      await photo();
+    }
+    pos = { x, y };
+  };
+  const appui = async (long = false) => {
+    await doigt(pos.x, pos.y, true);
+    await page.mouse.down();
+    if (long) { for (let i = 0; i < 8; i += 1) { await page.waitForTimeout(80); await photo(); } }
+    else await photo(2);
+    await page.mouse.up();
+    await doigt(pos.x, pos.y);
+  };
+  const trouver = (filtre) => page.evaluateHandle((source) => {
+    const tous = (r) => [...r.querySelectorAll('*')].flatMap((el) => [el].concat(el.shadowRoot ? tous(el.shadowRoot) : []));
+    return tous(document).find(new Function('el', `return ${source}`));
+  }, filtre);
+  const centre = async (el, fx = 0.5, fy = 0.5) => {
+    const b = await el.boundingBox();
+    return { x: b.x + b.width * fx, y: b.y + b.height * fy };
+  };
+
   await vue(page, 'salon');
-  const tuile = await page.evaluateHandle(() => {
-    const trouver = (r) => [...r.querySelectorAll('*')].flatMap((el) => (el.localName === 'glass-tile-card' ? [el] : []).concat(el.shadowRoot ? trouver(el.shadowRoot) : []));
-    return trouver(document).find((t) => t._config?.entity === 'light.lampe_salon');
-  });
-  await tuile.evaluate((t) => t.scrollIntoView({ block: 'center' }));
+  const tuile = (id) => trouver(`el.localName === 'glass-tile-card' && el._config?.entity === '${id}'`);
+  const plafond = await tuile('light.salon_plafond');
+  const lampe = await tuile('light.lampe_salon');
+  await lampe.evaluate((t) => t.scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(800);
+  await doigt(pos.x, pos.y);
   await photo(8);
-  const b = await tuile.boundingBox();
+
+  // 1. Appui court : allume le plafonnier
+  let c = await centre(plafond);
+  await aller(c.x, c.y, 8);
+  await appui();
+  await photo(10);
+
+  // 2. Glisser : règle le lampadaire, vers le bas puis vers le haut
+  const b = await lampe.boundingBox();
   const y = b.y + b.height * 0.6;
-  await page.mouse.move(b.x + b.width * 0.75, y);
+  await aller(b.x + b.width * 0.75, y, 7);
+  await doigt(pos.x, pos.y, true);
   await page.mouse.down();
-  for (let i = 0; i <= 14; i += 1) { await page.mouse.move(b.x + b.width * (0.75 - 0.6 * (i / 14)), y); await photo(); }
-  for (let i = 0; i <= 14; i += 1) { await page.mouse.move(b.x + b.width * (0.15 + 0.7 * (i / 14)), y); await photo(); }
+  for (let i = 1; i <= 12; i += 1) { const x = b.x + b.width * (0.75 - 0.6 * (i / 12)); await page.mouse.move(x, y); await doigt(x, y, true); await photo(); }
+  for (let i = 1; i <= 12; i += 1) { const x = b.x + b.width * (0.15 + 0.7 * (i / 12)); await page.mouse.move(x, y); await doigt(x, y, true); await photo(); }
   await page.mouse.up();
+  pos = { x: b.x + b.width * 0.85, y };
+  await doigt(pos.x, pos.y);
+  await photo(6);
+
+  // 3. Appui long : ouvre le panneau de détails
+  await aller(b.x + b.width * 0.45, b.y + b.height * 0.45, 6);
+  await appui(true);
+  await photo(12);
+
+  // 4. Dans le panneau : une couleur, puis fermer
+  const rose = await trouver(`el.classList?.contains('sw') && el.dataset.sw === '4'`);
+  c = await centre(rose);
+  await aller(c.x, c.y, 8);
+  await appui();
+  await photo(12);
+  const fermer = await trouver(`el.localName === 'button' && el.classList.contains('x') && el.getRootNode().host?.localName === 'glass-popup'`);
+  c = await centre(fermer);
+  await aller(c.x, c.y, 8);
+  await appui();
   await photo(8);
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(650);
-  await page.mouse.up();
-  for (let i = 0; i < 14; i += 1) { await page.waitForTimeout(40); await photo(); }
-  await photo(16);
+  await doigt(pos.x, pos.y, false, false);
+  await photo(14);
   await context.close();
   const gif = new URL('demo-interactions.gif', sortie).pathname;
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '12', '-i', new URL('f%04d.png', tmp).pathname, '-vf',

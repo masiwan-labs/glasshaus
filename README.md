@@ -21,15 +21,20 @@ Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un table
 
 <table>
 <tr>
-<td width="34%" align="center"><img src="docs/images/demo-interactions.gif" alt="Glisser pour régler une lumière, puis appui long pour ouvrir son panneau de détails" width="300"></td>
+<td width="34%" align="center"><img src="docs/images/demo-interactions.gif" alt="Un appui allume le plafonnier, un glissé règle le lampadaire, un appui long ouvre son panneau de détails où l'on choisit une couleur" width="300"></td>
 <td>
 
-- **Appui court** : agit (allumer, verrouiller…).
-- **Glisser** sur une tuile : règle l'intensité, la position, la vitesse ou le volume (`slider: false` pour désactiver).
-- **Appui long** : panneau de détails glass adapté à l'appareil (variateur et couleurs, consigne et modes, position, historique…).
-  `hold_action: { action: native-more-info }` ouvre plutôt la fenêtre de Home Assistant.
-- **Micro-animations discrètes** : halo sur ce qui est allumé, ventilateur qui tourne, météo animée.
-  Coupées si l'appareil demande de réduire les animations.
+Tout se fait au doigt, directement sur les cards. Dans l'animation, dans l'ordre :
+
+1. **Appui court** : allume ou éteint (ici le plafonnier). Il verrouille aussi une serrure, lance un média…
+2. **Glisser** sur une tuile : règle l'intensité, la position d'un volet, la vitesse ou le volume.
+   `slider: false` désactive ce geste.
+3. **Appui long** : ouvre le panneau de détails glass, adapté à l'appareil (variateur et couleurs, consigne et modes, position, historique…).
+   `hold_action: { action: native-more-info }` ouvre plutôt la fenêtre de Home Assistant.
+4. **Dans le panneau** : on choisit une couleur, puis on referme.
+
+Les micro-animations restent discrètes : halo sur ce qui est allumé, ventilateur qui tourne, météo animée.
+Elles sont coupées si l'appareil demande de réduire les animations.
 
 [**▶ Essayer la démo en ligne**](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/)
 
