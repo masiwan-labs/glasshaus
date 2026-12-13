@@ -1,31 +1,38 @@
 # Installer Glasshaus
 
 - **Durée :** une trentaine de minutes, depuis un Home Assistant neuf
-- **Il faut :** un accès aux fichiers de Home Assistant : add-on **File editor** ou **Samba share** (*Paramètres › Modules complémentaires › Boutique*)
+- **Il faut :** Home Assistant 2026.11 ou plus récent (pour le *Marketplace*), et un accès aux fichiers pour les thèmes :
+  add-on **File editor** ou **Samba share** (*Paramètres › Modules complémentaires › Boutique*)
 - **Étapes :** 1 à 4 pour installer ; 5 pour mettre à jour ; 6 et 7 facultatives
 
-## 1. Copier les fichiers
+## 1. Installer les cards
 
-Dans *Assets* de la [dernière release](https://github.com/masiwan-labs/glasshaus/releases/latest) (ils ne sont que là) :
+### Avec le Marketplace (conseillé)
 
-| Fichier | Où le copier |
-|---|---|
-| `glasshaus.js` | `/config/www/glasshaus.js` (créer `www` si besoin) |
-| `glasshaus-themes.yaml` | `/config/themes/glasshaus-themes.yaml` (créer `themes`) |
+1. *Paramètres › Marketplace › ⋮ › Dépôts personnalisés* : ajouter `https://github.com/masiwan-labs/glasshaus`, catégorie **Dashboard**.
+2. Chercher **Glasshaus**, **Télécharger**, puis recharger la page.
 
-Dans `/config/configuration.yaml` :
+Le Marketplace déclare lui-même la ressource et signale chaque nouvelle version.
 
-```yaml
-frontend:
-  themes: !include_dir_merge_named themes
-```
+### À la main
 
-Puis redémarrer (*Paramètres › Système › Redémarrer*).
+1. Copier `glasshaus.js` (*Assets* de la [dernière release](https://github.com/masiwan-labs/glasshaus/releases/latest)) dans `/config/www/` (créer `www` si besoin).
+2. *Paramètres › Tableaux de bord › ⋮ › Ressources › Ajouter une ressource* : URL `/local/glasshaus.js`, type **Module JavaScript**.
+   Le menu *Ressources* n'apparaît qu'avec le **mode avancé** (profil).
 
-## 2. Déclarer les cards
+## 2. Installer les thèmes
 
-*Paramètres › Tableaux de bord › ⋮ › Ressources › Ajouter une ressource* : URL `/local/glasshaus.js`, type **Module JavaScript**.
-Le menu *Ressources* n'apparaît qu'avec le **mode avancé** (profil).
+Le Marketplace n'installe que les cards : les thèmes se copient à la main.
+
+1. Copier `glasshaus-themes.yaml` (même release) dans `/config/themes/` (créer `themes`).
+2. Dans `/config/configuration.yaml` :
+
+   ```yaml
+   frontend:
+     themes: !include_dir_merge_named themes
+   ```
+
+3. Redémarrer (*Paramètres › Système › Redémarrer*).
 
 ## 3. Choisir le thème
 
@@ -70,12 +77,13 @@ La barre de navigation est dans le pied de page de chaque vue.
 
 ## 5. Mettre à jour
 
-1. Télécharger `glasshaus.js` et `glasshaus-themes.yaml` depuis la [dernière release](https://github.com/masiwan-labs/glasshaus/releases/latest) (ses notes listent les nouveautés).
-2. Les remplacer dans `/config/www/` et `/config/themes/`, puis *Outils de développement › Actions* : `frontend.reload_themes`.
-3. Dans *Ressources*, changer le numéro en fin d'URL, par exemple `/local/glasshaus.js?v=0.2.0` (il doit changer à chaque fois).
-4. Recharger la page (app mobile : *Paramètres de l'app › Débogage › Réinitialiser le cache du frontend*).
+- **Cards, avec le Marketplace :** il propose la mise à jour dans *Paramètres* ; l'accepter, puis recharger la page.
+- **Cards, à la main :** remplacer `/config/www/glasshaus.js`, puis dans *Ressources* changer le numéro en fin d'URL,
+  par exemple `/local/glasshaus.js?v=0.4.0` (il doit changer à chaque fois).
+- **Thèmes :** remplacer `/config/themes/glasshaus-themes.yaml`, puis *Outils de développement › Actions* : `frontend.reload_themes`.
 
-Pas de HACS (*Marketplace*) pour l'instant : il n'accepte que les dépôts publics, et celui-ci est privé.
+Les notes de chaque [release](https://github.com/masiwan-labs/glasshaus/releases) listent les nouveautés.
+Sur l'app mobile, si rien ne change : *Paramètres de l'app › Débogage › Réinitialiser le cache du frontend*.
 
 ## 6. Finitions (facultatif)
 

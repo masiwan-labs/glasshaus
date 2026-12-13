@@ -10,6 +10,7 @@ et que faire quand elle est rouge. Pour proposer une modification pas à pas, vo
 | [Titre de la PR](#titre-de-la-pr) | PR ouverte ou modifiée | en bas de la PR | oui |
 | [Build et tests](#build-et-tests) | chaque PR, chaque fusion, la PR de release | en bas de la PR, et le résumé | oui |
 | [Vrai Home Assistant](#vrai-home-assistant) | chaque PR, chaque fusion | commentaire « Vrai Home Assistant » | oui |
+| [Règles HACS](#règles-hacs) | chaque PR, chaque fusion, chaque lundi (dépôt public seulement) | en bas de la PR | oui |
 | [Aperçu Cloudflare](#aperçu-cloudflare) | chaque push | commentaire *Preview URL* | oui |
 | [Release](#release) | chaque fusion | PR « chore(main): release x.y.z » et son commentaire ✅ / ❌ | à lire avant de publier |
 | [Images du README](#images-du-readme) | fusion qui change le rendu ou une fiche | PR « chore: images du README à jour » (captures et galerie) | — |
@@ -21,7 +22,7 @@ et que faire quand elle est rouge. Pour proposer une modification pas à pas, vo
 - **Bloquant :** c'est une règle, pas un verrou : le dépôt privé gratuit n'a pas de protection de branche. On ne fusionne pas tant qu'une vérification est rouge.
 - **Résumé :** chaque workflow écrit en haut de sa page d'exécution (onglet *Actions*) ce qu'il a fait et son résultat.
 - **Nouveau push sur une PR :** la vérification en cours est annulée et relancée sur le nouveau code (jamais sur `main`).
-- **Relancer à la main :** *Actions › (le workflow) › Run workflow* : possible pour *Vérifications*, *Images du README* et *Home Assistant bêta*.
+- **Relancer à la main :** *Actions › (le workflow) › Run workflow* : possible pour *Vérifications*, *Règles HACS*, *Images du README* et *Home Assistant bêta*.
 - **Fichiers :** workflows dans [.github/workflows](../.github/workflows), préparation commune (Node, dépendances, navigateur) dans [.github/actions/preparer](../.github/actions/preparer/action.yml), scripts longs dans [.github/scripts](../.github/scripts).
 
 ## Sur chaque pull request
@@ -120,6 +121,18 @@ fichiers à installer) à une adresse propre à la branche.
 - **Quand :** à chaque push sur une branche, et après chaque fusion sur `main`
 - **Résultat :** sur une PR, une adresse d'aperçu (commentaire *Preview URL*, contrôle *Workers Builds*) ; sur `main`, le site en ligne
 - **À quoi ça sert :** juger le rendu sur téléphone, et [essayer la PR dans son Home Assistant](../CONTRIBUTING.md#essayer-une-pr-sur-son-home-assistant) (chaque aperçu sert les fichiers du dossier `/ha/`)
+
+### Règles HACS
+
+**À quoi il sert :** garantir que Glasshaus reste installable depuis le *Marketplace* de Home Assistant (HACS intégré).
+
+**Ce qu'il fait :** l'action officielle de HACS lit le dépôt comme le ferait le Marketplace, et vérifie ce qu'il exige
+pour une bibliothèque de cards : [hacs.json](../hacs.json), une release qui contient `glasshaus.js`, la licence, la description,
+les sujets (*topics*) et les images du README.
+
+- **Fichier :** [.github/workflows/hacs.yml](../.github/workflows/hacs.yml)
+- **Quand :** chaque PR, chaque fusion sur `main`, et chaque lundi. Ignoré tant que le dépôt est privé, car HACS ne lit que les dépôts publics.
+- **Si c'est rouge :** le message de l'action nomme la règle non respectée ; la plupart se corrigent dans *Settings* du dépôt (description, sujets, issues activées).
 
 ## Après une fusion sur `main`
 

@@ -1,0 +1,24 @@
+name: HACS
+
+# Vérifie que le dépôt respecte les règles du Marketplace (HACS) pour une bibliothèque de cards (« Dashboard ») :
+# hacs.json, release, licence, description, sujets… Ne tourne que si le dépôt est public (HACS ne lit pas un dépôt privé).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '29 5 * * 1'   # lundi, 6 h 29 à Paris (heure d'hiver)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hacs:
+    name: Règles HACS
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: plugin
