@@ -1,7 +1,7 @@
 // Fiche de la card glass-nav-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
 import type { Fiche } from '../../types.ts';
 export default {
-  ordre: 100, groupe: 'Mise en place',
+  ordre: 100, groupe: 'Accueil',
   tag: 'glass-nav-card', classe: 'GlassNavCard',
   nom: 'Navigation',
   resume: 'Barre de navigation flottante entre les vues',
