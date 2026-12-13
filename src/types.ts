@@ -131,7 +131,7 @@ export interface Fiche {
   classe: string;
   ordre?: number;
   /** Groupe de la card dans la galerie du README (sans groupe : « Et aussi ») */
-  groupe?: 'Accueil' | 'Appareils' | 'Se déplacer' | 'Mise en place';
+  groupe?: 'Accueil' | 'Appareils' | 'Mise en place';
   nom: string;
   resume: string;
   description: string;

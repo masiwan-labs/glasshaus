@@ -11,7 +11,7 @@ export const DEBUT = '<!-- galerie:debut -->';
 export const FIN = '<!-- galerie:fin -->';
 const html = (t: string) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const GROUPES = ['Accueil', 'Appareils', 'Se déplacer', 'Mise en place'];
+const GROUPES = ['Accueil', 'Appareils', 'Mise en place'];
 
 export function galerie(): string {
   const vignette = (c) => {
