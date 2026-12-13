@@ -30,6 +30,13 @@ et que faire quand elle est rouge. Pour proposer une modification pas à pas, vo
 
 ### Titre de la PR
 
+**À quoi il sert :** le titre d'une PR devient, après fusion, le message du commit sur `main` et une ligne du CHANGELOG.
+Release Please lit son préfixe (`feat:`, `fix:`…) pour calculer le prochain numéro de version. Ce workflow refuse donc
+un titre mal formé avant qu'il n'arrive sur `main`.
+
+**Ce qu'il fait :** il lit le titre de la PR, vérifie son format avec l'action *semantic-pull-request*, puis écrit dans le résumé
+« ✅ Titre valide » ou « ❌ Titre refusé », avec le format attendu. Il ne regarde pas le code.
+
 | | |
 |---|---|
 | **Fichier** | [titre-pr.yml](../.github/workflows/titre-pr.yml) |
@@ -38,6 +45,14 @@ et que faire quand elle est rouge. Pour proposer une modification pas à pas, vo
 | **Si c'est rouge** | corriger le titre de la PR : la vérification repasse toute seule |
 
 ### Build et tests
+
+**À quoi il sert :** s'assurer qu'une PR ne casse rien, sans Home Assistant : le code se construit, les types sont justes,
+la documentation correspond au code, et chaque card s'affiche sans erreur dans un vrai navigateur. C'est la vérification
+la plus rapide (quelques minutes) ; elle tourne avant tout le reste.
+
+**Ce qu'il fait :** il prépare une machine neuve (Node, dépendances, Chrome), construit tout comme le fera la release,
+puis lance les contrôles ci-dessous un par un. À la fin, il écrit le tableau des étapes dans le résumé, garde les captures
+d'écran et la démo, et, sur la PR de release seulement, écrit le commentaire ✅ / ❌.
 
 | | |
 |---|---|
@@ -59,6 +74,15 @@ Une étape par contrôle. Toutes tournent, même si l'une échoue, pour voir tou
 | Commande « nouvelle-card » | essayée sur une copie du projet |
 
 ### Vrai Home Assistant
+
+**À quoi il sert :** la démo de *Build et tests* imite Home Assistant ; celui-ci utilise le vrai. Il attrape ce que la démo ne
+peut pas voir : une card qui ne se charge pas dans Home Assistant, un texte illisible sur un vrai fond, une action sans effet,
+un éditeur qui ne s'enregistre pas. Il produit aussi les captures de l'avant / après.
+
+**Ce qu'il fait, dans l'ordre :** il télécharge Home Assistant (Docker) et construit le site, comme l'aperçu Cloudflare ;
+il démarre un Home Assistant neuf avec des appareils fictifs et y fait les vérifications ci-dessous ; il écrit le rapport
+dans le résumé ; il publie les captures sur la branche `captures-ha`, les compare à celles de `main` et met à jour le
+commentaire « Vrai Home Assistant » de la PR. Il dure une vingtaine de minutes.
 
 | | |
 |---|---|
@@ -90,6 +114,11 @@ Il lance un Home Assistant neuf (image Docker `stable`) avec des appareils ficti
 
 ### Aperçu Cloudflare
 
+**À quoi il sert :** voir et essayer la PR pour de vrai, avant de la fusionner : sur son téléphone, ou dans son propre Home Assistant.
+
+**Ce qu'il fait :** à chaque push, Cloudflare récupère la branche, lance `npm run site` et publie le résultat (site, démo,
+fichiers à installer) à une adresse propre à la branche.
+
 | | |
 |---|---|
 | **Fichier** | [wrangler.jsonc](../wrangler.jsonc). Ce n'est pas un workflow GitHub : Cloudflare (*Workers Builds*) construit le site avec `npm run site`. |
@@ -103,6 +132,12 @@ Il lance un Home Assistant neuf (image Docker `stable`) avec des appareils ficti
 Cloudflare met le site à jour, et les deux workflows ci-dessous se lancent.
 
 ### Release
+
+**À quoi il sert :** publier une nouvelle version sans rien faire à la main. Il tient à jour une PR « release » qui
+rassemble tout ce qui a été fusionné depuis la dernière version ; fusionner cette PR publie la version.
+
+**Ce qu'il fait :** à chaque fusion sur `main`, il lance les trois tâches ci-dessous. La première tourne toujours ;
+la deuxième seulement tant que la version n'est pas publiée ; la troisième seulement quand elle vient de l'être.
 
 | | |
 |---|---|
@@ -120,6 +155,11 @@ Trois tâches, dans l'ordre :
 
 ### Images du README
 
+**À quoi il sert :** garder les images du README fidèles au rendu actuel, sans les refaire à la main.
+
+**Ce qu'il fait :** il ouvre la démo dans Chrome, refait chaque capture et l'animation, puis compare avec les images
+du dépôt. Si rien n'a changé, il s'arrête ; sinon, il propose les nouvelles images dans une PR.
+
 | | |
 |---|---|
 | **Fichier** | [images-readme.yml](../.github/workflows/images-readme.yml) |
@@ -131,6 +171,12 @@ Trois tâches, dans l'ordre :
 
 ### Home Assistant bêta
 
+**À quoi il sert :** prévenir une casse avant qu'elle n'arrive chez vous. Home Assistant sort une nouvelle version chaque
+mois, avec une bêta une semaine avant : ce workflow essaie les cards sur cette bêta.
+
+**Ce qu'il fait :** les mêmes étapes que [Vrai Home Assistant](#vrai-home-assistant), avec l'image `beta` au lieu de `stable`
+et sans comparaison de captures ; puis il ouvre, met à jour ou ferme l'issue selon le résultat.
+
 | | |
 |---|---|
 | **Fichier** | [ha-beta.yml](../.github/workflows/ha-beta.yml) |
@@ -140,6 +186,9 @@ Trois tâches, dans l'ordre :
 | **À faire** | corriger avant de mettre à jour Home Assistant chez soi |
 
 ### Relecture quotidienne de la doc
+
+**À quoi elle sert :** repérer ce que les scripts ne savent pas vérifier, par exemple une phrase du README qui décrit
+un ancien comportement.
 
 | | |
 |---|---|
