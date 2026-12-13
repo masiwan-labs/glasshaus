@@ -23,7 +23,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .node-version
           cache: npm
 
       - name: Installer les dépendances
@@ -35,13 +35,13 @@ jobs:
         run: npm run build
 
       - name: Construire le site
-        run: node scripts/build-site.mjs
+        run: node scripts/build-site.ts
 
       - name: Documentation, site et code d'accord
-        run: node scripts/check-coherence.mjs
+        run: node scripts/check-coherence.ts
 
       - name: Installer le navigateur de test
-        if: hashFiles('scripts/smoke-test.mjs') != ''
+        if: hashFiles('scripts/smoke-test.ts') != ''
         run: npx playwright install --with-deps chromium
 
       - name: Tests
@@ -103,7 +103,7 @@ jobs:
           fi
 
   # Vrai Home Assistant (Docker, appareils fictifs) : le bouton « Installer la version », chaque card,
-  # la lisibilité dans chaque thème, de vraies actions, l'éditeur et l'assistant. Voir scripts/vrai-ha.mjs.
+  # la lisibilité dans chaque thème, de vraies actions, l'éditeur et l'assistant. Voir scripts/vrai-ha.ts.
   # Sur main, ses captures deviennent la référence de l'avant/après des PR (branche captures-ha).
   vrai-ha:
     name: Vrai Home Assistant
@@ -118,7 +118,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .node-version
           cache: npm
 
       - name: Installer les dépendances
@@ -135,7 +135,7 @@ jobs:
 
       - name: Tester dans un vrai Home Assistant
         id: ha
-        run: node scripts/vrai-ha.mjs
+        run: node scripts/vrai-ha.ts
 
       - name: Résumé
         if: always() && hashFiles('rapport-ha.md') != ''

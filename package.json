@@ -5,21 +5,28 @@
   "description": "Cards Home Assistant au style verre dépoli, avec thèmes assortis",
   "type": "module",
   "scripts": {
-    "build": "node scripts/build-cards.mjs && node scripts/build-themes.mjs && node scripts/build-dashboard.mjs && node scripts/build-demo.mjs",
+    "build": "node scripts/build-cards.ts && node scripts/build-themes.ts && node scripts/build-dashboard.ts && node scripts/build-demo.ts",
     "pretest": "npm run build",
-    "test": "node scripts/check.mjs && node scripts/check-coherence.mjs && node scripts/smoke-test.mjs && node scripts/test-cards.mjs && node scripts/test-gabarit.mjs",
-    "site": "npm run build && node scripts/build-site.mjs",
-    "coherence": "node scripts/check-coherence.mjs",
+    "test": "node scripts/check.ts && npm run types && node scripts/check-coherence.ts && node scripts/smoke-test.ts && node scripts/test-cards.ts && node scripts/test-gabarit.ts",
+    "site": "npm run build && node scripts/build-site.ts",
+    "coherence": "node scripts/check-coherence.ts",
+    "types": "tsc -p . && tsc -p scripts",
     "preimages": "npm run build",
-    "images": "node scripts/build-images.mjs",
-    "nouvelle-card": "node scripts/nouvelle-card.mjs",
-    "vrai-ha": "node scripts/vrai-ha.mjs",
-    "comparer-captures": "node scripts/comparer-captures.mjs"
+    "images": "node scripts/build-images.ts",
+    "nouvelle-card": "node scripts/nouvelle-card.ts",
+    "vrai-ha": "node scripts/vrai-ha.ts",
+    "comparer-captures": "node scripts/comparer-captures.ts"
   },
   "devDependencies": {
     "@mdi/js": "^7.4.47",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
     "js-yaml": "^4.1.0",
     "marked": "^18.4.1",
-    "playwright": "^1.66.0"
+    "playwright": "^1.66.0",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

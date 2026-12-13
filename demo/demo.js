@@ -1,4 +1,4 @@
-// Démo hors Home Assistant : faux "hass", fausses entités, tableau de bord complet (dashboard/dashboard.mjs).
+// Démo hors Home Assistant : faux "hass", fausses entités, tableau de bord complet (dashboard/dashboard.ts).
 (() => {
   // Intégration au site vitrine : ?embed masque la barre d'outils, ?theme=Frost (ou Midnight, Pastel) choisit le thème.
   const params = new URLSearchParams(location.search);
@@ -317,7 +317,7 @@
     },
   });
 
-  /* Fausses entités propres à certaines cards (champ « demo » de leur fiche), ajoutées par scripts/build-demo.mjs */
+  /* Fausses entités propres à certaines cards (champ « demo » de leur fiche), ajoutées par scripts/build-demo.ts */
   (window.GLASS_DEMO_ENTITES || []).forEach(([id, etat, attributs]) => { if (!S[id]) add(id, etat, attributs); });
   let H = hass();
   const push = () => {

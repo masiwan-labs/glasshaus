@@ -1,7 +1,7 @@
 // Configurateur du site vitrine : les réglages proposés pour chaque card.
-// Ils sont écrits dans la fiche de chaque card (champ « configurateur » de src/cards/<nom>/fiche.mjs) ;
-// scripts/build-site.mjs les rassemble dans catalogue.js (GLASS_CONFIGURATEUR_CARDS), chargé juste avant ce fichier.
-// Mêmes noms d'options que l'éditeur visuel de Home Assistant : « npm test » (scripts/check-coherence.mjs) vérifie
+// Ils sont écrits dans la fiche de chaque card (champ « configurateur » de src/cards/<nom>/fiche.ts) ;
+// scripts/build-site.ts les rassemble dans catalogue.js (GLASS_CONFIGURATEUR_CARDS), chargé juste avant ce fichier.
+// Mêmes noms d'options que l'éditeur visuel de Home Assistant : « npm test » (scripts/check-coherence.ts) vérifie
 // que chaque réglage existe bien dans l'éditeur de la card.
 {
   const ent = (n, label, dom, extra = {}) => ({ n, label, k: 'entity', dom, ...extra });

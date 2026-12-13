@@ -19,7 +19,7 @@ for essai in 1 2 3; do
 
   # Avant/après avec la référence de main
   if [ -n "${PR:-}" ]; then
-    node scripts/comparer-captures.mjs "$travail/arbre/main" captures-ha "$travail/comparaison"
+    node scripts/comparer-captures.ts "$travail/arbre/main" captures-ha "$travail/comparaison"
   fi
 
   # Dossiers des PR fermées : retirés

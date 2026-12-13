@@ -22,7 +22,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .node-version
           cache: npm
 
       - name: Installer les dépendances
@@ -38,7 +38,7 @@ jobs:
         id: ha
         env:
           HA_VERSION: beta
-        run: node scripts/vrai-ha.mjs
+        run: node scripts/vrai-ha.ts
 
       - name: Résumé
         if: always() && hashFiles('rapport-ha.md') != ''
