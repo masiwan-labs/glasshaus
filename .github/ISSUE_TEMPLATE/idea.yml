@@ -1,26 +1,29 @@
-name: Proposer une idée
-description: Une nouvelle card, une option, une amélioration du rendu
-title: "Idée : "
-labels: [idée]
+name: Suggest an idea
+description: A new card, an option, a better look
+title: "Idea: "
+labels: [enhancement]
 body:
-  - type: textarea
-    id: besoin
+  - type: markdown
     attributes:
-      label: Quel besoin ?
-      description: Ce que vous aimeriez pouvoir faire ou voir sur votre tableau de bord.
+      value: Thanks for helping Glasshaus grow! You can write in English or in French.
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need?
+      description: What you would like to do or see on your dashboard.
     validations:
       required: true
   - type: textarea
-    id: proposition
+    id: proposal
     attributes:
-      label: Votre idée
-      description: À quoi ça ressemblerait, comment on s'en servirait. Une image d'inspiration aide beaucoup.
+      label: Your idea
+      description: What it would look like and how it would be used. An inspiration image helps a lot.
     validations:
       required: true
   - type: checkboxes
     id: style
     attributes:
-      label: Esprit Glasshaus
+      label: The Glasshaus spirit
       options:
-        - label: L'idée reste minimaliste et élégante, et n'ajoute pas d'animation voyante
+        - label: The idea stays minimal and elegant, and adds no flashy animation
           required: true
