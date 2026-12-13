@@ -183,6 +183,40 @@ pour un utilisateur (« feat: carte personnes avec photo et lieu »).
 - **Aperçu Cloudflare** : un commentaire avec une adresse (*Preview URL*) qui ouvre la démo de votre
   branche, mise à jour à chaque push. Pratique pour juger le rendu sur téléphone.
 
+## Essayer une PR sur son Home Assistant
+
+Pour les contributeurs : un bouton dans Home Assistant installe la version d'une PR (ou celle de `main`) sans copier de fichier.
+Il télécharge depuis le site `glass-cards.js`, les thèmes et un petit **chargeur** (`/ha/` de chaque aperçu Cloudflare), puis recharge les thèmes.
+Le chargeur, déclaré une fois comme ressource, charge toujours la version installée : plus de `?v=` à changer.
+
+**Une seule fois :**
+
+1. Avec *File editor*, créez le dossier `/homeassistant/packages` et, dedans, le fichier **`glass_cards.yaml`** avec le contenu
+   de [ha/glass_cards.yaml](ha/glass_cards.yaml). Le **tiret bas est obligatoire** : Home Assistant refuse `glass-cards.yaml`
+   (*Outils de développement › YAML › Vérifier la configuration* affiche alors « invalid slug »).
+2. Dans `/homeassistant/configuration.yaml`, ajoutez sous `homeassistant:` (créez la ligne si elle n'existe pas) :
+   ```yaml
+   homeassistant:
+     packages: !include_dir_named packages
+   ```
+3. Faites un **vrai redémarrage** : *Paramètres › Système › ⏻ › Redémarrer Home Assistant* (« Recharger rapidement » ne lit pas un nouveau package).
+4. Ajoutez une carte *Entités* :
+   ```yaml
+   type: entities
+   title: Glass Cards
+   entities:
+     - input_text.glass_cards_adresse
+     - script.glass_cards_installer
+     - script.glass_cards_principale
+   ```
+5. Appuyez sur **Glass Cards · revenir à la version principale** : la version de `main` s'installe, avec le chargeur.
+   Une notification confirme la version (ou dit pourquoi l'installation a échoué).
+6. Dans *Ressources*, remplacez `/local/glass-cards.js?v=…` par **`/local/glass-cards-chargeur.js`**.
+
+**Essayer une PR :** copiez l'adresse *Preview* du commentaire de Cloudflare sur la PR, collez-la dans
+**Glass Cards · adresse de la version**, appuyez sur **Glass Cards · installer la version**, puis rechargez la page.
+Un champ vide (ou jamais rempli) installe la version principale. Pour revenir : **revenir à la version principale**.
+
 ## Quand `main` a avancé pendant votre PR
 
 Rien à faire dans la plupart des cas : aucun fichier généré n'est committé et chaque card a son propre dossier,

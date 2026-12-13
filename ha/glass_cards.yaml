@@ -2,7 +2,8 @@
 # - Version de test : collez l'adresse « Preview » d'une PR (commentaire de Cloudflare ou de « Vrai Home Assistant »).
 # - Version principale (le site, à jour avec main) : laissez le champ vide, ou appuyez sur « revenir à la version principale ».
 # Le bouton télécharge glass-cards.js, le chargeur et les thèmes depuis le site, puis recharge les thèmes.
-# À copier dans /homeassistant/packages/glass_cards.yaml (voir docs/INSTALLATION.md, « Tester une version »).
+# À copier dans /homeassistant/packages/glass_cards.yaml : tiret bas obligatoire, « glass-cards.yaml » est refusé par HA
+# (voir CONTRIBUTING.md, « Essayer une PR sur son Home Assistant »).
 
 input_text:
   glass_cards_adresse:
@@ -13,7 +14,7 @@ input_text:
 shell_command:
   # L'adresse est passée comme argument ($0), jamais collée dans les commandes.
   glass_cards_telecharger: >-
-    sh -c 'u="${0%/}"; [ -n "$u" ] || u="https://ha-glass-cards.masiwan-aitahmed.workers.dev";
+    sh -c 'u="${0%/}"; case "$u" in unknown|unavailable|none) u="";; esac; [ -n "$u" ] || u="https://ha-glass-cards.masiwan-aitahmed.workers.dev";
     case "$u" in https://*|http://*) ;; *) echo "Adresse invalide : $u" >&2; exit 2;; esac;
     cd /config && mkdir -p www themes &&
     for f in glass-cards.js:www/glass-cards.js glass-cards-chargeur.js:www/glass-cards-chargeur.js
@@ -31,7 +32,8 @@ script:
     sequence:
       - action: shell_command.glass_cards_telecharger
         data:
-          adresse: "{{ states('input_text.glass_cards_adresse') | trim }}"
+          # Champ jamais rempli : HA l'appelle « unknown ». Vide ou inconnu = version principale.
+          adresse: "{{ states('input_text.glass_cards_adresse') | trim | regex_replace('^(unknown|unavailable|none)$', '', ignorecase=True) }}"
         response_variable: resultat
         continue_on_error: true
       - if: "{{ resultat is defined and resultat.returncode == 0 }}"
