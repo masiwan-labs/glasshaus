@@ -7,7 +7,7 @@ Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un table
 
 [English](README.md) · **Français**
 
-![Version](https://img.shields.io/badge/version-0.4.0) <!-- x-release-please-version -->
+![Version](https://img.shields.io/badge/version-0.4.1) <!-- x-release-please-version -->
 [![Vérifications](https://github.com/masiwan-labs/glasshaus/actions/workflows/checks.yml/badge.svg)](https://github.com/masiwan-labs/glasshaus/actions/workflows/checks.yml)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-cards-41bdf5?logo=homeassistant&logoColor=white)
 ![Sans dépendance](https://img.shields.io/badge/d%C3%A9pendances-aucune-success)
