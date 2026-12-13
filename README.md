@@ -66,30 +66,37 @@ Le [guide d'installation](docs/INSTALLATION.md) détaille chaque étape, le tabl
 
 ## Les cards
 
-En-tête, pastilles de résumé, météo illustrée, lecteur multimédia, tuiles (lumière, volet, thermostat, serrure…),
-pièces, graphiques, alertes, horaires des transports, barre de navigation, grille « Mise en page »,
-et l'assistant de démarrage qui crée le tableau de bord pour vous.
-
-| | |
+| Card | Pour quoi |
 |---|---|
-| **Exemples et options** | [une page par card sur le site](https://ha-glass-cards.masiwan-aitahmed.workers.dev/#toutes-les-cards), toujours à jour car générée depuis le code, et un configurateur qui compose une card réglage par réglage |
-| **Éditeur visuel** | *Ajouter une carte › Glass · …* règle toutes les options, listes comprises, et pré-remplit ce qu'il peut : choisir la pièce d'une card Pièce remplit ses capteurs et ses boutons |
-| **Réorganiser** | les tableaux de bord créés par l'assistant sont des vues en sections de Home Assistant : on glisse une card pour la déplacer, l'onglet *Disposition* règle sa largeur |
-| **Actions** | `tap_action` et `hold_action` acceptent les actions de Home Assistant : `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none` |
-| **Tableau de bord d'exemple** | `glass-dashboard.yaml`, joint à chaque [release](../../releases/latest) : 7 vues prêtes à brancher sur vos appareils |
+| **En-tête** | salutation selon l'heure, titre, badges d'alerte |
+| **Pastilles** | résumé en un coup d'œil : lumières allumées, présence, températures… |
+| **Météo** | paysage illustré qui change selon le temps et l'heure, prévisions |
+| **Média** | lecteur multimédia : titre, pochette, commandes, volume |
+| **Tuile** | lumière, serrure, thermostat, volet, prise, capteur… |
+| **Pièce** | température, humidité et boutons rapides d'une pièce |
+| **Graphique** | valeur et historique en barres (consommation, température…) |
+| **Alertes** | fuites, fumée, portes ouvertes trop longtemps, batteries faibles, règles perso |
+| **Transports** | prochains départs en Île-de-France, perturbations, temps de marche |
+| **Navigation** | barre pour passer d'une page à l'autre |
+| **Assistant de démarrage** | crée un tableau de bord complet à partir de vos pièces et appareils |
+| **Mise en page** | grille de cards : 2 colonnes sur mobile, 4 sur grand écran |
+
+Et aussi :
+
+- **Exemples et options :** [une page par card sur le site](https://ha-glass-cards.masiwan-aitahmed.workers.dev/#toutes-les-cards), toujours à jour car générée depuis le code, et un configurateur qui compose une card réglage par réglage
+- **Éditeur visuel :** *Ajouter une carte › Glass · …* règle toutes les options, listes comprises, et pré-remplit ce qu'il peut : choisir la pièce d'une card Pièce remplit ses capteurs et ses boutons
+- **Réorganiser :** les tableaux de bord créés par l'assistant sont des vues en sections de Home Assistant : on glisse une card pour la déplacer, l'onglet *Disposition* règle sa largeur
+- **Actions :** `tap_action` et `hold_action` acceptent les actions de Home Assistant : `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`
+- **Tableau de bord d'exemple :** `glass-dashboard.yaml`, joint à chaque [release](../../releases/latest) : 7 vues prêtes à brancher sur vos appareils
 
 ## Démo sans Home Assistant
 
-| | |
-|---|---|
-| **En ligne** | [la démo](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/) : fausses données, trois thèmes, mobile ou desktop, tout réagit au toucher |
-| **Assistant de démarrage** | [à essayer sur une maison fictive](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/?assistant) |
-| **Hors ligne** | `glass-cards-demo.html`, joint à chaque release, à ouvrir dans un navigateur |
+- **En ligne :** [la démo](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/) : fausses données, trois thèmes, mobile ou desktop, tout réagit au toucher
+- **Assistant de démarrage :** [à essayer sur une maison fictive](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/?assistant)
+- **Hors ligne :** `glass-cards-demo.html`, joint à chaque release, à ouvrir dans un navigateur
 
 ## Contribuer
 
-| Pour… | Voir |
-|---|---|
-| signaler un bug ou proposer une idée | [ouvrir une issue](../../issues/new/choose) |
-| modifier le code, ajouter une card | [CONTRIBUTING.md](CONTRIBUTING.md) |
-| comprendre les vérifications et tâches automatiques | [docs/AUTOMATISMES.md](docs/AUTOMATISMES.md) |
+- Un bug ou une idée : [ouvrir une issue](../../issues/new/choose).
+- Modifier le code ou ajouter une card : [CONTRIBUTING.md](CONTRIBUTING.md).
+- Les vérifications et tâches automatiques : [docs/AUTOMATISMES.md](docs/AUTOMATISMES.md).

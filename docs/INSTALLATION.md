@@ -1,10 +1,8 @@
 # Installer Glass Cards
 
-| | |
-|---|---|
-| **Durée** | une trentaine de minutes, depuis un Home Assistant neuf |
-| **Il faut** | un accès aux fichiers de Home Assistant : add-on **File editor** ou **Samba share** (*Paramètres › Modules complémentaires › Boutique*) |
-| **Étapes** | 1 à 4 pour installer ; 5 pour mettre à jour ; 6 et 7 facultatives |
+- **Durée :** une trentaine de minutes, depuis un Home Assistant neuf
+- **Il faut :** un accès aux fichiers de Home Assistant : add-on **File editor** ou **Samba share** (*Paramètres › Modules complémentaires › Boutique*)
+- **Étapes :** 1 à 4 pour installer ; 5 pour mettre à jour ; 6 et 7 facultatives
 
 ## 1. Copier les fichiers
 
