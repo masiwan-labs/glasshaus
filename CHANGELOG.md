@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/masiwan-labs/glasshaus/compare/v0.4.0...v0.4.1) (2026-12-13)
+
+
+### Documentation
+
+* 0.4.0 changelog entries in English ([#55](https://github.com/masiwan-labs/glasshaus/issues/55)) ([8291a9a](https://github.com/masiwan-labs/glasshaus/commit/8291a9a7ecf5e486a25b43fd7430aec455be97ad))
+
 ## [0.4.0](https://github.com/masiwan-labs/glasshaus/compare/v0.3.0...v0.4.0) (2026-12-13)
 
 

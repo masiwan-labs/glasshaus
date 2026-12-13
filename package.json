@@ -1,6 +1,6 @@
 {
   "name": "glasshaus",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "Frosted-glass custom cards for Home Assistant, with matching themes",
   "type": "module",
