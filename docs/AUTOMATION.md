@@ -16,6 +16,7 @@ and what to do when it's red. To propose a change step by step, see [CONTRIBUTIN
 | [README images](#readme-images) | a merge that changes the rendering or an info file | "chore: update README images" PR (screenshots and gallery) | — |
 | [Home Assistant beta](#home-assistant-beta) | every Monday, 6:17 am (Paris, winter time) | an issue, only when something breaks | — |
 | [Documentation review](#daily-documentation-review) | every day, 7:43 am (Paris) | a message in the maintainer's Claude project | — |
+| [Dependency updates](#dependency-updates) | every Monday, and right away for a security advisory | "chore(deps): …" PRs | — |
 
 ### Common rules
 
@@ -199,6 +200,19 @@ an old behaviour.
 - **When:** every day at 7:43 am, Paris time
 - **What it does:** builds the website, runs `npm run consistency`, then compares the READMEs, the website texts and the guides with the real features
 - **Result:** a message in the project: "Nothing to report", or the differences with a suggested fix. It never pushes anything without approval.
+
+### Dependency updates
+
+**What it's for:** keeping the tools the project is built with up to date, and closing security holes quickly
+once the repository is public.
+
+**What it does:** GitHub's Dependabot checks the GitHub Actions and the npm packages, and opens one grouped PR per kind
+(actions, development packages, packages shipped in `glasshaus.js`). The PR runs every check like any other.
+
+- **File:** [dependabot.yml](../.github/dependabot.yml)
+- **When:** every Monday, and at once when a security advisory affects a package in use
+- **Result:** a "chore(deps): …" PR; a "chore" title adds no line to the changelog
+- **To do:** merge it when the checks are green; a major version that breaks something is fixed in the PR or closed
 
 ## Good to know
 
