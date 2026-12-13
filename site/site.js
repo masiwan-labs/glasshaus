@@ -1,6 +1,6 @@
 // Site vitrine Glass Cards : galerie, thème de la démo intégrée, copie du YAML, apparition au défilement.
 {
-  // Galerie et liste des cards : générées depuis les fiches des cards par scripts/build-site.mjs (catalogue.js)
+  // Galerie et liste des cards : générées depuis les fiches des cards par scripts/build-site.ts (catalogue.js)
   const CARDS = window.GLASS_CATALOGUE.galerie;
 
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

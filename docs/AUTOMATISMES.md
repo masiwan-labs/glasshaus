@@ -46,16 +46,16 @@ Les fichiers des vérifications sont dans [.github/workflows](../.github/workflo
 - **Ce qu'il fait :**
   1. installe les dépendances (`npm ci`) et construit tout : `glass-cards.js`, les thèmes, le tableau de bord, la démo et le site ;
   2. lance la [vérification de cohérence](#cohérence-doc--code) ;
-  3. lance `npm test` : syntaxe et numéro de version, la démo ouverte dans Chrome (7 vues × 3 thèmes,
+  3. lance `npm test` : syntaxe et numéro de version, types TypeScript (`tsc`), la démo ouverte dans Chrome (7 vues × 3 thèmes,
      mobile et desktop, sans erreur JavaScript ni card vide, un panneau de détails ouvert), chaque card seule
-     avec ses cas de `src/cards/<card>/test.mjs` dans les 3 thèmes, et la commande `nouvelle-card` essayée sur une copie du projet.
+     avec ses cas de `src/cards/<card>/test.ts` dans les 3 thèmes, et la commande `nouvelle-card` essayée sur une copie du projet.
 - **Où voir le résultat :** en bas de la PR ; le résumé des tests s'affiche sur la page de la vérification.
   Les captures d'écran et la démo en un fichier sont téléchargeables dans *Artifacts* (`apercu-captures-et-demo`) pendant **30 jours**.
 - **Si c'est rouge :** ouvrez le détail, l'étape en échec dit quoi corriger. En local, `npm test` refait exactement la même chose.
 
 ### Cohérence doc ↔ code
 
-- **Fichier :** [scripts/check-coherence.mjs](../scripts/check-coherence.mjs), lancé par *Build et tests* et par `npm run coherence`.
+- **Fichier :** [scripts/check-coherence.ts](../scripts/check-coherence.ts), lancé par *Build et tests* et par `npm run coherence`.
 - **Ce qu'il vérifie :** chaque card a sa fiche et son éditeur visuel, les exemples et le configurateur du site
   n'utilisent que des options qui existent, les captures citées existent, aucun texte ne parle d'une card disparue
   ni d'un mauvais nombre de cards ou de vues, et aucun lien vers un fichier du dépôt n'est cassé ni ne vise un fichier généré.
@@ -64,7 +64,7 @@ Les fichiers des vérifications sont dans [.github/workflows](../.github/workflo
 ### Vrai Home Assistant
 
 - **Fichiers :** [ci.yml](../.github/workflows/ci.yml), tâche *Vrai Home Assistant* ;
-  [scripts/vrai-ha.mjs](../scripts/vrai-ha.mjs) ; [.github/scripts/publier-vrai-ha.sh](../.github/scripts/publier-vrai-ha.sh).
+  [scripts/vrai-ha.ts](../scripts/vrai-ha.ts) ; [.github/scripts/publier-vrai-ha.sh](../.github/scripts/publier-vrai-ha.sh).
 - **Quand :** à chaque PR ouverte depuis ce dépôt (pas depuis un fork) et après chaque fusion sur `main`.
 - **Ce qu'il fait :** il lance un Home Assistant neuf (image Docker `stable`) avec des appareils fictifs, puis :
   - installe la version de la PR avec le bouton « Installer la version », comme chez vous ;
@@ -86,7 +86,7 @@ Les fichiers des vérifications sont dans [.github/workflows](../.github/workflo
 
 ### Avant / après des captures
 
-- **Fichier :** [scripts/comparer-captures.mjs](../scripts/comparer-captures.mjs), lancé par *Vrai Home Assistant* sur une PR.
+- **Fichier :** [scripts/comparer-captures.ts](../scripts/comparer-captures.ts), lancé par *Vrai Home Assistant* sur une PR.
 - **Ce qu'il fait :** il compare chaque capture de la PR avec la même capture de `main`. Pour celles qui ont changé
   de plus de 0,4 % de l'image, il montre « avant | après » avec les zones changées voilées de rouge. Les nouvelles
   captures sont listées à part.
@@ -127,7 +127,7 @@ la mise à jour du site par Cloudflare, et les deux automatismes ci-dessous.
 - **Fichier :** [release-please.yml](../.github/workflows/release-please.yml), avec
   [release-please-config.json](../release-please-config.json).
 - **Ce qu'il fait :** il crée ou met à jour la PR « chore(main): release x.y.z » : prochain numéro de version calculé
-  depuis les titres des PR fusionnées, `CHANGELOG.md`, et le numéro dans `package.json`, `src/version.js` et le badge du README.
+  depuis les titres des PR fusionnées, `CHANGELOG.md`, et le numéro dans `package.json`, `src/version.ts` et le badge du README.
 - **Quand la PR de release est fusionnée :** le tag `vx.y.z` et la release GitHub sont créés, puis les fichiers à installer
   sont construits depuis ce commit et joints à la release (`glass-cards.js`, `glass-themes.yaml`, `glass-dashboard.yaml`,
   `entites.txt`, `glass-cards-demo.html`). Détails dans [Les versions](../CONTRIBUTING.md#les-versions).
@@ -144,7 +144,7 @@ la mise à jour du site par Cloudflare, et les deux automatismes ci-dessous.
 ### Images du README
 
 - **Fichier :** [images.yml](../.github/workflows/images.yml).
-- **Quand :** après une fusion qui touche `src/`, `demo/`, `themes/`, `dashboard/` ou `scripts/build-images.mjs`.
+- **Quand :** après une fusion qui touche `src/`, `demo/`, `themes/`, `dashboard/` ou `scripts/build-images.ts`.
 - **Ce qu'il fait :** il régénère les captures du README (`npm run images`). Si elles ont changé, il ouvre ou met à jour
   la PR « chore: images du README à jour » (branche `auto/images-readme`). L'animation GIF n'est mise à jour qu'avec les captures.
 - **Quoi faire :** regardez les images dans *Files changed*, puis fusionnez. Elle ne change pas le numéro de version.

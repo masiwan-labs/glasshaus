@@ -1,0 +1,338 @@
+import { bucket, fetchHistory, since } from './historique.ts';
+import { LitElement, html, nothing, svg, unsafeCSS, type TemplateResult } from 'lit';
+import { live } from 'lit/directives/live.js';
+import { DOMAIN_FR, HVAC_ACTION_FR, STATE_FR, WEATHER_FR, WEATHER_ICON, defaultIcon, domainOf, entIcon, fire, icon, isActive, num, stateLabel, toggleEntity } from '../socle/outils.ts';
+import type { Hass, HassEntity } from '../types.ts';
+import type { Point } from './historique.ts';
+import { curseur } from '../socle/lit.ts';
+import { BASE_CSS } from '../socle/styles.ts';
+/* ------------------------------------------------------------------ */
+/* Panneau de détails glass (remplace la fenêtre « more-info »)        */
+/* ------------------------------------------------------------------ */
+export const HVAC_FR: Record<string, [string, string]> = { off: ['Éteint', 'mdi:power'], heat: ['Chauffage', 'mdi:fire'], cool: ['Froid', 'mdi:snowflake'], heat_cool: ['Auto', 'mdi:sun-snowflake-variant'], auto: ['Auto', 'mdi:thermostat-auto'], dry: ['Sec', 'mdi:water-percent'], fan_only: ['Ventilation', 'mdi:fan'] };
+export const PRESET_FR: Record<string, string> = { eco: 'Éco', comfort: 'Confort', away: 'Absent', sleep: 'Nuit', boost: 'Boost', home: 'Maison', none: 'Aucun', activity: 'Activité' };
+export const SWATCHES = [[255, 180, 107], [255, 236, 200], [255, 255, 255], [255, 120, 80], [255, 70, 140], [170, 110, 255], [80, 150, 255], [70, 220, 170]];
+
+
+/* Le style du panneau (en plus du style commun) */
+const POPUP_CSS = `.wrap{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .25s}
+    .wrap.in{opacity:1}
+    .bd{position:absolute;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+    .sheet{position:relative;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;border-radius:32px 32px 0 0;padding:14px 20px calc(24px + env(safe-area-inset-bottom));
+      transform:translateY(40px);transition:transform .28s cubic-bezier(.2,.8,.2,1);--_glass:var(--gc-popup,var(--gc-glass,rgba(30,36,52,.6)))}
+    .wrap.in .sheet{transform:none}
+    .sheet.card{background:var(--gc-popup-background,color-mix(in srgb,var(--primary-background-color,#0c1322) 55%,transparent))}
+    @media (min-width:700px){.wrap{align-items:center}.sheet{border-radius:32px;padding-bottom:24px}}
+    .grab{width:40px;height:5px;border-radius:3px;background:var(--_muted);opacity:.5;margin:0 auto 12px}
+    .top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.top .t{flex:1;min-width:0}
+    .top h2{margin:0;font-size:19px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .x{background:var(--_chip);border:0;color:var(--_text);width:40px;height:40px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .main{display:flex;gap:18px;align-items:stretch;justify-content:center;margin:6px 0 18px}
+    .side{display:flex;flex-direction:column;gap:12px;justify-content:center}
+    .vs{position:relative;width:112px;height:290px;border-radius:34px;background:var(--_chip);overflow:hidden;cursor:pointer;touch-action:none;border:1px solid var(--_stroke)}
+    .vs .vf{position:absolute;left:0;right:0;bottom:0;height:var(--v);background:var(--_fillc,var(--_on));transition:height .12s}
+    .vs .vl{position:absolute;left:0;right:0;top:18px;text-align:center;font-weight:800;font-size:20px;mix-blend-mode:normal}
+    .vs ha-icon{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);--mdc-icon-size:26px;color:var(--_onT)}
+    .hs{position:relative;height:46px;border-radius:23px;background:var(--_chip);overflow:hidden;cursor:pointer;touch-action:none;border:1px solid var(--_stroke)}
+    .hs .vf{position:absolute;left:0;top:0;bottom:0;width:var(--v);background:var(--_fillc,var(--_text));opacity:.9}
+    .hs .vl{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:13px;font-weight:700;mix-blend-mode:difference;color:#fff}
+    .hs.ct{background:linear-gradient(90deg,#ffb46b,#fff3e0,#cfe3ff)}.hs.ct .vf{background:none;border-right:4px solid #1b2233}
+    .sec{margin-top:16px}.sec h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--_muted)}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;background:var(--_chip);border:1px solid var(--_stroke);color:var(--_text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:44px}
+    .chip ha-icon{--mdc-icon-size:18px}.chip.on{background:var(--_on);color:var(--_onT);border-color:transparent}
+    .sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--_stroke);cursor:pointer}
+    .big{font-size:64px;font-weight:800;letter-spacing:-2px;line-height:1;text-align:center}
+    .bigrow{display:flex;align-items:center;justify-content:center;gap:22px;margin:10px 0 6px}
+    .bigrow .rb{width:60px;height:60px}.bigrow .rb ha-icon{--mdc-icon-size:26px}
+    .center{text-align:center}.sub{font-size:14px;margin-top:6px}
+    .orb{width:150px;height:150px;border-radius:50%;margin:10px auto 8px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--_stroke);
+      background:var(--_chip);color:var(--_text);transition:background .3s,transform .15s;font:inherit}
+.orb{transition:background .4s,color .4s,box-shadow .4s,transform .15s}.orb.on{box-shadow:0 0 40px -10px var(--_on)}
+    .orb:active{transform:scale(.96)}.orb ha-icon{--mdc-icon-size:54px}.orb.on{background:var(--_on);color:var(--_onT)}.orb.ok{background:var(--_ok);color:var(--_okI)}.orb.heat{background:var(--_heat);color:var(--_heatI)}
+    .art{width:220px;height:220px;border-radius:28px;margin:4px auto 16px;background:conic-gradient(from 40deg,#6b4c8a,#d58a5a,#3a5f8a,#6b4c8a);background-size:cover;background-position:center;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+    .ctl{display:flex;justify-content:center;gap:14px;margin:14px 0}.ctl .rb{width:58px;height:58px}.ctl .rb.main{width:70px;height:70px;background:var(--_accent);color:var(--_accentT);border-color:transparent}
+    .graph{width:100%;height:140px;display:block}
+    .stats{display:flex;justify-content:space-between;margin-top:10px;font-size:13px}.stats b{display:block;font-size:16px}
+    .tl{display:flex;height:26px;border-radius:8px;overflow:hidden;background:var(--_chip)}.tl div{height:100%}
+    .rows{display:flex;flex-direction:column;gap:2px}.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--_stroke);font-size:14px}
+    .row:last-child{border:0}.row span:last-child{font-weight:600;text-align:right}
+    .day{display:grid;grid-template-columns:56px 32px 38px 1fr 38px;align-items:center;gap:8px;padding:8px 0;font-size:14px;font-weight:600}
+    .day .rng{height:6px;border-radius:3px;background:var(--_chip);position:relative}.day .rng div{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--_coolI),var(--_heatI))}
+    .foot{display:flex;justify-content:space-between;align-items:center;margin-top:20px;font-size:12px}
+    .link{background:none;border:0;color:var(--_accent);font:inherit;font-weight:700;cursor:pointer;padding:10px 0}`;
+
+export class GlassPopup extends LitElement {
+  static styles = unsafeCSS(BASE_CSS + POPUP_CSS);
+  /** Entité du panneau ouvert (null : fermé) */
+  declare _id: string | null;
+  /** Entité affichée : reste visible pendant l'animation de fermeture */
+  declare _montre: string | null;
+  /** Panneau entré à l'écran (classe « in » : fondu et glissé d'ouverture) */
+  declare _in: boolean;
+  declare _hass: Hass;
+  declare _node: HTMLElement | null;
+  declare _hist: Point[] | null;
+  declare _fc: Record<string, any[]>;
+  declare _range: number;
+  declare _lastState: string | undefined;
+  declare _orbChg: string;
+  declare _premier: boolean;
+  declare _openedAt: number;
+  declare _subs: Promise<unknown>[] | null;
+  declare _drag: boolean;
+  declare _key: (e: KeyboardEvent) => void;
+  declare _tournent: WeakSet<Element>;
+  constructor() {
+    super();
+    this._range = 24;
+    this._id = null;
+    this._montre = null;
+    this._key = (e) => { if (e.key === 'Escape') this.close(); };
+  }
+  protected createRenderRoot() {
+    const root = super.createRenderRoot();
+    /* Garde-fou : un clic qui arrive juste après l'ouverture vient du geste
+       qui a ouvert le panneau, il ne doit ni le fermer ni appuyer sur un bouton. */
+    root.addEventListener('click', (e) => {
+      if (performance.now() - (this._openedAt || 0) < 350) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
+    return root;
+  }
+  get isOpen() { return !!this._id; }
+  open(hass: Hass, entityId: string, node: HTMLElement | null) {
+    this._openedAt = performance.now(); this._hass = hass; this._id = entityId; this._montre = entityId; this._node = node; this._hist = null; this._fc = {}; this._range = 24; this._lastState = undefined;
+    this._in = false; this._premier = true;
+    document.addEventListener('keydown', this._key);
+    this.requestUpdate();
+    /* Le panneau entre à l'écran juste après son premier affichage */
+    this.updateComplete.then(() => requestAnimationFrame(() => requestAnimationFrame(() => { if (this._id === entityId) { this._in = true; this.requestUpdate(); } })));
+    this._loadExtra();
+  }
+  close() {
+    document.removeEventListener('keydown', this._key);
+    (this._subs || []).forEach((p) => p.then((u) => { if (typeof u === 'function') u(); }));
+    this._subs = null;
+    if (this._montre) {
+      this._in = false; this._premier = false;
+      this.requestUpdate();
+      setTimeout(() => { if (!this._id) { this._montre = null; this.requestUpdate(); } }, 260);
+    }
+    this._id = null;
+  }
+  set hass(h: Hass) {
+    const old = this._hass; this._hass = h;
+    if (!this._id || this._drag) return;
+    if (!old || old.states[this._id] !== h.states[this._id]) { this._premier = false; this.requestUpdate(); }
+  }
+  get st(): HassEntity | undefined { return this._hass && this._montre ? this._hass.states[this._montre] : undefined; }
+  async _loadExtra() {
+    const st = this.st; if (!st) return;
+    const d = domainOf(this._id);
+    if (d === 'sensor' || d === 'binary_sensor' || d === 'climate') {
+      try { this._hist = await fetchHistory(this._hass, this._id!, this._range); this._rafraichir(); } catch (e) { /* ignore */ }
+    }
+    if (d === 'weather' && this._hass.connection) {
+      this._subs = ['hourly', 'daily'].map((type) => this._hass.connection!
+        .subscribeMessage((ev: any) => { this._fc[type] = ev.forecast; this._rafraichir(); }, { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: this._id })
+        .catch(() => null));
+    }
+  }
+  /* Redessine le panneau ouvert (historique ou prévisions arrivés…) */
+  _rafraichir() { if (!this._id) return; this._premier = false; this.requestUpdate(); }
+  call(domain: string, service: string, data: Record<string, any> = {}) { return this._hass.callService(domain, service, { entity_id: this._montre, ...data }); }
+
+  /* Curseurs : vertical (luminosité, position) et horizontal (température de blanc, volume, vitesse) */
+  vslider(key: string, v: number, label: string, iconName?: string) {
+    return html`<div class="vs" data-k=${key} style="--v:${v}%" role="slider" aria-valuenow=${Math.round(v)} aria-label=${label} tabindex="0" ${this.curseur(key, true)}><div class="vf"></div><div class="vl" .textContent=${live(label)}></div>${iconName ? icon(iconName) : ''}</div>`;
+  }
+  hslider(key: string, v: number, left: string, right: string, cls = '') {
+    return html`<div class="hs ${cls}" data-k=${key} style="--v:${v}%" role="slider" aria-valuenow=${Math.round(v)} tabindex="0" ${this.curseur(key, false)}><div class="vf"></div><div class="vl"><span>${left}</span><span .textContent=${live(right)}></span></div></div>`;
+  }
+  /* Gestes d'un curseur : glisser, ou flèches du clavier ; la valeur n'est envoyée qu'au lâcher */
+  curseur(k: string, vert: boolean) {
+    const st = this.st!; const a = st.attributes;
+    const commit = (v: number) => {
+      if (k === 'brightness') return v <= 0 ? this.call('light', 'turn_off') : this.call('light', 'turn_on', { brightness_pct: Math.round(v) });
+      if (k === 'kelvin') { const mn = a.min_color_temp_kelvin || 2000; const mx = a.max_color_temp_kelvin || 6500; return this.call('light', 'turn_on', { color_temp_kelvin: Math.round(mn + (v / 100) * (mx - mn)) }); }
+      if (k === 'position') return this.call('cover', 'set_cover_position', { position: Math.round(v) });
+      if (k === 'volume') return this.call('media_player', 'volume_set', { volume_level: Math.round(v) / 100 });
+      if (k === 'percentage') return this.call('fan', 'set_percentage', { percentage: Math.round(v) });
+      return null;
+    };
+    const label = (v: number) => (k === 'brightness' ? (v <= 0 ? 'Éteinte' : `${Math.round(v)} %`) : k === 'position' ? (v <= 0 ? 'Fermé' : `${Math.round(v)} %`) : null);
+    return curseur({
+      at: (el, e) => {
+        const r = el.getBoundingClientRect();
+        const f = vert ? (r.bottom - e.clientY) / r.height : (e.clientX - r.left) / r.width;
+        return Math.max(0, Math.min(100, f * 100));
+      },
+      show: (el, v) => {
+        el.style.setProperty('--v', `${v}%`);
+        const l = label(v); const vl = el.querySelector<HTMLElement>('.vl')!;
+        if (l && vert) vl.textContent = l; else if (!vert && (k === 'volume' || k === 'percentage')) vl.lastElementChild!.textContent = `${Math.round(v)} %`;
+      },
+      debut: () => { this._drag = true; },
+      fin: (v) => { this._drag = false; commit(v); },
+      clavier: (v) => commit(v),
+    });
+  }
+  /* L'orbe (gros bouton rond) : s'anime quand l'état vient de changer */
+  orb(cls: string) { return `orb ${cls}${this._orbChg ? ` ${this._orbChg}` : ''}`; }
+
+  body(st: HassEntity): TemplateResult {
+    const d = domainOf(this._montre); const a = st.attributes; const s = st.state;
+    const on = isActive(st);
+    const toggle = () => toggleEntity(this._hass, this._montre!);
+    const svc = (service: string) => () => this.call(d, service);
+    switch (d) {
+      case 'light': {
+        const modes = a.supported_color_modes || [];
+        const dim = modes.some((m) => m !== 'onoff') || a.brightness != null;
+        const br = s === 'on' ? (a.brightness != null ? Math.round(a.brightness / 2.55) : 100) : 0;
+        const ct = modes.includes('color_temp');
+        const col = modes.some((m) => ['hs', 'rgb', 'xy', 'rgbw', 'rgbww'].includes(m));
+        const fill = a.rgb_color ? `rgb(${a.rgb_color.join(',')})` : 'var(--_on)';
+        let k = 0; let mn = 0; let mx = 0;
+        if (ct) { mn = a.min_color_temp_kelvin || 2000; mx = a.max_color_temp_kelvin || 6500; k = a.color_temp_kelvin || mn; }
+        return html`<div class="main" style="--_fillc:${fill}">${dim ? this.vslider('brightness', br, s === 'on' ? `${br} %` : 'Éteinte', 'mdi:lightbulb') : ''}
+          <div class="side"><button class=${this.orb(on ? 'on' : '')} data-act="toggle" aria-label="Allumer ou éteindre" style="width:${dim ? 92 : 150}px;height:${dim ? 92 : 150}px" @click=${toggle}>${icon(on ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline')}</button></div></div>${ct ? html`<div class="sec"><h3>Température de blanc</h3>${this.hslider('kelvin', ((k - mn) / (mx - mn)) * 100, 'Chaud', 'Froid', 'ct')}</div>` : ''}${col ? html`<div class="sec"><h3>Couleur</h3><div class="chips">${SWATCHES.map((c, i) => html`<button class="sw" data-sw=${i} aria-label="Couleur ${i + 1}" style="background:rgb(${c.join(',')})" @click=${() => this.call('light', 'turn_on', { rgb_color: SWATCHES[i] })}></button>`)}</div></div>` : ''}`;
+      }
+      case 'climate': {
+        const step = a.target_temp_step || 0.5;
+        const t = a.temperature;
+        const consigne = (delta: number) => () => {
+          const v = Math.round((Number(this.st!.attributes.temperature) + delta) * 10) / 10;
+          this.call('climate', 'set_temperature', { temperature: v });
+        };
+        return html`<div class="center"><div class="lbl m">${HVAC_ACTION_FR[a.hvac_action] || STATE_FR[s] || s} · actuellement ${num(a.current_temperature, 1)}°${a.current_humidity != null ? ` · ${num(a.current_humidity, 0)} %` : ''}</div></div>
+          <div class="bigrow"><button class="rb" data-step="-${step}" aria-label="Baisser" @click=${consigne(-step)}>${icon('mdi:minus')}</button><div class="big">${t != null ? num(t, 1) + '°' : '—'}</div><button class="rb" data-step=${step} aria-label="Monter" @click=${consigne(step)}>${icon('mdi:plus')}</button></div>${a.hvac_modes ? html`<div class="sec"><h3>Mode</h3><div class="chips">${a.hvac_modes.map((m) => html`<button class="chip ${m === s ? 'on' : ''}" data-hvac=${m} @click=${() => this.call('climate', 'set_hvac_mode', { hvac_mode: m })}>${icon((HVAC_FR[m] || [])[1] || 'mdi:thermostat')}${(HVAC_FR[m] || [m])[0]}</button>`)}</div></div>` : ''}${a.preset_modes ? html`<div class="sec"><h3>Préréglage</h3><div class="chips">${a.preset_modes.map((m) => html`<button class="chip ${m === a.preset_mode ? 'on' : ''}" data-preset=${m} @click=${() => this.call('climate', 'set_preset_mode', { preset_mode: m })}>${PRESET_FR[m] || m}</button>`)}</div></div>` : ''}${this.historyBlock('Température (24 h)')}`;
+      }
+      case 'cover': {
+        const pos = a.current_position;
+        return html`<div class="main" style="--_fillc:var(--_coolI)">${pos != null ? this.vslider('position', pos, pos === 0 ? 'Fermé' : `${pos} %`, 'mdi:window-shutter-open') : ''}
+          <div class="side"><button class="rb" style="width:64px;height:64px" data-svc="open_cover" aria-label="Ouvrir" @click=${svc('open_cover')}>${icon('mdi:arrow-up')}</button>
+          <button class="rb" style="width:64px;height:64px" data-svc="stop_cover" aria-label="Stop" @click=${svc('stop_cover')}>${icon('mdi:stop')}</button>
+          <button class="rb" style="width:64px;height:64px" data-svc="close_cover" aria-label="Fermer" @click=${svc('close_cover')}>${icon('mdi:arrow-down')}</button></div></div>`;
+      }
+      case 'fan': {
+        return html`<button class=${this.orb(on ? `on spin${(a.percentage ?? 50) >= 67 ? ' fast' : (a.percentage ?? 50) < 34 ? ' slow' : ''}` : '')} data-act="toggle" aria-label="Marche / arrêt" @click=${toggle}>${icon('mdi:fan')}</button><div class="center sub m">${stateLabel(this._hass, st)}</div>${a.percentage != null ? html`<div class="sec"><h3>Vitesse</h3>${this.hslider('percentage', on ? a.percentage : 0, 'Vitesse', `${on ? a.percentage : 0} %`)}</div>` : ''}${a.oscillating != null ? html`<div class="sec chips"><button class="chip ${a.oscillating ? 'on' : ''}" data-osc="1" @click=${() => this.call('fan', 'oscillate', { oscillating: !a.oscillating })}>${icon('mdi:arrow-oscillating')}Oscillation</button></div>` : ''}${a.preset_modes ? html`<div class="sec"><h3>Mode</h3><div class="chips">${a.preset_modes.map((m) => html`<button class="chip ${m === a.preset_mode ? 'on' : ''}" data-fpreset=${m} @click=${() => this.call('fan', 'set_preset_mode', { preset_mode: m })}>${PRESET_FR[m] || m}</button>`)}</div></div>` : ''}`;
+      }
+      case 'media_player': {
+        const pic = a.entity_picture_local || a.entity_picture;
+        const playing = s === 'playing';
+        const vol = a.volume_level != null ? Math.round(a.volume_level * 100) : null;
+        return html`<div class="art" style=${pic ? `background-image:url('${pic}')` : nothing}></div>
+          <div class="center"><div style="font-size:22px;font-weight:800">${a.media_title || (s === 'off' ? 'Éteint' : 'Rien en lecture')}</div><div class="sub m">${a.media_artist || stateLabel(this._hass, st)}</div></div>
+          <div class="ctl"><button class="rb" data-svc="media_previous_track" aria-label="Précédent" @click=${svc('media_previous_track')}>${icon('mdi:skip-previous')}</button>
+          <button class="rb main" data-svc="media_play_pause" aria-label=${playing ? 'Pause' : 'Lecture'} @click=${svc('media_play_pause')}>${icon(playing ? 'mdi:pause' : 'mdi:play')}</button>
+          <button class="rb" data-svc="media_next_track" aria-label="Suivant" @click=${svc('media_next_track')}>${icon('mdi:skip-next')}</button></div>${vol != null ? html`<div class="sec">${this.hslider('volume', vol, a.is_volume_muted ? 'Muet' : 'Volume', `${vol} %`)}</div>` : ''}${a.source_list ? html`<div class="sec"><h3>Source</h3><div class="chips">${a.source_list.map((x) => html`<button class="chip ${x === a.source ? 'on' : ''}" data-src=${x} @click=${() => this.call('media_player', 'select_source', { source: x })}>${x}</button>`)}</div></div>` : ''}<div class="sec chips"><button class="chip" data-svc=${s === 'off' ? 'turn_on' : 'turn_off'} @click=${svc(s === 'off' ? 'turn_on' : 'turn_off')}>${icon('mdi:power')}${s === 'off' ? 'Allumer' : 'Éteindre'}</button>${vol != null ? html`<button class="chip ${a.is_volume_muted ? 'on' : ''}" data-mute="1" @click=${() => this.call('media_player', 'volume_mute', { is_volume_muted: !a.is_volume_muted })}>${icon('mdi:volume-off')}Muet</button>` : ''}</div>`;
+      }
+      case 'lock': {
+        const locked = s === 'locked';
+        return html`<button class=${this.orb(locked ? 'ok' : 'heat')} data-act="toggle" aria-label=${locked ? 'Déverrouiller' : 'Verrouiller'} @click=${toggle}>${icon(locked ? 'mdi:lock' : 'mdi:lock-open-variant')}</button>
+          <div class="center"><div style="font-size:24px;font-weight:800">${stateLabel(this._hass, st)}</div><div class="sub m">Appuyer pour ${locked ? 'déverrouiller' : 'verrouiller'}</div></div>`;
+      }
+      case 'vacuum':
+        return html`<button class=${this.orb(on ? 'on' : '')} data-act="toggle" @click=${toggle}>${icon('mdi:robot-vacuum')}</button><div class="center sub m">${stateLabel(this._hass, st)}${a.battery_level != null ? ` · batterie ${a.battery_level} %` : ''}</div>
+          <div class="ctl"><button class="rb" data-svc="start" aria-label="Démarrer" @click=${svc('start')}>${icon('mdi:play')}</button><button class="rb" data-svc="pause" aria-label="Pause" @click=${svc('pause')}>${icon('mdi:pause')}</button><button class="rb" data-svc="return_to_base" aria-label="Retour à la base" @click=${svc('return_to_base')}>${icon('mdi:home-import-outline')}</button></div>`;
+      case 'scene': case 'script': case 'button': case 'input_button':
+        return html`<button class=${this.orb('')} data-act="toggle" aria-label="Lancer" @click=${toggle}>${icon(defaultIcon(st))}</button><div class="center sub m">Appuyer pour lancer</div>`;
+      case 'sensor': {
+        const numeric = !Number.isNaN(Number(s));
+        return html`<div class="center"><div class="big" style="font-size:52px">${stateLabel(this._hass, st)}</div></div>${numeric ? this.historyBlock() : ''}`;
+      }
+      case 'binary_sensor': return html`<div class="center"><div class="big" style="font-size:44px">${stateLabel(this._hass, st)}</div></div>${this.timelineBlock()}`;
+      case 'weather': return this.weatherBlock(st);
+      case 'person': case 'device_tracker':
+        return html`<div class=${this.orb(s === 'home' ? 'ok' : '')} style="cursor:default">${icon(s === 'home' ? 'mdi:home-account' : 'mdi:account-arrow-right')}</div><div class="center" style="font-size:22px;font-weight:800">${stateLabel(this._hass, st)}</div>`;
+      case 'switch': case 'input_boolean': case 'automation':
+        return html`<button class=${this.orb(on ? 'on' : '')} data-act="toggle" aria-label="Allumer ou éteindre" @click=${toggle}>${icon(defaultIcon(st))}</button><div class="center" style="font-size:22px;font-weight:800">${stateLabel(this._hass, st)}</div>`;
+      default:
+        return html`<div class="center"><div class="big" style="font-size:40px">${stateLabel(this._hass, st)}</div></div>
+          <div class="sec rows">${Object.entries(a).filter(([k]) => !['friendly_name', 'icon', 'entity_picture'].includes(k)).slice(0, 12).map(([k, v]) => html`<div class="row"><span class="m">${k}</span><span>${typeof v === 'object' ? JSON.stringify(v) : v}</span></div>`)}</div>`;
+    }
+  }
+  historyBlock(title?: string) {
+    const ranges: [number, string][] = [[6, '6 h'], [24, '24 h'], [168, '7 j']];
+    const pts = this._hist ? bucket(this._hist, this._range, 48).filter((v) => v != null) : [];
+    let g: TemplateResult = html`<div class="center m lbl" style="padding:40px 0">Chargement de l'historique…</div>`;
+    if (pts.length > 1) {
+      const lo = Math.min(...pts); const hi = Math.max(...pts); const sp = hi - lo || 1;
+      const xy = pts.map((v, i) => [(i / (pts.length - 1)) * 300, 110 - ((v - lo) / sp) * 95]);
+      const line = xy.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+      const avg = pts.reduce((x, y) => x + y, 0) / pts.length;
+      const unit = (this.st!.attributes.unit_of_measurement || (domainOf(this._montre) === 'climate' ? '°' : '')).replace('°C', '°');
+      g = html`<svg class="graph" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--_accent)" stop-opacity=".45"/><stop offset="1" stop-color="var(--_accent)" stop-opacity="0"/></linearGradient></defs>
+        ${svg`<path d="${line} L300 120 L0 120Z" fill="url(#ga)"/><path d=${line} fill="none" stroke="var(--_accent)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`}</svg>
+        <div class="stats"><div><span class="m">Min</span><b>${num(lo, 1)} ${unit}</b></div><div><span class="m">Moyenne</span><b>${num(avg, 1)} ${unit}</b></div><div style="text-align:right"><span class="m">Max</span><b>${num(hi, 1)} ${unit}</b></div></div>`;
+    }
+    const periode = (h: number) => async () => {
+      this._range = h; this._hist = null; this._rafraichir();
+      try { this._hist = await fetchHistory(this._hass, this._id!, this._range); this._rafraichir(); } catch (e) { /* ignore */ }
+    };
+    return html`<div class="sec"><h3>${title || 'Historique'}</h3><div class="chips" style="margin-bottom:10px">${ranges.map(([h, l]) => html`<button class="chip ${h === this._range ? 'on' : ''}" data-range=${h} @click=${periode(h)}>${l}</button>`)}</div>${g}</div>`;
+  }
+  timelineBlock() {
+    if (!this._hist || !this._hist.length) return html`<div class="sec center m lbl">Chargement de l'historique…</div>`;
+    const hist = this._hist;
+    const end = Date.now(); const start = end - this._range * 3600e3;
+    const segs = hist.map((p, i) => {
+      const a = Math.max(p.t, start); const b = i + 1 < hist.length ? hist[i + 1].t : end;
+      return html`<div style="width:${(Math.max(0, b - a) / (end - start)) * 100}%;background:${p.s === 'on' ? 'var(--_heatI)' : 'transparent'}"></div>`;
+    });
+    const n = hist.filter((p) => p.s === 'on').length;
+    return html`<div class="sec"><h3>Dernières 24 h · ${n} déclenchement${n > 1 ? 's' : ''}</h3><div class="tl">${segs}</div>
+      <div class="stats m"><span>il y a 24 h</span><span>maintenant</span></div></div>`;
+  }
+  weatherBlock(st: HassEntity) {
+    const a = st.attributes; const daily = this._fc.daily || []; const hourly = (this._fc.hourly || []).slice(0, 12);
+    const lo = Math.min(...daily.map((f) => f.templow)); const hi = Math.max(...daily.map((f) => f.temperature)); const sp = hi - lo || 1;
+    return html`<div class="center"><ha-icon icon=${WEATHER_ICON[st.state] || 'mdi:weather-partly-cloudy'} style="--mdc-icon-size:56px"></ha-icon>
+        <div class="big">${num(a.temperature, 0)}°</div><div class="sub m">${WEATHER_FR[st.state] || st.state}${a.humidity != null ? ` · humidité ${num(a.humidity, 0)} %` : ''}${a.wind_speed != null ? ` · vent ${num(a.wind_speed, 0)} ${a.wind_speed_unit || 'km/h'}` : ''}</div></div>
+      ${hourly.length ? html`<div class="sec"><h3>Prochaines heures</h3><div class="chips" style="flex-wrap:nowrap;overflow-x:auto">${hourly.map((f) => html`<div class="chip" style="flex-direction:column;border-radius:20px;min-width:58px">${new Date(f.datetime).getHours()}h${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}${num(f.temperature, 0)}°</div>`)}</div></div>` : ''}
+      ${daily.length ? html`<div class="sec"><h3>Prochains jours</h3>${daily.slice(0, 7).map((f, i) => html`<div class="day"><span>${i === 0 ? 'Auj.' : new Date(f.datetime).toLocaleDateString('fr-FR', { weekday: 'short' })}</span>${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span class="m">${num(f.templow, 0)}°</span><div class="rng"><div style="left:${((f.templow - lo) / sp) * 100}%;right:${100 - ((f.temperature - lo) / sp) * 100}%"></div></div><span>${num(f.temperature, 0)}°</span></div>`)}</div>` : ''}`;
+  }
+
+  protected willUpdate() {
+    const st = this.st;
+    const prev = this._lastState; this._lastState = st && st.state;
+    this._orbChg = !this._premier && st && prev !== undefined && prev !== st.state ? (isActive(st) || st.state === 'locked' ? 'chg-on' : 'chg-off') : '';
+  }
+  protected render() {
+    if (!this._montre) return nothing;
+    const id = this._montre;
+    const st = this.st;
+    const name = st ? st.attributes.friendly_name || id : id;
+    const plus = () => { const n = this._node; this.close(); fire(n || document.body, 'hass-more-info', { entityId: id, native: true }); };
+    return html`
+      <div class="wrap ${this._in ? 'in' : ''}"><div class="bd" @click=${() => this.close()}></div>
+      <div class="sheet card" role="dialog" aria-modal="true" aria-label=${name}><div class="grab"></div>
+        <div class="top"><div class="ic ${st && isActive(st) && domainOf(id) === 'light' ? 'on' : ''}">${entIcon(st, undefined, 22, 'pop')}</div>
+          <div class="t"><div class="lbl m">${DOMAIN_FR[domainOf(id)] || ''}</div><h2>${name}</h2></div>
+          <button class="x" aria-label="Fermer" @click=${() => this.close()}>${icon('mdi:close')}</button></div>
+        ${st ? this.body(st) : html`<div class="center m">Entité introuvable</div>`}
+        <div class="foot"><span class="m">${st ? 'Modifié ' + since(st.last_changed) : ''}</span><button class="link" data-native="1" @click=${plus}>Plus d'options</button></div>
+      </div></div>`;
+  }
+  protected updated() {
+    const R = this.renderRoot;
+    const ph = `-${Math.round(performance.now())}ms`;
+    const tournent = new WeakSet<Element>();
+    R.querySelectorAll<HTMLElement>('.spin,.moving').forEach((el) => {
+      if (!this._tournent || !this._tournent.has(el)) el.style.setProperty('--ph', ph);
+      tournent.add(el);
+    });
+    this._tournent = tournent;
+    R.querySelectorAll<HTMLElement>('[data-tf]').forEach((el) => requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transform = el.dataset.tf!; })));
+  }
+}
+customElements.get('glass-popup') || customElements.define('glass-popup', GlassPopup);
+declare global {
+  interface HTMLElementTagNameMap { 'glass-popup': GlassPopup }
+}
+export let POPUP: GlassPopup | null = null;
+export const openPopup = (hass: Hass, entityId: string, node: HTMLElement | null) => {
+  if (!POPUP) { POPUP = document.createElement('glass-popup'); document.body.appendChild(POPUP); }
+  POPUP.open(hass, entityId, node);
+};

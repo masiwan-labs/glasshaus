@@ -53,7 +53,7 @@
         }
       ],
       "extra-files": [
-        "src/version.js",
+        "src/version.ts",
         "README.md"
       ]
     }
