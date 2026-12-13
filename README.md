@@ -123,7 +123,8 @@ automatiquement sur Cloudflare à chaque fusion dans `main` ; chaque PR reçoit 
 
 Les idées et corrections sont les bienvenues : signalez un bug ou proposez une idée dans les
 [issues](../../issues/new/choose). Pour modifier le code, le guide [CONTRIBUTING.md](CONTRIBUTING.md)
-explique tout le circuit, de la branche à la release, et le style à respecter.
+explique tout le circuit, de la branche à la release, et le style à respecter ;
+[docs/AUTOMATISMES.md](docs/AUTOMATISMES.md) détaille chaque vérification et tâche automatique.
 
 Chaque card vit dans son propre dossier, `src/cards/<nom>/` : son code et sa fiche (nom, description, exemple),
 d'où sont générées sa place dans Home Assistant, sa page et sa vignette sur le site. Aucune liste centrale à modifier :
