@@ -181,12 +181,13 @@ du [référentiel des lignes](https://data.iledefrance-mobilites.fr/explore/data
 ## Pourquoi pas HACS ?
 
 HACS (intégré à Home Assistant sous le nom *Marketplace* depuis 2026.11) n'accepte que les dépôts GitHub publics.
-Ce dépôt étant privé, l'installation et les mises à jour se font à la main : un seul fichier à remplacer.
+Ce dépôt étant privé, l'installation et les mises à jour se font à la main : deux fichiers à remplacer.
 
 ## Mettre à jour
 
 1. Sur GitHub, ouvrez la [dernière release](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/releases/latest) :
-   ses notes listent les nouveautés, et `glass-cards.js` est joint en bas, dans *Assets*. Téléchargez-le.
-2. Avec l'add-on *File editor* (icône dossier › flèche d'import), remplacez `/config/www/glass-cards.js`.
+   ses notes listent les nouveautés, et `glass-cards.js` et `glass-themes.yaml` sont joints en bas, dans *Assets*. Téléchargez-les.
+2. Avec l'add-on *File editor* (icône dossier › flèche d'import), remplacez `/config/www/glass-cards.js`
+   et `/config/themes/glass-themes.yaml`, puis *Outils de développement › Actions* : `frontend.reload_themes`.
 3. Dans *Ressources*, remplacez le numéro à la fin de l'URL par celui de la version, par exemple `/local/glass-cards.js?v=0.2.0` (il doit changer à chaque fois).
 4. Rechargez la page (sur mobile : *Paramètres de l'app › Débogage › Réinitialiser le cache du frontend*).
