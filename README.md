@@ -137,3 +137,5 @@ And also:
 ## License
 
 [MIT](LICENSE): free to use, change and share, as long as the copyright notice stays.
+
+Made with care by [masiwan-labs](https://github.com/masiwan-labs). If Glasshaus makes your home nicer, a ⭐ on the repository helps others find it.

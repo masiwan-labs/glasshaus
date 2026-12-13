@@ -137,3 +137,5 @@ Et aussi :
 ## Licence
 
 [MIT](LICENSE) : libre d'utiliser, modifier et partager, en gardant la mention de copyright.
+
+Créé avec soin par [masiwan-labs](https://github.com/masiwan-labs). Si Glasshaus embellit votre maison, une ⭐ sur le dépôt aide d'autres personnes à le trouver.
