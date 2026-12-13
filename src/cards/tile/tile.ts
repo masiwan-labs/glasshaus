@@ -111,6 +111,9 @@ export class GlassTileCard extends GlassBase {
   glisse(e: PointerEvent, sl: Glisse) {
     const g = this._g;
     if (!g || !g.down) return;
+    /* Bouton déjà relâché (le relâchement est tombé sur le panneau ouvert par un appui long) :
+       sinon, le simple survol de la tuile à la souris continuait de régler la valeur */
+    if (e.pointerType === 'mouse' && e.buttons === 0) { g.down = false; return; }
     const card = e.currentTarget as HTMLElement;
     const dx = e.clientX - g.x0; const dy = e.clientY - g.y0;
     if (g.cur == null) {
