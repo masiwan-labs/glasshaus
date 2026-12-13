@@ -1,6 +1,7 @@
 import { GlassBase } from '../../core/base.ts';
 import { html, nothing } from 'lit';
 import { icon, stateLabel } from '../../core/utils.ts';
+import { pct, t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* 4. Media                                                            */
 /* ------------------------------------------------------------------ */
@@ -8,7 +9,7 @@ export class GlassMediaCard extends GlassBase {
   static getStubConfig(hass) {
     return { entity: Object.keys(hass.states).find((id) => id.startsWith('media_player.')) || 'media_player.salon' };
   }
-  validate(c) { if (!c.entity) throw new Error('"entity" (media_player.xxx) est requis'); }
+  validate(c) { if (!c.entity) throw new Error(t('"{option}" is required', { option: 'entity (media_player.xxx)' })); }
   watched() { return [this._config.entity]; }
   css() {
     return `.card{padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;height:100%}
@@ -33,12 +34,12 @@ export class GlassMediaCard extends GlassBase {
   template() {
     const c = this._config;
     const st = this.st(c.entity);
-    if (!st) return html`<div class="card">Lecteur introuvable : ${c.entity}</div>`;
+    if (!st) return html`<div class="card">${t('Player not found: {entity}', { entity: c.entity })}</div>`;
     const a = st.attributes;
     const id = c.entity;
     const call = (s: string, d = {}) => this._hass.callService('media_player', s, { entity_id: id, ...d });
     const playing = st.state === 'playing';
-    const title = a.media_title || (st.state === 'off' ? 'Éteint' : 'Rien en lecture');
+    const title = a.media_title || (st.state === 'off' ? t('Off') : t('Nothing playing'));
     const sub = [c.name || a.friendly_name, a.media_artist || stateLabel(this._hass, st)].filter(Boolean).join(' · ');
     const pic = a.entity_picture_local || a.entity_picture;
     const vol = a.volume_level != null ? Math.round(a.volume_level * 100) : null;
@@ -52,10 +53,10 @@ export class GlassMediaCard extends GlassBase {
         <div class="t"><div class="lbl m">${playing ? html`<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>` : ''}${sub}</div><div class="title">${title}</div></div>
         <div class="disc ${playing ? 'spin' : ''}" style=${pic ? `background-image:url('${pic}')` : nothing}></div></div>
       <div class="ctl"><div class="grp">
-        <button id="prev" aria-label="Précédent" @click=${() => call('media_previous_track')}>${icon('mdi:skip-previous')}</button>
-        <button id="play" aria-label=${playing ? 'Pause' : 'Lecture'} @click=${() => call('media_play_pause')}>${icon(playing ? 'mdi:pause' : 'mdi:play')}</button>
-        <button id="next" aria-label="Suivant" @click=${() => call('media_next_track')}>${icon('mdi:skip-next')}</button></div>
-        ${fw ? html`<div class="vol" id="vol" role="slider" aria-label="Volume" aria-valuenow=${vol} @click=${setVolume}><div style="width:${fw.from}%;background:var(--_text)" data-w="${fw.w}%"></div></div><span class="pct m">${vol} %</span>` : ''}
+        <button id="prev" aria-label=${t('Previous')} @click=${() => call('media_previous_track')}>${icon('mdi:skip-previous')}</button>
+        <button id="play" aria-label=${playing ? t('Pause') : t('Play')} @click=${() => call('media_play_pause')}>${icon(playing ? 'mdi:pause' : 'mdi:play')}</button>
+        <button id="next" aria-label=${t('Next')} @click=${() => call('media_next_track')}>${icon('mdi:skip-next')}</button></div>
+        ${fw ? html`<div class="vol" id="vol" role="slider" aria-label=${t('Volume')} aria-valuenow=${vol} @click=${setVolume}><div style="width:${fw.from}%;background:var(--_text)" data-w="${fw.w}%"></div></div><span class="pct m">${pct(vol)}</span>` : ''}
       </div></div>`;
   }
   getCardSize() { return 3; }

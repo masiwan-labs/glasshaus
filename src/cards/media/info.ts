@@ -3,8 +3,8 @@ import type { CardInfo } from '../../types.ts';
 export default {
   order: 40, group: 'Appareils',
   tag: 'glasshaus-media-card', className: 'GlassMediaCard',
-  name: 'Média',
-  summary: 'Lecteur multimédia avec pochette et volume',
+  name: 'Media',
+  summary: 'Media player with artwork and volume',
   description: 'Lecteur multimédia : titre, pochette, commandes, volume',
   example: `type: custom:glasshaus-media-card
 entity: media_player.salon`,

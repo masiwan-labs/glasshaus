@@ -3,14 +3,15 @@ import { GlassBase } from '../../core/base.ts';
 import { html, type PropertyValues } from 'lit';
 import { stopEvents } from '../../core/lit.ts';
 import { defaultIcon, domainOf, icon, num, runAction, stateLabel } from '../../core/utils.ts';
+import { pct, plural, t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* 11. Alerts banner                                                  */
 /* ------------------------------------------------------------------ */
 export const ALERT_BIN = {
-  moisture: ['critical', "Fuite d'eau détectée", 'mdi:water-alert'], smoke: ['critical', 'Fumée détectée', 'mdi:smoke-detector-alert'],
-  gas: ['critical', 'Gaz détecté', 'mdi:gas-cylinder'], carbon_monoxide: ['critical', 'Monoxyde de carbone détecté', 'mdi:molecule-co'],
-  safety: ['critical', 'Problème de sécurité', 'mdi:shield-alert'], problem: ['warning', 'Problème signalé', 'mdi:alert-circle-outline'],
-  tamper: ['warning', 'Sabotage détecté', 'mdi:shield-alert-outline'],
+  moisture: ['critical', 'Water leak detected', 'mdi:water-alert'], smoke: ['critical', 'Smoke detected', 'mdi:smoke-detector-alert'],
+  gas: ['critical', 'Gas detected', 'mdi:gas-cylinder'], carbon_monoxide: ['critical', 'Carbon monoxide detected', 'mdi:molecule-co'],
+  safety: ['critical', 'Safety problem', 'mdi:shield-alert'], problem: ['warning', 'Problem reported', 'mdi:alert-circle-outline'],
+  tamper: ['warning', 'Tampering detected', 'mdi:shield-alert-outline'],
 };
 export const OPENING = new Set(['door', 'window', 'garage_door', 'opening']);
 export const SEV = { critical: 0, warning: 1, info: 2 };
@@ -35,19 +36,19 @@ export class GlassAlertsCard extends GlassBase {
         const id = st.entity_id; if (excl.has(id)) return;
         const d = domainOf(id); const dc = st.attributes.device_class;
         if (d === 'binary_sensor' && st.state === 'on' && id.startsWith('binary_sensor.idfm_')) {
-          out.push({ id, sev: 'warning', icon: 'mdi:train-variant', title: `${name(st)} : trafic perturbé`, sub: st.attributes.description || since(st.last_changed) });
+          out.push({ id, sev: 'warning', icon: 'mdi:train-variant', title: t('{name}: traffic disrupted', { name: name(st) }), sub: st.attributes.description || since(st.last_changed) });
         } else if (d === 'binary_sensor' && st.state === 'on' && ALERT_BIN[dc]) {
           const [sev, msg, ic] = ALERT_BIN[dc];
-          out.push({ id, sev, icon: ic, title: msg, sub: `${name(st)} · ${since(st.last_changed)}` });
+          out.push({ id, sev, icon: ic, title: t(msg), sub: `${name(st)} · ${since(st.last_changed)}` });
         } else if (d === 'binary_sensor' && st.state === 'on' && OPENING.has(dc) && age(st) >= mins) {
-          out.push({ id, sev: 'warning', icon: defaultIcon(st), title: `${name(st)} ouverte`, sub: `depuis ${Math.round(age(st))} min` });
+          out.push({ id, sev: 'warning', icon: defaultIcon(st), title: t('{name} is open', { name: name(st) }), sub: t('for {n} min', { n: Math.round(age(st)) }) });
         } else if (d === 'lock' && (st.state === 'unlocked' || st.state === 'jammed') && (st.state === 'jammed' || age(st) >= mins)) {
-          out.push({ id, sev: st.state === 'jammed' ? 'critical' : 'warning', icon: 'mdi:lock-open-variant', title: `${name(st)} ${st.state === 'jammed' ? 'bloquée' : 'déverrouillée'}`, sub: since(st.last_changed),
-            action: st.state === 'unlocked' ? { label: 'Verrouiller', svc: ['lock', 'lock'] } : null });
+          out.push({ id, sev: st.state === 'jammed' ? 'critical' : 'warning', icon: 'mdi:lock-open-variant', title: t(st.state === 'jammed' ? '{name} is jammed' : '{name} is unlocked', { name: name(st) }), sub: since(st.last_changed),
+            action: st.state === 'unlocked' ? { label: t('Lock it'), svc: ['lock', 'lock'] } : null });
         } else if (d === 'cover' && dc === 'garage' && st.state === 'open' && age(st) >= mins) {
-          out.push({ id, sev: 'warning', icon: 'mdi:garage-open', title: `${name(st)} ouvert`, sub: `depuis ${Math.round(age(st))} min`, action: { label: 'Fermer', svc: ['cover', 'close_cover'] } });
+          out.push({ id, sev: 'warning', icon: 'mdi:garage-open', title: t('garage|{name} is open', { name: name(st) }), sub: t('for {n} min', { n: Math.round(age(st)) }), action: { label: t('Close'), svc: ['cover', 'close_cover'] } });
         } else if (d === 'sensor' && dc === 'battery' && c.batteries !== false && Number(st.state) < batt && st.attributes.unit_of_measurement === '%' && !(c.battery_exclude || []).includes(id)) {
-          out.push({ id, sev: 'info', icon: 'mdi:battery-alert-variant-outline', title: `Batterie faible · ${num(st.state, 0)} %`, sub: name(st) });
+          out.push({ id, sev: 'info', icon: 'mdi:battery-alert-variant-outline', title: `${t('Low battery')} · ${pct(num(st.state, 0))}`, sub: name(st) });
         }
       });
     }
@@ -62,8 +63,8 @@ export class GlassAlertsCard extends GlassBase {
         hit = hit && !!cs && (r.condition_state == null || [].concat(r.condition_state).map(String).includes(cs.state));
       }
       if (!hit) return;
-      out.push({ id: r.entity, sev: r.severity || 'warning', icon: r.icon || defaultIcon(st), title: r.message || `${name(st)} : ${stateLabel(h, st)}`,
-        sub: r.secondary || since(st.last_changed), action: r.action ? { label: r.action.label || 'Agir', run: r.action } : null });
+      out.push({ id: r.entity, sev: r.severity || 'warning', icon: r.icon || defaultIcon(st), title: r.message || `${name(st)}${t(': ')}${stateLabel(h, st)}`,
+        sub: r.secondary || since(st.last_changed), action: r.action ? { label: r.action.label || t('Act'), run: r.action } : null });
     });
     const seen = new Set();
     return out.filter((x) => (seen.has(x.id + x.title) ? false : seen.add(x.id + x.title))).sort((a, b) => SEV[a.sev] - SEV[b.sev]);
@@ -89,7 +90,7 @@ export class GlassAlertsCard extends GlassBase {
   }
   template() {
     const list = this._list;
-    if (!list.length) return this._config.show_empty ? html`<div class="card ok">${icon('mdi:check-circle-outline')}<span class="lbl">${this._config.empty_message || 'Tout va bien à la maison'}</span></div>` : html``;
+    if (!list.length) return this._config.show_empty ? html`<div class="card ok">${icon('mdi:check-circle-outline')}<span class="lbl">${this._config.empty_message || t('All is well at home')}</span></div>` : html``;
     const max = this._config.max ?? 3;
     const shown = this._open ? list : list.slice(0, max);
     const act = (x) => () => {
@@ -99,7 +100,7 @@ export class GlassAlertsCard extends GlassBase {
     return html`<div class="list">${shown.map((x) => html`<div class="card al ${x.sev} press" tabindex="0" role="button" ${this.press(x.id, { action: 'more-info' })}><div class="tint"></div>
         <div class="ic">${icon(x.icon)}</div><div class="tx"><div class="tt">${x.title}</div><div class="lbl m">${x.sub}</div></div>
         ${x.action ? html`<button class="act" ${stopEvents()} @click=${act(x)}>${x.action.label}</button>` : ''}</div>`)}
-      ${list.length > max ? html`<button class="more" @click=${() => { this._open = !this._open; this.redraw(); }}>${this._open ? 'Réduire' : `+ ${list.length - max} autre${list.length - max > 1 ? 's' : ''}`}</button>` : ''}</div>`;
+      ${list.length > max ? html`<button class="more" @click=${() => { this._open = !this._open; this.redraw(); }}>${this._open ? t('Show less') : plural(list.length - max, '+ {n} other', '+ {n} others')}</button>` : ''}</div>`;
   }
   getCardSize() { return 1; }
 }

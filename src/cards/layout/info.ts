@@ -3,8 +3,8 @@ import type { CardInfo } from '../../types.ts';
 export default {
   order: 120, group: 'Mise en place',
   tag: 'glasshaus-layout-card', className: 'GlassLayoutCard',
-  name: 'Mise en page',
-  summary: 'Grille responsive (mobile / desktop) pour composer une vue complète',
+  name: 'Layout',
+  summary: 'Responsive grid (mobile / desktop) to build a full view',
   description: 'Grille responsive : 2 colonnes sur mobile, 4 sur grand écran',
   notes: 'Pour une vue complète, préférez une vue en sections de Home Assistant (celle que crée l’assistant) : chaque card s’y déplace et se modifie directement. La Mise en page reste utile pour regrouper quelques cards dans un bloc.',
   preview: false,

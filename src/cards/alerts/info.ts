@@ -3,8 +3,8 @@ import type { CardInfo } from '../../types.ts';
 export default {
   order: 80, group: 'Accueil',
   tag: 'glasshaus-alerts-card', className: 'GlassAlertsCard',
-  name: 'Alertes',
-  summary: "Bandeau d'alertes : fuites, fumée, portes ouvertes, batteries faibles…",
+  name: 'Alerts',
+  summary: 'Alert banner: leaks, smoke, open doors, low batteries…',
   description: "Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso",
   example: `type: custom:glasshaus-alerts-card
 open_minutes: 10          # porte/fenêtre ouverte ou serrure déverrouillée depuis 10 min

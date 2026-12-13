@@ -36,7 +36,7 @@ export const entry = (internal = false) => {
     '',
     '/* Card list: generated from the info files src/cards/<name>/info.ts */',
     'const CARDS: CardEntry[] = [',
-    ...cards.map(({ c, name }) => `  [${JSON.stringify(c.tag)}, ${name}, ${JSON.stringify(`Glasshaus · ${c.name}`)}, ${JSON.stringify(c.summary)}${c.preview === false ? ', false' : ''}],`),
+    ...cards.map(({ c, name }) => `  [${JSON.stringify(c.tag)}, ${name}, ${JSON.stringify(c.name)}, ${JSON.stringify(c.summary)}${c.preview === false ? ', false' : ''}],`),
     '];',
     'register(CARDS);',
     internal ? '(globalThis as any).__internal = { EDITORS, LABELS, DEFAULTS, CARDS };' : '',

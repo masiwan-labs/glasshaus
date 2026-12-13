@@ -79,7 +79,7 @@ export async function testActions(page, stateObj) {
   });
 
   await trial('Navigation: a button changes page', async () => {
-    await touch(page.locator('glasshaus-nav-card [aria-label="Réglages"], glasshaus-nav-card a, glasshaus-nav-card button').filter({ hasText: /Réglages/ }).first()).catch(async () => {
+    await touch(page.locator('glasshaus-nav-card [aria-label="Settings"], glasshaus-nav-card a, glasshaus-nav-card button').filter({ hasText: /Settings/ }).first()).catch(async () => {
       await touch(page.locator('glasshaus-nav-card').locator('button, a, [role="button"]').nth(1));
     });
     const [ok] = await waitForState(async () => page.evaluate(() => location.pathname), (p) => p.startsWith('/config'), 4000);

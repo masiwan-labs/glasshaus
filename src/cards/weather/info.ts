@@ -3,8 +3,8 @@ import type { CardInfo } from '../../types.ts';
 export default {
   order: 30, group: 'Accueil',
   tag: 'glasshaus-weather-card', className: 'GlassWeatherCard',
-  name: 'Météo',
-  summary: 'Météo illustrée avec prévisions horaires et journalières',
+  name: 'Weather',
+  summary: 'Illustrated weather with hourly and daily forecast',
   description: "Météo illustrée (paysage qui change selon le temps et l'heure), prévisions",
   example: `type: custom:glasshaus-weather-card
 entity: weather.maison

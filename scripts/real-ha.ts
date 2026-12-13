@@ -143,7 +143,7 @@ try {
   for (let i = 0; i < 150 && !ready; i++) { await wait(2000); ready = await fetch(`${HA}/api/onboarding`).then((r) => r.ok, () => false); }
   if (!ready) throw new Error('Home Assistant did not start within 5 minutes');
   const client = `${HA}/`;
-  const { auth_code: code } = await api('/api/onboarding/users', { method: 'POST', body: JSON.stringify({ client_id: client, name: 'Masiwan', username: 'test', password: 'glasshaus-test-1234', language: 'fr' }) });
+  const { auth_code: code } = await api('/api/onboarding/users', { method: 'POST', body: JSON.stringify({ client_id: client, name: 'Alex', username: 'test', password: 'glasshaus-test-1234', language: 'en' }) });
   const tokens = await fetch(`${HA}/auth/token`, { method: 'POST', body: new URLSearchParams({ grant_type: 'authorization_code', code, client_id: client }) }).then((r) => r.json());
   const auth = { authorization: `Bearer ${tokens.access_token}` };
   for (const step of ['core_config', 'analytics']) await api(`/api/onboarding/${step}`, { method: 'POST', headers: auth, body: '{}' });
@@ -156,13 +156,13 @@ try {
   for (const e of await api('/api/config/config_entries/entry', { headers: auth })) {
     if (e.domain === 'sun') await api(`/api/config/config_entries/entry/${e.entry_id}`, { method: 'DELETE', headers: auth });
   }
-  await api('/api/states/sun.sun', { method: 'POST', headers: auth, body: JSON.stringify({ state: 'above_horizon', attributes: { friendly_name: 'Soleil', elevation: 40, rising: false } }) });
+  await api('/api/states/sun.sun', { method: 'POST', headers: auth, body: JSON.stringify({ state: 'above_horizon', attributes: { friendly_name: 'Sun', elevation: 40, rising: false } }) });
 
 
   // 2. Signed-in browser
   step(`Home Assistant ${haVersion} ready: install with the button`);
   const chrome = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-  const contextInfo = await chrome.newContext({ viewport: FORMATS.mobile, deviceScaleFactor: 2, locale: 'fr-FR', timezoneId: TIMEZONE });
+  const contextInfo = await chrome.newContext({ viewport: FORMATS.mobile, deviceScaleFactor: 2, locale: 'en-GB', timezoneId: TIMEZONE });
   await contextInfo.addInitScript((t) => localStorage.setItem('hassTokens', JSON.stringify({ ...t, hassUrl: location.origin, clientId: `${location.origin}/`, expires: Date.now() + 3600e3 })), tokens);
   const page = await contextInfo.newPage();
   await page.clock.setFixedTime(HOUR);
@@ -203,8 +203,8 @@ try {
   test('Glasshaus themes installed and reloaded', !missingItems.length, missingItems.length ? `missing: ${missingItems.join(', ')}` : '4 themes');
 
   // Rooms, for the wizard and the room cards
-  const rooms = { Salon: ['light.living_room_rgbww_lights', 'media_player.living_room', 'fan.living_room_fan', 'cover.living_room_window', 'climate.hvac'],
-    Cuisine: ['light.kitchen_lights', 'media_player.kitchen', 'cover.kitchen_window', 'lock.kitchen_door'], Chambre: ['light.bed_light', 'media_player.bedroom', 'cover.bedroom_curtains', 'climate.ecobee'] };
+  const rooms = { 'Living room': ['light.living_room_rgbww_lights', 'media_player.living_room', 'fan.living_room_fan', 'cover.living_room_window', 'climate.hvac'],
+    Kitchen: ['light.kitchen_lights', 'media_player.kitchen', 'cover.kitchen_window', 'lock.kitchen_door'], Bedroom: ['light.bed_light', 'media_player.bedroom', 'cover.bedroom_curtains', 'climate.ecobee'] };
   const zones = await ws({ type: 'config/area_registry/list' });
   for (const [name, entityList] of Object.entries(rooms)) {
     const zone = zones.find((z) => z.name.toLowerCase() === name.toLowerCase()) || await ws({ type: 'config/area_registry/create', name: name });
@@ -215,9 +215,9 @@ try {
   for (const [i, min] of [3, 7, 12, 18].entries()) {
     await api(`/api/states/sensor.idfm_gare_de_lyon_saint_denis_pleyel_${i}`, { method: 'POST', headers: auth, body: JSON.stringify({
       state: new Date(HOUR.getTime() + min * 60e3).toISOString(),
-      attributes: { friendly_name: `Départ ${i + 1}`, device_class: 'timestamp', destination: 'Saint-Denis Pleyel', direction: 'Saint-Denis Pleyel', at_stop: false, platform: '', details: '', status: i === 1 ? 'delayed' : 'onTime' } }) });
+      attributes: { friendly_name: `Departure ${i + 1}`, device_class: 'timestamp', destination: 'Saint-Denis Pleyel', direction: 'Saint-Denis Pleyel', at_stop: false, platform: '', details: '', status: i === 1 ? 'delayed' : 'onTime' } }) });
   }
-  await api('/api/states/binary_sensor.idfm_14_gare_de_lyon', { method: 'POST', headers: auth, body: JSON.stringify({ state: 'off', attributes: { friendly_name: 'Métro 14', device_class: 'problem', severity: 0, description: '' } }) });
+  await api('/api/states/binary_sensor.idfm_14_gare_de_lyon', { method: 'POST', headers: auth, body: JSON.stringify({ state: 'off', attributes: { friendly_name: 'Metro 14', device_class: 'problem', severity: 0, description: '' } }) });
 
   // 3. Resource and test dashboard
   step('Loading the cards');
@@ -229,7 +229,7 @@ try {
     { type: 'custom:glasshaus-weather-card', entity: 'weather.demo_weather_south', show_daily: true, days: 3 },
     { type: 'custom:glasshaus-tile-card', entity: 'light.ceiling_lights' },
     { type: 'custom:glasshaus-tile-card', entity: 'climate.hvac' },
-    { type: 'custom:glasshaus-room-card', name: 'Salon', icon: 'mdi:sofa-outline', temperature: 'sensor.outside_temperature', humidity: 'sensor.outside_humidity', active_entity: 'binary_sensor.movement_backyard', buttons: ['light.living_room_rgbww_lights', 'media_player.living_room', 'fan.living_room_fan'] },
+    { type: 'custom:glasshaus-room-card', name: 'Living room', icon: 'mdi:sofa-outline', temperature: 'sensor.outside_temperature', humidity: 'sensor.outside_humidity', active_entity: 'binary_sensor.movement_backyard', buttons: ['light.living_room_rgbww_lights', 'media_player.living_room', 'fan.living_room_fan'] },
     { type: 'custom:glasshaus-media-card', entity: 'media_player.living_room' },
     { type: 'custom:glasshaus-graph-card', entity: 'sensor.power_consumption', secondary_entity: 'sensor.total_energy_kwh', hours: 24 },
     { type: 'custom:glasshaus-alerts-card', open_minutes: 10, battery_threshold: 20 },
@@ -237,9 +237,9 @@ try {
     { type: 'custom:glasshaus-setup-card' },
     { type: 'tile', entity: 'cover.living_room_window' },
     { type: 'entities', title: 'Cartes de Home Assistant', entities: ['light.kitchen_lights', 'switch.decorative_lights', 'lock.front_door'] },
-    { type: 'custom:glasshaus-nav-card', items: [{ icon: 'mdi:home', path: `/${DASHBOARD}/0`, name: 'Accueil' }, { icon: 'mdi:cog', path: '/config/dashboard', name: 'Réglages' }] },
+    { type: 'custom:glasshaus-nav-card', items: [{ icon: 'mdi:home', path: `/${DASHBOARD}/0`, name: 'Home' }, { icon: 'mdi:cog', path: '/config/dashboard', name: 'Settings' }] },
   ];
-  await ws({ type: 'lovelace/config/save', url_path: DASHBOARD, config: { views: [{ title: 'Accueil', path: '0', cards }] } });
+  await ws({ type: 'lovelace/config/save', url_path: DASHBOARD, config: { views: [{ title: 'Home', path: '0', cards }] } });
 
   const openDashboard = async () => {
     await page.goto(VIEW);
@@ -293,7 +293,7 @@ try {
         await photograph(themeId, labelText, format, '4-settings', 'settings and menu');
         await page.keyboard.press('Escape');
         await openPicker(page, VIEW).catch(() => {});
-        await page.locator('hui-card-picker .card').filter({ hasText: 'Glasshaus · Pièce' }).first().locator('button.overlay').click({ timeout: 8000 }).catch(() => {});
+        await page.locator('hui-card-picker .card').filter({ hasText: 'Glasshaus · Room' }).first().locator('button.overlay').click({ timeout: 8000 }).catch(() => {});
         await page.waitForTimeout(2000);
         await photograph(themeId, labelText, format, '5-editor', 'card editor');
         await page.keyboard.press('Escape'); await page.waitForTimeout(400);

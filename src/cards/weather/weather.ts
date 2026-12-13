@@ -1,7 +1,8 @@
 import { GlassBase } from '../../core/base.ts';
 import { html, svg } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import { WEATHER_FR, WEATHER_ICON, icon, num } from '../../core/utils.ts';
+import { WEATHER_ICON, icon, num, weatherText } from '../../core/utils.ts';
+import { hourText, locale, t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* 3. Weather                                                          */
 /* ------------------------------------------------------------------ */
@@ -50,7 +51,7 @@ export class GlassWeatherCard extends GlassBase {
     const w = Object.keys(hass.states).find((id) => id.startsWith('weather.'));
     return { entity: w || 'weather.home' };
   }
-  validate(c) { if (!c.entity) throw new Error('"entity" (weather.xxx) est requis'); }
+  validate(c) { if (!c.entity) throw new Error(t('"{option}" is required', { option: 'entity (weather.xxx)' })); }
   constructor() { super(); this._fc = {}; }
   watched() { return [this._config.entity, 'sun.sun']; }
   connectedCallback() { super.connectedCallback(); this._subscribe(); }
@@ -96,7 +97,7 @@ export class GlassWeatherCard extends GlassBase {
   template() {
     const c = this._config;
     const st = this.st(c.entity);
-    if (!st) return html`<div class="card"><div class="z">Entité météo introuvable : ${c.entity}</div></div>`;
+    if (!st) return html`<div class="card"><div class="z">${t('Weather entity not found: {entity}', { entity: c.entity })}</div></div>`;
     const sun = this.st('sun.sun');
     const night = sun ? sun.state === 'below_horizon' : (new Date().getHours() < 7 || new Date().getHours() >= 20);
     const cond = st.state;
@@ -117,13 +118,13 @@ export class GlassWeatherCard extends GlassBase {
     const hours = hourly.length && c.show_hourly !== false ? html`<div class="hours">
         <div class="hrow">${hourly.map((f) => html`<div class="h">${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span>${num(f.temperature, 0)}°</span></div>`)}</div>
         ${curve}
-        <div class="hrow">${hourly.map((f, i) => html`<div class="h"><span class="t">${i === 0 ? 'Maint.' : new Date(f.datetime).getHours() + 'h'}</span></div>`)}</div>
+        <div class="hrow">${hourly.map((f, i) => html`<div class="h"><span class="t">${i === 0 ? t('Now') : hourText(f.datetime)}</span></div>`)}</div>
       </div>` : '';
-    const days = c.show_daily && daily.length ? html`<div class="days">${daily.slice(0, c.days || 3).map((f, i) => html`<div class="d"><span>${i === 0 ? 'Auj.' : new Date(f.datetime).toLocaleDateString('fr-FR', { weekday: 'short' })}</span>${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span>${num(f.temperature, 0)}°</span><div class="bar"></div><span>${num(f.templow, 0)}°</span></div>`)}</div>` : '';
+    const days = c.show_daily && daily.length ? html`<div class="days">${daily.slice(0, c.days || 3).map((f, i) => html`<div class="d"><span>${i === 0 ? t('Today') : new Date(f.datetime).toLocaleDateString(locale(), { weekday: 'short' })}</span>${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span>${num(f.temperature, 0)}°</span><div class="bar"></div><span>${num(f.templow, 0)}°</span></div>`)}</div>` : '';
     return html`<div class="cq"><div class="card press" tabindex="0" role="button" ${this.press(c.entity, c.tap_action, c.hold_action, { action: 'more-info' })}>${bg}
-      <div class="z"><div class="loc">${c.name || a.friendly_name || 'Météo'}</div>
+      <div class="z"><div class="loc">${c.name || a.friendly_name || t('Weather')}</div>
         <div class="temp">${num(a.temperature, 0)}°</div>
-        <div class="cond">${WEATHER_FR[cond] || cond}${hilo}</div></div>
+        <div class="cond">${weatherText(cond)}${hilo}</div></div>
       <div class="z bottom">${hours}${days}</div></div></div>`;
   }
   getCardSize() { return 4; }

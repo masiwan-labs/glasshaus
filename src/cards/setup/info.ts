@@ -3,8 +3,8 @@ import type { CardInfo } from '../../types.ts';
 export default {
   order: 110, group: 'Mise en place',
   tag: 'glasshaus-setup-card', className: 'GlassSetupCard',
-  name: 'Assistant de démarrage',
-  summary: 'Détecte tes pièces et appareils, puis crée un tableau de bord complet en quelques clics',
+  name: 'Setup wizard',
+  summary: 'Detects your rooms and devices, then builds a complete dashboard in a few clicks',
   description: 'Assistant de démarrage : détecte pièces et appareils, puis crée un tableau de bord complet (accueil + une page par pièce)',
   example: `type: custom:glasshaus-setup-card
 title: Maison       # nom proposé pour le tableau de bord

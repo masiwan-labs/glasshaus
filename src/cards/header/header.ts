@@ -2,17 +2,18 @@ import { GlassBase } from '../../core/base.ts';
 import { html } from 'lit';
 import { press } from '../../core/lit.ts';
 import { countMatching, defaultIcon, domainOf, icon, runAction, stateLabel } from '../../core/utils.ts';
+import { t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* 1. Home header                                                      */
 /* ------------------------------------------------------------------ */
 export class GlassHeaderCard extends GlassBase {
-  static getStubConfig() { return { title: 'Maison' }; }
+  static getStubConfig() { return { title: t('My home') }; }
   watched() {
     return (this._config.badges || []).flatMap((b) => (b.entity ? [b.entity] : countMatching(this._hass, b).ids));
   }
   greeting() {
     const h = new Date().getHours();
-    const base = h < 5 ? 'Bonne nuit' : h < 12 ? 'Bonjour' : h < 18 ? 'Bon après-midi' : 'Bonsoir';
+    const base = t(h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening');
     const name = this._config.name || (this._hass.user && this._hass.user.name);
     return this._config.subtitle || this._config.greeting || (name ? `${base}, ${name}` : base);
   }
@@ -36,8 +37,8 @@ export class GlassHeaderCard extends GlassBase {
       return html`<div class="badge press ${b.color || 'warn'}" data-i=${i} tabindex="0" role="button" ${this.press(b.entity, b.tap_action, b.hold_action, { action: 'more-info' })}>${icon(b.icon || 'mdi:alert-circle-outline')}${n}</div>`;
     });
     return html`<div class="card">
-      <div class="ic press" id="home" tabindex="0" role="button" aria-label="Accueil" ${press(() => runAction(this, this._hass, c.tap_action || { action: 'navigate', navigation_path: c.home_path || '/lovelace/0' }))}>${icon(c.icon || 'mdi:home')}</div>
-      <div class="t"><div class="lbl m">${this.greeting()}</div><h1>${c.title || 'Maison'}</h1></div>
+      <div class="ic press" id="home" tabindex="0" role="button" aria-label=${t('Home page')} ${press(() => runAction(this, this._hass, c.tap_action || { action: 'navigate', navigation_path: c.home_path || '/lovelace/0' }))}>${icon(c.icon || 'mdi:home')}</div>
+      <div class="t"><div class="lbl m">${this.greeting()}</div><h1>${c.title || t('My home')}</h1></div>
       <div class="badges">${badges}</div></div>`;
   }
   getCardSize() { return 1; }

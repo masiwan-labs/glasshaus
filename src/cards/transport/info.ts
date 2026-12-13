@@ -3,9 +3,9 @@ import type { CardInfo } from '../../types.ts';
 export default {
   order: 90, group: 'Accueil',
   tag: 'glasshaus-transport-card', className: 'GlassTransportCard',
-  name: 'Transports',
+  name: 'Transport',
   shortcut: 'lines',
-  summary: 'Prochains départs : métro, RER, train, tram et bus (Île-de-France Mobilités)',
+  summary: 'Next departures: metro, RER, train, tram and bus (Île-de-France Mobilités)',
   description: 'Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche',
   example: `type: custom:glasshaus-transport-card     # données : intégration « Ile de france Mobilite » (voir docs/INSTALLATION.md)
 title: Gare de Lyon

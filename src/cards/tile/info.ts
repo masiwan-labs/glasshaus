@@ -3,8 +3,8 @@ import type { CardInfo } from '../../types.ts';
 export default {
   order: 50, group: 'Appareils',
   tag: 'glasshaus-tile-card', className: 'GlassTileCard',
-  name: 'Tuile',
-  summary: 'Lumière, serrure, thermostat, volet, prise ou capteur',
+  name: 'Tile',
+  summary: 'Light, lock, thermostat, shutter, outlet or sensor',
   description: 'Tuile pour lumière, serrure, thermostat, volet, prise, capteur…',
   example: `type: custom:glasshaus-tile-card
 entity: climate.salon      # + et − pour régler la consigne

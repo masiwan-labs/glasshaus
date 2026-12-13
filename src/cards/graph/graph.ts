@@ -1,14 +1,15 @@
 import { GlassBase } from '../../core/base.ts';
 import { html } from 'lit';
 import { defaultIcon, icon, stateLabel } from '../../core/utils.ts';
+import { t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* 8. Graph / energy                                                   */
 /* ------------------------------------------------------------------ */
 export class GlassGraphCard extends GlassBase {
   declare _bars: any;
   declare _fetched: any;
-  static getStubConfig() { return { entity: 'sensor.power', name: 'Consommation' }; }
-  validate(c) { if (!c.entity) throw new Error('"entity" est requis'); }
+  static getStubConfig() { return { entity: 'sensor.power', name: t('Energy') }; }
+  validate(c) { if (!c.entity) throw new Error(t('"{option}" is required', { option: 'entity' })); }
   constructor() { super(); this._bars = null; }
   watched() { return [this._config.entity, this._config.secondary_entity].filter(Boolean); }
   hassChanged(old) {

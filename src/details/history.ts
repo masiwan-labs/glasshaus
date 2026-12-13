@@ -1,4 +1,5 @@
 import type { Hass } from '../types.ts';
+import { t } from '../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* History (shared)                                                    */
 /* ------------------------------------------------------------------ */
@@ -27,9 +28,9 @@ export const bucket = (pts: Point[], hours: number, n: number): (number | null)[
 export const since = (iso: string): string => {
   const s = (Date.now() - new Date(iso).getTime()) / 1000;
   if (!Number.isFinite(s)) return '';
-  if (s < 60) return "à l'instant";
-  if (s < 3600) return `il y a ${Math.round(s / 60)} min`;
-  if (s < 86400) return `il y a ${Math.round(s / 3600)} h`;
-  return `il y a ${Math.round(s / 86400)} j`;
+  if (s < 60) return t('just now');
+  if (s < 3600) return t('{n} min ago', { n: Math.round(s / 60) });
+  if (s < 86400) return t('{n} h ago', { n: Math.round(s / 3600) });
+  return t('{n} d ago', { n: Math.round(s / 86400) });
 };
 

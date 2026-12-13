@@ -3,8 +3,8 @@ import type { CardInfo } from '../../types.ts';
 export default {
   order: 60, group: 'Appareils',
   tag: 'glasshaus-room-card', className: 'GlassRoomCard',
-  name: 'Pièce',
-  summary: 'Pièce avec température, humidité et boutons rapides',
+  name: 'Room',
+  summary: 'Room with temperature, humidity and quick buttons',
   description: 'Pièce : température, humidité et boutons rapides',
   example: `type: custom:glasshaus-room-card
 name: Salon

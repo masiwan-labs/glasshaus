@@ -2,13 +2,14 @@ import { GlassBase } from '../../core/base.ts';
 import { html, nothing } from 'lit';
 import { press } from '../../core/lit.ts';
 import { icon, runAction } from '../../core/utils.ts';
+import { t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* 9. Navigation                                                       */
 /* ------------------------------------------------------------------ */
 export class GlassNavCard extends GlassBase {
   declare _loc: any;
-  static getStubConfig() { return { items: [{ icon: 'mdi:home', path: '/lovelace/0', name: 'Accueil' }] }; }
-  validate(c) { if (!Array.isArray(c.items)) throw new Error('"items" doit être une liste'); }
+  static getStubConfig() { return { items: [{ icon: 'mdi:home', path: '/lovelace/0', name: t('Home page') }] }; }
+  validate(c) { if (!Array.isArray(c.items)) throw new Error(t('"{option}" must be a list', { option: 'items' })); }
   constructor() { super(); this._loc = () => { this.requestUpdate(); requestAnimationFrame(() => this.requestUpdate()); }; }
   /* Each view has its own bar and Home Assistant caches views:
      the active icon is recomputed every time the view comes back, not only on first display. */

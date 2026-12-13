@@ -1,27 +1,30 @@
 import { GlassBase } from '../../core/base.ts';
 import { html } from 'lit';
 import { countMatching, defaultIcon, domainOf, icon, isActive, num, stateLabel } from '../../core/utils.ts';
+import { t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* 2. Status chips                                                     */
 /* ------------------------------------------------------------------ */
-export const COUNT_SUFFIX = {
-  light: ['allumée', 'allumées', 'Tout éteint'], switch: ['allumé', 'allumés', 'Tout éteint'], person: ['à la maison', 'à la maison', 'Personne'],
-  media_player: ['en lecture', 'en lecture', 'Rien en cours'], lock: ['ouverte', 'ouvertes', 'Tout verrouillé'],
-  cover: ['ouvert', 'ouverts', 'Tout fermé'], binary_sensor: ['actif', 'actifs', 'Rien à signaler'], fan: ['en marche', 'en marche', 'Tout arrêté'],
-  climate: ['actif', 'actifs', 'Tout éteint'],
+/* Counter text per domain: [one, many, none]; t() translates them (French agrees in gender and number) */
+export const COUNT_TEXT = {
+  light: ['light:one|{n} on', 'light:many|{n} on', 'All off'], switch: ['switch:one|{n} on', 'switch:many|{n} on', 'All off'],
+  person: ['{n} home', '{n} home', 'Nobody'], media_player: ['{n} playing', '{n} playing', 'Nothing playing'],
+  lock: ['lock:one|{n} open', 'lock:many|{n} open', 'All locked'], cover: ['cover:one|{n} open', 'cover:many|{n} open', 'All closed'],
+  binary_sensor: ['sensor:one|{n} active', 'sensor:many|{n} active', 'All quiet'], fan: ['{n} running', '{n} running', 'All stopped'],
+  climate: ['sensor:one|{n} active', 'sensor:many|{n} active', 'All off'],
 };
 export const COUNT_ICON = {
   light: 'mdi:lightbulb-group', person: 'mdi:account-group', media_player: 'mdi:music', lock: 'mdi:lock', cover: 'mdi:window-shutter',
   switch: 'mdi:power-plug', binary_sensor: 'mdi:shield-home', fan: 'mdi:fan', climate: 'mdi:thermostat',
 };
 export const COUNT_NAME = {
-  light: 'Lumières', person: 'Présence', media_player: 'Média', lock: 'Serrures', cover: 'Volets', switch: 'Prises',
-  binary_sensor: 'Sécurité', fan: 'Ventilation', climate: 'Climat',
+  light: 'Lights', person: 'Presence', media_player: 'Media', lock: 'Locks', cover: 'Shutters', switch: 'Outlets',
+  binary_sensor: 'Security', fan: 'Ventilation', climate: 'Climate',
 };
 
 export class GlassChipsCard extends GlassBase {
   static getStubConfig() { return { chips: [{ domain: 'light' }, { domain: 'person' }] }; }
-  validate(c) { if (!Array.isArray(c.chips)) throw new Error('"chips" doit être une liste'); }
+  validate(c) { if (!Array.isArray(c.chips)) throw new Error(t('"{option}" must be a list', { option: 'chips' })); }
   watched() {
     return this._config.chips.flatMap((c) => (c.entity ? [c.entity] : c.temperature ? [].concat(c.temperature) : countMatching(this._hass, c).ids));
   }
@@ -40,7 +43,7 @@ export class GlassChipsCard extends GlassBase {
       on = isActive(st) && domainOf(c.entity) === 'light';
     } else if (c.temperature) {
       const vals = [].concat(c.temperature).map((id) => Number(this.st(id) && this.st(id).state)).filter(Number.isFinite);
-      name = c.name || 'Climat';
+      name = c.name || t('Climate');
       ic = c.icon || 'mdi:thermometer';
       if (!vals.length) value = '—';
       else {
@@ -49,9 +52,9 @@ export class GlassChipsCard extends GlassBase {
       }
     } else {
       const { n } = countMatching(this._hass, c);
-      const suf = COUNT_SUFFIX[c.domain] || ['actif', 'actifs', 'Aucun'];
-      name = c.name || COUNT_NAME[c.domain] || c.domain;
-      value = n === 0 ? (c.none_label || suf[2]) : `${n} ${n > 1 ? suf[1] : suf[0]}`;
+      const text = COUNT_TEXT[c.domain] || ['sensor:one|{n} active', 'sensor:many|{n} active', 'None'];
+      name = c.name || (COUNT_NAME[c.domain] ? t(COUNT_NAME[c.domain]) : c.domain);
+      value = n === 0 ? (c.none_label || t(text[2])) : t(n > 1 ? text[1] : text[0], { n });
       ic = c.icon || COUNT_ICON[c.domain] || 'mdi:circle-outline';
       on = n > 0 && c.domain === 'light';
     }

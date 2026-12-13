@@ -2,6 +2,7 @@ import { GlassBase } from '../../core/base.ts';
 import { html } from 'lit';
 import { press } from '../../core/lit.ts';
 import { runAction } from '../../core/utils.ts';
+import { locale, plural, t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* 12. Transit (next Île-de-France Mobilités departures)               */
 /* ------------------------------------------------------------------ */
@@ -12,7 +13,8 @@ export const LINE_COLORS = {
   rer: { A: '#E2231A', B: '#5291CE', C: '#FFCE00', D: '#00814F', E: '#C04191' },
   transilien: { H: '#8D5E2A', J: '#D5C900', K: '#9F9825', L: '#CEADD2', N: '#00A88F', P: '#F28E42', R: '#F49FB3', U: '#D60058' },
 };
-export const MODE_FR = { metro: 'Métro', rer: 'RER', transilien: 'Train', tram: 'Tram', bus: 'Bus' };
+export const MODE_NAMES = { metro: 'Metro', rer: 'RER', transilien: 'Train', tram: 'Tram', bus: 'Bus' };
+const modeText = (mode: string): string => (MODE_NAMES[mode] ? t(MODE_NAMES[mode]) : '');
 export const modeOf = (cfg) => {
   if (cfg.mode) return String(cfg.mode).toLowerCase().replace('é', 'e');
   const l = String(cfg.line ?? '').trim();
@@ -31,7 +33,7 @@ export const inkFor = (hex) => {
   return lightEnt > 0.62 ? '#1a1a1a' : '#fff';
 };
 export const normStatus = (s) => String(s || '').replace(/^TransportStatus\./i, '').toLowerCase();
-export const hhmm = (t) => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+export const hhmm = (t) => new Date(t).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 
 export class GlassTransportCard extends GlassBase {
   declare _fresh: any;
@@ -45,8 +47,8 @@ export class GlassTransportCard extends GlassBase {
   }
   validate(c) {
     const lines = c.lines || [c];
-    if (!Array.isArray(lines) || !lines.length) throw new Error('"lines" doit être une liste');
-    lines.forEach((l, i) => { if (!l.entity && !l.entities) throw new Error(`Ligne ${i + 1} : "entity" (capteur IDFM) est requis`); });
+    if (!Array.isArray(lines) || !lines.length) throw new Error(t('"{option}" must be a list', { option: 'lines' }));
+    lines.forEach((l, i) => { if (!l.entity && !l.entities) throw new Error(t('Line {n}: "entity" (IDFM sensor) is required', { n: i + 1 })); });
   }
   constructor() { super(); this._open = new Set(); this._prev = {}; }
   connectedCallback() { super.connectedCallback(); clearInterval(this._tick); this._tick = setInterval(() => this.redraw(), 15e3); }
@@ -145,25 +147,25 @@ export class GlassTransportCard extends GlassBase {
     const rows = this.lines().map((l, i) => {
       const mode = modeOf(l);
       const col = lineColor(l, mode);
-      const lineLabel = String(l.line ?? MODE_FR[mode] ?? '');
+      const lineLabel = String(l.line ?? modeText(mode));
       const bis = /bis$/i.exec(lineLabel);
       const lineTxt = bis ? html`${lineLabel.slice(0, bis.index)}<small>bis</small>` : lineLabel;
-      const badge = html`<div class="bd ${mode}" style=${col ? `--_l:${col};--_lt:${inkFor(col)}` : ''} aria-label=${`${MODE_FR[mode] || ''} ${l.line ?? ''}`}>${lineTxt}</div>`;
+      const badge = html`<div class="bd ${mode}" style=${col ? `--_l:${col};--_lt:${inkFor(col)}` : ''} aria-label=${`${modeText(mode)} ${l.line ?? ''}`}>${lineTxt}</div>`;
       const all = this.departures(l);
       const live = all.filter((d) => d.status !== 'cancelled');
       const reach = walk ? live.filter((d) => d.t - now >= walk * 60e3 - 30e3) : live;
       const first = reach[0];
       const traffic = this.st(l.traffic);
       const disrupted = traffic && traffic.state === 'on';
-      const dir = l.direction || (first && first.dest) || (all[0] && all[0].dest) || l.name || 'Prochains départs';
-      let sub: unknown = l.stop || (first && first.platform ? `Quai ${first.platform}` : MODE_FR[mode] || '');
+      const dir = l.direction || (first && first.dest) || (all[0] && all[0].dest) || l.name || t('Next departures');
+      let sub: unknown = l.stop || (first && first.platform ? t('Platform {p}', { p: first.platform }) : modeText(mode));
       if (first && walk) {
         const leave = Math.floor((first.t - now) / 60e3) - walk;
-        sub = leave <= 0 ? html`<span class="go">Partez maintenant</span>` : leave <= 3 ? html`<span class="go">Partir dans ${leave} min</span>` : `Partir dans ${leave} min`;
+        sub = leave <= 0 ? html`<span class="go">${t('Leave now')}</span>` : leave <= 3 ? html`<span class="go">${t('Leave in {n} min', { n: leave })}</span>` : t('Leave in {n} min', { n: leave });
       }
-      if (first && first.status === 'delayed') sub = html`<span class="tag">Retard</span>${l.stop ? ` · ${l.stop}` : ''}`;
-      if (all.length > live.length && !(first && first.status === 'delayed')) sub = html`<span class="tag">${all.length - live.length} supprimé${all.length - live.length > 1 ? 's' : ''}</span> · ${sub}`;
-      if (disrupted) sub = html`<span class="dot"></span><span class="tag">Trafic perturbé</span>`;
+      if (first && first.status === 'delayed') sub = html`<span class="tag">${t('Delayed')}</span>${l.stop ? ` · ${l.stop}` : ''}`;
+      if (all.length > live.length && !(first && first.status === 'delayed')) sub = html`<span class="tag">${plural(all.length - live.length, '{n} cancelled', 'many|{n} cancelled')}</span> · ${sub}`;
+      if (disrupted) sub = html`<span class="dot"></span><span class="tag">${t('Traffic disrupted')}</span>`;
       let when = html`<div class="min m" style="font-size:14px;font-weight:600">—</div>`;
       if (first) {
         const mins = Math.max(0, Math.floor((first.t - now) / 60e3));
@@ -171,12 +173,12 @@ export class GlassTransportCard extends GlassBase {
         const tk = this._prev[i] && this._prev[i] !== key ? ' tk' : '';
         this._prev[i] = key;
         const late = first.status === 'delayed' ? ' late' : '';
-        const big = first.atStop ? html`<div class="min soon${tk}"><i></i>À quai</div>`
-          : mins < 1 ? html`<div class="min soon${tk}"><i></i>À l’approche</div>`
+        const big = first.atStop ? html`<div class="min soon${tk}"><i></i>${t('At platform')}</div>`
+          : mins < 1 ? html`<div class="min soon${tk}"><i></i>${t('Approaching')}</div>`
             : mins > 59 ? html`<div class="min${late}${tk}">${hhmm(first.t)}</div>`
               : html`<div class="min${late}${tk}">${mins}<span>min</span></div>`;
         const next = reach.slice(1, count).map((d) => { const m = Math.floor((d.t - now) / 60e3); return m > 59 ? hhmm(d.t) : m; });
-        when = html`${big}${next.length ? html`<div class="nx">puis ${next.join(' · ')}${typeof next[next.length - 1] === 'number' ? ' min' : ''}</div>` : ''}`;
+        when = html`${big}${next.length ? html`<div class="nx">${t('then')} ${next.join(' · ')}${typeof next[next.length - 1] === 'number' ? ' min' : ''}</div>` : ''}`;
       }
       const open = this._open.has(i);
       const shortPress = () => {
@@ -190,15 +192,15 @@ export class GlassTransportCard extends GlassBase {
       if (!open) return row;
       const deps = all.slice(0, Math.max(count + 2, 5)).map((d) => {
         const late = walk && d.t - now < walk * 60e3 - 30e3;
-        const extra = [d.mission, d.platform && `quai ${d.platform}`, d.status === 'delayed' && 'retard', d.status === 'cancelled' && 'supprimé', late && 'trop tard'].filter(Boolean).join(' · ');
+        const extra = [d.mission, d.platform && t('platform {p}', { p: d.platform }), d.status === 'delayed' && t('delayed'), d.status === 'cancelled' && t('cancelled'), late && t('too late')].filter(Boolean).join(' · ');
         return html`<div class="dep${d.status === 'cancelled' || late ? ' x' : ''}"><b>${hhmm(d.t)}</b><span class="d m">${d.dest}</span><span class="lbl m">${extra}</span></div>`;
       });
-      const msg = disrupted ? html`<div class="msg">${traffic.attributes.description || traffic.attributes.message || 'Trafic perturbé sur la ligne.'}</div>` : '';
-      return html`${row}<div class="more${this._fresh === i ? '' : ' still'}">${msg}${deps.length ? deps : html`<div class="lbl m">Aucun départ prévu pour le moment.</div>`}</div>`;
+      const msg = disrupted ? html`<div class="msg">${traffic.attributes.description || traffic.attributes.message || t('Traffic disrupted on the line.')}</div>` : '';
+      return html`${row}<div class="more${this._fresh === i ? '' : ' still'}">${msg}${deps.length ? deps : html`<div class="lbl m">${t('No departure planned for now.')}</div>`}</div>`;
     });
     this._fresh = null;
-    const title = c.title ?? (this.lines().length === 1 && this.lines()[0].stop) ?? 'Transports';
-    return html`<div class="card"><div class="hd"><div><div class="lbl m">Prochains départs</div><div class="name">${title || 'Transports'}</div></div>
+    const title = c.title ?? (this.lines().length === 1 && this.lines()[0].stop) ?? t('Transport');
+    return html`<div class="card"><div class="hd"><div><div class="lbl m">${t('Next departures')}</div><div class="name">${title || t('Transport')}</div></div>
       <div class="clock m">${hhmm(now)}</div></div>${rows}</div>`;
   }
   getCardSize() { return 1 + this.lines().length * 1.5; }

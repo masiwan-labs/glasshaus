@@ -3,8 +3,8 @@ import type { CardInfo } from '../../types.ts';
 export default {
   order: 70, group: 'Appareils',
   tag: 'glasshaus-graph-card', className: 'GlassGraphCard',
-  name: 'Graphique',
-  summary: 'Valeur et historique en barres (énergie, température…)',
+  name: 'Graph',
+  summary: 'Value and bar history (energy, temperature…)',
   description: 'Valeur + historique en barres (consommation, température…)',
   example: `type: custom:glasshaus-graph-card
 entity: sensor.puissance

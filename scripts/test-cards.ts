@@ -23,7 +23,7 @@ const page = await browser.newPage({ viewport: { width: 430, height: 900 } });
 const jsErrors = [];
 page.on('pageerror', (e) => jsErrors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') jsErrors.push(m.text()); });
-await page.goto(demo);
+await page.goto(`${demo}?lang=en`); // cards in English (the smoke test covers French)
 await page.waitForTimeout(300);
 
 /* Renders a single card in place of the view; returns its text, or the configuration error */

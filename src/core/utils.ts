@@ -1,8 +1,9 @@
 import { openPopup } from '../details/popup.ts';
 import { html, type TemplateResult } from 'lit';
+import { locale, pct, t } from './i18n.ts';
 import type { ActionConfig, Hass, HassEntity } from '../types.ts';
 /* ------------------------------------------------------------------ */
-/* Outils                                                              */
+/* Tools                                                               */
 /* ------------------------------------------------------------------ */
 export const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export { domainOf } from './domain.ts';
@@ -10,7 +11,7 @@ import { domainOf } from './domain.ts';
 export const fire = (node: EventTarget, type: string, detail?: unknown) => node.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true }));
 export const num = (v: unknown, d = 0): string => {
   const n = Number(v);
-  return Number.isFinite(n) ? n.toLocaleString('fr-FR', { maximumFractionDigits: d, minimumFractionDigits: 0 }) : (v as string);
+  return Number.isFinite(n) ? n.toLocaleString(locale(), { maximumFractionDigits: d, minimumFractionDigits: 0 }) : (v as string);
 };
 /* Home Assistant Material Design icon */
 export const icon = (name: string, cls = ''): TemplateResult => html`<ha-icon class=${cls} icon=${name}></ha-icon>`;
@@ -41,27 +42,34 @@ export const navigate = (path: string | undefined, replace = false) => {
 export const ACTIVE = new Set(['on', 'open', 'opening', 'unlocked', 'playing', 'home', 'heat', 'cool', 'heat_cool', 'auto', 'dry', 'fan_only', 'cleaning', 'jammed']);
 export const isActive = (st: HassEntity | undefined): boolean => !!st && ACTIVE.has(st.state);
 
-export const STATE_FR: Record<string, string> = {
-  on: 'Allumé', off: 'Éteint', locked: 'Verrouillée', unlocked: 'Déverrouillée', locking: 'Verrouillage…',
-  unlocking: 'Déverrouillage…', jammed: 'Bloquée', open: 'Ouvert', closed: 'Fermé', opening: 'Ouverture…',
-  closing: 'Fermeture…', playing: 'En lecture', paused: 'En pause', idle: 'Inactif', standby: 'En veille',
-  buffering: 'Chargement…', home: 'À la maison', not_home: 'Absent', unavailable: 'Indisponible', unknown: 'Inconnu',
-  heat: 'Chauffage', cool: 'Climatisation', heat_cool: 'Auto', auto: 'Auto', dry: 'Déshumidification',
-  fan_only: 'Ventilation', cleaning: 'Nettoyage', docked: 'À la base', returning: 'Retour à la base',
-  above_horizon: 'Jour', below_horizon: 'Nuit',
+/* State texts, in English; t() gives the user's language (see i18n.ts) */
+export const STATE_TEXT: Record<string, string> = {
+  on: 'On', off: 'Off', locked: 'lock|Locked', unlocked: 'lock|Unlocked', locking: 'Locking…',
+  unlocking: 'Unlocking…', jammed: 'lock|Jammed', open: 'Open', closed: 'Closed', opening: 'Opening…',
+  closing: 'Closing…', playing: 'Playing', paused: 'Paused', idle: 'Idle', standby: 'Standby',
+  buffering: 'Buffering…', home: 'Home', not_home: 'Away', unavailable: 'Unavailable', unknown: 'Unknown',
+  heat: 'Heat', cool: 'Cool', heat_cool: 'Auto', auto: 'Auto', dry: 'Dry',
+  fan_only: 'Fan only', cleaning: 'Cleaning', docked: 'Docked', returning: 'Returning to dock',
+  above_horizon: 'Day', below_horizon: 'Night',
 };
-export const BIN_FR: Record<string, [string, string]> = {
-  door: ['Ouverte', 'Fermée'], garage_door: ['Ouverte', 'Fermée'], window: ['Ouverte', 'Fermée'], opening: ['Ouvert', 'Fermé'],
-  motion: ['Mouvement', 'Calme'], occupancy: ['Occupé', 'Libre'], presence: ['Présent', 'Absent'],
-  moisture: ['Fuite', 'Sec'], smoke: ['Fumée !', 'OK'], connectivity: ['Connecté', 'Déconnecté'],
-  battery: ['Faible', 'OK'], lock: ['Déverrouillé', 'Verrouillé'], plug: ['Branché', 'Débranché'],
+/** Translated state text, or undefined if the state has none */
+export const stateText = (s: string): string | undefined => (STATE_TEXT[s] ? t(STATE_TEXT[s]) : undefined);
+const BINARY_TEXT: Record<string, [string, string]> = {
+  door: ['door|Open', 'door|Closed'], garage_door: ['door|Open', 'door|Closed'], window: ['door|Open', 'door|Closed'], opening: ['Open', 'Closed'],
+  motion: ['Motion', 'motion|Clear'], occupancy: ['Occupied', 'occupancy|Clear'], presence: ['Present', 'Away'],
+  moisture: ['Leak', 'moisture|Dry'], smoke: ['Smoke!', 'OK'], connectivity: ['Connected', 'Disconnected'],
+  battery: ['battery|Low', 'OK'], lock: ['binary|Unlocked', 'binary|Locked'], plug: ['Plugged in', 'Unplugged'],
 };
-export const HVAC_ACTION_FR: Record<string, string> = { heating: 'Chauffe', cooling: 'Refroidit', idle: 'En attente', off: 'Éteint', drying: 'Sèche', fan: 'Ventile' };
-export const WEATHER_FR: Record<string, string> = {
-  'clear-night': 'Nuit claire', cloudy: 'Nuageux', exceptional: 'Exceptionnel', fog: 'Brouillard', hail: 'Grêle',
-  lightning: 'Orageux', 'lightning-rainy': 'Orages et pluie', partlycloudy: 'Partiellement nuageux', pouring: 'Averses',
-  rainy: 'Pluvieux', snowy: 'Neigeux', 'snowy-rainy': 'Neige et pluie', sunny: 'Ensoleillé', windy: 'Venteux', 'windy-variant': 'Venteux et nuageux',
+const HVAC_ACTION_TEXT: Record<string, string> = { heating: 'Heating', cooling: 'Cooling', idle: 'hvac|Idle', off: 'Off', drying: 'Drying', fan: 'hvac|Fan' };
+/** What a thermostat is doing right now (heating, idle…) */
+export const hvacActionText = (action: string | undefined): string | undefined => (action && HVAC_ACTION_TEXT[action] ? t(HVAC_ACTION_TEXT[action]) : undefined);
+const WEATHER_TEXT: Record<string, string> = {
+  'clear-night': 'Clear night', cloudy: 'Cloudy', exceptional: 'Exceptional', fog: 'Fog', hail: 'Hail',
+  lightning: 'Lightning', 'lightning-rainy': 'Lightning and rain', partlycloudy: 'Partly cloudy', pouring: 'Pouring',
+  rainy: 'Rainy', snowy: 'Snowy', 'snowy-rainy': 'Snow and rain', sunny: 'Sunny', windy: 'Windy', 'windy-variant': 'Windy and cloudy',
 };
+/** Weather condition text */
+export const weatherText = (condition: string): string => (WEATHER_TEXT[condition] ? t(WEATHER_TEXT[condition]) : condition);
 export const WEATHER_ICON: Record<string, string> = {
   'clear-night': 'mdi:weather-night', cloudy: 'mdi:weather-cloudy', exceptional: 'mdi:alert-circle-outline', fog: 'mdi:weather-fog',
   hail: 'mdi:weather-hail', lightning: 'mdi:weather-lightning', 'lightning-rainy': 'mdi:weather-lightning-rainy',
@@ -70,27 +78,27 @@ export const WEATHER_ICON: Record<string, string> = {
 };
 
 export const stateLabel = (hass: Hass | undefined, st: HassEntity | undefined): string => {
-  if (!st) return 'Introuvable';
+  if (!st) return t('Not found');
   const d = domainOf(st.entity_id);
   const s = st.state;
   const unit = st.attributes.unit_of_measurement;
-  if (d === 'light') return s === 'on' ? (st.attributes.brightness != null ? `${Math.round(st.attributes.brightness / 2.55)} %` : 'Allumée') : s === 'off' ? 'Éteinte' : (STATE_FR[s] || s);
+  if (d === 'light') return s === 'on' ? (st.attributes.brightness != null ? pct(Math.round(st.attributes.brightness / 2.55)) : t('light|On')) : s === 'off' ? t('light|Off') : (stateText(s) || s);
   if (d === 'binary_sensor') {
-    const pair = BIN_FR[st.attributes.device_class];
-    if (pair && (s === 'on' || s === 'off')) return s === 'on' ? pair[0] : pair[1];
-    return s === 'on' ? 'Actif' : s === 'off' ? 'Inactif' : (STATE_FR[s] || s);
+    const pair = BINARY_TEXT[st.attributes.device_class];
+    if (pair && (s === 'on' || s === 'off')) return t(s === 'on' ? pair[0] : pair[1]);
+    return s === 'on' ? t('Active') : s === 'off' ? t('Inactive') : (stateText(s) || s);
   }
   if (d === 'cover' && st.attributes.current_position != null && s === 'open') {
     const p = st.attributes.current_position;
-    return p >= 100 ? 'Ouvert' : `Ouvert ${p} %`;
+    return p >= 100 ? t('Open') : `${t('Open')} ${pct(p)}`;
   }
-  if (d === 'climate') return st.attributes.temperature != null ? `${num(st.attributes.temperature, 1)}°` : (STATE_FR[s] || s);
-  if (d === 'person' || d === 'device_tracker') return s === 'home' ? 'À la maison' : s === 'not_home' ? 'Absent' : s;
+  if (d === 'climate') return st.attributes.temperature != null ? `${num(st.attributes.temperature, 1)}°` : (stateText(s) || s);
+  if (d === 'person' || d === 'device_tracker') return s === 'home' ? t('Home') : s === 'not_home' ? t('Away') : s;
   if (unit !== undefined && !Number.isNaN(Number(s))) {
     const dec = Math.abs(Number(s)) >= 100 ? 0 : 1;
-    return `${num(s, dec)}${unit === '%' ? ' %' : unit === '°C' || unit === '°F' ? '°' : ' ' + unit}`;
+    return unit === '%' ? pct(num(s, dec)) : `${num(s, dec)}${unit === '°C' || unit === '°F' ? '°' : ' ' + unit}`;
   }
-  if (STATE_FR[s]) return STATE_FR[s];
+  if (STATE_TEXT[s]) return t(STATE_TEXT[s]);
   if (hass && hass.formatEntityState) { try { return hass.formatEntityState(st); } catch (e) { /* ignore */ } }
   return s;
 };
@@ -133,11 +141,13 @@ export const defaultIcon = (st: HassEntity | undefined): string => {
   }
 };
 
-export const DOMAIN_FR: Record<string, string> = {
-  light: 'Lumière', switch: 'Appareil', fan: 'Ventilateur', lock: 'Serrure', cover: 'Volet', climate: 'Thermostat',
-  media_player: 'Média', sensor: 'Capteur', binary_sensor: 'Capteur', person: 'Personne', vacuum: 'Aspirateur',
-  input_boolean: 'Interrupteur', scene: 'Scène', script: 'Script',
+const DOMAIN_TEXT: Record<string, string> = {
+  light: 'Light', switch: 'Device', fan: 'Fan', lock: 'Lock', cover: 'Shutter', climate: 'Thermostat',
+  media_player: 'Media', sensor: 'Sensor', binary_sensor: 'Sensor', person: 'Person', vacuum: 'Vacuum',
+  input_boolean: 'Switch', scene: 'Scene', script: 'Script',
 };
+/** What kind of device an entity is (Light, Lock…) */
+export const domainText = (domain: string): string => (DOMAIN_TEXT[domain] ? t(DOMAIN_TEXT[domain]) : '');
 
 export const toggleEntity = (hass: Hass, id: string) => {
   const d = domainOf(id);

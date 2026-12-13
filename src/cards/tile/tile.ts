@@ -2,7 +2,8 @@ import { GlassBase } from '../../core/base.ts';
 import { html, type TemplateResult } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { stopEvents } from '../../core/lit.ts';
-import { DOMAIN_FR, HVAC_ACTION_FR, STATE_FR, domainOf, entIcon, icon, isActive, num, stateLabel } from '../../core/utils.ts';
+import { domainOf, domainText, hvacActionText, stateText, entIcon, icon, isActive, num, stateLabel } from '../../core/utils.ts';
+import { pct, t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* 5. Tile (light, lock, thermostat, cover, sensor…)                  */
 /* ------------------------------------------------------------------ */
@@ -11,7 +12,7 @@ export class GlassTileCard extends GlassBase {
   declare _pending: any;
   static get columnCount() { return 6; }
   static getStubConfig(hass) { return { entity: Object.keys(hass.states).find((id) => id.startsWith('light.')) || 'light.salon' }; }
-  validate(c) { if (!c.entity) throw new Error('"entity" est requis'); }
+  validate(c) { if (!c.entity) throw new Error(t('"{option}" is required', { option: 'entity' })); }
   watched() { return [this._config.entity]; }
   css() {
     return `.card{height:${this._config.height || 150}px;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
@@ -47,19 +48,19 @@ export class GlassTileCard extends GlassBase {
     if (d === 'light') {
       const modes = a.supported_color_modes || [];
       if (!(a.brightness != null || modes.some((m) => m !== 'onoff'))) return null;
-      return { v: st.state === 'on' ? Math.round((a.brightness ?? 255) / 2.55) : 0, bg: 'var(--_warm)', label: (v) => (v <= 0 ? 'Éteinte' : `${Math.round(v)} %`),
+      return { v: st.state === 'on' ? Math.round((a.brightness ?? 255) / 2.55) : 0, bg: 'var(--_warm)', label: (v) => (v <= 0 ? t('light|Off') : pct(Math.round(v))),
         commit: (v) => (v <= 0 ? this._hass.callService('light', 'turn_off', { entity_id: st.entity_id }) : this._hass.callService('light', 'turn_on', { entity_id: st.entity_id, brightness_pct: Math.max(1, Math.round(v)) })) };
     }
     if (d === 'cover' && a.current_position != null) {
-      return { v: a.current_position, bg: 'var(--_cool)', label: (v) => (v <= 0 ? 'Fermé' : v >= 100 ? 'Ouvert' : `Ouvert ${Math.round(v)} %`),
+      return { v: a.current_position, bg: 'var(--_cool)', label: (v) => (v <= 0 ? t('Closed') : v >= 100 ? t('Open') : `${t('Open')} ${pct(Math.round(v))}`),
         commit: (v) => this._hass.callService('cover', 'set_cover_position', { entity_id: st.entity_id, position: Math.round(v) }) };
     }
     if (d === 'fan' && a.percentage != null) {
-      return { v: st.state === 'on' ? a.percentage : 0, bg: 'var(--_warm)', label: (v) => (v <= 0 ? 'Éteint' : `${Math.round(v)} %`),
+      return { v: st.state === 'on' ? a.percentage : 0, bg: 'var(--_warm)', label: (v) => (v <= 0 ? t('Off') : pct(Math.round(v))),
         commit: (v) => this._hass.callService('fan', 'set_percentage', { entity_id: st.entity_id, percentage: Math.round(v) }) };
     }
     if (d === 'media_player' && a.volume_level != null && st.state !== 'off') {
-      return { v: Math.round(a.volume_level * 100), bg: 'var(--_cool)', vol: true, label: (v) => `Volume ${Math.round(v)} %`,
+      return { v: Math.round(a.volume_level * 100), bg: 'var(--_cool)', vol: true, label: (v) => `${t('Volume')} ${pct(Math.round(v))}`,
         commit: (v) => this._hass.callService('media_player', 'volume_set', { entity_id: st.entity_id, volume_level: Math.round(v) / 100 }) };
     }
     return null;
@@ -67,29 +68,29 @@ export class GlassTileCard extends GlassBase {
   template() {
     const c = this._config;
     const st = this.st(c.entity);
-    if (!st) return html`<div class="card"><div class="lbl m">Introuvable</div><div class="name">${c.entity}</div></div>`;
+    if (!st) return html`<div class="card"><div class="lbl m">${t('Not found')}</div><div class="name">${c.entity}</div></div>`;
     const d = domainOf(c.entity);
     const a = st.attributes;
     const lk = this.look(st);
-    let label = c.label || (d === 'switch' && a.device_class === 'outlet' ? 'Prise' : DOMAIN_FR[d]) || '';
+    let label = c.label || (d === 'switch' && a.device_class === 'outlet' ? t('Outlet') : domainText(d)) || '';
     let big = stateLabel(this._hass, st);
     let xl = false;
     let extra: TemplateResult | string = '';
     if (d === 'climate') {
-      const act = HVAC_ACTION_FR[a.hvac_action] || STATE_FR[st.state] || '';
-      label = c.label || [act, a.current_temperature != null ? `actuel ${num(a.current_temperature, 1)}°` : ''].filter(Boolean).join(' · ');
-      big = st.state === 'off' ? 'Éteint' : a.temperature != null ? `${num(a.temperature, 1)}°` : STATE_FR[st.state] || st.state;
+      const act = hvacActionText(a.hvac_action) || stateText(st.state) || '';
+      label = c.label || [act, a.current_temperature != null ? t('now {temp}°', { temp: num(a.current_temperature, 1) }) : ''].filter(Boolean).join(' · ');
+      big = st.state === 'off' ? t('Off') : a.temperature != null ? `${num(a.temperature, 1)}°` : stateText(st.state) || st.state;
       xl = st.state !== 'off';
       if (st.state !== 'off' && a.temperature != null && c.controls !== false) {
         const setpoint = (direction: number) => () => {
           const step = st.attributes.target_temp_step || c.step || 0.5;
-          const t = Number(st.attributes.temperature) + direction * step;
-          this._hass.callService('climate', 'set_temperature', { entity_id: c.entity, temperature: Math.round(t * 10) / 10 });
+          const target = Number(st.attributes.temperature) + direction * step;
+          this._hass.callService('climate', 'set_temperature', { entity_id: c.entity, temperature: Math.round(target * 10) / 10 });
         };
-        extra = html`<div class="step"><button class="rb" id="dn" aria-label="Baisser" ${stopEvents()} @click=${setpoint(-1)}>${icon('mdi:minus')}</button><button class="rb" id="up" aria-label="Monter" ${stopEvents()} @click=${setpoint(1)}>${icon('mdi:plus')}</button></div>`;
+        extra = html`<div class="step"><button class="rb" id="dn" aria-label=${t('Lower')} ${stopEvents()} @click=${setpoint(-1)}>${icon('mdi:minus')}</button><button class="rb" id="up" aria-label=${t('Raise')} ${stopEvents()} @click=${setpoint(1)}>${icon('mdi:plus')}</button></div>`;
       }
     }
-    if (d === 'light' && st.state === 'on' && a.brightness == null) big = 'Allumée';
+    if (d === 'light' && st.state === 'on' && a.brightness == null) big = t('light|On');
     const sl = this.slideInfo(st);
     const showFill = (sl && !sl.vol) || (lk.fill != null && lk.bg);
     const fw = sl && !sl.vol ? sl.v : lk.fill != null && lk.bg ? lk.fill : 0;

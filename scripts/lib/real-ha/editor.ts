@@ -7,8 +7,8 @@ export async function openPicker(page, url) {
   for (let i = 0; ; i++) {
     try { await page.goto(`${url}?edit=1`); break; } catch (e) { if (i >= 2) throw e; await page.waitForTimeout(1000); }
   }
-  await page.getByText('Ajouter une carte', { exact: true }).first().click({ timeout: 20000 });
-  await page.getByText('Par carte', { exact: true }).click({ timeout: 10000 });
+  await page.getByText('Add card', { exact: true }).first().click({ timeout: 20000 });
+  await page.getByText('By card', { exact: true }).click({ timeout: 10000 });
   await page.locator('hui-card-picker ha-input-search input').first().fill('Glasshaus');
   await page.waitForTimeout(1200);
 }
@@ -56,7 +56,7 @@ export async function testEditor(page, url, ws, urlPath) {
       if (e?.errors) pb.push('preview shows an error');
       if (pb.length) { failures.push(`${name}: ${pb.join(', ')}`); await page.keyboard.press('Escape'); continue; }
       const before = (await ws({ type: 'lovelace/config', url_path: urlPath })).views[0].cards.length;
-      await page.locator('hui-dialog-edit-card ha-button').filter({ hasText: /^\s*Enregistrer\s*$/ }).last().click();
+      await page.locator('hui-dialog-edit-card ha-button').filter({ hasText: /^\s*Save\s*$/ }).last().click();
       let after = before;
       for (let i = 0; i < 20 && after === before; i++) { await page.waitForTimeout(250); after = (await ws({ type: 'lovelace/config', url_path: urlPath })).views[0].cards.length; }
       if (after === before) failures.push(`${name}: "Save" added nothing`); else registered++;
