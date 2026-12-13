@@ -42,12 +42,16 @@ for (const [theme, nom] of THEMES) {
 
 /* 2. Vue desktop */
 {
+  // Toute la vue : la fenêtre prend la hauteur de la page, pour que le fond et la barre de navigation (en pied de page) soient à leur place
   const { page, context } = await ouvrir({ width: 1440, height: 900 }, { format: 'desktop' });
   await vue(page, 'accueil');
+  const hauteur = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.setViewportSize({ width: 1440, height: hauteur });
+  await page.waitForTimeout(400);
   const buf = await page.screenshot();
   await context.close();
-  const p = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-  await p.setContent(`<body style="margin:0"><img src="${png(buf)}" style="width:1440px;height:900px;display:block"></body>`);
+  const p = await browser.newPage({ viewport: { width: 1440, height: hauteur }, deviceScaleFactor: 1 });
+  await p.setContent(`<body style="margin:0"><img src="${png(buf)}" style="width:1440px;height:${hauteur}px;display:block"></body>`);
   await p.screenshot({ path: new URL('apercu-desktop.png', sortie).pathname });
   await p.close();
 }

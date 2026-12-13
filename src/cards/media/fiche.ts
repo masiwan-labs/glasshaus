@@ -1,7 +1,7 @@
 // Fiche de la card glass-media-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
 import type { Fiche } from '../../types.ts';
 export default {
-  ordre: 40,
+  ordre: 40, groupe: 'Appareils',
   tag: 'glass-media-card', classe: 'GlassMediaCard',
   nom: 'Média',
   resume: 'Lecteur multimédia avec pochette et volume',

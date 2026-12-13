@@ -1,7 +1,7 @@
 // Fiche de la card glass-weather-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
 import type { Fiche } from '../../types.ts';
 export default {
-  ordre: 30,
+  ordre: 30, groupe: 'Accueil',
   tag: 'glass-weather-card', classe: 'GlassWeatherCard',
   nom: 'Météo',
   resume: 'Météo illustrée avec prévisions horaires et journalières',

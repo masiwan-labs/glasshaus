@@ -1,7 +1,7 @@
 // Fiche de la card glass-tile-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
 import type { Fiche } from '../../types.ts';
 export default {
-  ordre: 50,
+  ordre: 50, groupe: 'Appareils',
   tag: 'glass-tile-card', classe: 'GlassTileCard',
   nom: 'Tuile',
   resume: 'Lumière, serrure, thermostat, volet, prise ou capteur',

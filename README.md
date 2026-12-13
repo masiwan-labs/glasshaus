@@ -66,230 +66,37 @@ Le [guide d'installation](docs/INSTALLATION.md) détaille chaque étape, le tabl
 
 ## Les cards
 
-Touchez une card pour voir sa page : toutes les options et le configurateur.
+Touchez une card pour voir sa page : exemple YAML, toutes les options et configurateur.
 
 <!-- galerie:debut -->
 <!-- Générée depuis les fiches des cards par « npm run galerie » (et par le workflow « Images du README ») : ne pas modifier à la main. -->
-<table>
-<tr>
-<td width="50%" valign="top">
+<h3>Accueil</h3>
+<p>
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/header/"><img src="docs/images/vignettes/header.webp" alt="En-tête : Salutation selon l'heure, titre, badges d'alerte" title="En-tête" width="400"></a>
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/chips/"><img src="docs/images/vignettes/chips.webp" alt="Pastilles : Pastilles de résumé (lumières allumées, présence, températures…)" title="Pastilles" width="400"></a>
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/weather/"><img src="docs/images/vignettes/weather.webp" alt="Météo : Météo illustrée (paysage qui change selon le temps et l'heure), prévisions" title="Météo" width="400"></a>
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/alerts/"><img src="docs/images/vignettes/alerts.webp" alt="Alertes : Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso" title="Alertes" width="400"></a>
+</p>
 
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/header/"><img src="docs/images/cards/header.png" alt="Card En-tête" width="440"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/header/"><b>En-tête</b></a> : Salutation selon l'heure, titre, badges d'alerte
+<h3>Appareils</h3>
+<p>
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/media/"><img src="docs/images/vignettes/media.webp" alt="Média : Lecteur multimédia : titre, pochette, commandes, volume" title="Média" width="400"></a>
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/tile/"><img src="docs/images/vignettes/tile.webp" alt="Tuile : Tuile pour lumière, serrure, thermostat, volet, prise, capteur…" title="Tuile" width="400"></a>
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/room/"><img src="docs/images/vignettes/room.webp" alt="Pièce : Pièce : température, humidité et boutons rapides" title="Pièce" width="400"></a>
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/graph/"><img src="docs/images/vignettes/graph.webp" alt="Graphique : Valeur + historique en barres (consommation, température…)" title="Graphique" width="400"></a>
+</p>
 
-<details><summary>Voir le YAML</summary>
+<h3>Se déplacer</h3>
+<p>
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/transport/"><img src="docs/images/vignettes/transport.webp" alt="Transports : Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche" title="Transports" width="400"></a>
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/nav/"><img src="docs/images/vignettes/nav.webp" alt="Navigation : Barre de navigation flottante entre les vues" title="Navigation" width="400"></a>
+</p>
 
-```yaml
-type: custom:glass-header-card
-title: Maison
-badges:
-  - domain: lock            # nombre de serrures déverrouillées (masqué si 0)
-    icon: mdi:lock-open-variant
-```
-
-</details>
-
-</td>
-<td width="50%" valign="top">
-
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/chips/"><img src="docs/images/cards/chips.png" alt="Card Pastilles" width="460"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/chips/"><b>Pastilles</b></a> : Pastilles de résumé (lumières allumées, présence, températures…)
-
-<details><summary>Voir le YAML</summary>
-
-```yaml
-type: custom:glass-chips-card
-chips:
-  - temperature: [sensor.temperature_salon, sensor.temperature_chambre]
-  - domain: light
-  - domain: person
-  - entity: sensor.puissance
-```
-
-</details>
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/weather/"><img src="docs/images/cards/weather.png" alt="Card Météo" width="460"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/weather/"><b>Météo</b></a> : Météo illustrée (paysage qui change selon le temps et l'heure), prévisions
-
-<details><summary>Voir le YAML</summary>
-
-```yaml
-type: custom:glass-weather-card
-entity: weather.maison
-show_daily: true
-days: 3
-```
-
-</details>
-
-</td>
-<td width="50%" valign="top">
-
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/media/"><img src="docs/images/anim/media.webp" alt="Card Média" width="460"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/media/"><b>Média</b></a> : Lecteur multimédia : titre, pochette, commandes, volume
-
-<details><summary>Voir le YAML</summary>
-
-```yaml
-type: custom:glass-media-card
-entity: media_player.salon
-```
-
-</details>
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/tile/"><img src="docs/images/anim/tile.webp" alt="Card Tuile" width="240"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/tile/"><b>Tuile</b></a> : Tuile pour lumière, serrure, thermostat, volet, prise, capteur…
-
-<details><summary>Voir le YAML</summary>
-
-```yaml
-type: custom:glass-tile-card
-entity: light.lampe_salon
-```
-
-</details>
-
-</td>
-<td width="50%" valign="top">
-
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/room/"><img src="docs/images/anim/room.webp" alt="Card Pièce" width="460"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/room/"><b>Pièce</b></a> : Pièce : température, humidité et boutons rapides
-
-<details><summary>Voir le YAML</summary>
-
-```yaml
-type: custom:glass-room-card
-name: Salon
-icon: mdi:sofa-outline
-temperature: sensor.temperature_salon
-humidity: sensor.humidite_salon
-navigation_path: /maison/salon
-buttons:
-  - light.lampe_salon
-  - media_player.tv_salon
-  - fan.salon
-```
-
-</details>
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/graph/"><img src="docs/images/cards/graph.png" alt="Card Graphique" width="460"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/graph/"><b>Graphique</b></a> : Valeur + historique en barres (consommation, température…)
-
-<details><summary>Voir le YAML</summary>
-
-```yaml
-type: custom:glass-graph-card
-entity: sensor.puissance
-secondary_entity: sensor.energie_jour
-hours: 24
-```
-
-</details>
-
-</td>
-<td width="50%" valign="top">
-
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/alerts/"><img src="docs/images/cards/alerts.png" alt="Card Alertes" width="460"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/alerts/"><b>Alertes</b></a> : Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso
-
-<details><summary>Voir le YAML</summary>
-
-```yaml
-type: custom:glass-alerts-card
-open_minutes: 10
-battery_threshold: 20
-alerts:
-  - entity: binary_sensor.fenetre_chambre
-    state: "on"
-    message: Fenêtre ouverte, chauffage allumé
-```
-
-</details>
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/transport/"><img src="docs/images/cards/transport.png" alt="Card Transports" width="460"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/transport/"><b>Transports</b></a> : Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche
-
-<details><summary>Voir le YAML</summary>
-
-```yaml
-type: custom:glass-transport-card
-title: Gare de Lyon
-walk_minutes: 4
-lines:
-  - line: "14"
-    entity: sensor.idfm_gare_de_lyon_saint_denis_pleyel_0
-```
-
-</details>
-
-</td>
-<td width="50%" valign="top">
-
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/nav/"><img src="docs/images/cards/nav.png" alt="Card Navigation" width="460"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/nav/"><b>Navigation</b></a> : Barre de navigation flottante entre les vues
-
-<details><summary>Voir le YAML</summary>
-
-```yaml
-type: custom:glass-nav-card
-items:
-  - { icon: mdi:home, path: /maison/accueil, name: Accueil }
-  - { icon: mdi:sofa-outline, path: /maison/salon, name: Salon }
-```
-
-</details>
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/setup/"><b>Assistant de démarrage</b></a> : Assistant de démarrage : détecte pièces et appareils, puis crée un tableau de bord complet (accueil + une page par pièce)
-
-<details><summary>Voir le YAML</summary>
-
-```yaml
-type: custom:glass-setup-card
-title: Maison       # nom proposé pour le tableau de bord
-url_path: maison    # adresse proposée
-theme: Glass Midnight
-```
-
-</details>
-
-</td>
-<td width="50%" valign="top">
-
-<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/layout/"><b>Mise en page</b></a> : Grille responsive : 2 colonnes sur mobile, 4 sur grand écran
-
-<details><summary>Voir le YAML</summary>
-
-```yaml
-type: custom:glass-layout-card
-columns: 4          # grand écran
-mobile_columns: 2
-cards:
-  - type: custom:glass-header-card
-    title: Maison
-    span: 4         # largeur dans la grille, réglable dans chaque card Glass
-    mobile_span: 2
-```
-
-</details>
-
-</td>
-</tr>
-</table>
+<h3>Mise en place</h3>
+<p>
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/setup/"><img src="docs/images/vignettes/setup.webp" alt="Assistant de démarrage : Assistant de démarrage : détecte pièces et appareils, puis crée un tableau de bord complet (accueil + une page par pièce)" title="Assistant de démarrage" width="400"></a>
+<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/layout/"><img src="docs/images/vignettes/layout.webp" alt="Mise en page : Grille responsive : 2 colonnes sur mobile, 4 sur grand écran" title="Mise en page" width="400"></a>
+</p>
 <!-- galerie:fin -->
 
 Et aussi :

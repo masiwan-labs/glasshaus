@@ -11,7 +11,7 @@ on:
       - 'themes/**'
       - 'dashboard/**'
       - 'scripts/build-images.ts'
-      - 'scripts/build-animations.ts'
+      - 'scripts/build-vignettes.ts'
       - 'scripts/build-galerie.ts'
       - 'scripts/lib/galerie.ts'
       - 'scripts/lib/page-demo.ts'
@@ -48,7 +48,7 @@ jobs:
       - name: Garder les animations si les captures n'ont pas changé
         run: |
           if git diff --quiet -- 'docs/images/*.png' 'docs/images/cards/*.png' && [ -z "$(git status --porcelain -- docs/images/cards)" ]; then
-            git checkout -- docs/images/demo-interactions.gif docs/images/anim
+            git checkout -- docs/images/demo-interactions.gif docs/images/vignettes
           fi
           echo "Fichiers modifiés : $(git status --porcelain -- docs/images README.md | wc -l)"
 

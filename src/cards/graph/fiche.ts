@@ -1,7 +1,7 @@
 // Fiche de la card glass-graph-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
 import type { Fiche } from '../../types.ts';
 export default {
-  ordre: 70,
+  ordre: 70, groupe: 'Appareils',
   tag: 'glass-graph-card', classe: 'GlassGraphCard',
   nom: 'Graphique',
   resume: 'Valeur et historique en barres (énergie, température…)',

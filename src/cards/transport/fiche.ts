@@ -1,7 +1,7 @@
 // Fiche de la card glass-transport-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
 import type { Fiche } from '../../types.ts';
 export default {
-  ordre: 90,
+  ordre: 90, groupe: 'Se déplacer',
   tag: 'glass-transport-card', classe: 'GlassTransportCard',
   nom: 'Transports',
   raccourci: 'lines',

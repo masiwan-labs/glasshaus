@@ -1,7 +1,7 @@
 // Fiche de la card glass-room-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
 import type { Fiche } from '../../types.ts';
 export default {
-  ordre: 60,
+  ordre: 60, groupe: 'Appareils',
   tag: 'glass-room-card', classe: 'GlassRoomCard',
   nom: 'Pièce',
   resume: 'Pièce avec température, humidité et boutons rapides',

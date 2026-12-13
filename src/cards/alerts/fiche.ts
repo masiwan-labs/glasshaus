@@ -1,7 +1,7 @@
 // Fiche de la card glass-alerts-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
 import type { Fiche } from '../../types.ts';
 export default {
-  ordre: 80,
+  ordre: 80, groupe: 'Accueil',
   tag: 'glass-alerts-card', classe: 'GlassAlertsCard',
   nom: 'Alertes',
   resume: "Bandeau d'alertes : fuites, fumée, portes ouvertes, batteries faibles…",

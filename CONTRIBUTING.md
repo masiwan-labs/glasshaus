@@ -101,11 +101,11 @@ npm test            # tout : build, syntaxe, types, cohérence, démo dans Chrom
 npm run site && npm run vrai-ha   # vrai Home Assistant (Docker) ; RAPIDE=1 pour un seul thème
 ```
 
-Les images du README et sa galerie des cards (animations, YAML dépliable) sont générées : ne pas les modifier à la main.
+Les images du README et sa mosaïque des cards sont générées : ne pas les modifier à la main.
 Après chaque fusion, une PR automatique les met à jour. En local : `npm run galerie` (galerie seule, instantané)
 ou `npm run images` (captures, animations et galerie, il faut `ffmpeg`).
-Pour qu'une card soit animée dans la galerie, donnez un `geste` à sa capture dans sa fiche : un glisser ou un appui
-(voir `src/cards/tile/fiche.ts`). Sans geste, elle garde sa capture fixe.
+Dans la fiche d'une card, `groupe` choisit son groupe dans la mosaïque (Accueil, Appareils, Se déplacer, Mise en place),
+et le `geste` de sa capture (un glisser ou un appui, voir `src/cards/tile/fiche.ts`) anime sa vignette. Sans geste, la vignette est fixe.
 
 ## Le titre de la pull request
 

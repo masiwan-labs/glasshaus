@@ -1,5 +1,5 @@
 // Une page de la démo (demo/glass-cards-demo.html) prête pour une capture : heure fixe (images identiques
-// d'une fois sur l'autre), journée, barre d'outils retirée, prénom neutre. Utilisé par build-images et build-animations.
+// d'une fois sur l'autre), journée, barre d'outils retirée, prénom neutre. Utilisé par build-images et build-vignettes.
 import type { Browser } from 'playwright';
 
 const demo = new URL('../../demo/glass-cards-demo.html', import.meta.url).href;

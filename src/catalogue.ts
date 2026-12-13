@@ -20,6 +20,7 @@
 //   tag, classe               balise et classe de la card (« export class <classe> » dans un des .ts du dossier)
 //   ordre                     place dans les listes (README, site, Home Assistant) : les plus petits d'abord ;
 //                             sans ordre, la card vient après les autres, par ordre alphabétique
+//   groupe                    groupe de la galerie du README : Accueil, Appareils, Se déplacer, Mise en place
 //   nom                       nom affiché (« Glass · <nom> » dans Home Assistant)
 //   resume                    une ligne, dans la liste « Ajouter une carte » de Home Assistant
 //   description               une phrase plus complète, pour la page de la card
