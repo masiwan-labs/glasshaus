@@ -5,14 +5,14 @@
 
 ### ⚠ BREAKING CHANGES
 
-* nouveau nom Glasshaus ([#41](https://github.com/masiwan-labs/glasshaus/issues/41))
+* new name Glasshaus ([#41](https://github.com/masiwan-labs/glasshaus/issues/41)): the cards are now `custom:glasshaus-<name>-card`, the themes "Glasshaus Midnight / Frost / Pastel / Auto" and the file `glasshaus.js`. Update the dashboard resource, replace `glass-` with `glasshaus-` in your dashboards, and pick the theme again.
 
 ### Features
 
 * cards in English and French ([#46](https://github.com/masiwan-labs/glasshaus/issues/46)) ([3025c62](https://github.com/masiwan-labs/glasshaus/commit/3025c627acee30606f4474f993c7188fae04252d))
 * demo, example dashboard and card info in English ([#47](https://github.com/masiwan-labs/glasshaus/issues/47)) ([2fd5d82](https://github.com/masiwan-labs/glasshaus/commit/2fd5d82545ff48a3ee6edda1942eb24b75830762))
-* installation par le Marketplace (HACS) et licence MIT ([#43](https://github.com/masiwan-labs/glasshaus/issues/43)) ([5887194](https://github.com/masiwan-labs/glasshaus/commit/58871944629b7bec8e348e447bd688ada136ff45))
-* nouveau nom Glasshaus ([#41](https://github.com/masiwan-labs/glasshaus/issues/41)) ([d315aa1](https://github.com/masiwan-labs/glasshaus/commit/d315aa1cb10b725668e4e925282b44b4cb4c8395))
+* installation through the Marketplace (HACS), and MIT licence ([#43](https://github.com/masiwan-labs/glasshaus/issues/43)) ([5887194](https://github.com/masiwan-labs/glasshaus/commit/58871944629b7bec8e348e447bd688ada136ff45))
+* new name Glasshaus ([#41](https://github.com/masiwan-labs/glasshaus/issues/41)) ([d315aa1](https://github.com/masiwan-labs/glasshaus/commit/d315aa1cb10b725668e4e925282b44b4cb4c8395))
 
 
 ### Documentation
