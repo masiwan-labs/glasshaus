@@ -57,15 +57,14 @@ Sur grand écran, la même vue passe à quatre colonnes :
 
 ## Installation
 
-1. Copier `glasshaus.js` (dans *Assets* de la [dernière release](https://github.com/masiwan-labs/glasshaus/releases/latest)) dans `/config/www/`.
-2. *Paramètres › Tableaux de bord › ⋮ › Ressources › Ajouter* : `/local/glasshaus.js`, **Module JavaScript**.
-3. Copier `glasshaus-themes.yaml` (même release) dans `/config/themes/`, et dans `configuration.yaml` :
+1. **Cards :** *Paramètres › Marketplace › ⋮ › Dépôts personnalisés*, ajouter `https://github.com/masiwan-labs/glasshaus` en catégorie **Dashboard**, puis installer **Glasshaus**.
+2. **Thèmes :** copier `glasshaus-themes.yaml` (dans *Assets* de la [dernière release](https://github.com/masiwan-labs/glasshaus/releases/latest)) dans `/config/themes/`, et dans `configuration.yaml` :
    ```yaml
    frontend:
      themes: !include_dir_merge_named themes
    ```
-4. Redémarrer, puis choisir le thème dans *Profil › Thème*.
-5. Ajouter la card **Glasshaus · Assistant de démarrage** : elle crée un tableau de bord complet à partir de vos pièces et appareils, sans YAML.
+3. Redémarrer, puis choisir le thème dans *Profil › Thème*.
+4. Ajouter la card **Glasshaus · Assistant de démarrage** : elle crée un tableau de bord complet à partir de vos pièces et appareils, sans YAML.
 
 Le [guide d'installation](docs/INSTALLATION.md) détaille chaque étape, le tableau de bord d'exemple et les mises à jour.
 
@@ -118,3 +117,7 @@ Et aussi :
 - Un bug ou une idée : [ouvrir une issue](https://github.com/masiwan-labs/glasshaus/issues/new/choose).
 - Modifier le code ou ajouter une card : [CONTRIBUTING.md](CONTRIBUTING.md).
 - Les vérifications et tâches automatiques : [docs/AUTOMATISMES.md](docs/AUTOMATISMES.md).
+
+## Licence
+
+[MIT](LICENSE) : libre d'utiliser, modifier et partager, en gardant la mention de copyright.
