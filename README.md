@@ -5,7 +5,7 @@
 **Des cards au style « verre dépoli » : élégantes, minimalistes, prêtes à l'emploi.**<br>
 Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un tableau de bord complet.
 
-![Version](https://img.shields.io/badge/version-0.2.0) <!-- x-release-please-version -->
+![Version](https://img.shields.io/badge/version-0.3.0) <!-- x-release-please-version -->
 [![Vérifications](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/actions/workflows/verifications.yml/badge.svg)](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/actions/workflows/verifications.yml)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-cards-41bdf5?logo=homeassistant&logoColor=white)
 ![Sans dépendance](https://img.shields.io/badge/d%C3%A9pendances-aucune-success)
