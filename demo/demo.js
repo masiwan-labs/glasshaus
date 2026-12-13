@@ -1,6 +1,6 @@
-// Démo hors Home Assistant : faux "hass", fausses entités, tableau de bord complet (dashboard/dashboard.ts).
+// Demo outside Home Assistant: fake "hass", fake entities, complete dashboard (dashboard/dashboard.ts).
 (() => {
-  // Intégration au site vitrine : ?embed masque la barre d'outils, ?theme=Frost (ou Midnight, Pastel) choisit le thème.
+  // Embedding in the showcase site: ?embed hides the toolbar, ?theme=Frost (or Midnight, Pastel) picks the theme.
   const params = new URLSearchParams(location.search);
   const embed = params.has('embed');
   const now = Date.now();
@@ -15,7 +15,7 @@
   add('sun.sun', 'below_horizon', { friendly_name: 'Soleil' });
   add('weather.maison', 'partlycloudy', { friendly_name: 'Paris', temperature: 6, humidity: 71, wind_speed: 14, wind_speed_unit: 'km/h' });
 
-  // Lumières
+  // Lights
   add('light.couloir', 'on', { friendly_name: 'Couloir', brightness: 178, ...ct });
   add('light.salon_plafond', 'off', { friendly_name: 'Plafonnier', ...ct });
   add('light.lampe_salon', 'on', { friendly_name: 'Lampadaire', brightness: 200, ...rgb, rgb_color: [255, 190, 120] });
@@ -29,7 +29,7 @@
   add('light.facade', 'on', { friendly_name: 'Façade', brightness: 140, ...dimmable });
   add('light.jardin', 'off', { friendly_name: 'Jardin', supported_color_modes: ['onoff'] });
 
-  // Ouvertures, sécurité
+  // Openings, security
   add('lock.porte_entree', 'locked', { friendly_name: "Porte d'entrée" });
   add('lock.garage', 'unlocked', { friendly_name: 'Porte du garage' }, 12);
   add('lock.portail', 'locked', { friendly_name: 'Portail' });
@@ -80,20 +80,20 @@
   sensor('sensor.batterie_detecteur_salon', 12, '%', 'battery', 'Détecteur de mouvement salon');
   sensor('sensor.batterie_poignee_chambre', 64, '%', 'battery', 'Capteur fenêtre chambre');
 
-  // Média
+  // Media
   add('media_player.salon', 'playing', { friendly_name: 'Enceinte salon', media_title: 'Lo-fi Beats', media_artist: 'Chill Station', volume_level: 0.4, is_volume_muted: false, source: 'Spotify', source_list: ['Spotify', 'Radio France', 'AirPlay'] });
   add('media_player.tv_salon', 'off', { friendly_name: 'TV salon', device_class: 'tv', volume_level: 0.2, source_list: ['TF1', 'Netflix', 'YouTube', 'Console'] });
   add('media_player.cuisine', 'paused', { friendly_name: 'Radio cuisine', media_title: 'Le 7/9', media_artist: 'France Inter', volume_level: 0.3 });
   add('media_player.chambre', 'off', { friendly_name: 'Enceinte chambre', volume_level: 0.15 });
 
-  // Présence, scènes
+  // Presence, scenes
   add('person.masiwan', 'home', { friendly_name: 'Masiwan' });
   add('person.invite', 'home', { friendly_name: 'Invité' });
   [['bonjour', 'Bonjour'], ['bonsoir', 'Bonsoir'], ['film', 'Film'], ['nuit', 'Nuit'], ['absent', 'Absent'], ['lecture', 'Lecture'], ['diner', 'Dîner'],
     ['salon_off', 'Tout éteindre'], ['lecture_lit', 'Lecture au lit']].forEach(([k, n]) => add(`scene.${k}`, '2026-12-11T18:00:00', { friendly_name: n }));
   add('script.reveil_doux', 'off', { friendly_name: 'Réveil doux' });
 
-  // Énergie
+  // Energy
   sensor('sensor.puissance', 1240, 'W', 'power', 'Consommation');
   sensor('sensor.production_solaire', 0, 'W', 'power', 'Production solaire');
   sensor('sensor.energie_jour', 8.6, 'kWh', 'energy', "Aujourd'hui");
@@ -106,16 +106,16 @@
   sensor('sensor.voiture_charge', 78, '%', 'battery', 'Voiture');
   sensor('sensor.eau_jour', 186, 'L', 'water', 'Eau du jour');
 
-  // Transports : capteurs comme ceux de l'intégration « Île-de-France Mobilités » (un capteur horodaté par départ).
-  // Les horaires suivent l'horloge : la démo « roule » toute seule.
-  const LIGNES = [
+  // Transport: sensors like those of the "Île-de-France Mobilités" integration (one timestamp sensor per departure).
+  // Times follow the clock: the demo "runs" on its own.
+  const LINE_CFGS = [
     { base: 'sensor.idfm_gare_de_lyon_saint_denis_pleyel', every: 2.5, shift: 0.7, dest: ['Saint-Denis Pleyel'], platform: '' },
     { base: 'sensor.idfm_gare_de_lyon_marne_la_vallee_chessy', every: 6, shift: 2.2, dest: ['Marne-la-Vallée Chessy', 'Boissy-Saint-Léger'], notes: ['QIKY', 'ZEUS'], platform: 'A', delayed: 0 },
     { base: 'sensor.idfm_gare_de_lyon_diderot_champ_de_mars', every: 9, shift: 4.6, dest: ['Champ de Mars'], platform: '', cancelled: 1 },
   ];
   const transports = () => {
     const m = Date.now() / 60e3;
-    LIGNES.forEach((l) => {
+    LINE_CFGS.forEach((l) => {
       const n0 = Math.ceil((m - l.shift) / l.every);
       for (let i = 0; i < 4; i++) {
         const n = n0 + i;
@@ -129,37 +129,37 @@
     });
   };
   transports();
-  const trafic = (on) => add('binary_sensor.idfm_14_gare_de_lyon', on ? 'on' : 'off', {
+  const traffic = (on) => add('binary_sensor.idfm_14_gare_de_lyon', on ? 'on' : 'off', {
     friendly_name: 'Métro 14', device_class: 'problem', severity: on ? 3 : 0,
     description: on ? 'Trafic ralenti entre Gare de Lyon et Olympiades en raison d’un incident technique. Reprise estimée vers 8 h 30.' : '',
   });
-  trafic(false);
+  traffic(false);
 
-  /* Pièces, étages et appareils fictifs (registres de Home Assistant), pour l'assistant de démarrage */
-  const floors = { rdc: { floor_id: 'rdc', name: 'Rez-de-chaussée', level: 0 }, etage: { floor_id: 'etage', name: 'Étage', level: 1 } };
+  /* Fake rooms, floors and devices (Home Assistant registries), for the setup wizard */
+  const floors = { rdc: { floor_id: 'rdc', name: 'Rez-de-chaussée', level: 0 }, floorName: { floor_id: 'etage', name: 'Étage', level: 1 } };
   const areas = {};
   [['salon', 'Salon', 'rdc'], ['cuisine', 'Cuisine', 'rdc'], ['entree', 'Entrée', 'rdc'], ['chambre', 'Chambre', 'etage'],
     ['salle_de_bain', 'Salle de bain', 'etage'], ['bureau', 'Bureau', 'etage'], ['exterieur', 'Extérieur', null]]
     .forEach(([area_id, name, floor_id]) => { areas[area_id] = { area_id, name, floor_id, icon: null }; });
-  const PIECE_DE = [
+  const ROOM_OF = [
     [/salon|tv_salon|baie_vitree|ruban/, 'salon'], [/cuisine|ilot|cafetiere|hotte|frigo|four|lave_vaisselle/, 'cuisine'],
     [/chambre|chevet|purificateur/, 'chambre'], [/sdb|miroir|extracteur|seche_serviettes|machine_a_laver|seche_linge|eau_chaude/, 'salle_de_bain'],
     [/couloir|porte_entree|fumee/, 'entree'], [/bureau/, 'bureau'],
     [/jardin|facade|portail|garage|arrosage|exterieure|pluie|boite/, 'exterieur'],
   ];
   const devices = {};
-  const registre = () => {
+  const registry = () => {
     const entities = {};
     Object.keys(S).forEach((id) => {
-      const t = PIECE_DE.find(([re]) => re.test(id));
+      const t = ROOM_OF.find(([re]) => re.test(id));
       const device_id = `dev_${id.replace('.', '_')}`;
       devices[device_id] = { id: device_id, area_id: t ? t[1] : null, name: S[id].attributes.friendly_name };
       entities[id] = { entity_id: id, device_id, area_id: null, hidden: false, entity_category: /batterie_(detecteur|poignee)/.test(id) ? 'diagnostic' : null };
     });
     return entities;
   };
-  const entities = registre();
-  /* Un tableau de bord « Ma maison » fait avec l'ancienne Mise en page : l'assistant propose de le convertir */
+  const entities = registry();
+  /* A "Ma maison" dashboard made with the old Layout card: the wizard offers to convert it */
   const dashboards = [{ id: 'ma-maison', url_path: 'ma-maison', title: 'Ma maison', mode: 'storage' }];
 
   /* ---------------------------------------------------------------- */
@@ -193,11 +193,11 @@
     const d = id.split('.')[0];
     const n = Math.min(400, Math.round((end - start) / 900e3));
     const step = (end - start) / n;
-    if (d === 'binary_sensor' && st.attributes.device_class !== 'motion') return [{ s: st.state, lu: start / 1000 }];
+    if (d === 'binary_sensor' && st.attributes.device_class !== 'motion') return [{ s: st.state, readVal: start / 1000 }];
     if (d === 'binary_sensor') {
-      const pts = [{ s: 'off', lu: start / 1000 }];
-      for (let i = 1; i < 9; i++) { const t = start + ((i * 0.11 + ((i * 7) % 5) * 0.01) * (end - start)); pts.push({ s: 'on', lu: t / 1000 }, { s: 'off', lu: (t + 12 * 60e3) / 1000 }); }
-      if (st.state === 'on') pts.push({ s: 'on', lu: (end - 120e3) / 1000 });
+      const pts = [{ s: 'off', readVal: start / 1000 }];
+      for (let i = 1; i < 9; i++) { const t = start + ((i * 0.11 + ((i * 7) % 5) * 0.01) * (end - start)); pts.push({ s: 'on', readVal: t / 1000 }, { s: 'off', readVal: (t + 12 * 60e3) / 1000 }); }
+      if (st.state === 'on') pts.push({ s: 'on', readVal: (end - 120e3) / 1000 });
       return pts;
     }
     const cur = d === 'climate' ? st.attributes.current_temperature : Number(st.state);
@@ -210,7 +210,7 @@
       else if (id.includes('co2')) v = cur * (0.75 + 0.35 * Math.exp(-((hr - 3) ** 2) / 8)) + ((i * 13) % 7) * 5;
       else if (id === 'sensor.pluie') v = Math.max(0, Math.sin(hr / 3)) * 0.8;
       else v = cur + Math.sin((hr / 24) * Math.PI * 2 - 2) * Math.max(0.6, Math.abs(cur) * 0.06) + (((i * 17) % 9) - 4) * 0.05;
-      return { s: String(Math.round(v * 10) / 10), lu: t / 1000 };
+      return { s: String(Math.round(v * 10) / 10), readVal: t / 1000 };
     });
   };
 
@@ -218,7 +218,7 @@
     states: { ...S },
     user: { name: embed ? 'Alex' : 'Masiwan', is_admin: true },
     language: 'fr',
-    themes: { darkMode: document.body.dataset.dark === '1', themes: window.GLASS_THEMES ? { ...window.GLASS_THEMES, 'Glasshaus Auto': {} } : {} },
+    themes: { darkMode: document.body.dataset.dark === '1', themes: window.GLASSHAUS_THEMES ? { ...window.GLASSHAUS_THEMES, 'Glasshaus Auto': {} } : {} },
     areas, floors, devices, entities,
     callService(domain, service, data = {}) {
       const id = data.entity_id;
@@ -242,7 +242,7 @@
         const pos = service === 'toggle' ? (st.state === 'open' ? 0 : 100) : service === 'open_cover' ? 100 : service === 'close_cover' ? 0 : service === 'set_cover_position' ? data.position : a.current_position;
         clearInterval((window.__mv = window.__mv || {})[id]);
         if (service !== 'stop_cover') {
-          // Comme un vrai volet : la position remonte pas à pas pendant le mouvement (~3 s pour une course complète)
+          // Like a real shutter: the position moves step by step during the motion (~3 s for a full run)
           const from = a.current_position ?? (st.state === 'open' ? 100 : 0);
           const dir = pos > from ? 1 : -1;
           if (pos !== from) {
@@ -292,7 +292,7 @@
       }
       if (msg.type === 'lovelace/dashboards/list') return Promise.resolve(dashboards);
       if (msg.type === 'lovelace/config') {
-        return msg.url_path === 'ma-maison' ? Promise.resolve(window.GLASS_DASHBOARD_ANCIEN) : Promise.reject({ code: 'config_not_found', message: 'Aucune configuration' });
+        return msg.url_path === 'ma-maison' ? Promise.resolve(window.GLASSHAUS_LEGACY_DASHBOARD) : Promise.reject({ code: 'config_not_found', message: 'Aucune configuration' });
       }
       if (msg.type === 'lovelace/dashboards/create') {
         const { type, ...d } = msg;
@@ -300,11 +300,11 @@
         return new Promise((ok) => setTimeout(() => ok(d), 700));
       }
       if (msg.type === 'lovelace/config/save') {
-        // La démo affiche ensuite le tableau de bord généré, avec le thème choisi
+        // The demo then shows the generated dashboard, with the chosen theme
         DASH = msg.config;
         const th = msg.config.views[0].theme || 'Glasshaus Midnight';
-        const nom = th === 'Glasshaus Auto' ? (S['sun.sun'].state === 'below_horizon' ? 'Glasshaus Midnight' : 'Glasshaus Frost') : th;
-        return new Promise((ok) => setTimeout(() => { if (window.GLASS_THEMES[nom]) setTimeout(() => applyTheme(nom), 900); ok(null); }, 500));
+        const name = th === 'Glasshaus Auto' ? (S['sun.sun'].state === 'below_horizon' ? 'Glasshaus Midnight' : 'Glasshaus Frost') : th;
+        return new Promise((ok) => setTimeout(() => { if (window.GLASSHAUS_THEMES[name]) setTimeout(() => applyTheme(name), 900); ok(null); }, 500));
       }
       return Promise.resolve({});
     },
@@ -317,19 +317,19 @@
     },
   });
 
-  /* Fausses entités propres à certaines cards (champ « demo » de leur fiche), ajoutées par scripts/build-demo.ts */
-  (window.GLASS_DEMO_ENTITES || []).forEach(([id, etat, attributs]) => { if (!S[id]) add(id, etat, attributs); });
+  /* Fake entities specific to some cards ("demo" field of their info file), added by scripts/build-demo.ts */
+  (window.GLASSHAUS_DEMO_ENTITIES || []).forEach(([id, stateObj, attributeMap]) => { if (!S[id]) add(id, stateObj, attributeMap); });
   let H = hass();
   const push = () => {
     H = hass();
-    rendus.forEach((el) => { el.hass = H; });
+    renderedEls.forEach((el) => { el.hass = H; });
     fcSubs.forEach((f) => f());
   };
 
-  /* Navigation entre les vues */
-  let DASH = window.GLASS_DASHBOARD;
-  let rendus = []; // cards affichées, à tenir à jour
-  const creerCard = (cfg) => {
+  /* Navigation between views */
+  let DASH = window.GLASSHAUS_DASHBOARD;
+  let renderedEls = []; // cards shown, to keep updated
+  const createCard = (cfg) => {
     let el;
     if (cfg.type === 'heading') {
       el = document.createElement('div');
@@ -339,36 +339,36 @@
     el = document.createElement(cfg.type.replace(/^custom:/, ''));
     el.setConfig(cfg);
     el.hass = H;
-    rendus.push(el);
+    renderedEls.push(el);
     return el;
   };
-  /* Vue en sections, comme Home Assistant : sections côte à côte, grille de 12 colonnes dans chaque section, barre en pied de page */
-  const rendreSections = (v, host) => {
-    const vue = document.createElement('div');
-    vue.className = 'sv';
+  /* Sections view, like Home Assistant: sections side by side, 12-column grid in each section, bar in the footer */
+  const renderSections = (v, host) => {
+    const view = document.createElement('div');
+    view.className = 'sv';
     (v.sections || []).forEach((sec) => {
       const div = document.createElement('div');
       div.className = 'sec'; div.dataset.cs = String(sec.column_span || 1);
       (sec.cards || []).forEach((cfg) => {
-        const el = creerCard(cfg);
+        const el = createCard(cfg);
         const col = (cfg.grid_options && cfg.grid_options.columns) || (el.getGridOptions ? el.getGridOptions().columns : 12);
         el.style.gridColumn = `span ${col === 'full' ? 12 : col}`;
         div.appendChild(el);
       });
-      vue.appendChild(div);
+      view.appendChild(div);
     });
-    host.appendChild(vue);
+    host.appendChild(view);
     if (v.footer && v.footer.card) {
-      const pied = document.createElement('div');
-      pied.className = 'pied';
-      pied.appendChild(creerCard(v.footer.card));
-      host.appendChild(pied);
+      const footerPart = document.createElement('div');
+      footerPart.className = 'pied';
+      footerPart.appendChild(createCard(v.footer.card));
+      host.appendChild(footerPart);
     }
   };
-  let single = params.has('card') ? { type: '' } : null; // configurateur du site (?card) : une seule card à afficher
-  let assistant = params.has('assistant') || window.__glassAssistant === true; // ?assistant : assistant de démarrage
+  let single = params.has('card') ? { type: '' } : null; // site configurator (?card): a single card to show
+  let assistant = params.has('assistant') || window.__glasshausWizard === true; // ?assistant: setup wizard
   const render = () => {
-    rendus = [];
+    renderedEls = [];
     if (assistant) {
       const host = document.querySelector('.view');
       host.innerHTML = '';
@@ -377,7 +377,7 @@
       el.style.cssText = 'max-width:460px;margin:24px auto;padding:0 16px';
       host.appendChild(el);
       el.hass = H;
-      rendus.push(el);
+      renderedEls.push(el);
       document.title = 'Assistant de démarrage · Glasshaus';
       return;
     }
@@ -390,30 +390,30 @@
         el.setConfig(single);
         host.appendChild(el);
         el.hass = H;
-        rendus.push(el);
+        renderedEls.push(el);
       } catch (err) {
         host.innerHTML = `<p style="padding:16px;opacity:.7">${String(err.message || err).replace(/</g, '&lt;')}</p>`;
       }
       return;
     }
-    const path = window.__glassDemo.path.split('/').pop();
+    const path = window.__glasshausDemo.path.split('/').pop();
     const v = DASH.views.find((x) => x.path === path) || DASH.views[0];
     const host = document.querySelector('.view');
     host.innerHTML = '';
-    if (v.type === 'sections') rendreSections(v, host);
-    else v.cards.forEach((cfg) => host.appendChild(creerCard(cfg)));
+    if (v.type === 'sections') renderSections(v, host);
+    else v.cards.forEach((cfg) => host.appendChild(createCard(cfg)));
     document.title = `${v.title} · Glasshaus`;
     window.scrollTo(0, 0);
   };
-  window.__glassDemo = {
+  window.__glasshausDemo = {
     path: '/maison/accueil',
     navigate(p) { this.path = p; assistant = false; syncAssistant(); render(); window.dispatchEvent(new CustomEvent('location-changed')); },
-    // Une card posée hors des vues (captures du README) reçoit aussi les changements d'état
-    suivre(el) { el.hass = H; rendus.push(el); },
+    // A card placed outside the views (README screenshots) also receives state changes
+    follow(el) { el.hass = H; renderedEls.push(el); },
   };
 
   const applyTheme = (name) => {
-    const vars = window.GLASS_THEMES[name];
+    const vars = window.GLASSHAUS_THEMES[name];
     const root = document.documentElement;
     Object.entries(vars).forEach(([k, v]) => root.style.setProperty(`--${k}`, v));
     document.body.dataset.dark = name === 'Glasshaus Midnight' ? '1' : '0';
@@ -435,24 +435,24 @@
   document.getElementById('window').addEventListener('change', (e) => { set('binary_sensor.fenetre_chambre', { state: e.target.checked ? 'on' : 'off' }); push(); });
   document.getElementById('night').addEventListener('change', (e) => { set('sun.sun', { state: e.target.checked ? 'below_horizon' : 'above_horizon' }); push(); });
 
-  document.getElementById('trafic').addEventListener('change', (e) => { trafic(e.target.checked); push(); });
+  document.getElementById('trafic').addEventListener('change', (e) => { traffic(e.target.checked); push(); });
   setInterval(() => { transports(); push(); }, 15e3);
 
   if (embed) document.querySelector('.bar')?.remove();
-  // Le site vitrine change le thème sans recharger la démo
+  // The showcase site changes the theme without reloading the demo
   window.addEventListener('message', (e) => {
-    const name = e.data && e.data.glassTheme;
+    const name = e.data && e.data.glasshausTheme;
     if (e.source !== window.parent) return;
-    if (window.GLASS_THEMES[name]) applyTheme(name);
-    if (e.data && e.data.glassCard) { single = e.data.glassCard; document.body.dataset.single = '1'; render(); }
+    if (window.GLASSHAUS_THEMES[name]) applyTheme(name);
+    if (e.data && e.data.glasshausCard) { single = e.data.glasshausCard; document.body.dataset.single = '1'; render(); }
   });
-  // Le configurateur du site reçoit la liste des fausses entités
+  // The site configurator receives the list of fake entities
   if (embed && window.parent !== window) {
     const entities = Object.values(S).map((x) => [x.entity_id, x.attributes.friendly_name || x.entity_id, x.attributes.device_class || '']);
-    window.parent.postMessage({ glassEntities: entities }, '*');
+    window.parent.postMessage({ glasshausEntities: entities }, '*');
   }
 
   render();
   const asked = `Glasshaus ${params.get('theme') || ''}`;
-  applyTheme(window.GLASS_THEMES[asked] ? asked : 'Glasshaus Midnight');
+  applyTheme(window.GLASSHAUS_THEMES[asked] ? asked : 'Glasshaus Midnight');
 })();

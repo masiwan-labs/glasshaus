@@ -1,11 +1,11 @@
-import { GlassBase } from '../../socle/base.ts';
+import { GlassBase } from '../../core/base.ts';
 import { html, svg } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import { WEATHER_FR, WEATHER_ICON, icon, num } from '../../socle/outils.ts';
+import { WEATHER_FR, WEATHER_ICON, icon, num } from '../../core/utils.ts';
 /* ------------------------------------------------------------------ */
-/* 3. Météo                                                            */
+/* 3. Weather                                                          */
 /* ------------------------------------------------------------------ */
-/* Paysage dessiné selon la météo et l'heure (SVG, en texte : aussi utilisé par la démo via window.Glasshaus.weatherArt) */
+/* Landscape drawn from the weather and the time of day (SVG, as text: also used by the demo through window.Glasshaus.weatherArt) */
 export const weatherArt = (cond: string, night: boolean): string => {
   const sk = {
     sunny: ['#5f9fe3', '#cfe3f5'], 'clear-night': ['#0e1830', '#3b4272'], partlycloudy: ['#6e9fd6', '#d6e2ee'],
@@ -59,7 +59,7 @@ export class GlassWeatherCard extends GlassBase {
   _subscribe() {
     if (this._subs || !this._hass || !this._config || !this._hass.connection || !this.isConnected) return;
     this._subs = ['hourly', 'daily'].map((type) => this._hass.connection
-      .subscribeMessage((ev) => { this._fc[type] = ev.forecast; this.redessiner(); }, { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: this._config.entity })
+      .subscribeMessage((ev) => { this._fc[type] = ev.forecast; this.redraw(); }, { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: this._config.entity })
       .catch(() => null));
   }
   _unsubscribe() {
@@ -120,7 +120,7 @@ export class GlassWeatherCard extends GlassBase {
         <div class="hrow">${hourly.map((f, i) => html`<div class="h"><span class="t">${i === 0 ? 'Maint.' : new Date(f.datetime).getHours() + 'h'}</span></div>`)}</div>
       </div>` : '';
     const days = c.show_daily && daily.length ? html`<div class="days">${daily.slice(0, c.days || 3).map((f, i) => html`<div class="d"><span>${i === 0 ? 'Auj.' : new Date(f.datetime).toLocaleDateString('fr-FR', { weekday: 'short' })}</span>${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span>${num(f.temperature, 0)}°</span><div class="bar"></div><span>${num(f.templow, 0)}°</span></div>`)}</div>` : '';
-    return html`<div class="cq"><div class="card press" tabindex="0" role="button" ${this.appui(c.entity, c.tap_action, c.hold_action, { action: 'more-info' })}>${bg}
+    return html`<div class="cq"><div class="card press" tabindex="0" role="button" ${this.press(c.entity, c.tap_action, c.hold_action, { action: 'more-info' })}>${bg}
       <div class="z"><div class="loc">${c.name || a.friendly_name || 'Météo'}</div>
         <div class="temp">${num(a.temperature, 0)}°</div>
         <div class="cond">${WEATHER_FR[cond] || cond}${hilo}</div></div>

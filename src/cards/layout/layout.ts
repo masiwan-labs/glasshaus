@@ -1,14 +1,14 @@
 import { LitElement, html } from 'lit';
 import type { CardConfig, Hass } from '../../types.ts';
 /* ------------------------------------------------------------------ */
-/* 10. Mise en page (grille responsive pour une vue complète)          */
+/* 10. Layout (responsive grid for a full view)                        */
 /* ------------------------------------------------------------------ */
 export class GlassLayoutCard extends LitElement {
   declare _config: CardConfig;
   declare _els: HTMLElement[];
   declare _hass: Hass;
   declare _n: number;
-  declare _feuille: CSSStyleSheet | undefined;
+  declare _sheet: CSSStyleSheet | undefined;
   static getStubConfig() { return { columns: 4, mobile_columns: 2, cards: [] }; }
   setConfig(config: CardConfig) {
     if (!config || !Array.isArray(config.cards)) throw new Error('"cards" doit être une liste');
@@ -33,7 +33,7 @@ export class GlassLayoutCard extends LitElement {
     if (this._hass) el.hass = this._hass;
     return el;
   }
-  /* La grille dépend de la configuration (colonnes, espacement, largeur de passage en mobile) */
+  /* The grid depends on the config (columns, spacing, width at which it switches to mobile) */
   css() {
     const c = this._config;
     return `:host{display:block}
@@ -48,11 +48,11 @@ export class GlassLayoutCard extends LitElement {
     this._els = [];
     this.requestUpdate();
     await this.updateComplete;
-    if (!this._feuille) {
-      this._feuille = new CSSStyleSheet();
-      this.shadowRoot!.adoptedStyleSheets = [this._feuille];
+    if (!this._sheet) {
+      this._sheet = new CSSStyleSheet();
+      this.shadowRoot!.adoptedStyleSheets = [this._sheet];
     }
-    this._feuille.replaceSync(this.css());
+    this._sheet.replaceSync(this.css());
     const els = await Promise.all(c.cards.map((x: CardConfig) => this._create(x)));
     els.forEach((el: any) => { if (this._hass) el.hass = this._hass; });
     this._els = els;

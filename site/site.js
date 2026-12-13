@@ -1,83 +1,83 @@
-// Site vitrine Glasshaus : galerie, thème de la démo intégrée, copie du YAML, apparition au défilement.
+// Glasshaus showcase site: gallery, theme of the embedded demo, YAML copy, reveal on scroll.
 {
-  // Galerie et liste des cards : générées depuis les fiches des cards par scripts/build-site.ts (catalogue.js)
-  const CARDS = window.GLASS_CATALOGUE.galerie;
+  // Gallery and card list: generated from the cards' info by scripts/build-site.ts (catalog.js)
+  const CARDS = window.GLASSHAUS_CATALOG.gallery;
 
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const icone = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${window.ICONES[n] || ''}"/></svg>`;
-  const bloc = (code) => `<div class="code"><button type="button" class="copier" aria-label="Copier">${icone('copy')}</button><pre><code>${esc(code)}</code></pre></div>`;
+  const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${window.ICONS[n] || ''}"/></svg>`;
+  const block = (code) => `<div class="code"><button type="button" class="copier" aria-label="Copier">${icon('copy')}</button><pre><code>${esc(code)}</code></pre></div>`;
 
   document.getElementById('galerie').innerHTML = CARDS.map((c, i) => `
     <article class="carte verre-panneau anime">
-      <div class="visuel${c.etroit ? ' etroit' : ''}"><img src="images/cards/${c.img}.png" alt="${esc(c.nom)}" loading="lazy"></div>
-      <header><h3>${esc(c.nom)}</h3><code>${c.tag}</code></header>
-      <p>${esc(c.texte)}</p>
+      <div class="visuel${c.narrow ? ' etroit' : ''}"><img src="images/cards/${c.img}.png" alt="${esc(c.name)}" loading="lazy"></div>
+      <header><h3>${esc(c.name)}</h3><code>${c.tag}</code></header>
+      <p>${esc(c.text)}</p>
       <button type="button" class="bascule" aria-expanded="false" aria-controls="yaml-${i}">YAML</button>
-      <div id="yaml-${i}" hidden>${bloc(c.yaml)}</div>
+      <div id="yaml-${i}" hidden>${block(c.yaml)}</div>
       <a class="doc-lien" href="${c.page}">Toutes les options →</a>
     </article>`).join('');
-  document.getElementById('liste-cards').innerHTML = window.GLASS_CATALOGUE.cartes.map((c) => `
-    <li><a href="${c.page}"><strong>Glasshaus · ${esc(c.nom)}</strong><span>${esc(c.texte)}</span></a></li>`).join('');
+  document.getElementById('liste-cards').innerHTML = window.GLASSHAUS_CATALOG.cardCfgs.map((c) => `
+    <li><a href="${c.page}"><strong>Glasshaus · ${esc(c.name)}</strong><span>${esc(c.text)}</span></a></li>`).join('');
 
-  // Icônes déclarées dans le HTML
-  document.querySelectorAll('i[data-i]').forEach((el) => { el.outerHTML = el.className ? `<span class="${el.className}">${icone(el.dataset.i)}</span>` : icone(el.dataset.i); });
+  // Icons declared in the HTML
+  document.querySelectorAll('i[data-i]').forEach((el) => { el.outerHTML = el.className ? `<span class="${el.className}">${icon(el.dataset.i)}</span>` : icon(el.dataset.i); });
 
-  // Afficher ou masquer le YAML, copier
+  // Show or hide the YAML, copy
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('.bascule');
     if (b) {
-      const ouvert = b.getAttribute('aria-expanded') === 'true';
-      b.setAttribute('aria-expanded', String(!ouvert));
-      document.getElementById(b.getAttribute('aria-controls')).hidden = ouvert;
+      const opened = b.getAttribute('aria-expanded') === 'true';
+      b.setAttribute('aria-expanded', String(!opened));
+      document.getElementById(b.getAttribute('aria-controls')).hidden = opened;
       return;
     }
     const c = e.target.closest('.copier');
     if (c) {
       try {
         await navigator.clipboard.writeText(c.parentElement.querySelector('code').textContent);
-        c.innerHTML = icone('check');
-        setTimeout(() => { c.innerHTML = icone('copy'); }, 1500);
-      } catch { /* presse-papiers refusé : rien à faire */ }
+        c.innerHTML = icon('check');
+        setTimeout(() => { c.innerHTML = icon('copy'); }, 1500);
+      } catch { /* clipboard refused: nothing to do */ }
     }
   });
 
-  // Thème de la démo intégrée (sans la recharger) et teinte du fond
+  // Theme of the embedded demo (without reloading it) and background tint
   const frame = document.getElementById('demo');
   document.querySelectorAll('.choix button').forEach((b) => b.addEventListener('click', () => {
     const t = b.dataset.theme;
     document.querySelectorAll('.choix button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     document.body.dataset.themeDemo = t;
-    document.querySelectorAll('iframe').forEach((f) => f.contentWindow?.postMessage({ glassTheme: `Glasshaus ${t}` }, '*'));
+    document.querySelectorAll('iframe').forEach((f) => f.contentWindow?.postMessage({ glasshausTheme: `Glasshaus ${t}` }, '*'));
   }));
 
-  // Démo à la taille d'un vrai téléphone : 390 px de large, mise à l'échelle du cadre
-  const ecran = frame.parentElement;
-  const ajuster = new ResizeObserver(() => {
-    const k = ecran.clientWidth / 390;
+  // Demo at a real phone's size: 390 px wide, scaled to the frame
+  const screen = frame.parentElement;
+  const adjust = new ResizeObserver(() => {
+    const k = screen.clientWidth / 390;
     frame.style.setProperty('--echelle', k);
-    frame.style.height = `${ecran.clientHeight / k}px`;
+    frame.style.height = `${screen.clientHeight / k}px`;
   });
-  ajuster.observe(ecran);
+  adjust.observe(screen);
 
   /* ---------------- Configurateur ---------------- */
-  // Réglages proposés pour chaque card : site/configurateur.js (vérifiés contre l'éditeur visuel par npm test)
-  const CONF = window.GLASS_CONFIGURATEUR;
+  // Settings offered for each card: site/configurator.js (checked against the visual editor by npm test)
+  const CONF = window.GLASSHAUS_CONFIGURATOR;
 
-  let entites = [];
-  let actif = CONF[0];
-  const valeurs = {};
-  CONF.forEach((c) => { valeurs[c.type] = structuredClone(c.init); });
-  const apercu = document.getElementById('apercu');
+  let entityList = [];
+  let activeCard = CONF[0];
+  const valuesList = {};
+  CONF.forEach((c) => { valuesList[c.type] = structuredClone(c.init); });
+  const preview = document.getElementById('apercu');
   const form = document.getElementById('champs');
-  const sortie = document.querySelector('#yaml-config code');
+  const output = document.querySelector('#yaml-config code');
 
-  // YAML simple : valeurs, listes et listes d'objets à une clé
+  // Simple YAML: values, lists and lists of one-key objects
   const scal = (v) => {
     if (typeof v !== 'string') return String(v);
     return /^$|^[\d.+-]|^(on|off|yes|no|true|false|null)$|[:#{}[\],&*!|>'"%@`]/i.test(v) && !/^[a-z_]+\.[a-z0-9_]+$/.test(v) && !/^(mdi|custom):[a-z0-9-]+$/.test(v) && !/^\/[\w/-]*$/.test(v)
       ? JSON.stringify(v) : v;
   };
-  const enYaml = (cfg) => Object.entries(cfg).map(([k, v]) => {
+  const asYaml = (cfg) => Object.entries(cfg).map(([k, v]) => {
     if (!Array.isArray(v)) return `${k}: ${scal(v)}`;
     return `${k}:\n` + v.map((x) => {
       if (typeof x !== 'object') return `  - ${scal(x)}`;
@@ -86,13 +86,13 @@
   }).join('\n');
 
   const config = () => {
-    const v = valeurs[actif.type];
-    const brut = actif.vers ? actif.vers(v) : v;
-    const cfg = { type: `custom:${actif.type}` };
-    actif.champs.forEach((f) => { if (f.k === 'bool' && !actif.vers) { if (v[f.n] !== undefined && v[f.n] !== f.def) cfg[f.n] = v[f.n]; } });
-    Object.entries(brut).forEach(([k, x]) => {
-      const f = actif.champs.find((c) => c.n === k);
-      if (f && f.k === 'bool' && !actif.vers) return;
+    const v = valuesList[activeCard.type];
+    const raw = activeCard.toConfig ? activeCard.toConfig(v) : v;
+    const cfg = { type: `custom:${activeCard.type}` };
+    activeCard.fields.forEach((f) => { if (f.k === 'bool' && !activeCard.toConfig) { if (v[f.n] !== undefined && v[f.n] !== f.def) cfg[f.n] = v[f.n]; } });
+    Object.entries(raw).forEach(([k, x]) => {
+      const f = activeCard.fields.find((c) => c.n === k);
+      if (f && f.k === 'bool' && !activeCard.toConfig) return;
       if (k === 'scroll' && !x) return;
       if (x === '' || x === undefined || x === null || (Array.isArray(x) && !x.length)) return;
       cfg[k] = x;
@@ -100,74 +100,74 @@
     return cfg;
   };
 
-  const mettreAJour = () => {
+  const refreshAll = () => {
     const cfg = config();
-    sortie.textContent = enYaml(cfg);
-    apercu.contentWindow?.postMessage({ glassCard: cfg }, '*');
+    output.textContent = asYaml(cfg);
+    preview.contentWindow?.postMessage({ glasshausCard: cfg }, '*');
   };
 
-  const options = (f) => entites.filter(([id, , dc]) => f.dom.includes(id.split('.')[0]) && (!f.dc || dc === f.dc) && (!f.filtre || f.filtre.test(id)));
-  const champHtml = (f) => {
-    const v = valeurs[actif.type][f.n];
-    const cls = `champ${f.plein ? ' plein' : ''}`;
+  const options = (f) => entityList.filter(([id, , dc]) => f.dom.includes(id.split('.')[0]) && (!f.dc || dc === f.dc) && (!f.filterFn || f.filterFn.test(id)));
+  const fieldHtml = (f) => {
+    const v = valuesList[activeCard.type][f.n];
+    const cls = `champ${f.full ? ' plein' : ''}`;
     const id = `f-${f.n}`;
     if (f.k === 'bool') return `<label class="${cls} interrupteur"><input type="checkbox" id="${id}" data-n="${f.n}" ${(v ?? f.def) ? 'checked' : ''}>${esc(f.label)}</label>`;
     if (f.k === 'text') return `<label class="${cls}">${esc(f.label)}<input type="text" id="${id}" data-n="${f.n}" value="${esc(v ?? '')}" placeholder="${esc(f.ph || '')}"></label>`;
     if (f.k === 'num') return `<label class="${cls}">${esc(f.label)}<input type="number" inputmode="numeric" id="${id}" data-n="${f.n}" min="${f.min}" max="${f.max}" step="${f.step || 1}" value="${v ?? ''}" placeholder="par défaut"></label>`;
     if (f.k === 'select') return `<label class="${cls}">${esc(f.label)}<select id="${id}" data-n="${f.n}">${f.opts.map(([o, l]) => `<option value="${o}" ${o === (v || '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
-    if (f.k === 'entity') return `<label class="${cls}">${esc(f.label)}<select id="${id}" data-n="${f.n}"><option value="">—</option>${options(f).map(([e, nom]) => `<option value="${esc(e)}" ${e === v ? 'selected' : ''}>${esc(e)} · ${esc(nom)}</option>`).join('')}</select></label>`;
-    const liste = f.k === 'checks' ? f.opts : options(f).map(([e, nom]) => [e, nom, e]);
-    return `<div class="${cls}" role="group" aria-label="${esc(f.label)}">${esc(f.label)}<div class="liste">${liste.map(([val, nom, petit]) =>
-      `<label><input type="checkbox" data-m="${f.n}" value="${esc(val)}" ${(v || []).includes(val) ? 'checked' : ''}>${esc(nom)}${petit ? `<small>${esc(petit)}</small>` : ''}</label>`).join('')}</div></div>`;
+    if (f.k === 'entity') return `<label class="${cls}">${esc(f.label)}<select id="${id}" data-n="${f.n}"><option value="">—</option>${options(f).map(([e, name]) => `<option value="${esc(e)}" ${e === v ? 'selected' : ''}>${esc(e)} · ${esc(name)}</option>`).join('')}</select></label>`;
+    const list = f.k === 'checks' ? f.opts : options(f).map(([e, name]) => [e, name, e]);
+    return `<div class="${cls}" role="group" aria-label="${esc(f.label)}">${esc(f.label)}<div class="liste">${list.map(([val, name, small]) =>
+      `<label><input type="checkbox" data-m="${f.n}" value="${esc(val)}" ${(v || []).includes(val) ? 'checked' : ''}>${esc(name)}${small ? `<small>${esc(small)}</small>` : ''}</label>`).join('')}</div></div>`;
   };
 
-  const dessiner = () => {
-    document.getElementById('types').innerHTML = CONF.map((c) => `<button type="button" data-type="${c.type}" aria-pressed="${c === actif}">${esc(c.nom)}</button>`).join('');
-    form.innerHTML = actif.champs.map(champHtml).join('');
-    mettreAJour();
+  const draw = () => {
+    document.getElementById('types').innerHTML = CONF.map((c) => `<button type="button" data-type="${c.type}" aria-pressed="${c === activeCard}">${esc(c.name)}</button>`).join('');
+    form.innerHTML = activeCard.fields.map(fieldHtml).join('');
+    refreshAll();
   };
 
   document.getElementById('types').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-type]');
     if (!b) return;
-    actif = CONF.find((c) => c.type === b.dataset.type);
-    dessiner();
+    activeCard = CONF.find((c) => c.type === b.dataset.type);
+    draw();
   });
   form.addEventListener('input', (e) => {
     const t = e.target;
-    const v = valeurs[actif.type];
+    const v = valuesList[activeCard.type];
     if (t.dataset.m) {
       v[t.dataset.m] = [...form.querySelectorAll(`input[data-m="${t.dataset.m}"]:checked`)].map((x) => x.value);
     } else if (t.dataset.n) {
       v[t.dataset.n] = t.type === 'checkbox' ? t.checked : t.type === 'number' ? (t.value === '' ? undefined : Number(t.value)) : t.value.trim();
     }
-    mettreAJour();
+    refreshAll();
   });
   form.addEventListener('submit', (e) => e.preventDefault());
-  document.getElementById('reinit').addEventListener('click', () => { valeurs[actif.type] = structuredClone(actif.init); dessiner(); });
+  document.getElementById('reinit').addEventListener('click', () => { valuesList[activeCard.type] = structuredClone(activeCard.init); draw(); });
 
-  // La démo de l'aperçu envoie ses fausses entités quand elle est prête
+  // The preview demo sends its fake entities when it's ready
   window.addEventListener('message', (e) => {
-    if (e.source !== apercu.contentWindow || !e.data?.glassEntities) return;
-    entites = e.data.glassEntities.sort((a, b) => a[1].localeCompare(b[1], 'fr'));
-    apercu.contentWindow.postMessage({ glassTheme: `Glasshaus ${document.body.dataset.themeDemo}` }, '*');
-    dessiner();
+    if (e.source !== preview.contentWindow || !e.data?.glasshausEntities) return;
+    entityList = e.data.glasshausEntities.sort((a, b) => a[1].localeCompare(b[1], 'fr'));
+    preview.contentWindow.postMessage({ glasshausTheme: `Glasshaus ${document.body.dataset.themeDemo}` }, '*');
+    draw();
   });
-  dessiner();
+  draw();
 
-  // Aperçu : la démo garde la largeur d'un téléphone (430 px au plus), réduite si la place manque
-  const cadre = apercu.parentElement;
-  const ajusterApercu = new ResizeObserver(() => {
-    const k = Math.min(1, cadre.clientWidth / 390);
-    apercu.style.transform = k < 1 ? `scale(${k})` : '';
-    apercu.style.width = k < 1 ? '390px' : '100%';
-    apercu.style.height = `${cadre.clientHeight / k}px`;
+  // Preview: the demo keeps a phone's width (430 px at most), shrunk if space runs short
+  const frame = preview.parentElement;
+  const previewResizer = new ResizeObserver(() => {
+    const k = Math.min(1, frame.clientWidth / 390);
+    preview.style.transform = k < 1 ? `scale(${k})` : '';
+    preview.style.width = k < 1 ? '390px' : '100%';
+    preview.style.height = `${frame.clientHeight / k}px`;
   });
-  ajusterApercu.observe(cadre);
+  previewResizer.observe(frame);
 
-  // Apparition douce au défilement
-  const vus = new IntersectionObserver((entrees) => entrees.forEach((en) => {
-    if (en.isIntersecting) { en.target.classList.add('vu'); vus.unobserve(en.target); }
+  // Soft fade-in on scroll
+  const seen = new IntersectionObserver((entryList) => entryList.forEach((en) => {
+    if (en.isIntersecting) { en.target.classList.add('vu'); seen.unobserve(en.target); }
   }), { rootMargin: '0px 0px -8% 0px' });
-  document.querySelectorAll('.anime').forEach((el) => vus.observe(el));
+  document.querySelectorAll('.anime').forEach((el) => seen.observe(el));
 }

@@ -1,11 +1,11 @@
-import { GlassBase } from '../../socle/base.ts';
+import { GlassBase } from '../../core/base.ts';
 import { html } from 'lit';
-import { appui } from '../../socle/lit.ts';
-import { runAction } from '../../socle/outils.ts';
+import { press } from '../../core/lit.ts';
+import { runAction } from '../../core/utils.ts';
 /* ------------------------------------------------------------------ */
-/* 12. Transports (prochains départs Île-de-France Mobilités)          */
+/* 12. Transit (next Île-de-France Mobilités departures)               */
 /* ------------------------------------------------------------------ */
-/* Couleurs des lignes (charte des lignes du réseau francilien). Tram et bus : option `color`. */
+/* Line colours (Paris-region network line charter). Tram and bus: `color` option. */
 export const LINE_COLORS = {
   metro: { 1: '#FFCD00', 2: '#003CA6', 3: '#837902', '3bis': '#6EC4E8', 4: '#CF009E', 5: '#FF7E2E', 6: '#6ECA97', 7: '#FA9ABA', '7bis': '#6ECA97',
     8: '#E19BDF', 9: '#B6BD00', 10: '#C9910D', 11: '#704B1C', 12: '#007852', 13: '#6EC4E8', 14: '#62259D', 15: '#B90845', 16: '#F3A4BA', 17: '#D5C900', 18: '#00A88F' },
@@ -27,8 +27,8 @@ export const inkFor = (hex) => {
   const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
   if (!m) return '#fff';
   const n = parseInt(m[1], 16);
-  const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-  return lum > 0.62 ? '#1a1a1a' : '#fff';
+  const lightEnt = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lightEnt > 0.62 ? '#1a1a1a' : '#fff';
 };
 export const normStatus = (s) => String(s || '').replace(/^TransportStatus\./i, '').toLowerCase();
 export const hhmm = (t) => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -49,10 +49,10 @@ export class GlassTransportCard extends GlassBase {
     lines.forEach((l, i) => { if (!l.entity && !l.entities) throw new Error(`Ligne ${i + 1} : "entity" (capteur IDFM) est requis`); });
   }
   constructor() { super(); this._open = new Set(); this._prev = {}; }
-  connectedCallback() { super.connectedCallback(); clearInterval(this._tick); this._tick = setInterval(() => this.redessiner(), 15e3); }
+  connectedCallback() { super.connectedCallback(); clearInterval(this._tick); this._tick = setInterval(() => this.redraw(), 15e3); }
   disconnectedCallback() { super.disconnectedCallback(); clearInterval(this._tick); }
   lines() { const c = this._config; return c.lines || [c]; }
-  /* Capteurs d'une ligne : la liste donnée, ou sensor.xxx_0 suivi de ses frères _1, _2… créés par l'intégration */
+  /* A line's sensors: the given list, or sensor.xxx_0 followed by its siblings _1, _2… created by the integration */
   sensors(l) {
     if (l.entities) return [].concat(l.entities);
     const m = /^(.*_)(\d+)$/.exec(l.entity);
@@ -62,15 +62,15 @@ export class GlassTransportCard extends GlassBase {
     return out.length ? out : [l.entity];
   }
   watched() { return [].concat(...this.lines().map((l) => [...this.sensors(l), l.traffic])).filter(Boolean); }
-  /* Filtre par destination : « destinations » garde seulement celles-ci, « exclude_destinations » les cache.
-     Un bout de nom suffit, sans tenir compte des majuscules ni des accents (« montigny » attrape « Montigny-Beauchamp »). */
-  gardee(l, dest) {
+  /* Filter by destination: "destinations" keeps only those, "exclude_destinations" hides them.
+     Part of a name is enough, ignoring case and accents ("montigny" matches "Montigny-Beauchamp"). */
+  kept(l, dest) {
     const norm = (x) => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-    const liste = (x) => [].concat(x || []).map(norm).filter(Boolean);
+    const list = (x) => [].concat(x || []).map(norm).filter(Boolean);
     const d = norm(dest);
-    const garder = liste(l.destinations), cacher = liste(l.exclude_destinations);
-    if (garder.length && !garder.some((x) => d.includes(x))) return false;
-    return !cacher.some((x) => d.includes(x));
+    const keep = list(l.destinations), hide = list(l.exclude_destinations);
+    if (keep.length && !keep.some((x) => d.includes(x))) return false;
+    return !hide.some((x) => d.includes(x));
   }
   departures(l) {
     const now = Date.now();
@@ -80,13 +80,13 @@ export class GlassTransportCard extends GlassBase {
       if (!st) return;
       const a = st.attributes;
       if (Array.isArray(a.MonitoredStopVisit)) {
-        /* Capteur REST branché directement sur l'API PRIM (format SIRI Lite) */
+        /* REST sensor plugged straight into the PRIM API (SIRI Lite format) */
         a.MonitoredStopVisit.forEach((v) => {
           const j = v.MonitoredVehicleJourney || {}; const call = j.MonitoredCall || {};
           if (l.line_ref && !String((j.LineRef || {}).value || '').includes(l.line_ref)) return;
           const val = (x) => (Array.isArray(x) ? x[0] && x[0].value : x && x.value) || '';
           const dest = val(j.DestinationName) || val(call.DestinationDisplay);
-          if (!this.gardee(l, dest)) return;
+          if (!this.kept(l, dest)) return;
           const t = Date.parse(call.ExpectedDepartureTime || call.ExpectedArrivalTime || call.AimedDepartureTime || call.AimedArrivalTime);
           if (!Number.isFinite(t)) return;
           out.push({ t, dest, status: normStatus(call.DepartureStatus || call.ArrivalStatus), atStop: !!call.VehicleAtStop,
@@ -94,11 +94,11 @@ export class GlassTransportCard extends GlassBase {
         });
         return;
       }
-      /* Capteur horodaté de l'intégration « Île-de-France Mobilités » (un capteur par départ) */
+      /* Timestamp sensor from the "Île-de-France Mobilités" integration (one sensor per departure) */
       const t = Date.parse(st.state);
       if (!Number.isFinite(t)) return;
       const dest = a.destination || a.direction || '';
-      if (!this.gardee(l, dest)) return;
+      if (!this.kept(l, dest)) return;
       out.push({ t, dest, status: normStatus(a.status), atStop: a.at_stop === true, platform: a.platform || '', mission: a.details || '' });
     });
     return out.filter((d) => d.t > now - 45e3).sort((x, y) => x.t - y.t);
@@ -145,9 +145,9 @@ export class GlassTransportCard extends GlassBase {
     const rows = this.lines().map((l, i) => {
       const mode = modeOf(l);
       const col = lineColor(l, mode);
-      const ligne = String(l.line ?? MODE_FR[mode] ?? '');
-      const bis = /bis$/i.exec(ligne);
-      const lineTxt = bis ? html`${ligne.slice(0, bis.index)}<small>bis</small>` : ligne;
+      const lineLabel = String(l.line ?? MODE_FR[mode] ?? '');
+      const bis = /bis$/i.exec(lineLabel);
+      const lineTxt = bis ? html`${lineLabel.slice(0, bis.index)}<small>bis</small>` : lineLabel;
       const badge = html`<div class="bd ${mode}" style=${col ? `--_l:${col};--_lt:${inkFor(col)}` : ''} aria-label=${`${MODE_FR[mode] || ''} ${l.line ?? ''}`}>${lineTxt}</div>`;
       const all = this.departures(l);
       const live = all.filter((d) => d.status !== 'cancelled');
@@ -179,13 +179,13 @@ export class GlassTransportCard extends GlassBase {
         when = html`${big}${next.length ? html`<div class="nx">puis ${next.join(' · ')}${typeof next[next.length - 1] === 'number' ? ' min' : ''}</div>` : ''}`;
       }
       const open = this._open.has(i);
-      const appuiCourt = () => {
+      const shortPress = () => {
         if (l.tap_action) { runAction(this, this._hass, l.tap_action, this.sensors(l)[0]); return; }
         if (this._open.has(i)) this._open.delete(i); else { this._open.add(i); this._fresh = i; }
-        this.redessiner();
+        this.redraw();
       };
-      const appuiLong = () => runAction(this, this._hass, l.hold_action || { action: 'more-info' }, l.traffic && this.st(l.traffic) && this.st(l.traffic).state === 'on' ? l.traffic : this.sensors(l)[0]);
-      const row = html`<div class="row press${first ? '' : ' off'}" tabindex="0" role="button" aria-expanded=${String(open)} ${appui(appuiCourt, appuiLong)}>${badge}
+      const longPress = () => runAction(this, this._hass, l.hold_action || { action: 'more-info' }, l.traffic && this.st(l.traffic) && this.st(l.traffic).state === 'on' ? l.traffic : this.sensors(l)[0]);
+      const row = html`<div class="row press${first ? '' : ' off'}" tabindex="0" role="button" aria-expanded=${String(open)} ${press(shortPress, longPress)}>${badge}
         <div class="tx"><div class="dir">${dir}</div><div class="lbl m sub">${sub || ' '}</div></div><div class="when">${when}</div></div>`;
       if (!open) return row;
       const deps = all.slice(0, Math.max(count + 2, 5)).map((d) => {

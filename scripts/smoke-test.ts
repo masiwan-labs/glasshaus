@@ -1,131 +1,131 @@
-// Test de la démo dans un vrai navigateur : chaque vue, dans chaque thème, en mobile et en desktop,
-// s'affiche sans erreur, et un panneau de détails s'ouvre.
-// Options : CHROME_PATH=/usr/bin/google-chrome (navigateur), CAPTURES=captures (dossier des captures d'écran),
-// RAPPORT=rapport.md (résumé Markdown des tests).
+// Demo test in a real browser: every view, in every theme, on mobile and desktop,
+// renders without error, and a details panel opens.
+// Options: CHROME_PATH=/usr/bin/google-chrome (browser), SCREENSHOTS=screenshots (screenshot folder),
+// REPORT=report.md (Markdown summary of the tests).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const demo = new URL('../demo/glasshaus-demo.html', import.meta.url).href;
-const captures = process.env.CAPTURES;
-if (captures) mkdirSync(captures, { recursive: true });
+const screenshots = process.env.SCREENSHOTS;
+if (screenshots) mkdirSync(screenshots, { recursive: true });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
-const erreurs = [];
+const errors = [];
 const THEMES = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel'];
 const FORMATS: [string, { width: number; height: number }][] = [['mobile', { width: 390, height: 844 }], ['desktop', { width: 1440, height: 900 }]];
-let vuesTestees = 0;
-let nbCards = 0;
-let vues = [];
+let viewsTested = 0;
+let cardCount = 0;
+let viewList = [];
 
 for (const [format, viewport] of FORMATS) {
   const page = await browser.newPage({ viewport });
-  page.on('pageerror', (e) => erreurs.push(`${format} : ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error') erreurs.push(`${format} : ${m.text()}`); });
+  page.on('pageerror', (e) => errors.push(`${format}: ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(`${format}: ${m.text()}`); });
   await page.goto(demo);
   await page.click(`button[data-layout="${format}"]`);
   await page.waitForTimeout(400);
-  vues = await page.evaluate(() => window.GLASS_DASHBOARD.views.map((v) => v.path));
+  viewList = await page.evaluate(() => window.GLASSHAUS_DASHBOARD.views.map((v) => v.path));
 
   for (const theme of THEMES) {
     await page.click(`button[data-theme="${theme}"]`);
-    for (const vue of vues) {
-      await page.evaluate((p) => window.__glassDemo.navigate(`/maison/${p}`), vue);
+    for (const view of viewList) {
+      await page.evaluate((p) => window.__glasshausDemo.navigate(`/maison/${p}`), view);
       await page.waitForTimeout(250);
-      const etat = await page.evaluate(() => {
-        const trouver = (racine) => [...racine.querySelectorAll('*')].flatMap((el) =>
-          (/^glasshaus-.*-card$/.test(el.localName) ? [el] : []).concat(el.shadowRoot ? trouver(el.shadowRoot) : []));
-        const toutes = trouver(document.querySelector('.view'));
-        return { total: toutes.length, sansRendu: toutes.filter((c) => !c.shadowRoot || !c.shadowRoot.innerHTML.trim()).map((c) => c.localName) };
+      const stateObj = await page.evaluate(() => {
+        const find = (root) => [...root.querySelectorAll('*')].flatMap((el) =>
+          (/^glasshaus-.*-card$/.test(el.localName) ? [el] : []).concat(el.shadowRoot ? find(el.shadowRoot) : []));
+        const allOnes = find(document.querySelector('.view'));
+        return { total: allOnes.length, notRendered: allOnes.filter((c) => !c.shadowRoot || !c.shadowRoot.innerHTML.trim()).map((c) => c.localName) };
       });
-      vuesTestees += 1;
-      if (theme === THEMES[0]) nbCards += etat.total;
-      if (!etat.total) erreurs.push(`${format}, ${theme}, vue « ${vue} » : vide`);
-      if (etat.sansRendu.length) erreurs.push(`${format}, ${theme}, vue « ${vue} » : cards sans rendu (${[...new Set(etat.sansRendu)].join(', ')})`);
-      if (captures) {
-        await page.waitForTimeout(900); // fin des animations d'apparition
-        await page.screenshot({ path: `${captures}/${format}-${theme.split(' ')[1].toLowerCase()}-${vue}.png`, fullPage: true });
+      viewsTested += 1;
+      if (theme === THEMES[0]) cardCount += stateObj.total;
+      if (!stateObj.total) errors.push(`${format}, ${theme}, view "${view}": empty`);
+      if (stateObj.notRendered.length) errors.push(`${format}, ${theme}, view "${view}": cards not rendered (${[...new Set(stateObj.notRendered)].join(', ')})`);
+      if (screenshots) {
+        await page.waitForTimeout(900); // end of the entrance animations
+        await page.screenshot({ path: `${screenshots}/${format}-${theme.split(' ')[1].toLowerCase()}-${view}.png`, fullPage: true });
       }
     }
   }
 
   await page.click('button[data-theme="Glasshaus Midnight"]');
   await page.evaluate(() => {
-    window.__glassDemo.navigate('/maison/accueil');
+    window.__glasshausDemo.navigate('/maison/accueil');
     const hass = document.querySelector('.view > *').hass;
     window.Glasshaus.openPopup(hass, 'light.lampe_salon', document.body);
   });
   await page.waitForTimeout(600);
   const popup = await page.evaluate(() => !!document.querySelector('glasshaus-popup')?.shadowRoot?.innerHTML.trim());
-  if (!popup) erreurs.push(`${format} : le panneau de détails ne s'ouvre pas`);
-  else if (captures) await page.screenshot({ path: `${captures}/${format}-midnight-panneau-lumiere.png` });
+  if (!popup) errors.push(`${format}: the details panel does not open`);
+  else if (screenshots) await page.screenshot({ path: `${screenshots}/${format}-midnight-panneau-lumiere.png` });
 
-  // Assistant de démarrage : les trois étapes, la création, puis le tableau de bord généré s'affiche
+  // Setup wizard: the three steps, the creation, then the generated dashboard shows
   await page.keyboard.press('Escape');
   await page.waitForTimeout(500);
   await page.click('#assistant');
-  const etape = (sel) => page.locator(`glasshaus-setup-card ${sel}`).click();
+  const step = (sel) => page.locator(`glasshaus-setup-card ${sel}`).click();
   try {
-    await etape('[data-go="1"]'); await etape('[data-go="2"]');
-    if (captures) await page.screenshot({ path: `${captures}/${format}-midnight-assistant-style.png`, fullPage: true });
-    await etape('[data-go="3"]'); await etape('[data-creer]');
-    await page.locator('glasshaus-setup-card [data-ouvrir]').waitFor({ timeout: 5000 });
-    await etape('[data-ouvrir]');
+    await step('[data-go="1"]'); await step('[data-go="2"]');
+    if (screenshots) await page.screenshot({ path: `${screenshots}/${format}-midnight-assistant-style.png`, fullPage: true });
+    await step('[data-go="3"]'); await step('[data-create]');
+    await page.locator('glasshaus-setup-card [data-open]').waitFor({ timeout: 5000 });
+    await step('[data-open]');
     await page.waitForTimeout(400);
-    const genere = await page.evaluate(() => ({ sections: document.querySelectorAll('.view .sv .sec').length, nav: document.querySelectorAll('.view .pied glasshaus-nav-card').length }));
-    if (!genere.sections) erreurs.push(`${format} : le tableau de bord généré par l'assistant ne s'affiche pas`);
-    else if (!genere.nav) erreurs.push(`${format} : la barre de navigation n'est pas dans le pied de page`);
-    else if (captures) await page.screenshot({ path: `${captures}/${format}-assistant-tableau-genere.png`, fullPage: true });
-    // Conversion d'un tableau de bord fait avec l'ancienne Mise en page
+    const generated = await page.evaluate(() => ({ sections: document.querySelectorAll('.view .sv .sec').length, nav: document.querySelectorAll('.view .pied glasshaus-nav-card').length }));
+    if (!generated.sections) errors.push(`${format}: the dashboard generated by the wizard does not render`);
+    else if (!generated.nav) errors.push(`${format}: the navigation bar is not in the footer`);
+    else if (screenshots) await page.screenshot({ path: `${screenshots}/${format}-assistant-tableau-genere.png`, fullPage: true });
+    // Converting a dashboard made with the old Layout card
     await page.click('#assistant');
-    await page.locator('glasshaus-setup-card [data-convertir]').click({ timeout: 5000 });
-    await page.locator('glasshaus-setup-card [data-ouvrir-conv]').click({ timeout: 5000 });
+    await page.locator('glasshaus-setup-card [data-convert]').click({ timeout: 5000 });
+    await page.locator('glasshaus-setup-card [data-open-conv]').click({ timeout: 5000 });
     await page.waitForTimeout(400);
-    const converti = await page.evaluate(() => document.querySelectorAll('.view .sv .sec').length);
-    if (!converti) erreurs.push(`${format} : le tableau de bord converti ne s'affiche pas`);
-    else if (captures) await page.screenshot({ path: `${captures}/${format}-assistant-tableau-converti.png`, fullPage: true });
+    const converted = await page.evaluate(() => document.querySelectorAll('.view .sv .sec').length);
+    if (!converted) errors.push(`${format}: the converted dashboard does not render`);
+    else if (screenshots) await page.screenshot({ path: `${screenshots}/${format}-assistant-tableau-converti.png`, fullPage: true });
   } catch (e) {
-    erreurs.push(`${format} : assistant de démarrage bloqué (${e.message.split('\n')[0]})`);
+    errors.push(`${format}: setup wizard stuck (${e.message.split('\n')[0]})`);
   }
   await page.close();
 }
 
-// Éditeur visuel (simulation) : chaque card ouvre son formulaire sans erreur, et choisir une pièce remplit la card Pièce.
-let editeurs = 0;
+// Visual editor (simulation): each card opens its form without error, and picking a room fills in the Room card.
+let editors = 0;
 {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  page.on('pageerror', (e) => erreurs.push(`éditeur : ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error') erreurs.push(`éditeur : ${m.text()}`); });
-  await page.goto(new URL('../demo/glasshaus-editeur.html', import.meta.url).href);
+  page.on('pageerror', (e) => errors.push(`editor: ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(`editor: ${m.text()}`); });
+  await page.goto(new URL('../demo/glasshaus-editor.html', import.meta.url).href);
   const types = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#types button')].map((b) => b.dataset.type));
   for (const type of types) {
-    await page.evaluate((t) => window.__glassOpenEditor(t), type);
+    await page.evaluate((t) => window.__glasshausOpenEditor(t), type);
     await page.waitForTimeout(250);
-    const champs = await page.evaluate(() => document.querySelectorAll('#editor .f, #editor .obj, #editor details').length);
-    if (!champs) erreurs.push(`éditeur ${type} : formulaire vide`); else editeurs += 1;
-    if (captures) await page.screenshot({ path: `${captures}/editeur-${type.replace(/^glasshaus-|-card$/g, '')}.png`, fullPage: true });
+    const fields = await page.evaluate(() => document.querySelectorAll('#editor .f, #editor .obj, #editor details').length);
+    if (!fields) errors.push(`editor ${type}: empty form`); else editors += 1;
+    if (screenshots) await page.screenshot({ path: `${screenshots}/editeur-${type.replace(/^glasshaus-|-card$/g, '')}.png`, fullPage: true });
   }
-  await page.evaluate(() => window.__glassOpenEditor('glasshaus-room-card'));
+  await page.evaluate(() => window.__glasshausOpenEditor('glasshaus-room-card'));
   await page.waitForTimeout(250);
   await page.selectOption('#editor select >> nth=0', 'salon');
   await page.waitForTimeout(300);
   const yaml = await page.textContent('#yaml');
-  if (!/temperature: sensor\.thermostat_salon_temperature/.test(yaml) || !/light\.lampe_salon/.test(yaml)) erreurs.push('éditeur Pièce : choisir la pièce ne remplit pas les capteurs et les boutons');
+  if (!/temperature: sensor\.thermostat_salon_temperature/.test(yaml) || !/light\.lampe_salon/.test(yaml)) errors.push('Room editor: choosing the area does not fill in the sensors and buttons');
   await page.close();
 }
 await browser.close();
 
-if (process.env.RAPPORT) {
-  const ok = !erreurs.length;
-  writeFileSync(process.env.RAPPORT, [
-    `### ${ok ? '✅' : '❌'} Test de la démo dans un navigateur`,
+if (process.env.REPORT) {
+  const ok = !errors.length;
+  writeFileSync(process.env.REPORT, [
+    `### ${ok ? '✅' : '❌'} Demo test in a browser`,
     '',
-    `- ${vues.length} vues × ${THEMES.length} thèmes × ${FORMATS.length} formats (mobile, desktop) = **${vuesTestees} affichages** (${nbCards} cards au total par format et par thème)`,
-    `- Panneau de détails d'une lumière : ${erreurs.some((e) => e.includes('panneau')) ? 'ne s\'ouvre pas' : 'ouvert'} en mobile et en desktop`,
-    `- Assistant de démarrage (pièces, style, création, tableau de bord généré) : ${erreurs.some((e) => e.includes('assistant')) ? 'en échec' : 'OK'} en mobile et en desktop`,
-    `- Éditeur visuel : **${editeurs} formulaires** ouverts, remplissage automatique de la card Pièce vérifié`,
-    `- Erreurs JavaScript ou cards vides : **${erreurs.length}**`,
-    ...erreurs.map((e) => `  - ${e}`),
+    `- ${viewList.length} views × ${THEMES.length} themes × ${FORMATS.length} formats (mobile, desktop) = **${viewsTested} renders** (${cardCount} cards in total per format and theme)`,
+    `- Details panel of a light: ${errors.some((e) => e.includes('details panel')) ? 'does not open' : 'opens'} on mobile and desktop`,
+    `- Setup wizard (rooms, style, creation, generated dashboard): ${errors.some((e) => e.includes('wizard')) ? 'failing' : 'OK'} on mobile and desktop`,
+    `- Visual editor: **${editors} forms** opened, Room card auto-fill checked`,
+    `- JavaScript errors or empty cards: **${errors.length}**`,
+    ...errors.map((e) => `  - ${e}`),
     '',
   ].join('\n'));
 }
-if (erreurs.length) { erreurs.forEach((e) => console.error(`✗ ${e}`)); process.exit(1); }
-console.log(`✓ Démo : ${vuesTestees} affichages (vues × thèmes × formats) sans erreur, panneau de détails et assistant OK, ${editeurs} éditeurs visuels OK`);
+if (errors.length) { errors.forEach((e) => console.error(`✗ ${e}`)); process.exit(1); }
+console.log(`✓ Demo: ${viewsTested} renders (views × themes × formats) without error, details panel and wizard OK, ${editors} visual editors OK`);

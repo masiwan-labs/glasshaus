@@ -1,10 +1,10 @@
-import { since } from '../../details/historique.ts';
-import { GlassBase } from '../../socle/base.ts';
+import { since } from '../../details/history.ts';
+import { GlassBase } from '../../core/base.ts';
 import { html, type PropertyValues } from 'lit';
-import { arret } from '../../socle/lit.ts';
-import { defaultIcon, domainOf, icon, num, runAction, stateLabel } from '../../socle/outils.ts';
+import { stopEvents } from '../../core/lit.ts';
+import { defaultIcon, domainOf, icon, num, runAction, stateLabel } from '../../core/utils.ts';
 /* ------------------------------------------------------------------ */
-/* 11. Bandeau d'alertes                                               */
+/* 11. Alerts banner                                                  */
 /* ------------------------------------------------------------------ */
 export const ALERT_BIN = {
   moisture: ['critical', "Fuite d'eau détectée", 'mdi:water-alert'], smoke: ['critical', 'Fumée détectée', 'mdi:smoke-detector-alert'],
@@ -21,9 +21,9 @@ export class GlassAlertsCard extends GlassBase {
   declare _tick: any;
   static getStubConfig() { return { auto: true }; }
   constructor() { super(); this._open = false; }
-  connectedCallback() { super.connectedCallback(); this._tick = setInterval(() => this.redessiner(), 60e3); }
+  connectedCallback() { super.connectedCallback(); this._tick = setInterval(() => this.redraw(), 60e3); }
   disconnectedCallback() { super.disconnectedCallback(); clearInterval(this._tick); }
-  aRedessiner(o, n) { return o.states !== n.states; }
+  needsRedraw(o, n) { return o.states !== n.states; }
   alerts() {
     const c = this._config; const h = this._hass; const out = [];
     const excl = new Set(c.exclude || []);
@@ -84,7 +84,7 @@ export class GlassAlertsCard extends GlassBase {
   protected willUpdate(changed: PropertyValues) {
     super.willUpdate(changed);
     this._list = this.alerts();
-    /* Sans alerte (et sans « Tout va bien »), la card disparaît du tableau de bord */
+    /* With no alert (and no "All good"), the card disappears from the dashboard */
     this.style.display = this._list.length || this._config.show_empty ? '' : 'none';
   }
   template() {
@@ -92,14 +92,14 @@ export class GlassAlertsCard extends GlassBase {
     if (!list.length) return this._config.show_empty ? html`<div class="card ok">${icon('mdi:check-circle-outline')}<span class="lbl">${this._config.empty_message || 'Tout va bien à la maison'}</span></div>` : html``;
     const max = this._config.max ?? 3;
     const shown = this._open ? list : list.slice(0, max);
-    const agir = (x) => () => {
+    const act = (x) => () => {
       if (x.action.svc) this._hass.callService(x.action.svc[0], x.action.svc[1], { entity_id: x.id });
       else runAction(this, this._hass, x.action.run, x.id);
     };
-    return html`<div class="list">${shown.map((x) => html`<div class="card al ${x.sev} press" tabindex="0" role="button" ${this.appui(x.id, { action: 'more-info' })}><div class="tint"></div>
+    return html`<div class="list">${shown.map((x) => html`<div class="card al ${x.sev} press" tabindex="0" role="button" ${this.press(x.id, { action: 'more-info' })}><div class="tint"></div>
         <div class="ic">${icon(x.icon)}</div><div class="tx"><div class="tt">${x.title}</div><div class="lbl m">${x.sub}</div></div>
-        ${x.action ? html`<button class="act" ${arret()} @click=${agir(x)}>${x.action.label}</button>` : ''}</div>`)}
-      ${list.length > max ? html`<button class="more" @click=${() => { this._open = !this._open; this.redessiner(); }}>${this._open ? 'Réduire' : `+ ${list.length - max} autre${list.length - max > 1 ? 's' : ''}`}</button>` : ''}</div>`;
+        ${x.action ? html`<button class="act" ${stopEvents()} @click=${act(x)}>${x.action.label}</button>` : ''}</div>`)}
+      ${list.length > max ? html`<button class="more" @click=${() => { this._open = !this._open; this.redraw(); }}>${this._open ? 'Réduire' : `+ ${list.length - max} autre${list.length - max > 1 ? 's' : ''}`}</button>` : ''}</div>`;
   }
   getCardSize() { return 1; }
 }

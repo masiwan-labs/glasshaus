@@ -1,62 +1,62 @@
-# Glasshaus : installer une version en un appui, sans copier de fichiers.
-# - Version de test : collez l'adresse « Preview » d'une PR (commentaire de Cloudflare ou de « Vrai Home Assistant »).
-# - Version principale (le site, à jour avec main) : laissez le champ vide, ou appuyez sur « revenir à la version principale ».
-# Le bouton télécharge glasshaus.js, le chargeur et les thèmes depuis le site, puis recharge les thèmes.
-# À copier dans /homeassistant/packages/glasshaus.yaml : pas de tiret dans le nom, HA le refuserait (« invalid slug »).
-# (voir CONTRIBUTING.md, « Essayer une PR sur son Home Assistant »).
+# Glasshaus: install a version in one tap, without copying files.
+# - Test version: paste a PR's "Preview" address (from Cloudflare's or "Real Home Assistant"'s comment).
+# - Main version (the site, up to date with main): leave the field empty, or press "back to main version".
+# The button downloads glasshaus.js, the loader and the themes from the site, then reloads the themes.
+# Copy to /homeassistant/packages/glasshaus.yaml: no hyphen in the name, HA would refuse it ("invalid slug").
+# (see CONTRIBUTING.md, "Try a PR on your Home Assistant").
 
 input_text:
-  glasshaus_adresse:
-    name: "Glasshaus · adresse de la version"
+  glasshaus_address:
+    name: "Glasshaus · version address"
     icon: mdi:link-variant
     max: 255
 
 shell_command:
-  # L'adresse est passée comme argument ($0), jamais collée dans les commandes.
-  glasshaus_telecharger: >-
+  # The address is passed as an argument ($0), never pasted into the commands.
+  glasshaus_download: >-
     sh -c 'u="${0%/}"; case "$u" in unknown|unavailable|none) u="";; esac; [ -n "$u" ] || u="https://glasshaus.masiwan-labs.workers.dev";
-    case "$u" in https://*|http://*) ;; *) echo "Adresse invalide : $u" >&2; exit 2;; esac;
+    case "$u" in https://*|http://*) ;; *) echo "Invalid address: $u" >&2; exit 2;; esac;
     cd /config && mkdir -p www themes &&
-    for f in glasshaus.js:www/glasshaus.js glasshaus-chargeur.js:www/glasshaus-chargeur.js
+    for f in glasshaus.js:www/glasshaus.js glasshaus-loader.js:www/glasshaus-loader.js
     glasshaus-themes.yaml:themes/glasshaus-themes.yaml version.txt:www/glasshaus-version.txt;
-    do curl -fsSL --max-time 60 "$u/ha/${f%%:*}" -o "${f#*:}.nouveau" || { echo "Téléchargement impossible : $u/ha/${f%%:*}" >&2; exit 3; }; done &&
-    for f in www/glasshaus.js www/glasshaus-chargeur.js themes/glasshaus-themes.yaml www/glasshaus-version.txt;
-    do mv "$f.nouveau" "$f"; done && cat www/glasshaus-version.txt'
-    "{{ adresse }}"
+    do curl -fsSL --max-time 60 "$u/ha/${f%%:*}" -o "${f#*:}.new" || { echo "Download failed: $u/ha/${f%%:*}" >&2; exit 3; }; done &&
+    for f in www/glasshaus.js www/glasshaus-loader.js themes/glasshaus-themes.yaml www/glasshaus-version.txt;
+    do mv "$f.new" "$f"; done && cat www/glasshaus-version.txt'
+    "{{ address }}"
 
 script:
-  glasshaus_installer:
-    alias: "Glasshaus · installer la version"
+  glasshaus_install:
+    alias: "Glasshaus · install version"
     icon: mdi:download
     mode: single
     sequence:
-      - action: shell_command.glasshaus_telecharger
+      - action: shell_command.glasshaus_download
         data:
-          # Champ jamais rempli : HA l'appelle « unknown ». Vide ou inconnu = version principale.
-          adresse: "{{ states('input_text.glasshaus_adresse') | trim | regex_replace('^(unknown|unavailable|none)$', '', ignorecase=True) }}"
-        response_variable: resultat
+          # Field never filled in: HA calls it "unknown". Empty or unknown = main version.
+          address: "{{ states('input_text.glasshaus_address') | trim | regex_replace('^(unknown|unavailable|none)$', '', ignorecase=True) }}"
+        response_variable: result
         continue_on_error: true
-      - if: "{{ resultat is defined and resultat.returncode == 0 }}"
+      - if: "{{ result is defined and result.returncode == 0 }}"
         then:
           - action: frontend.reload_themes
           - action: persistent_notification.create
             data:
               notification_id: glasshaus
-              title: "Glasshaus installé"
-              message: "Version {{ resultat.stdout | trim }}. Rechargez la page (sur mobile : tirez vers le bas) pour la voir."
+              title: "Glasshaus installed"
+              message: "Version {{ result.stdout | trim }}. Reload the page (on mobile: pull down) to see it."
         else:
           - action: persistent_notification.create
             data:
               notification_id: glasshaus
-              title: "Glasshaus : installation impossible"
-              message: "{{ (resultat.stderr if resultat is defined else '') or 'Vérifiez l’adresse et la connexion Internet.' }}"
+              title: "Glasshaus: installation failed"
+              message: "{{ (result.stderr if result is defined else '') or 'Check the address and the Internet connection.' }}"
 
-  glasshaus_principale:
-    alias: "Glasshaus · revenir à la version principale"
+  glasshaus_main_version:
+    alias: "Glasshaus · back to main version"
     icon: mdi:backup-restore
     mode: single
     sequence:
       - action: input_text.set_value
-        target: { entity_id: input_text.glasshaus_adresse }
+        target: { entity_id: input_text.glasshaus_address }
         data: { value: "" }
-      - action: script.glasshaus_installer
+      - action: script.glasshaus_install

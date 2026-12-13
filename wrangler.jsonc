@@ -1,5 +1,5 @@
-// Démo en ligne sur Cloudflare (Workers Builds) : main → glasshaus.<compte>.workers.dev,
-// et une adresse d'aperçu commentée sur chaque PR. Le site est préparé par « npm run site ».
+// Live demo on Cloudflare (Workers Builds): main → glasshaus.<account>.workers.dev,
+// and a preview address commented on each PR. The site is built by "npm run site".
 {
   "name": "glasshaus",
   "compatibility_date": "2026-12-01",

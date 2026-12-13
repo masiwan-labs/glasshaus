@@ -1,15 +1,15 @@
-import { GlassBase } from '../../socle/base.ts';
+import { GlassBase } from '../../core/base.ts';
 import { html, type TemplateResult } from 'lit';
 import { live } from 'lit/directives/live.js';
-import { arret } from '../../socle/lit.ts';
-import { DOMAIN_FR, HVAC_ACTION_FR, STATE_FR, domainOf, entIcon, icon, isActive, num, stateLabel } from '../../socle/outils.ts';
+import { stopEvents } from '../../core/lit.ts';
+import { DOMAIN_FR, HVAC_ACTION_FR, STATE_FR, domainOf, entIcon, icon, isActive, num, stateLabel } from '../../core/utils.ts';
 /* ------------------------------------------------------------------ */
-/* 5. Tuile (lumière, serrure, thermostat, volet, capteur…)            */
+/* 5. Tile (light, lock, thermostat, cover, sensor…)                  */
 /* ------------------------------------------------------------------ */
 export class GlassTileCard extends GlassBase {
   declare _drag: any;
   declare _pending: any;
-  static get colonnes() { return 6; }
+  static get columnCount() { return 6; }
   static getStubConfig(hass) { return { entity: Object.keys(hass.states).find((id) => id.startsWith('light.')) || 'light.salon' }; }
   validate(c) { if (!c.entity) throw new Error('"entity" est requis'); }
   watched() { return [this._config.entity]; }
@@ -41,7 +41,7 @@ export class GlassTileCard extends GlassBase {
     if (['switch', 'fan', 'input_boolean', 'vacuum'].includes(d)) return isActive(st) ? { fill: 100, bg: 'var(--_warm)', ic: 'on' } : {};
     return {};
   }
-  slideInfo(st): Glisse | null {
+  slideInfo(st): Drag | null {
     if (!st || this._config.slider === false || ['unavailable', 'unknown'].includes(st.state)) return null;
     const d = domainOf(st.entity_id); const a = st.attributes;
     if (d === 'light') {
@@ -81,12 +81,12 @@ export class GlassTileCard extends GlassBase {
       big = st.state === 'off' ? 'Éteint' : a.temperature != null ? `${num(a.temperature, 1)}°` : STATE_FR[st.state] || st.state;
       xl = st.state !== 'off';
       if (st.state !== 'off' && a.temperature != null && c.controls !== false) {
-        const consigne = (sens: number) => () => {
+        const setpoint = (direction: number) => () => {
           const step = st.attributes.target_temp_step || c.step || 0.5;
-          const t = Number(st.attributes.temperature) + sens * step;
+          const t = Number(st.attributes.temperature) + direction * step;
           this._hass.callService('climate', 'set_temperature', { entity_id: c.entity, temperature: Math.round(t * 10) / 10 });
         };
-        extra = html`<div class="step"><button class="rb" id="dn" aria-label="Baisser" ${arret()} @click=${consigne(-1)}>${icon('mdi:minus')}</button><button class="rb" id="up" aria-label="Monter" ${arret()} @click=${consigne(1)}>${icon('mdi:plus')}</button></div>`;
+        extra = html`<div class="step"><button class="rb" id="dn" aria-label="Baisser" ${stopEvents()} @click=${setpoint(-1)}>${icon('mdi:minus')}</button><button class="rb" id="up" aria-label="Monter" ${stopEvents()} @click=${setpoint(1)}>${icon('mdi:plus')}</button></div>`;
       }
     }
     if (d === 'light' && st.state === 'on' && a.brightness == null) big = 'Allumée';
@@ -96,8 +96,8 @@ export class GlassTileCard extends GlassBase {
     const f = showFill ? this.fillW('t', fw) : null;
     const fill = f ? html`<div class="fill" style="width:${f.from}%;background:${lk.bg || sl.bg}" data-w="${f.w}%"></div>` : '';
     return html`<div class="card press ${sl ? 'sl' : ''}" tabindex="0" role="button" aria-label=${c.name || a.friendly_name}
-      ${this.appui(c.entity, c.tap_action, c.hold_action)} @pointerdown=${sl ? (e: PointerEvent) => this.glisseDebut(e, sl) : null}
-      @pointermove=${sl ? (e: PointerEvent) => this.glisse(e, sl) : null} @pointerup=${sl ? () => this.glisseFin(sl) : null} @pointercancel=${sl ? () => this.glisseFin(sl) : null}
+      ${this.press(c.entity, c.tap_action, c.hold_action)} @pointerdown=${sl ? (e: PointerEvent) => this.dragStart(e, sl) : null}
+      @pointermove=${sl ? (e: PointerEvent) => this.drag(e, sl) : null} @pointerup=${sl ? () => this.dragFinish(sl) : null} @pointercancel=${sl ? () => this.dragFinish(sl) : null}
       >${fill}${sl ? html`<div class="hint"><div class="fill" style="border-radius:2px;background:var(--_text)"></div></div>` : ''}
       ${c.image ? html`<img class="img" src=${c.image} alt="">` : ''}
       <div class="z row"><div class="ic ${lk.ic || ''}${this.anim(c.entity)}">${entIcon(st, c.icon)}</div>${extra}</div>
@@ -105,14 +105,14 @@ export class GlassTileCard extends GlassBase {
       <div class="big ${xl ? 'xl' : ''}" .textContent=${live(big)}></div></div></div>`;
   }
 
-  /* Glisser le doigt sur la tuile règle la luminosité, la position, la vitesse ou le volume */
+  /* Dragging a finger on the tile sets the brightness, position, speed or volume */
   declare _g: { x0: number; y0: number; v0: number; cur: number | null; down: boolean };
-  glisseDebut(e: PointerEvent, sl: Glisse) { this._g = { down: true, x0: e.clientX, y0: e.clientY, v0: sl.v, cur: null }; }
-  glisse(e: PointerEvent, sl: Glisse) {
+  dragStart(e: PointerEvent, sl: Drag) { this._g = { down: true, x0: e.clientX, y0: e.clientY, v0: sl.v, cur: null }; }
+  drag(e: PointerEvent, sl: Drag) {
     const g = this._g;
     if (!g || !g.down) return;
-    /* Bouton déjà relâché (le relâchement est tombé sur le panneau ouvert par un appui long) :
-       sinon, le simple survol de la tuile à la souris continuait de régler la valeur */
+    /* Button already released (the release landed on the panel opened by a long press):
+       otherwise, merely hovering the mouse over the tile kept setting the value */
     if (e.pointerType === 'mouse' && e.buttons === 0) { g.down = false; return; }
     const card = e.currentTarget as HTMLElement;
     const dx = e.clientX - g.x0; const dy = e.clientY - g.y0;
@@ -131,7 +131,7 @@ export class GlassTileCard extends GlassBase {
     if (hint) hint.style.width = `${g.cur}%`;
     if (big) big.textContent = sl.label(g.cur);
   }
-  glisseFin(sl: Glisse) {
+  dragFinish(sl: Drag) {
     const g = this._g;
     if (!g) return;
     g.down = false;
@@ -139,9 +139,9 @@ export class GlassTileCard extends GlassBase {
     const v = g.cur; g.cur = null;
     this.shadowRoot.querySelector<HTMLElement>('.card')?.classList.remove('sliding');
     this._drag = false; sl.commit(v);
-    this.finGlisse();
+    this.dragEnd();
   }
 }
 
-/** Ce qu'un glissé règle sur la tuile */
-interface Glisse { v: number; bg: string; vol?: boolean; label: (v: number) => string; commit: (v: number) => unknown }
+/** What a drag sets on the tile */
+interface Drag { v: number; bg: string; vol?: boolean; label: (v: number) => string; commit: (v: number) => unknown }

@@ -1,8 +1,8 @@
-import { GlassBase } from '../../socle/base.ts';
+import { GlassBase } from '../../core/base.ts';
 import { html, nothing } from 'lit';
-import { icon, stateLabel } from '../../socle/outils.ts';
+import { icon, stateLabel } from '../../core/utils.ts';
 /* ------------------------------------------------------------------ */
-/* 4. Média                                                            */
+/* 4. Media                                                            */
 /* ------------------------------------------------------------------ */
 export class GlassMediaCard extends GlassBase {
   static getStubConfig(hass) {
@@ -43,19 +43,19 @@ export class GlassMediaCard extends GlassBase {
     const pic = a.entity_picture_local || a.entity_picture;
     const vol = a.volume_level != null ? Math.round(a.volume_level * 100) : null;
     const fw = vol != null ? this.fillW('v', vol) : null;
-    const reglerVolume = (e: MouseEvent) => {
+    const setVolume = (e: MouseEvent) => {
       const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
       call('volume_set', { volume_level: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) });
     };
     return html`<div class="card"><div class="glow"></div>
-      <div class="top press" ${this.appui(id, c.tap_action, c.hold_action, { action: 'more-info' })}><div class="ic">${icon(c.icon || (a.device_class === 'tv' ? 'mdi:television' : 'mdi:music'))}</div>
+      <div class="top press" ${this.press(id, c.tap_action, c.hold_action, { action: 'more-info' })}><div class="ic">${icon(c.icon || (a.device_class === 'tv' ? 'mdi:television' : 'mdi:music'))}</div>
         <div class="t"><div class="lbl m">${playing ? html`<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>` : ''}${sub}</div><div class="title">${title}</div></div>
         <div class="disc ${playing ? 'spin' : ''}" style=${pic ? `background-image:url('${pic}')` : nothing}></div></div>
       <div class="ctl"><div class="grp">
         <button id="prev" aria-label="Précédent" @click=${() => call('media_previous_track')}>${icon('mdi:skip-previous')}</button>
         <button id="play" aria-label=${playing ? 'Pause' : 'Lecture'} @click=${() => call('media_play_pause')}>${icon(playing ? 'mdi:pause' : 'mdi:play')}</button>
         <button id="next" aria-label="Suivant" @click=${() => call('media_next_track')}>${icon('mdi:skip-next')}</button></div>
-        ${fw ? html`<div class="vol" id="vol" role="slider" aria-label="Volume" aria-valuenow=${vol} @click=${reglerVolume}><div style="width:${fw.from}%;background:var(--_text)" data-w="${fw.w}%"></div></div><span class="pct m">${vol} %</span>` : ''}
+        ${fw ? html`<div class="vol" id="vol" role="slider" aria-label="Volume" aria-valuenow=${vol} @click=${setVolume}><div style="width:${fw.from}%;background:var(--_text)" data-w="${fw.w}%"></div></div><span class="pct m">${vol} %</span>` : ''}
       </div></div>`;
   }
   getCardSize() { return 3; }
