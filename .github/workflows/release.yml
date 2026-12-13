@@ -85,7 +85,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.preparer.outputs.tag }}
         run: |
-          fichiers="dist/glass-cards.js themes/glass-themes.yaml dashboard/glass-dashboard.yaml dashboard/entites.txt demo/glass-cards-demo.html"
+          fichiers="dist/glasshaus.js themes/glasshaus-themes.yaml dashboard/glasshaus-dashboard.yaml dashboard/entites.txt demo/glasshaus-demo.html"
           gh release upload "$TAG" $fichiers --clobber
           {
             echo "## Fichiers joints à la release $TAG"

@@ -1,12 +1,12 @@
-// Une page de la démo (demo/glass-cards-demo.html) prête pour une capture : heure fixe (images identiques
+// Une page de la démo (demo/glasshaus-demo.html) prête pour une capture : heure fixe (images identiques
 // d'une fois sur l'autre), journée, barre d'outils retirée, prénom neutre. Utilisé par build-images et build-vignettes.
 import type { Browser } from 'playwright';
 
-const demo = new URL('../../demo/glass-cards-demo.html', import.meta.url).href;
+const demo = new URL('../../demo/glasshaus-demo.html', import.meta.url).href;
 export const HEURE = new Date('2026-06-20T10:30:00');
 
 export async function ouvrirDemo(browser: Browser, viewport: { width: number; height: number },
-  { format = 'mobile', theme = 'Glass Midnight', animations = false, echelle = 0 } = {}) {
+  { format = 'mobile', theme = 'Glasshaus Midnight', animations = false, echelle = 0 } = {}) {
   const context = await browser.newContext({
     viewport, deviceScaleFactor: echelle || (animations ? 1 : 2), reducedMotion: animations ? 'no-preference' : 'reduce',
   });

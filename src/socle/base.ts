@@ -93,11 +93,11 @@ export class GlassBase extends LitElement {
   protected updated(_changed: PropertyValues) {
     const R = this.shadowRoot!;
     this.bind();
-    if (window.GlassCards && window.GlassCards.animations === false) this.classList.add('noanim');
+    if (window.Glasshaus && window.Glasshaus.animations === false) this.classList.add('noanim');
     if (!this._entered) {
       this._entered = true;
-      this.classList.add('gc-enter');
-      setTimeout(() => this.classList.remove('gc-enter'), 1200);
+      this.classList.add('gh-enter');
+      setTimeout(() => this.classList.remove('gh-enter'), 1200);
     }
     /* Les animations continues suivent l'horloge de la page : une icône qui se met à tourner reprend la même phase
        que si elle avait toujours tourné (comme celles d'à côté) */

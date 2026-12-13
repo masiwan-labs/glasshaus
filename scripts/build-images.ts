@@ -12,7 +12,7 @@ const sortie = new URL('docs/images/', racine);
 const cardsDir = new URL('cards/', sortie);
 mkdirSync(cardsDir, { recursive: true });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
-const THEMES = [['Glass Midnight', 'Midnight'], ['Glass Frost', 'Frost'], ['Glass Pastel', 'Pastel']];
+const THEMES = [['Glasshaus Midnight', 'Midnight'], ['Glasshaus Frost', 'Frost'], ['Glasshaus Pastel', 'Pastel']];
 const ouvrir = (viewport, options = {}) => ouvrirDemo(browser, viewport, options);
 const vue = async (page, p) => { await page.evaluate((x) => window.__glassDemo.navigate(`/maison/${x}`), p); await page.waitForTimeout(600); };
 const png = (buf) => `data:image/png;base64,${buf.toString('base64')}`;
@@ -118,7 +118,7 @@ for (const [theme, nom] of THEMES) {
   };
 
   await vue(page, 'salon');
-  const tuile = (id) => trouver(`el.localName === 'glass-tile-card' && el._config?.entity === '${id}'`);
+  const tuile = (id) => trouver(`el.localName === 'glasshaus-tile-card' && el._config?.entity === '${id}'`);
   const plafond = await tuile('light.salon_plafond');
   const lampe = await tuile('light.lampe_salon');
   await lampe.evaluate((t) => t.scrollIntoView({ block: 'center' }));
@@ -156,7 +156,7 @@ for (const [theme, nom] of THEMES) {
   await aller(c.x, c.y, 8);
   await appui();
   await photo(12);
-  const fermer = await trouver(`el.localName === 'button' && el.classList.contains('x') && el.getRootNode().host?.localName === 'glass-popup'`);
+  const fermer = await trouver(`el.localName === 'button' && el.classList.contains('x') && el.getRootNode().host?.localName === 'glasshaus-popup'`);
   c = await centre(fermer);
   await aller(c.x, c.y, 8);
   await appui();

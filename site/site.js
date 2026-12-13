@@ -1,4 +1,4 @@
-// Site vitrine Glass Cards : galerie, thème de la démo intégrée, copie du YAML, apparition au défilement.
+// Site vitrine Glasshaus : galerie, thème de la démo intégrée, copie du YAML, apparition au défilement.
 {
   // Galerie et liste des cards : générées depuis les fiches des cards par scripts/build-site.ts (catalogue.js)
   const CARDS = window.GLASS_CATALOGUE.galerie;
@@ -17,7 +17,7 @@
       <a class="doc-lien" href="${c.page}">Toutes les options →</a>
     </article>`).join('');
   document.getElementById('liste-cards').innerHTML = window.GLASS_CATALOGUE.cartes.map((c) => `
-    <li><a href="${c.page}"><strong>Glass · ${esc(c.nom)}</strong><span>${esc(c.texte)}</span></a></li>`).join('');
+    <li><a href="${c.page}"><strong>Glasshaus · ${esc(c.nom)}</strong><span>${esc(c.texte)}</span></a></li>`).join('');
 
   // Icônes déclarées dans le HTML
   document.querySelectorAll('i[data-i]').forEach((el) => { el.outerHTML = el.className ? `<span class="${el.className}">${icone(el.dataset.i)}</span>` : icone(el.dataset.i); });
@@ -47,7 +47,7 @@
     const t = b.dataset.theme;
     document.querySelectorAll('.choix button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     document.body.dataset.themeDemo = t;
-    document.querySelectorAll('iframe').forEach((f) => f.contentWindow?.postMessage({ glassTheme: `Glass ${t}` }, '*'));
+    document.querySelectorAll('iframe').forEach((f) => f.contentWindow?.postMessage({ glassTheme: `Glasshaus ${t}` }, '*'));
   }));
 
   // Démo à la taille d'un vrai téléphone : 390 px de large, mise à l'échelle du cadre
@@ -150,7 +150,7 @@
   window.addEventListener('message', (e) => {
     if (e.source !== apercu.contentWindow || !e.data?.glassEntities) return;
     entites = e.data.glassEntities.sort((a, b) => a[1].localeCompare(b[1], 'fr'));
-    apercu.contentWindow.postMessage({ glassTheme: `Glass ${document.body.dataset.themeDemo}` }, '*');
+    apercu.contentWindow.postMessage({ glassTheme: `Glasshaus ${document.body.dataset.themeDemo}` }, '*');
     dessiner();
   });
   dessiner();

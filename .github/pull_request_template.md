@@ -13,4 +13,4 @@
 - [ ] Rendu vérifié dans les trois thèmes, mobile et grand écran
 - [ ] Si un comportement change : fiche de la card, README, site, `docs/INSTALLATION.md` et `CONTRIBUTING.md` relus
 
-Vérifications automatiques et quoi faire si c'est rouge : [docs/AUTOMATISMES.md](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/blob/main/docs/AUTOMATISMES.md).
+Vérifications automatiques et quoi faire si c'est rouge : [docs/AUTOMATISMES.md](https://github.com/masiwan-labs/glasshaus/blob/main/docs/AUTOMATISMES.md).

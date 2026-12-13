@@ -4,7 +4,7 @@ import { domainOf } from '../../socle/domaine.ts';
 /* Assistant de démarrage : détection des pièces et génération         */
 /* ------------------------------------------------------------------ */
 /* Lit les pièces (areas), appareils et entités de Home Assistant, puis
-   compose un tableau de bord complet avec les cards Glass. Fonctions pures :
+   compose un tableau de bord complet avec les cards Glasshaus. Fonctions pures :
    elles ne touchent ni au DOM ni à Home Assistant. */
 
 export const sansAccent = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -110,7 +110,7 @@ export const resumePiece = (p) => {
 /* Home Assistant sait alors tout faire nativement : glisser-déposer, toucher une card pour la modifier,
    onglet Disposition pour la taille. La barre de navigation va dans le pied de page de la vue (toujours visible). */
 export const typeCourt = (c) => String((c && c.type) || '').replace(/^custom:/, '');
-export const EN_TETE = new Set(['glass-header-card', 'glass-alerts-card', 'glass-chips-card']);
+export const EN_TETE = new Set(['glasshaus-header-card', 'glasshaus-alerts-card', 'glasshaus-chips-card']);
 export const TITRES_DOMAINE = {
   light: 'Lumières', cover: 'Volets', climate: 'Climat', humidifier: 'Climat', water_heater: 'Climat', fan: 'Ventilation', switch: 'Prises',
   lock: 'Serrures', vacuum: 'Aspirateurs', media_player: 'Médias', binary_sensor: 'Capteurs', sensor: 'Capteurs',
@@ -126,8 +126,8 @@ export const sectionsDepuisCards = (cards) => {
   let courante = null; // section de tuiles ou de pièces en cours de remplissage
   cards.forEach((c) => {
     const t = typeCourt(c);
-    if (t === 'glass-nav-card' && !footer) { footer = { card: { ...sansTaille(c), floating: false } }; courante = null; return; }
-    if (t === 'glass-layout-card' && Array.isArray(c.cards)) {
+    if (t === 'glasshaus-nav-card' && !footer) { footer = { card: { ...sansTaille(c), floating: false } }; courante = null; return; }
+    if (t === 'glasshaus-layout-card' && Array.isArray(c.cards)) {
       const sous = sectionsDepuisCards(c.cards);
       sections.push(...sous.sections); footer = footer || sous.footer; courante = null; return;
     }
@@ -137,7 +137,7 @@ export const sectionsDepuisCards = (cards) => {
       if (d && d._entete) d.cards.push(card); else sections.push({ type: 'grid', column_span: 4, cards: [card], _entete: true });
       courante = null; return;
     }
-    const cle = t === 'glass-tile-card' ? `tuile:${titreTuile(c)}` : t === 'glass-room-card' ? 'pieces' : null;
+    const cle = t === 'glasshaus-tile-card' ? `tuile:${titreTuile(c)}` : t === 'glasshaus-room-card' ? 'pieces' : null;
     if (cle && courante && courante._cle === cle) { courante.cards.push(card); return; }
     if (cle === 'pieces') { courante = { type: 'grid', column_span: 2, cards: [titre('Pièces'), card], _cle: cle }; sections.push(courante); return; }
     if (cle) { courante = { type: 'grid', cards: [titre(titreTuile(c)), card], _cle: cle }; sections.push(courante); return; }
@@ -162,8 +162,8 @@ export const vueEnSections = (base, cards) => {
   return { ...base, type: 'sections', max_columns: 4, dense_section_placement: true, sections, ...(footer ? { footer } : {}) };
 };
 
-/* Une vue faite avec l'ancienne « Mise en page » (une seule card glass-layout-card) ? */
-export const estAncienneVue = (v) => v && !v.strategy && Array.isArray(v.cards) && v.cards.some((c) => typeCourt(c) === 'glass-layout-card')
+/* Une vue faite avec l'ancienne « Mise en page » (une seule card glasshaus-layout-card) ? */
+export const estAncienneVue = (v) => v && !v.strategy && Array.isArray(v.cards) && v.cards.some((c) => typeCourt(c) === 'glasshaus-layout-card')
   && !(v.sections && v.sections.length);
 export const aConvertir = (config) => !!(config && Array.isArray(config.views) && config.views.some(estAncienneVue));
 
@@ -186,61 +186,61 @@ export const genererTableau = (hass, choix) => {
   const index = new Map([...toutes, sansPiece].map((p) => [p.id, p]));
   const pieces = (choix.pieces || []).map((id) => index.get(id)).filter((p) => p && nbAppareils(p));
   const base = `/${choix.url}`;
-  const theme = choix.theme || 'Glass Auto';
+  const theme = choix.theme || 'Glasshaus Auto';
   const etats = Object.keys(hass.states);
   const deDomaine = (d) => etats.filter((id) => domainOf(id) === d).sort();
   const chemins = new Set(['accueil']);
   pieces.forEach((p) => { let s = slug(p.nom); while (chemins.has(s)) s += '-2'; chemins.add(s); p.chemin = s; });
 
   const nav = {
-    type: 'custom:glass-nav-card', span: 4, mobile_span: 2,
+    type: 'custom:glasshaus-nav-card', span: 4, mobile_span: 2,
     items: [{ icon: 'mdi:home', path: `${base}/accueil`, name: 'Accueil' }, ...pieces.map((p) => ({ icon: p.icone, path: `${base}/${p.chemin}`, name: p.nom }))],
   };
   const vue = (path, title, icon, cards) => vueEnSections({ title, path, icon, theme }, [...cards, nav]);
-  const tuile = (entity) => ({ type: 'custom:glass-tile-card', entity });
+  const tuile = (entity) => ({ type: 'custom:glasshaus-tile-card', entity });
 
   /* Accueil */
   const temps = pieces.map((p) => p.temperature).filter(Boolean);
   const verrous = deDomaine('lock');
   const accueil: CardConfig[] = [
-    { type: 'custom:glass-header-card', span: 4, mobile_span: 2, title: choix.titre || 'Maison', home_path: `${base}/accueil`,
+    { type: 'custom:glasshaus-header-card', span: 4, mobile_span: 2, title: choix.titre || 'Maison', home_path: `${base}/accueil`,
       badges: verrous.length ? [{ domain: 'lock', icon: 'mdi:lock-open-variant' }] : [] },
-    { type: 'custom:glass-alerts-card', span: 4, mobile_span: 2, auto: true },
+    { type: 'custom:glasshaus-alerts-card', span: 4, mobile_span: 2, auto: true },
   ];
   const chips: CardConfig[] = [];
   if (temps.length) chips.push({ name: 'Climat', temperature: temps });
   [['light'], ['person'], ['media_player'], ['cover', 'Volets']].forEach(([d, name]) => {
     if (deDomaine(d).length) chips.push(name ? { domain: d, name } : { domain: d });
   });
-  if (chips.length) accueil.push({ type: 'custom:glass-chips-card', span: 4, mobile_span: 2, chips });
+  if (chips.length) accueil.push({ type: 'custom:glasshaus-chips-card', span: 4, mobile_span: 2, chips });
   const meteo = deDomaine('weather')[0];
-  if (meteo) accueil.push({ type: 'custom:glass-weather-card', entity: meteo, span: 2, row_span: 2, show_daily: true, days: 3 });
+  if (meteo) accueil.push({ type: 'custom:glasshaus-weather-card', entity: meteo, span: 2, row_span: 2, show_daily: true, days: 3 });
   const medias = pieces.flatMap((p) => p.medias);
-  if (medias.length) accueil.push({ type: 'custom:glass-media-card', entity: medias[0], span: 2 });
+  if (medias.length) accueil.push({ type: 'custom:glasshaus-media-card', entity: medias[0], span: 2 });
   verrous.slice(0, 2).forEach((id) => accueil.push(tuile(id)));
   pieces.forEach((p) => {
     const boutons = [...p.lumieres, ...p.volets, ...p.ventilation, ...p.medias, ...p.prises].slice(0, 4);
-    const carte: CardConfig = { type: 'custom:glass-room-card', name: p.nom, icon: p.icone, navigation_path: `${base}/${p.chemin}`, buttons: boutons };
+    const carte: CardConfig = { type: 'custom:glasshaus-room-card', name: p.nom, icon: p.icone, navigation_path: `${base}/${p.chemin}`, buttons: boutons };
     if (p.temperature) carte.temperature = p.temperature;
     if (p.humidite) carte.humidity = p.humidite;
     if (p.mouvement) carte.active_entity = p.mouvement;
     accueil.push(carte);
   });
   const puissance = etats.find((id) => domainOf(id) === 'sensor' && hass.states[id].attributes.device_class === 'power');
-  if (puissance) accueil.push({ type: 'custom:glass-graph-card', entity: puissance, name: 'Consommation', icon: 'mdi:flash', span: 2 });
+  if (puissance) accueil.push({ type: 'custom:glasshaus-graph-card', entity: puissance, name: 'Consommation', icon: 'mdi:flash', span: 2 });
 
   /* Une vue par pièce */
   const vues = pieces.map((p) => {
     const cards: CardConfig[] = [{
-      type: 'custom:glass-header-card', span: 4, mobile_span: 2, title: p.nom, subtitle: choix.titre || 'Maison', icon: 'mdi:chevron-left',
+      type: 'custom:glasshaus-header-card', span: 4, mobile_span: 2, title: p.nom, subtitle: choix.titre || 'Maison', icon: 'mdi:chevron-left',
       home_path: `${base}/accueil`, badges: [p.temperature && { entity: p.temperature }, p.humidite && { entity: p.humidite }].filter(Boolean),
     }];
-    p.medias.forEach((id) => cards.push({ type: 'custom:glass-media-card', entity: id, span: 2 }));
+    p.medias.forEach((id) => cards.push({ type: 'custom:glasshaus-media-card', entity: id, span: 2 }));
     const parDomaine = [...p.lumieres, ...p.volets, ...p.climat, ...p.ventilation, ...p.prises, ...p.serrures, ...p.aspirateurs, ...p.capteurs, ...p.autres]
       .sort((a, b) => ORDRE_TUILES.indexOf(domainOf(a)) - ORDRE_TUILES.indexOf(domainOf(b)));
     parDomaine.forEach((id) => cards.push(tuile(id)));
     if (p.temperature) {
-      const g = { type: 'custom:glass-graph-card', entity: p.temperature, name: 'Température', icon: 'mdi:thermometer', span: 2 };
+      const g = { type: 'custom:glasshaus-graph-card', entity: p.temperature, name: 'Température', icon: 'mdi:thermometer', span: 2 };
       if (p.humidite) Object.assign(g, { secondary_entity: p.humidite, secondary_name: 'Humidité' });
       cards.push(g);
     }

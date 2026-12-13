@@ -9,12 +9,12 @@ import { icon, navigate, num } from '../../socle/outils.ts';
 /* 13. Assistant de démarrage                                          */
 /* ------------------------------------------------------------------ */
 /* Une card qui détecte les pièces et appareils, puis crée un tableau de
-   bord Glass complet en quatre étapes, sans écrire de YAML. */
+   bord Glasshaus complet en quatre étapes, sans écrire de YAML. */
 export const THEMES_ASSISTANT = [
-  ['Glass Auto', 'Auto', 'Clair le jour, sombre la nuit', 'linear-gradient(135deg,#e9eef7 0 50%,#101a2e 50% 100%)'],
-  ['Glass Midnight', 'Midnight', 'Sombre et profond', 'radial-gradient(circle at 20% 15%,#2c4f86 0,transparent 55%),radial-gradient(circle at 90% 70%,#7a4a2e 0,transparent 50%),#0c1322'],
-  ['Glass Frost', 'Frost', 'Clair et lumineux', 'radial-gradient(circle at 20% 20%,#ffffff 0,transparent 55%),radial-gradient(circle at 85% 80%,#c9d8ee 0,transparent 55%),#e4ebf5'],
-  ['Glass Pastel', 'Pastel', 'Doux et coloré', 'radial-gradient(circle at 15% 20%,#f8c8dc 0,transparent 55%),radial-gradient(circle at 85% 30%,#c8d8ff 0,transparent 55%),radial-gradient(circle at 50% 95%,#d4f2e2 0,transparent 55%),#f3eef8'],
+  ['Glasshaus Auto', 'Auto', 'Clair le jour, sombre la nuit', 'linear-gradient(135deg,#e9eef7 0 50%,#101a2e 50% 100%)'],
+  ['Glasshaus Midnight', 'Midnight', 'Sombre et profond', 'radial-gradient(circle at 20% 15%,#2c4f86 0,transparent 55%),radial-gradient(circle at 90% 70%,#7a4a2e 0,transparent 50%),#0c1322'],
+  ['Glasshaus Frost', 'Frost', 'Clair et lumineux', 'radial-gradient(circle at 20% 20%,#ffffff 0,transparent 55%),radial-gradient(circle at 85% 80%,#c9d8ee 0,transparent 55%),#e4ebf5'],
+  ['Glasshaus Pastel', 'Pastel', 'Doux et coloré', 'radial-gradient(circle at 15% 20%,#f8c8dc 0,transparent 55%),radial-gradient(circle at 85% 30%,#c8d8ff 0,transparent 55%),radial-gradient(circle at 50% 95%,#d4f2e2 0,transparent 55%),#f3eef8'],
 ];
 export const ETAPES = ['Bienvenue', 'Pièces', 'Style', 'Récapitulatif'];
 
@@ -52,7 +52,7 @@ export class GlassSetupCard extends GlassBase {
     this._choix = {
       titre,
       url: this._config.url_path || slug(titre),
-      theme: this._config.theme || 'Glass Auto',
+      theme: this._config.theme || 'Glasshaus Auto',
       actives: new Set(avecPieces.length ? avecPieces.map((p) => p.id) : (nbAppareils(det.sansPiece) ? ['_autres'] : [])),
     };
     this._chercherAnciens();
@@ -147,7 +147,7 @@ export class GlassSetupCard extends GlassBase {
     .btn.g{background:none;border-color:transparent;padding-left:6px;padding-right:6px;color:var(--_muted)}
     .btn[disabled]{opacity:.45;pointer-events:none}
     .center{align-items:center;text-align:center}
-    .spin8{width:42px;height:42px;border-radius:50%;border:3px solid var(--_chip);border-top-color:var(--_accent);animation:gc-spin 1s linear infinite}
+    .spin8{width:42px;height:42px;border-radius:50%;border:3px solid var(--_chip);border-top-color:var(--_accent);animation:gh-spin 1s linear infinite}
     .check{width:64px;height:64px}.check circle{fill:none;stroke:var(--_accent);stroke-width:2.5;stroke-dasharray:180;stroke-dashoffset:180;animation:as-draw .7s ease-out forwards}
     .check path{fill:none;stroke:var(--_accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:as-draw .45s .45s ease-out forwards}
     @keyframes as-draw{to{stroke-dashoffset:0}}
@@ -192,7 +192,7 @@ export class GlassSetupCard extends GlassBase {
     return html`<div class="hero">${icon('mdi:creation-outline')}</div>
       ${this.titre('Assistant de démarrage', nom ? `Bonjour ${nom}, créons ton tableau de bord` : 'Créons ton tableau de bord',
         vide ? "Je n'ai trouvé aucun appareil pour l'instant. Ajoute tes appareils dans Home Assistant, puis reviens ici."
-          : html`J'ai trouvé <b>${this._det.total} appareils</b>${pieces.length ? html` répartis dans <b>${pieces.length} ${pieces.length > 1 ? 'pièces' : 'pièce'}</b>` : ''}. En trois choix, ton tableau de bord Glass sera prêt.`)}
+          : html`J'ai trouvé <b>${this._det.total} appareils</b>${pieces.length ? html` répartis dans <b>${pieces.length} ${pieces.length > 1 ? 'pièces' : 'pièce'}</b>` : ''}. En trois choix, ton tableau de bord Glasshaus sera prêt.`)}
       ${vide ? '' : html`<div class="stats">${stats.map(([ic, n, l]) => html`<div class="stat"><div class="ic">${icon(ic as string)}</div><div><b>${n}</b><span class="m">${l}</span></div></div>`)}</div>`}
       ${(this._anciens || []).map((a, i) => html`<div class="conv"><div class="hint">${icon('mdi:cursor-move')}<span class="m">Ton tableau de bord <b>${a.titre}</b> utilise l’ancienne mise en page : ses cards ne se déplacent pas une par une. Convertis-le pour les déplacer et les modifier simplement, en gardant tout leur contenu.</span></div>
         <button class="btn" data-convertir=${i} @click=${() => this.convertir(i)}>${icon('mdi:auto-fix')}Convertir « ${a.titre} »</button></div>`)}
@@ -234,8 +234,8 @@ export class GlassSetupCard extends GlassBase {
     };
     return html`${this.titre('Étape 2 sur 3', 'Choisis ton style', '')}
       <div class="themes" role="group" aria-label="Thème">${THEMES_ASSISTANT.map(([id, nom, desc, bg]) => html`<button class="th" data-th=${id} aria-pressed=${String(c.theme === id)} @click=${() => { c.theme = id; this.redessiner(); }}>
-        <div class="sample" style="background:${bg}"></div><b>${nom}${id === 'Glass Auto' ? html`<span class="rec">Conseillé</span>` : ''}</b><span class="m">${desc}</span></button>`)}</div>
-      ${manque ? html`<div class="hint">${icon('mdi:palette-outline')}<span class="m">Les thèmes Glass ne sont pas encore installés : le tableau de bord gardera ton thème actuel jusqu’à leur installation (voir le guide).</span></div>` : ''}
+        <div class="sample" style="background:${bg}"></div><b>${nom}${id === 'Glasshaus Auto' ? html`<span class="rec">Conseillé</span>` : ''}</b><span class="m">${desc}</span></button>`)}</div>
+      ${manque ? html`<div class="hint">${icon('mdi:palette-outline')}<span class="m">Les thèmes Glasshaus ne sont pas encore installés : le tableau de bord gardera ton thème actuel jusqu’à leur installation (voir le guide).</span></div>` : ''}
       <label class="f">Nom du tableau de bord<input id="titre" .value=${c.titre} maxlength="40" autocomplete="off" @input=${saisie}></label>
       <div class="url m">Adresse : /<span id="url" .textContent=${live(c.url)}></span></div>
       ${this.acts(this.retour(1), html`<button class="btn p" data-go="3" @click=${this.aller(3)}>Continuer ${icon('mdi:arrow-right')}</button>`)}`;

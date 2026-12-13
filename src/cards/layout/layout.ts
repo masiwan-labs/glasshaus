@@ -29,7 +29,7 @@ export class GlassLayoutCard extends LitElement {
     el.style.setProperty('--span', span || 1);
     el.style.setProperty('--mspan', ms || Math.min(span || 1, this._config.mobile_columns || 2));
     el.style.setProperty('--rspan', rs || 1);
-    el.style.setProperty('--gc-delay', `${Math.min(this._n = (this._n || 0) + 1, 14) * 35}ms`);
+    el.style.setProperty('--gh-delay', `${Math.min(this._n = (this._n || 0) + 1, 14) * 35}ms`);
     if (this._hass) el.hass = this._hass;
     return el;
   }
@@ -63,4 +63,4 @@ export class GlassLayoutCard extends LitElement {
   }
   getCardSize() { return 10; }
 }
-customElements.get('glass-layout-card') || customElements.define('glass-layout-card', GlassLayoutCard);
+customElements.get('glasshaus-layout-card') || customElements.define('glasshaus-layout-card', GlassLayoutCard);

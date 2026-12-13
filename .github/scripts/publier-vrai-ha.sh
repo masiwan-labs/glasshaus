@@ -42,7 +42,7 @@ Branche écrite par la vérification « Vrai Home Assistant » (.github/workflow
 - `pr-<numéro>/` : captures et avant/après de chaque PR ouverte.
 TXT
   printf '{\n  "name": "captures-ha",\n  "private": true,\n  "scripts": { "site": "mkdir -p _site && cp -r main pr-* _site/ 2>/dev/null; echo ok" }\n}\n' > "$travail/arbre/package.json"
-  printf '{\n  "name": "ha-glass-cards",\n  "compatibility_date": "2026-12-01",\n  "assets": { "directory": "./_site" }\n}\n' > "$travail/arbre/wrangler.jsonc"
+  printf '{\n  "name": "glasshaus",\n  "compatibility_date": "2026-12-01",\n  "assets": { "directory": "./_site" }\n}\n' > "$travail/arbre/wrangler.jsonc"
 
   # Un seul commit, sans parent, poussé à la place de l'ancien (seulement si personne n'a écrit entre-temps)
   export GIT_INDEX_FILE="$travail/index"
@@ -102,8 +102,8 @@ url() { echo "https://github.com/$REPO/blob/$commit/$DOSSIER/$1?raw=true"; }
   echo "### Essayer cette version sur ton Home Assistant"
   echo
   echo "1. Copie l'adresse **Preview** du commentaire de Cloudflare sur cette PR."
-  echo "2. Dans Home Assistant, colle-la dans **Glass Cards · adresse de la version**, puis appuie sur **Glass Cards · installer la version**."
-  echo "3. Recharge la page. Pour revenir ensuite : **Glass Cards · revenir à la version principale**."
+  echo "2. Dans Home Assistant, colle-la dans **Glasshaus · adresse de la version**, puis appuie sur **Glasshaus · installer la version**."
+  echo "3. Recharge la page. Pour revenir ensuite : **Glasshaus · revenir à la version principale**."
   echo
   echo "[Détail de la vérification]($RUN)"
 } > commentaire-ha.md

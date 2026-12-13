@@ -1,12 +1,12 @@
-// Fiche de la card glass-chips-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
+// Fiche de la card glasshaus-chips-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
 import type { Fiche } from '../../types.ts';
 export default {
   ordre: 20, groupe: 'Accueil',
-  tag: 'glass-chips-card', classe: 'GlassChipsCard',
+  tag: 'glasshaus-chips-card', classe: 'GlassChipsCard',
   nom: 'Pastilles',
   resume: 'Résumés rapides : lumières allumées, présence, climat…',
   description: 'Pastilles de résumé (lumières allumées, présence, températures…)',
-  exemple: `type: custom:glass-chips-card
+  exemple: `type: custom:glasshaus-chips-card
 chips:
   - temperature: [sensor.temperature_salon, sensor.temperature_chambre]
   - domain: light

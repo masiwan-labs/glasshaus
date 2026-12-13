@@ -1,6 +1,6 @@
 // Simulation de l'éditeur visuel hors Home Assistant : une imitation simple des composants de
 // Home Assistant (ha-form et ses sélecteurs, éditeur de cards imbriquées), un faux « hass » avec
-// ses registres (pièces, appareils, entités), et l'éditeur réel des cards (dist/glass-cards.js, construit par npm run build).
+// ses registres (pièces, appareils, entités), et l'éditeur réel des cards (dist/glasshaus.js, construit par npm run build).
 // Sert d'aperçu et de test (scripts/smoke-test.ts) ; l'apparence n'est qu'approximative.
 (() => {
   const now = Date.now();
@@ -224,7 +224,7 @@
   customElements.define('ha-entity-picker', class extends HTMLElement {});
 
   /* Éditeur de cards imbriquées (imitation de celui de la pile verticale) */
-  const GLASS_TYPES = [...window.customCards].map((c) => c.type).filter((t) => t !== 'glass-layout-card');
+  const GLASS_TYPES = [...window.customCards].map((c) => c.type).filter((t) => t !== 'glasshaus-layout-card');
   class StackEditor extends HTMLElement {
     setConfig(c) { this._c = c; this._r(); }
     set hass(v) { this._hass = v; }
@@ -261,9 +261,9 @@
     return Object.entries(v).map(([k, x]) => (x && typeof x === 'object' ? ((Array.isArray(x) && !x.length) || !Object.keys(x).length ? `${ind}${k}: ${Array.isArray(x) ? '[]' : '{}'}` : `${ind}${k}:\n${yaml(x, Array.isArray(x) ? ind + '  ' : ind + '  ')}`) : `${ind}${k}: ${scalar(x)}`)).join('\n');
   };
   const START = {
-    'glass-room-card': { type: 'custom:glass-room-card', name: '', buttons: [] },
-    'glass-transport-card': { type: 'custom:glass-transport-card', title: 'Gare de Lyon', walk_minutes: 4, line: '14', entity: 'sensor.idfm_gare_de_lyon_saint_denis_pleyel_0' },
-    'glass-layout-card': { type: 'custom:glass-layout-card', columns: 4, mobile_columns: 2, cards: [{ type: 'custom:glass-tile-card', entity: 'light.lampe_salon' }, { type: 'custom:glass-tile-card', entity: 'climate.salon' }] },
+    'glasshaus-room-card': { type: 'custom:glasshaus-room-card', name: '', buttons: [] },
+    'glasshaus-transport-card': { type: 'custom:glasshaus-transport-card', title: 'Gare de Lyon', walk_minutes: 4, line: '14', entity: 'sensor.idfm_gare_de_lyon_saint_denis_pleyel_0' },
+    'glasshaus-layout-card': { type: 'custom:glasshaus-layout-card', columns: 4, mobile_columns: 2, cards: [{ type: 'custom:glasshaus-tile-card', entity: 'light.lampe_salon' }, { type: 'custom:glasshaus-tile-card', entity: 'climate.salon' }] },
   };
   const TYPES = window.customCards;
   const tabs = document.getElementById('types');
@@ -295,8 +295,8 @@
     show(cfg);
     window.__glassEditor = ed;
   };
-  TYPES.forEach((c) => tabs.append(h('button', { type: 'button', 'data-type': c.type, onclick: () => open(c.type) }, c.name.replace('Glass · ', ''))));
-  Object.entries(window.GLASS_THEMES['Glass Midnight']).forEach(([k, v]) => document.getElementById('stage').style.setProperty(`--${k}`, v));
+  TYPES.forEach((c) => tabs.append(h('button', { type: 'button', 'data-type': c.type, onclick: () => open(c.type) }, c.name.replace('Glasshaus · ', ''))));
+  Object.entries(window.GLASS_THEMES['Glasshaus Midnight']).forEach(([k, v]) => document.getElementById('stage').style.setProperty(`--${k}`, v));
   window.__glassOpenEditor = open;
-  open(new URLSearchParams(location.search).get('card') || 'glass-room-card');
+  open(new URLSearchParams(location.search).get('card') || 'glasshaus-room-card');
 })();

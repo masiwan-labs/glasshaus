@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glass Cards pour Home Assistant</title>
+<title>Glasshaus pour Home Assistant</title>
 <meta name="claude:search" content="Site de présentation d’une bibliothèque de cards Home Assistant au style verre dépoli (glassmorphism). On y essaie une démo en direct dans un téléphone, on change de thème (Midnight, Frost, Pastel), on parcourt la galerie des cards avec leur YAML et on compose une card dans un configurateur avec aperçu en direct et on suit l’installation. Fond nuit, panneaux de verre translucides, typographie Manrope.">
 <meta name="description" content="Des cards Home Assistant au style verre dépoli : élégantes, minimalistes, prêtes à l’emploi. Un seul fichier JavaScript, trois thèmes assortis et un tableau de bord complet.">
-<meta property="og:title" content="Glass Cards pour Home Assistant">
+<meta property="og:title" content="Glasshaus pour Home Assistant">
 <meta property="og:description" content="Des tableaux de bord Home Assistant en verre dépoli, élégants et minimalistes.">
 <meta property="og:image" content="images/apercu-themes.png">
 <meta name="theme-color" content="#0b111e">
@@ -20,7 +20,7 @@
 <div class="fond" aria-hidden="true"><span></span><span></span><span></span></div>
 
 <header class="nav">
-  <a class="logo" href="#haut"><span class="pastille" aria-hidden="true"></span>Glass Cards</a>
+  <a class="logo" href="#haut"><span class="pastille" aria-hidden="true"></span>Glasshaus</a>
   <nav aria-label="Sections">
     <a href="#fonctions">Fonctions</a>
     <a href="#cards">Cards</a>
@@ -144,12 +144,12 @@
 
   <section id="themes" class="bloc">
     <h2>Trois ambiances, un même verre.</h2>
-    <p class="chapo">Des thèmes Home Assistant assortis, à choisir dans votre profil. <strong>Glass Auto</strong> suit le mode clair ou sombre de l’appareil.</p>
+    <p class="chapo">Des thèmes Home Assistant assortis, à choisir dans votre profil. <strong>Glasshaus Auto</strong> suit le mode clair ou sombre de l’appareil.</p>
     <img class="themes-image anime" src="images/apercu-themes.png" alt="L’accueil sur téléphone dans les thèmes Midnight, Frost et Pastel" width="1920" height="1140" loading="lazy">
     <div class="themes-liste">
-      <div class="anime"><span class="rond midnight"></span><h3>Glass Midnight</h3><p>Verre sombre sur un fond nuit, bleu et ambre.</p></div>
-      <div class="anime"><span class="rond frost"></span><h3>Glass Frost</h3><p>Verre blanc dépoli, lumineux et aéré.</p></div>
-      <div class="anime"><span class="rond pastel"></span><h3>Glass Pastel</h3><p>Fond lavande et boutons ronds sombres.</p></div>
+      <div class="anime"><span class="rond midnight"></span><h3>Glasshaus Midnight</h3><p>Verre sombre sur un fond nuit, bleu et ambre.</p></div>
+      <div class="anime"><span class="rond frost"></span><h3>Glasshaus Frost</h3><p>Verre blanc dépoli, lumineux et aéré.</p></div>
+      <div class="anime"><span class="rond pastel"></span><h3>Glasshaus Pastel</h3><p>Fond lavande et boutons ronds sombres.</p></div>
     </div>
   </section>
 
@@ -162,7 +162,7 @@
       </div>
       <div class="actions">
         <a class="btn" href="demo/index.html?assistant"><i data-i="play"></i>Essayer l’assistant</a>
-        <a class="btn verre" href="https://github.com/masiwanaitahmed-glitch/ha-glass-cards/releases/latest/download/glass-dashboard.yaml">Exemple en YAML<i data-i="arrow"></i></a>
+        <a class="btn verre" href="https://github.com/masiwan-labs/glasshaus/releases/latest/download/glasshaus-dashboard.yaml">Exemple en YAML<i data-i="arrow"></i></a>
       </div>
     </div>
   </section>
@@ -173,28 +173,28 @@
     <ol class="etapes">
       <li class="verre-panneau anime">
         <h3>Copier le fichier</h3>
-        <p>Téléchargez <code>glass-cards.js</code> depuis la <a href="https://github.com/masiwanaitahmed-glitch/ha-glass-cards/releases/latest">dernière version</a> et placez-le dans <code>/config/www/</code>.</p>
+        <p>Téléchargez <code>glasshaus.js</code> depuis la <a href="https://github.com/masiwan-labs/glasshaus/releases/latest">dernière version</a> et placez-le dans <code>/config/www/</code>.</p>
       </li>
       <li class="verre-panneau anime">
         <h3>Déclarer la ressource</h3>
-        <p><em>Paramètres › Tableaux de bord › ⋮ › Ressources › Ajouter</em> : URL <code>/local/glass-cards.js</code>, type <strong>Module JavaScript</strong>.</p>
+        <p><em>Paramètres › Tableaux de bord › ⋮ › Ressources › Ajouter</em> : URL <code>/local/glasshaus.js</code>, type <strong>Module JavaScript</strong>.</p>
       </li>
       <li class="verre-panneau anime">
         <h3>Ajouter les thèmes</h3>
-        <p>Copiez <code>glass-themes.yaml</code> dans <code>/config/themes/</code>, puis dans <code>configuration.yaml</code> :</p>
+        <p>Copiez <code>glasshaus-themes.yaml</code> dans <code>/config/themes/</code>, puis dans <code>configuration.yaml</code> :</p>
         <div class="code"><button type="button" class="copier" aria-label="Copier"><i data-i="copy"></i></button><pre><code>frontend:
   themes: !include_dir_merge_named themes</code></pre></div>
       </li>
       <li class="verre-panneau anime">
         <h3>Choisir le thème</h3>
-        <p>Redémarrez Home Assistant, puis choisissez <strong>Glass Midnight</strong>, <strong>Frost</strong>, <strong>Pastel</strong> ou <strong>Auto</strong> dans <em>Profil › Thème</em>.</p>
+        <p>Redémarrez Home Assistant, puis choisissez <strong>Glasshaus Midnight</strong>, <strong>Frost</strong>, <strong>Pastel</strong> ou <strong>Auto</strong> dans <em>Profil › Thème</em>.</p>
       </li>
       <li class="verre-panneau anime">
         <h3>Lancer l’assistant</h3>
-        <p>Ajoutez la card <strong>Glass · Assistant de démarrage</strong> sur n’importe quel tableau de bord : elle crée le vôtre, complet, en trois étapes.</p>
+        <p>Ajoutez la card <strong>Glasshaus · Assistant de démarrage</strong> sur n’importe quel tableau de bord : elle crée le vôtre, complet, en trois étapes.</p>
       </li>
     </ol>
-    <p class="suite"><a href="https://github.com/masiwanaitahmed-glitch/ha-glass-cards/blob/main/docs/INSTALLATION.md">Lire le guide d’installation complet<i data-i="arrow"></i></a></p>
+    <p class="suite"><a href="https://github.com/masiwan-labs/glasshaus/blob/main/docs/INSTALLATION.md">Lire le guide d’installation complet<i data-i="arrow"></i></a></p>
   </section>
 
   <section class="bloc final">
@@ -202,15 +202,15 @@
     <p class="chapo">Trois thèmes, mobile ou desktop, météo et alertes simulées. Aucune installation.</p>
     <div class="actions centre">
       <a class="btn" href="demo/index.html"><i data-i="play"></i>Ouvrir la démo</a>
-      <a class="btn verre" href="https://github.com/masiwanaitahmed-glitch/ha-glass-cards"><i data-i="github"></i>Code source</a>
+      <a class="btn verre" href="https://github.com/masiwan-labs/glasshaus"><i data-i="github"></i>Code source</a>
     </div>
   </section>
 </main>
 
 <footer class="pied">
-  <span>Glass Cards · v{{VERSION}}</span>
+  <span>Glasshaus · v{{VERSION}}</span>
   <span>Cards personnalisées pour <a href="https://www.home-assistant.io/">Home Assistant</a>, projet indépendant.</span>
-  <a href="https://github.com/masiwanaitahmed-glitch/ha-glass-cards/issues/new/choose">Signaler un bug ou proposer une idée</a>
+  <a href="https://github.com/masiwan-labs/glasshaus/issues/new/choose">Signaler un bug ou proposer une idée</a>
 </footer>
 
 <script src="icons.js"></script>

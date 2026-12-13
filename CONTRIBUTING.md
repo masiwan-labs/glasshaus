@@ -1,4 +1,4 @@
-# Contribuer à Glass Cards
+# Contribuer à Glasshaus
 
 Ce qui tourne tout seul (vérifications, release, tâches planifiées) : [docs/AUTOMATISMES.md](docs/AUTOMATISMES.md).
 
@@ -20,8 +20,8 @@ Personne ne pousse directement sur `main`.
 Il faut [Node.js](https://nodejs.org) 22.18 ou plus (il lance les scripts TypeScript directement) et Git.
 
 ```bash
-git clone https://github.com/masiwanaitahmed-glitch/ha-glass-cards.git
-cd ha-glass-cards
+git clone https://github.com/masiwan-labs/glasshaus.git
+cd glasshaus
 npm install
 npx playwright install chromium   # navigateur des tests
 git switch -c feat/ma-modification   # ou fix/…, docs/…
@@ -71,7 +71,7 @@ Ensuite :
 | `--sans-build` | ne reconstruit pas après la création |
 | `--retirer personnes` | supprime le dossier de la card |
 
-Une card peut tenir en plusieurs fichiers `.ts` dans son dossier (voir `src/cards/setup/`) : tous, sauf `fiche.ts` et `test.ts`, sont assemblés dans `glass-cards.js`.
+Une card peut tenir en plusieurs fichiers `.ts` dans son dossier (voir `src/cards/setup/`) : tous, sauf `fiche.ts` et `test.ts`, sont assemblés dans `glasshaus.js`.
 
 Un cas de test (entités de `demo/demo.js` et du champ `demo` de la fiche) :
 
@@ -84,7 +84,7 @@ export default [
 
 ## Écrire une card
 
-TypeScript + [Lit](https://lit.dev), en héritant de `GlassBase` (`src/socle/base.ts`). esbuild assemble tout dans `glass-cards.js` (Lit compris) ; `tsc` vérifie les types.
+TypeScript + [Lit](https://lit.dev), en héritant de `GlassBase` (`src/socle/base.ts`). esbuild assemble tout dans `glasshaus.js` (Lit compris) ; `tsc` vérifie les types.
 
 - `template()` renvoie `` html`…` `` : le texte venant de Home Assistant est échappé automatiquement.
 - `css()` : le style propre à la card ; les styles communs sont dans `src/socle/styles.ts`.
@@ -132,8 +132,8 @@ Un bouton dans Home Assistant installe la version d'une PR (ou de `main`) depuis
 
 **Une seule fois :**
 
-1. Avec *File editor*, créez `/homeassistant/packages/glass_cards.yaml` avec le contenu de [ha/glass_cards.yaml](ha/glass_cards.yaml).
-   **Tiret bas obligatoire** : `glass-cards.yaml` est refusé (« invalid slug »).
+1. Avec *File editor*, créez `/homeassistant/packages/glasshaus.yaml` avec le contenu de [ha/glasshaus.yaml](ha/glasshaus.yaml).
+   **Pas de tiret dans le nom du fichier** : Home Assistant le refuserait (« invalid slug »).
 2. Dans `/homeassistant/configuration.yaml` :
    ```yaml
    homeassistant:
@@ -143,19 +143,19 @@ Un bouton dans Home Assistant installe la version d'une PR (ou de `main`) depuis
 4. Ajoutez une carte *Entités* :
    ```yaml
    type: entities
-   title: Glass Cards
+   title: Glasshaus
    entities:
-     - input_text.glass_cards_adresse
-     - script.glass_cards_installer
-     - script.glass_cards_principale
+     - input_text.glasshaus_adresse
+     - script.glasshaus_installer
+     - script.glasshaus_principale
    ```
-5. Appuyez sur **Glass Cards · revenir à la version principale** (une notification confirme la version).
-6. Dans *Ressources*, remplacez `/local/glass-cards.js?v=…` par **`/local/glass-cards-chargeur.js`**.
+5. Appuyez sur **Glasshaus · revenir à la version principale** (une notification confirme la version).
+6. Dans *Ressources*, remplacez `/local/glasshaus.js?v=…` par **`/local/glasshaus-chargeur.js`**.
 
-**Essayer une PR :** collez l'adresse *Preview* du commentaire Cloudflare dans **Glass Cards · adresse de la version**,
-appuyez sur **Glass Cards · installer la version**, puis rechargez la page.
+**Essayer une PR :** collez l'adresse *Preview* du commentaire Cloudflare dans **Glasshaus · adresse de la version**,
+appuyez sur **Glasshaus · installer la version**, puis rechargez la page.
 
-**Revenir à `main` :** appuyez sur **Glass Cards · revenir à la version principale**.
+**Revenir à `main` :** appuyez sur **Glasshaus · revenir à la version principale**.
 
 ## Les versions
 
@@ -164,7 +164,7 @@ numéro calculé depuis les titres des PR, `CHANGELOG.md`, et le numéro dans `p
 (lignes `x-release-please-version`). Un commentaire ✅ / ❌ y dit si la version est prête.
 
 **Fusionner la PR de release publie la version** : tag `vx.y.z`, release GitHub, et les fichiers à installer joints
-(`glass-cards.js`, `glass-themes.yaml`, `glass-dashboard.yaml`, `entites.txt`, `glass-cards-demo.html`). On ne la fusionne que sur un ✅.
+(`glasshaus.js`, `glasshaus-themes.yaml`, `glasshaus-dashboard.yaml`, `entites.txt`, `glasshaus-demo.html`). On ne la fusionne que sur un ✅.
 
 ## La documentation
 
@@ -172,12 +172,12 @@ Générée, pas recopiée : la fiche et l'éditeur visuel de chaque card produis
 et le configurateur. `npm run coherence` bloque la PR au moindre écart. À relire à la main quand un comportement change :
 ce README, `docs/INSTALLATION.md`, les textes du site et ce guide.
 
-## Le style Glass Cards
+## Le style Glasshaus
 
 - **Minimaliste et élégant avant tout** : en cas de doute, on enlève.
 - **Animations discrètes**, au changement d'état, jamais en boucle voyante ; coupées par `prefers-reduced-motion`.
-- **Les trois thèmes** : vérifier Midnight, Frost et Pastel ; variables `--gc-*`, jamais de couleur en dur.
+- **Les trois thèmes** : vérifier Midnight, Frost et Pastel ; variables `--gh-*`, jamais de couleur en dur.
 - **Mobile d'abord** : lisible et utilisable au doigt.
 - **Textes en français**, interface et documentation.
-- **Sans dépendance à installer** : `glass-cards.js` reste un seul fichier autonome.
+- **Sans dépendance à installer** : `glasshaus.js` reste un seul fichier autonome.
 - **Pas de card caméra.**

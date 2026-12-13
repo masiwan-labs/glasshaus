@@ -1,12 +1,12 @@
-// Fiche de la card glass-alerts-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
+// Fiche de la card glasshaus-alerts-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
 import type { Fiche } from '../../types.ts';
 export default {
   ordre: 80, groupe: 'Accueil',
-  tag: 'glass-alerts-card', classe: 'GlassAlertsCard',
+  tag: 'glasshaus-alerts-card', classe: 'GlassAlertsCard',
   nom: 'Alertes',
   resume: "Bandeau d'alertes : fuites, fumée, portes ouvertes, batteries faibles…",
   description: "Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso",
-  exemple: `type: custom:glass-alerts-card
+  exemple: `type: custom:glasshaus-alerts-card
 open_minutes: 10          # porte/fenêtre ouverte ou serrure déverrouillée depuis 10 min
 battery_threshold: 20     # batteries sous 20 %
 exclude: [binary_sensor.porte_cave]
@@ -25,7 +25,7 @@ alerts:                   # règles personnalisées
   notes: 'Le bouton d’une alerte personnalisée s’écrit `action: { label, action, … }` en YAML ; l’éditeur visuel le présente en deux champs (libellé et action).',
   images: [{
     fichier: 'alerts', legende: 'Alertes', largeur: 420, accroche: 'Fuites, fumée, ouvertures oubliées, batteries faibles, règles perso.',
-    exemple: `type: custom:glass-alerts-card
+    exemple: `type: custom:glasshaus-alerts-card
 open_minutes: 10
 battery_threshold: 20
 alerts:

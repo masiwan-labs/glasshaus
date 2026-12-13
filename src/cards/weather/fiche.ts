@@ -1,12 +1,12 @@
-// Fiche de la card glass-weather-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
+// Fiche de la card glasshaus-weather-card : nom, description, exemple, captures… (champs décrits dans src/catalogue.ts)
 import type { Fiche } from '../../types.ts';
 export default {
   ordre: 30, groupe: 'Accueil',
-  tag: 'glass-weather-card', classe: 'GlassWeatherCard',
+  tag: 'glasshaus-weather-card', classe: 'GlassWeatherCard',
   nom: 'Météo',
   resume: 'Météo illustrée avec prévisions horaires et journalières',
   description: "Météo illustrée (paysage qui change selon le temps et l'heure), prévisions",
-  exemple: `type: custom:glass-weather-card
+  exemple: `type: custom:glasshaus-weather-card
 entity: weather.maison
 show_daily: true        # prévisions sur plusieurs jours (masquées sur petit écran)
 days: 3
@@ -15,7 +15,7 @@ images:                 # optionnel : vos propres photos par condition
   sunny-night: /local/meteo/nuit.jpg`,
   images: [{
     fichier: 'weather', legende: 'Météo', largeur: 420, accroche: 'Un paysage qui change avec le temps et l’heure, et les prévisions.',
-    exemple: `type: custom:glass-weather-card
+    exemple: `type: custom:glasshaus-weather-card
 entity: weather.maison
 show_daily: true
 days: 3`,

@@ -21,7 +21,7 @@ for (const c of catalogue) {
   const i = c.images?.[0];
   if (!i) continue;
   const cfg = await configImage({ ...i, card: c });
-  const { page, context } = await ouvrirDemo(browser, { width: 900, height: 900 }, { theme: 'Glass Midnight', animations: !!i.geste, echelle: 2 });
+  const { page, context } = await ouvrirDemo(browser, { width: 900, height: 900 }, { theme: 'Glasshaus Midnight', animations: !!i.geste, echelle: 2 });
   await page.evaluate(() => (window as any).__glassDemo.navigate('/maison/accueil'));
   await page.waitForTimeout(400);
   await poserCard(page, cfg, i.largeur || 420);

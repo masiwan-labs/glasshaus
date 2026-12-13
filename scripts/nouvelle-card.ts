@@ -32,7 +32,7 @@ if (args.includes('--aide') || args.includes('-h')) {
 
 const arreter = (msg) => { console.error(`✗ ${msg}`); process.exit(1); };
 const versSlug = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
-  .replace(/^(custom:)?glass-/, '').replace(/-card$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  .replace(/^(custom:)?glasshaus-/, '').replace(/-card$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const q = (s) => `'${String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const pascal = (slug) => slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
 const dossierDe = (slug) => `src/cards/${slug}/`;
@@ -52,7 +52,7 @@ if (opt.retirer) {
   rmSync(chemin(dossier), { recursive: true, force: true });
   console.log(`  supprimé  ${dossier}`);
   if (!opt['sans-build']) construire();
-  console.log(`\n✓ glass-${slug}-card retirée.`);
+  console.log(`\n✓ glasshaus-${slug}-card retirée.`);
   process.exit(0);
 }
 
@@ -67,14 +67,14 @@ const demander = async (question: string, defaut?: string) => {
 const slug = versSlug(libres[0] || await demander('Nom technique de la card, en minuscules (ex. personnes, poubelles)'));
 if (!slug) arreter('Donnez un nom : npm run nouvelle-card -- personnes');
 if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(slug)) arreter(`« ${slug} » : lettres, chiffres et tirets seulement, en commençant par une lettre`);
-const tag = `glass-${slug}-card`;
+const tag = `glasshaus-${slug}-card`;
 const dossier = dossierDe(slug);
 if (existsSync(chemin(dossier))) arreter(`${tag} existe déjà (${dossier})`);
 const tagsExistants = readdirSync(chemin('src/cards/')).map((d) => existsSync(chemin(`src/cards/${d}/fiche.ts`)) && lire(`src/cards/${d}/fiche.ts`)).filter(Boolean);
 if (tagsExistants.some((t) => t.includes(`'${tag}'`)) || lire('src/socle/editeur.ts').includes(`'${tag}'`)) arreter(`${tag} existe déjà`);
 
 const nomDefaut = slug.split('-').join(' ').replace(/^./, (x) => x.toUpperCase());
-const nom = opt.nom || await demander('Nom affiché (« Glass · … »)', nomDefaut);
+const nom = opt.nom || await demander('Nom affiché (« Glasshaus · … »)', nomDefaut);
 const description = opt.description || await demander('Description en une phrase', 'À décrire');
 const domaine = versSlug(opt.domaine || await demander("Type d'entité principal (light, sensor, person, switch…)", 'light')).replace(/-/g, '_');
 if (rl) rl.close();
@@ -88,7 +88,7 @@ const demo = trouvee ? '' : `
   // Fausses entités ajoutées à la démo pour cette card : [entity_id, état, attributs]
   demo: [['${entite}', 'on', { friendly_name: ${q(entiteNom)} }]],`;
 
-const c = { slug, tag, nom, description, domaine, entite, entiteNom, classe: `Glass${pascal(slug)}Card` };
+const c = { slug, tag, nom, description, domaine, entite, entiteNom, classe: `Glasshaus${pascal(slug)}Card` };
 const remplir = (txt) => txt.replace(/__([A-Z_]+)__/g, (m, k) => ({
   NOM: c.nom, TAG: c.tag, SLUG: c.slug, CLASSE: c.classe, DESCRIPTION: c.description, DOMAINE: c.domaine, ENTITE: c.entite,
   ENTITE_NOM: q(c.entiteNom), NOM_Q: q(c.nom), DESCRIPTION_Q: q(c.description), DEMO: demo,
@@ -101,7 +101,7 @@ const ecrits = [
   [`${dossier}test.ts`, 'scripts/gabarit/test.ts'],
 ].map(([dest, modele]) => [dest, remplir(lire(modele))]);
 
-console.log(`\n${opt.essai ? 'Essai, rien n\'est écrit' : 'Nouvelle card'} : ${tag} · « Glass · ${nom} » · entité ${domaine} (démo : ${entite})\n`);
+console.log(`\n${opt.essai ? 'Essai, rien n\'est écrit' : 'Nouvelle card'} : ${tag} · « Glasshaus · ${nom} » · entité ${domaine} (démo : ${entite})\n`);
 for (const [f, contenu] of ecrits) {
   if (!opt.essai) {
     mkdirSync(new URL('.', chemin(f)), { recursive: true });

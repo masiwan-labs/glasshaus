@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Issue « Home Assistant bêta : Glass Cards à vérifier » : ouverte ou mise à jour si le test échoue, fermée quand il repasse.
+# Issue « Home Assistant bêta : Glasshaus à vérifier » : ouverte ou mise à jour si le test échoue, fermée quand il repasse.
 # Variables : GH_TOKEN, REPO, STATUT, CAPTURES, RUN.
 set -euo pipefail
-titre="Home Assistant bêta : Glass Cards à vérifier"
+titre="Home Assistant bêta : Glasshaus à vérifier"
 issue=$(gh api "repos/$REPO/issues?state=open&per_page=100" --jq "[.[] | select(.title == \"$titre\")][0].number")
 [ "$issue" = "null" ] && issue=""
 resume() { echo "$1"; echo "$1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }

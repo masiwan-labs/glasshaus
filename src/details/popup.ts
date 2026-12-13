@@ -19,9 +19,9 @@ const POPUP_CSS = `.wrap{position:fixed;inset:0;z-index:1000;display:flex;align-
     .wrap.in{opacity:1}
     .bd{position:absolute;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
     .sheet{position:relative;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;border-radius:32px 32px 0 0;padding:14px 20px calc(24px + env(safe-area-inset-bottom));
-      transform:translateY(40px);transition:transform .28s cubic-bezier(.2,.8,.2,1);--_glass:var(--gc-popup,var(--gc-glass,rgba(30,36,52,.6)))}
+      transform:translateY(40px);transition:transform .28s cubic-bezier(.2,.8,.2,1);--_glass:var(--gh-popup,var(--gh-glass,rgba(30,36,52,.6)))}
     .wrap.in .sheet{transform:none}
-    .sheet.card{background:var(--gc-popup-background,color-mix(in srgb,var(--primary-background-color,#0c1322) 55%,transparent))}
+    .sheet.card{background:var(--gh-popup-background,color-mix(in srgb,var(--primary-background-color,#0c1322) 55%,transparent))}
     @media (min-width:700px){.wrap{align-items:center}.sheet{border-radius:32px;padding-bottom:24px}}
     .grab{width:40px;height:5px;border-radius:3px;background:var(--_muted);opacity:.5;margin:0 auto 12px}
     .top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.top .t{flex:1;min-width:0}
@@ -327,12 +327,12 @@ export class GlassPopup extends LitElement {
     R.querySelectorAll<HTMLElement>('[data-tf]').forEach((el) => requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transform = el.dataset.tf!; })));
   }
 }
-customElements.get('glass-popup') || customElements.define('glass-popup', GlassPopup);
+customElements.get('glasshaus-popup') || customElements.define('glasshaus-popup', GlassPopup);
 declare global {
-  interface HTMLElementTagNameMap { 'glass-popup': GlassPopup }
+  interface HTMLElementTagNameMap { 'glasshaus-popup': GlassPopup }
 }
 export let POPUP: GlassPopup | null = null;
 export const openPopup = (hass: Hass, entityId: string, node: HTMLElement | null) => {
-  if (!POPUP) { POPUP = document.createElement('glass-popup'); document.body.appendChild(POPUP); }
+  if (!POPUP) { POPUP = document.createElement('glasshaus-popup'); document.body.appendChild(POPUP); }
   POPUP.open(hass, entityId, node);
 };

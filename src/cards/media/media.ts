@@ -26,9 +26,9 @@ export class GlassMediaCard extends GlassBase {
     .vol::before{content:'';position:absolute;inset:-10px 0}
     .vol div{height:100%;border-radius:3px;background:var(--_text);transition:width .5s ease}
     .eq{display:inline-flex;align-items:flex-end;gap:2px;height:10px;margin-right:6px;vertical-align:-1px}
-    .eq i{width:2px;height:100%;border-radius:1px;background:var(--_accent);transform-origin:bottom;animation:gc-eq 1.2s ease-in-out infinite}
+    .eq i{width:2px;height:100%;border-radius:1px;background:var(--_accent);transform-origin:bottom;animation:gh-eq 1.2s ease-in-out infinite}
     .eq i:nth-child(2){animation-delay:-.4s}.eq i:nth-child(3){animation-delay:-.8s}
-    @keyframes gc-eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}.pct{font-size:12px;font-weight:600;min-width:34px;text-align:right}`;
+    @keyframes gh-eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}.pct{font-size:12px;font-weight:600;min-width:34px;text-align:right}`;
   }
   template() {
     const c = this._config;

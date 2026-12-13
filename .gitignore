@@ -8,11 +8,11 @@ _site/
 # ne se marchent jamais dessus. Ils sont construits à la release (fichiers joints),
 # par Cloudflare pour le site, et en local par « npm run build ».
 dist/
-themes/glass-themes.yaml
-dashboard/glass-dashboard.yaml
+themes/glasshaus-themes.yaml
+dashboard/glasshaus-dashboard.yaml
 dashboard/entites.txt
-demo/glass-cards-demo.html
-demo/glass-cards-editeur.html
+demo/glasshaus-demo.html
+demo/glasshaus-editeur.html
 demo/icons.js
 demo/themes.js
 demo/dashboard.js

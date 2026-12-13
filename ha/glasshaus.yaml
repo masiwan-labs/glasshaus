@@ -1,39 +1,39 @@
-# Glass Cards : installer une version en un appui, sans copier de fichiers.
+# Glasshaus : installer une version en un appui, sans copier de fichiers.
 # - Version de test : collez l'adresse « Preview » d'une PR (commentaire de Cloudflare ou de « Vrai Home Assistant »).
 # - Version principale (le site, à jour avec main) : laissez le champ vide, ou appuyez sur « revenir à la version principale ».
-# Le bouton télécharge glass-cards.js, le chargeur et les thèmes depuis le site, puis recharge les thèmes.
-# À copier dans /homeassistant/packages/glass_cards.yaml : tiret bas obligatoire, « glass-cards.yaml » est refusé par HA
+# Le bouton télécharge glasshaus.js, le chargeur et les thèmes depuis le site, puis recharge les thèmes.
+# À copier dans /homeassistant/packages/glasshaus.yaml : pas de tiret dans le nom, HA le refuserait (« invalid slug »).
 # (voir CONTRIBUTING.md, « Essayer une PR sur son Home Assistant »).
 
 input_text:
-  glass_cards_adresse:
-    name: "Glass Cards · adresse de la version"
+  glasshaus_adresse:
+    name: "Glasshaus · adresse de la version"
     icon: mdi:link-variant
     max: 255
 
 shell_command:
   # L'adresse est passée comme argument ($0), jamais collée dans les commandes.
-  glass_cards_telecharger: >-
-    sh -c 'u="${0%/}"; case "$u" in unknown|unavailable|none) u="";; esac; [ -n "$u" ] || u="https://ha-glass-cards.masiwan-aitahmed.workers.dev";
+  glasshaus_telecharger: >-
+    sh -c 'u="${0%/}"; case "$u" in unknown|unavailable|none) u="";; esac; [ -n "$u" ] || u="https://glasshaus.masiwan-labs.workers.dev";
     case "$u" in https://*|http://*) ;; *) echo "Adresse invalide : $u" >&2; exit 2;; esac;
     cd /config && mkdir -p www themes &&
-    for f in glass-cards.js:www/glass-cards.js glass-cards-chargeur.js:www/glass-cards-chargeur.js
-    glass-themes.yaml:themes/glass-themes.yaml version.txt:www/glass-cards-version.txt;
+    for f in glasshaus.js:www/glasshaus.js glasshaus-chargeur.js:www/glasshaus-chargeur.js
+    glasshaus-themes.yaml:themes/glasshaus-themes.yaml version.txt:www/glasshaus-version.txt;
     do curl -fsSL --max-time 60 "$u/ha/${f%%:*}" -o "${f#*:}.nouveau" || { echo "Téléchargement impossible : $u/ha/${f%%:*}" >&2; exit 3; }; done &&
-    for f in www/glass-cards.js www/glass-cards-chargeur.js themes/glass-themes.yaml www/glass-cards-version.txt;
-    do mv "$f.nouveau" "$f"; done && cat www/glass-cards-version.txt'
+    for f in www/glasshaus.js www/glasshaus-chargeur.js themes/glasshaus-themes.yaml www/glasshaus-version.txt;
+    do mv "$f.nouveau" "$f"; done && cat www/glasshaus-version.txt'
     "{{ adresse }}"
 
 script:
-  glass_cards_installer:
-    alias: "Glass Cards · installer la version"
+  glasshaus_installer:
+    alias: "Glasshaus · installer la version"
     icon: mdi:download
     mode: single
     sequence:
-      - action: shell_command.glass_cards_telecharger
+      - action: shell_command.glasshaus_telecharger
         data:
           # Champ jamais rempli : HA l'appelle « unknown ». Vide ou inconnu = version principale.
-          adresse: "{{ states('input_text.glass_cards_adresse') | trim | regex_replace('^(unknown|unavailable|none)$', '', ignorecase=True) }}"
+          adresse: "{{ states('input_text.glasshaus_adresse') | trim | regex_replace('^(unknown|unavailable|none)$', '', ignorecase=True) }}"
         response_variable: resultat
         continue_on_error: true
       - if: "{{ resultat is defined and resultat.returncode == 0 }}"
@@ -41,22 +41,22 @@ script:
           - action: frontend.reload_themes
           - action: persistent_notification.create
             data:
-              notification_id: glass_cards
-              title: "Glass Cards installé"
+              notification_id: glasshaus
+              title: "Glasshaus installé"
               message: "Version {{ resultat.stdout | trim }}. Rechargez la page (sur mobile : tirez vers le bas) pour la voir."
         else:
           - action: persistent_notification.create
             data:
-              notification_id: glass_cards
-              title: "Glass Cards : installation impossible"
+              notification_id: glasshaus
+              title: "Glasshaus : installation impossible"
               message: "{{ (resultat.stderr if resultat is defined else '') or 'Vérifiez l’adresse et la connexion Internet.' }}"
 
-  glass_cards_principale:
-    alias: "Glass Cards · revenir à la version principale"
+  glasshaus_principale:
+    alias: "Glasshaus · revenir à la version principale"
     icon: mdi:backup-restore
     mode: single
     sequence:
       - action: input_text.set_value
-        target: { entity_id: input_text.glass_cards_adresse }
+        target: { entity_id: input_text.glasshaus_adresse }
         data: { value: "" }
-      - action: script.glass_cards_installer
+      - action: script.glasshaus_installer

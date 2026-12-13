@@ -1,9 +1,9 @@
-// Génère themes/glass-themes.yaml (pour Home Assistant) et demo/themes.js (pour la page de démo)
+// Génère themes/glasshaus-themes.yaml (pour Home Assistant) et demo/themes.js (pour la page de démo)
 // à partir d'une seule source. Lancer : node scripts/build-themes.ts
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 
 const THEMES = {
-  'Glass Midnight': {
+  'Glasshaus Midnight': {
     dark: true,
     wall: 'radial-gradient(circle at 15% 8%, #2c4f86 0, transparent 45%), radial-gradient(circle at 95% 42%, #7a4a2e 0, transparent 40%), radial-gradient(circle at 10% 80%, #1d5a5a 0, transparent 45%), #0c1322',
     base: '#0c1322',
@@ -17,7 +17,7 @@ const THEMES = {
       accent: '#7cc4ff', 'accent-text': '#0c1322', 'media-glow': 'rgba(242,160,90,.35)', 'art-tint': 'rgba(8,12,24,.18)', 'popup-background': 'rgba(16,22,38,.78)',
     },
   },
-  'Glass Frost': {
+  'Glasshaus Frost': {
     dark: false,
     wall: 'radial-gradient(circle at 10% 5%, #cfe0f5 0, transparent 45%), radial-gradient(circle at 95% 45%, #f3dccb 0, transparent 42%), radial-gradient(circle at 15% 85%, #d4ece6 0, transparent 45%), #eef1f6',
     base: '#eef1f6',
@@ -30,7 +30,7 @@ const THEMES = {
       accent: '#2f6fde', 'accent-text': '#ffffff', 'media-glow': 'rgba(244,170,90,.30)', 'art-tint': 'rgba(255,255,255,.04)', 'popup-background': 'rgba(246,248,252,.82)',
     },
   },
-  'Glass Pastel': {
+  'Glasshaus Pastel': {
     dark: false,
     wall: 'radial-gradient(circle at 20% 10%, #e6e9f8 0, transparent 45%), radial-gradient(circle at 90% 50%, #c9c3ee 0, transparent 45%), radial-gradient(circle at 20% 90%, #b9c6f0 0, transparent 50%), #dcdcf2',
     base: '#dcdcf2',
@@ -45,7 +45,7 @@ const THEMES = {
   },
 };
 
-// La transparence « glass » reste réservée aux cartes du tableau de bord (ha-card-background et --gc-*).
+// La transparence « glass » reste réservée aux cartes du tableau de bord (ha-card-background et --gh-*).
 // Tout ce que HA dessine lui-même (fenêtres, menus déroulants, listes, barre latérale, éditeurs)
 // s'appuie sur card-background-color : il reçoit une couleur opaque pour rester lisible.
 const haVars = (t) => ({
@@ -72,7 +72,7 @@ const haVars = (t) => ({
   'divider-color': t.divider,
   'state-icon-color': t.gc.text,
   'paper-item-icon-color': t.gc.text,
-  ...Object.fromEntries(Object.entries(t.gc).map(([k, v]) => [`gc-${k}`, v])),
+  ...Object.fromEntries(Object.entries(t.gc).map(([k, v]) => [`gh-${k}`, v])),
 });
 
 const q = (v) => `"${String(v).replace(/"/g, '\\"')}"`;
@@ -82,13 +82,13 @@ const block = (vars, indent) => Object.entries(vars).map(([k, v]) => `${indent}$
 // (champs, interrupteurs, éditeur de code…) dans le bon mode, au lieu de les laisser en clair sous Midnight.
 // Les variables restent au premier niveau pour que le thème marche aussi quand il est choisi pour une seule vue.
 const mode = (t) => (t.dark ? 'dark' : 'light');
-let yaml = `# Thèmes Glass Cards pour Home Assistant\n# Fichier généré par scripts/build-themes.ts (joint à chaque release).\n\n`;
+let yaml = `# Thèmes Glasshaus pour Home Assistant\n# Fichier généré par scripts/build-themes.ts (joint à chaque release).\n\n`;
 for (const [name, t] of Object.entries(THEMES)) {
   yaml += `${name}:\n${block(haVars(t), '  ')}\n  modes:\n    ${mode(t)}:\n      primary-background-color: ${q(t.base)}\n\n`;
 }
-yaml += `# Bascule automatique : Frost le jour, Midnight la nuit (selon le mode clair/sombre de l'appareil)\nGlass Auto:\n  modes:\n    light:\n${block(haVars(THEMES['Glass Frost']), '      ')}\n    dark:\n${block(haVars(THEMES['Glass Midnight']), '      ')}\n`;
+yaml += `# Bascule automatique : Frost le jour, Midnight la nuit (selon le mode clair/sombre de l'appareil)\nGlasshaus Auto:\n  modes:\n    light:\n${block(haVars(THEMES['Glasshaus Frost']), '      ')}\n    dark:\n${block(haVars(THEMES['Glasshaus Midnight']), '      ')}\n`;
 mkdirSync(new URL('../themes/', import.meta.url), { recursive: true });
-writeFileSync(new URL('../themes/glass-themes.yaml', import.meta.url), yaml);
+writeFileSync(new URL('../themes/glasshaus-themes.yaml', import.meta.url), yaml);
 
 const demo = Object.fromEntries(Object.entries(THEMES).map(([n, t]) => [n, haVars(t)]));
 const demoDir = new URL('../demo/', import.meta.url);

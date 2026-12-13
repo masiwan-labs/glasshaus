@@ -218,7 +218,7 @@
     states: { ...S },
     user: { name: embed ? 'Alex' : 'Masiwan', is_admin: true },
     language: 'fr',
-    themes: { darkMode: document.body.dataset.dark === '1', themes: window.GLASS_THEMES ? { ...window.GLASS_THEMES, 'Glass Auto': {} } : {} },
+    themes: { darkMode: document.body.dataset.dark === '1', themes: window.GLASS_THEMES ? { ...window.GLASS_THEMES, 'Glasshaus Auto': {} } : {} },
     areas, floors, devices, entities,
     callService(domain, service, data = {}) {
       const id = data.entity_id;
@@ -302,8 +302,8 @@
       if (msg.type === 'lovelace/config/save') {
         // La démo affiche ensuite le tableau de bord généré, avec le thème choisi
         DASH = msg.config;
-        const th = msg.config.views[0].theme || 'Glass Midnight';
-        const nom = th === 'Glass Auto' ? (S['sun.sun'].state === 'below_horizon' ? 'Glass Midnight' : 'Glass Frost') : th;
+        const th = msg.config.views[0].theme || 'Glasshaus Midnight';
+        const nom = th === 'Glasshaus Auto' ? (S['sun.sun'].state === 'below_horizon' ? 'Glasshaus Midnight' : 'Glasshaus Frost') : th;
         return new Promise((ok) => setTimeout(() => { if (window.GLASS_THEMES[nom]) setTimeout(() => applyTheme(nom), 900); ok(null); }, 500));
       }
       return Promise.resolve({});
@@ -372,13 +372,13 @@
     if (assistant) {
       const host = document.querySelector('.view');
       host.innerHTML = '';
-      const el = document.createElement('glass-setup-card');
+      const el = document.createElement('glasshaus-setup-card');
       el.setConfig({});
       el.style.cssText = 'max-width:460px;margin:24px auto;padding:0 16px';
       host.appendChild(el);
       el.hass = H;
       rendus.push(el);
-      document.title = 'Assistant de démarrage · Glass Cards';
+      document.title = 'Assistant de démarrage · Glasshaus';
       return;
     }
     if (single) {
@@ -402,7 +402,7 @@
     host.innerHTML = '';
     if (v.type === 'sections') rendreSections(v, host);
     else v.cards.forEach((cfg) => host.appendChild(creerCard(cfg)));
-    document.title = `${v.title} · Glass Cards`;
+    document.title = `${v.title} · Glasshaus`;
     window.scrollTo(0, 0);
   };
   window.__glassDemo = {
@@ -416,7 +416,7 @@
     const vars = window.GLASS_THEMES[name];
     const root = document.documentElement;
     Object.entries(vars).forEach(([k, v]) => root.style.setProperty(`--${k}`, v));
-    document.body.dataset.dark = name === 'Glass Midnight' ? '1' : '0';
+    document.body.dataset.dark = name === 'Glasshaus Midnight' ? '1' : '0';
     document.querySelectorAll('[data-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === name)));
     push();
   };
@@ -453,6 +453,6 @@
   }
 
   render();
-  const asked = `Glass ${params.get('theme') || ''}`;
-  applyTheme(window.GLASS_THEMES[asked] ? asked : 'Glass Midnight');
+  const asked = `Glasshaus ${params.get('theme') || ''}`;
+  applyTheme(window.GLASS_THEMES[asked] ? asked : 'Glasshaus Midnight');
 })();

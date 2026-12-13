@@ -35,8 +35,8 @@ export const SELECT = (options: unknown[], extra: Record<string, any> = {}) => (
 export const F = (label: string, selector: Record<string, any>, extra: Record<string, any> = {}) => ({ label, selector, ...extra });
 export const LIST = (name: string, fields: Record<string, Champ>, extra: Record<string, any> = {}) => sel(name, { object: { multiple: true, fields, ...extra } });
 export const ACTION_FIELDS = { tap_action: F('Action au toucher', { ui_action: {} }), hold_action: F("Action à l'appui long", { ui_action: {} }) };
-/* Place de la card dans une grille glass-layout-card */
-export const SPAN = X('grille', 'Place dans la grille Glass', [G([N('span', 1, 6), N('mobile_span', 1, 4), N('row_span', 1, 6)])], 'mdi:view-grid-outline');
+/* Place de la card dans une grille glasshaus-layout-card */
+export const SPAN = X('grille', 'Place dans la grille Glasshaus', [G([N('span', 1, 6), N('mobile_span', 1, 4), N('row_span', 1, 6)])], 'mdi:view-grid-outline');
 
 export const LABELS: Record<string, string> = {
   entity: 'Entité', name: 'Nom', icon: 'Icône', title: 'Titre', subtitle: 'Sous-titre (remplace la salutation)', home_path: "Lien de l'icône",
@@ -93,7 +93,7 @@ export const sensorOf = (dc: string) => (hass: Hass, id: string) => domainOf(id)
 /** Valeurs par défaut intelligentes : (hass, nouvelles valeurs du formulaire, anciennes) => valeurs complétées */
 export const SUGGEST: Record<string, (hass: Hass, next: CardConfig, old: CardConfig) => CardConfig> = {
   /* Pièce : choisir la pièce Home Assistant remplit nom, icône, capteurs, présence et boutons */
-  'glass-room-card': (hass, next, old) => {
+  'glasshaus-room-card': (hass, next, old) => {
     if (!next.area || next.area === old.area) return next;
     const area: Partial<HassArea> = (hass.areas || {})[next.area] || {};
     const here = inArea(hass, next.area);
@@ -111,13 +111,13 @@ export const SUGGEST: Record<string, (hass: Hass, next: CardConfig, old: CardCon
     return out;
   },
   /* Tuile : le nom de la pièce de l'appareil devient le libellé (« Salon ») */
-  'glass-tile-card': (hass, next, old) => {
+  'glasshaus-tile-card': (hass, next, old) => {
     if (!next.entity || next.entity === old.entity || next.label) return next;
     const area = (hass.areas || {})[areaOf(hass, next.entity)];
     return area ? { ...next, label: area.name } : next;
   },
   /* Graphique : un capteur de puissance propose l'énergie du même appareil, et inversement */
-  'glass-graph-card': (hass, next, old) => {
+  'glasshaus-graph-card': (hass, next, old) => {
     if (!next.entity || next.entity === old.entity || next.secondary_entity) return next;
     const want = { power: 'energy', energy: 'power', temperature: 'humidity', humidity: 'temperature' }[dcOf(hass, next.entity)];
     if (!want) return next;
@@ -127,7 +127,7 @@ export const SUGGEST: Record<string, (hass: Hass, next: CardConfig, old: CardCon
     return same ? { ...next, secondary_entity: same } : next;
   },
   /* Transports : pour chaque ligne, le capteur de perturbations et le nom de l'arrêt viennent du même appareil IDFM */
-  'glass-transport-card': (hass, next, old) => {
+  'glasshaus-transport-card': (hass, next, old) => {
     const before = old.lines || [];
     const lines = (next.lines || []).map((l, i) => {
       if (!l.entity || (before[i] && before[i].entity === l.entity)) return l;
@@ -146,14 +146,14 @@ export const SUGGEST: Record<string, (hass: Hass, next: CardConfig, old: CardCon
 export interface Suggestion { label?: string; config: CardConfig }
 export const suggestCard = (hass: Hass, id: string): Suggestion | Suggestion[] | null => {
   const d = domainOf(id); const dc = dcOf(hass, id);
-  if (d === 'weather') return { config: { type: 'custom:glass-weather-card', entity: id } };
-  if (d === 'media_player') return [{ label: 'Lecteur', config: { type: 'custom:glass-media-card', entity: id } }, { label: 'Tuile', config: { type: 'custom:glass-tile-card', entity: id } }];
-  if (['light', 'switch', 'fan', 'cover', 'lock', 'climate', 'vacuum', 'input_boolean'].includes(d)) return { config: { type: 'custom:glass-tile-card', entity: id } };
-  if (d === 'sensor' && /^sensor\.idfm_.*_\d+$/.test(id)) return { config: { type: 'custom:glass-transport-card', lines: [{ entity: id }] } };
+  if (d === 'weather') return { config: { type: 'custom:glasshaus-weather-card', entity: id } };
+  if (d === 'media_player') return [{ label: 'Lecteur', config: { type: 'custom:glasshaus-media-card', entity: id } }, { label: 'Tuile', config: { type: 'custom:glasshaus-tile-card', entity: id } }];
+  if (['light', 'switch', 'fan', 'cover', 'lock', 'climate', 'vacuum', 'input_boolean'].includes(d)) return { config: { type: 'custom:glasshaus-tile-card', entity: id } };
+  if (d === 'sensor' && /^sensor\.idfm_.*_\d+$/.test(id)) return { config: { type: 'custom:glasshaus-transport-card', lines: [{ entity: id }] } };
   if (d === 'sensor' && ['power', 'energy', 'temperature', 'humidity', 'carbon_dioxide', 'water', 'gas'].includes(dc)) {
-    return [{ label: 'Graphique', config: { type: 'custom:glass-graph-card', entity: id } }, { label: 'Tuile', config: { type: 'custom:glass-tile-card', entity: id } }];
+    return [{ label: 'Graphique', config: { type: 'custom:glasshaus-graph-card', entity: id } }, { label: 'Tuile', config: { type: 'custom:glasshaus-tile-card', entity: id } }];
   }
-  if (d === 'sensor' || d === 'binary_sensor') return { config: { type: 'custom:glass-tile-card', entity: id } };
+  if (d === 'sensor' || d === 'binary_sensor') return { config: { type: 'custom:glasshaus-tile-card', entity: id } };
   return null;
 };
 
@@ -161,7 +161,7 @@ export const suggestCard = (hass: Hass, id: string): Suggestion | Suggestion[] |
 /* Formulaires                                                         */
 /* ------------------------------------------------------------------ */
 export const EDITORS: Record<string, Editeur> = {
-  'glass-header-card': {
+  'glasshaus-header-card': {
     schema: [G([T('title'), I('icon')]), G([T('subtitle'), T('name')]), T('home_path'),
       LIST('badges', {
         domain: F('Compter un type (ou choisir une entité)', SELECT(DOMAIN_OPTS)),
@@ -174,19 +174,19 @@ export const EDITORS: Record<string, Editeur> = {
       }),
       X('actions', 'Action au toucher', [sel('tap_action', { ui_action: {} })], 'mdi:gesture-tap'), SPAN],
   },
-  'glass-weather-card': {
+  'glasshaus-weather-card': {
     schema: [E('entity', 'weather'), G([T('name'), N('height', 150, 600, 10, 'px')]), G([B('show_hourly'), B('show_curve'), B('show_daily'), B('compact')]),
       G([N('hours', 2, 12), N('days', 1, 7)]),
       { type: 'expandable', name: 'images', title: 'Vos propres photos par météo (URL, ex. /local/meteo/soleil.jpg)', icon: 'mdi:image-outline', schema: [G(WEATHER_IMAGES.map(T))] },
       X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
     fromForm: (v) => ({ ...v, images: v.images && Object.keys(v.images).filter((k) => v.images[k]).length ? Object.fromEntries(Object.entries(v.images).filter(([, x]) => x)) : undefined }),
   },
-  'glass-media-card': { schema: [E('entity', 'media_player'), G([T('name'), I('icon')]), B('large_art'), X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN] },
-  'glass-tile-card': {
+  'glasshaus-media-card': { schema: [E('entity', 'media_player'), G([T('name'), I('icon')]), B('large_art'), X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN] },
+  'glasshaus-tile-card': {
     schema: [E('entity'), G([T('name'), I('icon')]), G([T('label'), N('height', 90, 300, 5, 'px')]), T('image'), G([B('slider'), B('controls')]), N('step', 0.1, 2, 0.1, '°C'),
       X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
   },
-  'glass-room-card': {
+  'glasshaus-room-card': {
     schema: [sel('area', { area: {} }), G([T('name'), I('icon')]),
       G([E('temperature', 'sensor', { device_class: 'temperature' }), E('humidity', 'sensor', { device_class: 'humidity' })]),
       E('active_entity', 'binary_sensor'), T('navigation_path'),
@@ -201,11 +201,11 @@ export const EDITORS: Record<string, Editeur> = {
     toForm: (c) => ({ ...c, buttons: asObjects(c.buttons), info: [].concat(c.info || []) }),
     fromForm: (v) => ({ ...v, buttons: asCompact(v.buttons) }),
   },
-  'glass-graph-card': {
+  'glasshaus-graph-card': {
     schema: [E('entity', 'sensor'), G([T('name'), I('icon')]), G([E('secondary_entity', 'sensor'), T('secondary_name')]),
       G([N('hours', 1, 168, 1, 'h'), N('bars', 6, 96), N('graph_height', 30, 200, 5, 'px')]), X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
   },
-  'glass-chips-card': {
+  'glasshaus-chips-card': {
     schema: [
       LIST('chips', {
         domain: F('Résumé par type', SELECT(DOMAIN_OPTS)),
@@ -218,7 +218,7 @@ export const EDITORS: Record<string, Editeur> = {
       }),
       B('scroll'), SPAN],
   },
-  'glass-alerts-card': {
+  'glasshaus-alerts-card': {
     schema: [G([B('auto'), B('batteries')]), G([N('open_minutes', 0, 240, 1, 'min'), N('battery_threshold', 5, 50, 5, '%')]),
       G([B('show_empty'), N('max', 1, 10)]), T('empty_message'),
       sel('exclude', { entity: { multiple: true } }),
@@ -242,7 +242,7 @@ export const EDITORS: Record<string, Editeur> = {
     toForm: (c) => ({ ...c, alerts: (c.alerts || []).map(({ action, ...r }) => (action ? { ...r, action_label: action.label, action_run: (({ label, ...a }) => a)(action) } : r)) }),
     fromForm: (v) => ({ ...v, alerts: (v.alerts || []).map(({ action_label, action_run, ...r }) => (action_run && action_run.action ? { ...r, action: clean({ label: action_label, ...action_run }) } : r)) }),
   },
-  'glass-transport-card': {
+  'glasshaus-transport-card': {
     schema: [T('title'), G([N('walk_minutes', 0, 30, 1, 'min'), N('count', 1, 5)]),
       LIST('lines', {
         entity: F('Capteur IDFM de la ligne (le premier, …_0)', { entity: { domain: 'sensor' } }, { required: true }),
@@ -264,7 +264,7 @@ export const EDITORS: Record<string, Editeur> = {
     },
     note: 'Choisissez le premier capteur de chaque ligne (…_0) : les suivants sont trouvés tout seuls, ainsi que le capteur de perturbations et le nom de l’arrêt quand ils viennent du même appareil.',
   },
-  'glass-nav-card': {
+  'glasshaus-nav-card': {
     schema: [B('floating'),
       LIST('items', {
         name: F('Nom', { text: {} }),
@@ -275,24 +275,24 @@ export const EDITORS: Record<string, Editeur> = {
         hold_action: ACTION_FIELDS.hold_action,
       }, { label_field: 'name', description_field: 'path' })],
   },
-  'glass-layout-card': {
+  'glasshaus-layout-card': {
     schema: [G([N('columns', 1, 8), N('mobile_columns', 1, 4)]), G([N('gap', 0, 40, 1, 'px'), N('breakpoint', 320, 1600, 10, 'px')]),
       G([N('max_width', 480, 2400, 10, 'px'), T('padding')])],
     cards: true,
-    note: 'Ajoutez les cards de la grille ci-dessous. Leur largeur se règle dans chaque card Glass, section « Place dans la grille Glass ».',
+    note: 'Ajoutez les cards de la grille ci-dessous. Leur largeur se règle dans chaque card Glasshaus, section « Place dans la grille Glasshaus ».',
   },
 };
 
 /* Valeurs par défaut des cards : affichées dans le formulaire (interrupteurs cochés, nombres remplis),
    mais retirées du YAML tant qu'elles ne sont pas modifiées. */
 export const DEFAULTS: Record<string, CardConfig> = {
-  'glass-weather-card': { show_hourly: true, show_curve: true, hours: 6, days: 3 },
-  'glass-tile-card': { slider: true, controls: true, height: 150 },
-  'glass-graph-card': { hours: 24, bars: 24 },
-  'glass-alerts-card': { auto: true, batteries: true, open_minutes: 10, battery_threshold: 20, max: 3 },
-  'glass-transport-card': { count: 3 },
-  'glass-nav-card': { floating: true },
-  'glass-layout-card': { columns: 4, mobile_columns: 2, gap: 14, breakpoint: 760, max_width: 1240 },
+  'glasshaus-weather-card': { show_hourly: true, show_curve: true, hours: 6, days: 3 },
+  'glasshaus-tile-card': { slider: true, controls: true, height: 150 },
+  'glasshaus-graph-card': { hours: 24, bars: 24 },
+  'glasshaus-alerts-card': { auto: true, batteries: true, open_minutes: 10, battery_threshold: 20, max: 3 },
+  'glasshaus-transport-card': { count: 3 },
+  'glasshaus-nav-card': { floating: true },
+  'glasshaus-layout-card': { columns: 4, mobile_columns: 2, gap: 14, breakpoint: 760, max_width: 1240 },
 };
 export const withDefaults = (type: string, c: CardConfig): CardConfig => ({ ...(DEFAULTS[type] || {}), ...c });
 export const withoutDefaults = (type: string, c: CardConfig): CardConfig => Object.fromEntries(Object.entries(c).filter(([k, x]) => !(DEFAULTS[type] && k in DEFAULTS[type] && DEFAULTS[type][k] === x)));
@@ -311,7 +311,7 @@ export const loadHaForm = () => {
   }
   return formLoaded;
 };
-/* Éditeur de cards imbriquées de Home Assistant (celui de la pile verticale), pour glass-layout-card */
+/* Éditeur de cards imbriquées de Home Assistant (celui de la pile verticale), pour glasshaus-layout-card */
 export const loadStackEditor = async () => {
   try {
     const helpers = await window.loadCardHelpers();
@@ -331,7 +331,7 @@ export class GlassCardEditor extends LitElement {
   /** Éditeur de cards imbriquées de Home Assistant (celui de la pile verticale), élément de HA non typé */
   declare _stack: any;
   declare _stackCards: unknown[];
-  /** Balise de la card éditée (glass-tile-card…) */
+  /** Balise de la card éditée (glasshaus-tile-card…) */
   declare cardType: string;
   constructor() { super(); this._pret = null; }
   protected createRenderRoot() { return this; }
@@ -403,8 +403,8 @@ export class GlassCardEditor extends LitElement {
     return withDefaults(this.cardType, def.toForm ? def.toForm(this._config) : this._config);
   }
 }
-customElements.get('glass-card-editor') || customElements.define('glass-card-editor', GlassCardEditor);
+customElements.get('glasshaus-card-editor') || customElements.define('glasshaus-card-editor', GlassCardEditor);
 
 declare global {
-  interface HTMLElementTagNameMap { 'glass-card-editor': GlassCardEditor }
+  interface HTMLElementTagNameMap { 'glasshaus-card-editor': GlassCardEditor }
 }

@@ -10,9 +10,9 @@ import { chargerCards } from './bundle.ts';
 
 const racine = new URL('../../', import.meta.url);
 const lire = (p) => readFileSync(new URL(p, racine), 'utf8');
-export const slugDe = (tag) => tag.replace(/^glass-/, '').replace(/-card$/, '');
+export const slugDe = (tag) => tag.replace(/^glasshaus-/, '').replace(/-card$/, '');
 export const pageDe = (tag) => `cards/${slugDe(tag)}/`;
-export const DEPOT = 'https://github.com/masiwanaitahmed-glitch/ha-glass-cards';
+export const DEPOT = 'https://github.com/masiwan-labs/glasshaus';
 export const imagesVitrine = () => catalogue.flatMap((c) => (c.images || []).map((i) => ({ ...i, card: c })));
 
 /* Le tableau de bord « Maison » : nombre de vues et de cards */
@@ -89,7 +89,7 @@ Chaque élément de la liste accepte :
 ${o.sous.map((s) => `| \`${s.nom}\`${s.requis ? ' (requis)' : ''} | ${cell(s.label || '')} | ${cell(decrireSelecteur(s.selecteur))} | ${val(s.default ?? s.defaut)} |`).join('\n')}
 `);
   const images = (c.images || []).map((i) => `<img src="../../images/cards/${i.fichier}.png" alt="${i.legende}" width="${Math.min(i.largeur || 380, 380)}">`).join(' ');
-  return `# Glass · ${c.nom}
+  return `# Glasshaus · ${c.nom}
 
 ${c.description}.
 ${images ? `\n${images}\n` : ''}
@@ -105,7 +105,7 @@ ${c.notes ? `\n${c.notes}\n` : ''}${def.note ? `\n${def.note}\n` : ''}
 |---|---|---|---|
 ${lignes.join('\n')}
 ${listes.length ? `\n${listes.join('\n')}` : ''}
-Tout se règle aussi dans l'éditeur visuel de Home Assistant : *Modifier le tableau de bord › Ajouter une carte › Glass · ${c.nom}*.
+Tout se règle aussi dans l'éditeur visuel de Home Assistant : *Modifier le tableau de bord › Ajouter une carte › Glasshaus · ${c.nom}*.
 Les actions (\`tap_action\`, \`hold_action\`) acceptent les actions habituelles de Home Assistant.
 `;
 };
@@ -125,7 +125,7 @@ export const pageHtml = (c, gabarit, version) => {
   rendu.link = (t) => lien({ ...t, href: lienSite(t.href) });
   const html = marked.parse(pageCard(c), { renderer: rendu });
   const esc = (v) => String(v).replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
-  const remplacer = { TITRE: esc(`Glass · ${c.nom}`), DESCRIPTION: esc(c.description), TAG: c.tag, VERSION: version, CONTENU: html };
+  const remplacer = { TITRE: esc(`Glasshaus · ${c.nom}`), DESCRIPTION: esc(c.description), TAG: c.tag, VERSION: version, CONTENU: html };
   return gabarit.replace(/\{\{([A-Z]+)\}\}/g, (m, k) => (k in remplacer ? remplacer[k] : m));
 };
 

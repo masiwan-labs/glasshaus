@@ -6,7 +6,7 @@ import catalogue from '../../src/catalogue.ts';
 import { pageDe, slugDe } from './docs.ts';
 
 const racine = new URL('../../', import.meta.url);
-const SITE = 'https://ha-glass-cards.masiwan-aitahmed.workers.dev/';
+const SITE = 'https://glasshaus.masiwan-labs.workers.dev/';
 export const DEBUT = '<!-- galerie:debut -->';
 export const FIN = '<!-- galerie:fin -->';
 const html = (t: string) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

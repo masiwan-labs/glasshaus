@@ -20,7 +20,7 @@ body:
   - type: checkboxes
     id: style
     attributes:
-      label: Esprit Glass Cards
+      label: Esprit Glasshaus
       options:
         - label: L'idée reste minimaliste et élégante, et n'ajoute pas d'animation voyante
           required: true
