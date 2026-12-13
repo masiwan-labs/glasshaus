@@ -22,19 +22,19 @@ import { outline, checkReadability } from './lib/real-ha/readability.ts';
 
 const ROOT = new URL('../', import.meta.url).pathname;
 const SITE = join(ROOT, '_site');
-const WORK = join(ROOT, '.vrai-ha');
+const WORK = join(ROOT, '.real-ha');
 const OUTPUT = join(ROOT, process.env.HA_SCREENSHOTS || 'ha-screenshots');
 const REPORT = join(ROOT, process.env.HA_REPORT || 'ha-report.md');
 const IMAGE = `homeassistant/home-assistant:${process.env.HA_VERSION || 'stable'}`;
 const PORT_HA = Number(process.env.PORT_HA || 8123), PORT_SITE = Number(process.env.PORT_SITE || 8099);
-const HA = `http://localhost:${PORT_HA}`, CONTAINER = 'glasshaus-vrai-ha', DASHBOARD = 'glasshaus-test', VIEW = `${HA}/${DASHBOARD}/0`;
+const HA = `http://localhost:${PORT_HA}`, CONTAINER = 'glasshaus-real-ha', DASHBOARD = 'glasshaus-test', VIEW = `${HA}/${DASHBOARD}/0`;
 const QUICK = process.env.QUICK === '1'; // for development: a single theme, no editor or wizard
 
 // Checked themes: id, name in HA, device light/dark mode, label
 const THEMES = [
   ['midnight', 'Glasshaus Midnight', 'dark', 'Midnight'], ['frost', 'Glasshaus Frost', 'light', 'Frost'], ['pastel', 'Glasshaus Pastel', 'light', 'Pastel'],
-  ['auto-clair', 'Glasshaus Auto', 'light', 'Auto (clair)'], ['auto-sombre', 'Glasshaus Auto', 'dark', 'Auto (sombre)'],
-  ['ha-clair', 'default', 'light', 'HA theme (light)'], ['ha-sombre', 'default', 'dark', 'HA theme (dark)'],
+  ['auto-light', 'Glasshaus Auto', 'light', 'Auto (light)'], ['auto-dark', 'Glasshaus Auto', 'dark', 'Auto (dark)'],
+  ['ha-light', 'default', 'light', 'HA theme (light)'], ['ha-dark', 'default', 'dark', 'HA theme (dark)'],
 ].slice(0, QUICK ? 1 : undefined);
 // Frozen time, so that two checks of the same code give the same screenshots (the before/after then only shows
 // real changes): the browser lives 2 days after startup, on the hour, in a time zone where it is
@@ -278,10 +278,10 @@ try {
       await openDashboard();
       const { errors } = await page.evaluate(countErrorsInPage);
       if (errors.length) errorsByTheme.push(`${labelText} ${format}: ${errors.length}`);
-      await photograph(themeId, labelText, format, '1-tableau', 'tableau de bord');
+      await photograph(themeId, labelText, format, '1-dashboard', 'dashboard');
       if (format === 'mobile') {
         await page.mouse.move(200, 500); await page.mouse.wheel(0, 1500); await page.waitForTimeout(900);
-        await photograph(themeId, labelText, format, '2-tableau-suite', 'tableau de bord (suite)');
+        await photograph(themeId, labelText, format, '2-dashboard-more', 'dashboard (continued)');
       }
       await openInfo('climate.hvac'); await page.waitForTimeout(1500);
       await photograph(themeId, labelText, format, '3-dialog', 'device dialog');
@@ -318,7 +318,7 @@ try {
     await page.emulateMedia({ colorScheme: 'light' });
     const result = await testAssistant(page, VIEW, ws, () => page.evaluate(countErrorsInPage));
     for (const [n, o, d] of result) test(n, o, d);
-    if (result[0][1]) await photograph('frost', 'Frost', 'mobile', '6-assistant', 'dashboard created by the wizard');
+    if (result[0][1]) await photograph('frost', 'Frost', 'mobile', '6-wizard', 'dashboard created by the wizard');
   }
   const unreadableCount = readability.reduce((s, x) => s + x.unreadable, 0);
   test('Readability: no unreadable text', !unreadableCount, unreadableCount ? `${unreadableCount} unreadable texts (circled in red on the screenshots)` : `${readability.reduce((s, x) => s + x.total, 0)} texts measured on ${readability.length} screens`);
