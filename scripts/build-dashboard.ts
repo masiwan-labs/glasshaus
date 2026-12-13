@@ -1,6 +1,6 @@
 // Generates dashboard/glasshaus-dashboard.yaml (to paste into Home Assistant) and demo/dashboard.js
 import { writeFileSync } from 'node:fs';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import source from '../dashboard/dashboard.ts';
 import { countCards, convertDashboard } from '../src/cards/setup/generator.ts';
 import { setLanguage } from '../src/core/i18n.ts';
