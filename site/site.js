@@ -2,21 +2,27 @@
 {
   // Gallery and card list: generated from the cards' info by scripts/build-site.ts (catalog.js)
   const CARDS = window.GLASSHAUS_CATALOG.gallery;
+  // English site at the root, French site in fr/ (same script, texts below)
+  const FR = document.documentElement.lang === 'fr';
+  const ROOT = FR ? '../' : '';
+  const TEXT = FR
+    ? { copy: 'Copier', options: 'Toutes les options →', byDefault: 'par défaut' }
+    : { copy: 'Copy', options: 'All options →', byDefault: 'default' };
 
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${window.ICONS[n] || ''}"/></svg>`;
-  const block = (code) => `<div class="code"><button type="button" class="copier" aria-label="Copier">${icon('copy')}</button><pre><code>${esc(code)}</code></pre></div>`;
+  const block = (code) => `<div class="code"><button type="button" class="copy" aria-label="${TEXT.copy}">${icon('copy')}</button><pre><code>${esc(code)}</code></pre></div>`;
 
-  document.getElementById('galerie').innerHTML = CARDS.map((c, i) => `
-    <article class="carte verre-panneau anime">
-      <div class="visuel${c.narrow ? ' etroit' : ''}"><img src="images/cards/${c.img}.png" alt="${esc(c.name)}" loading="lazy"></div>
+  document.getElementById('gallery').innerHTML = CARDS.map((c, i) => `
+    <article class="gallery-card glass-panel reveal">
+      <div class="visual${c.narrow ? ' narrow' : ''}"><img src="${ROOT}images/cards/${c.img}.png" alt="${esc(c.name)}" loading="lazy"></div>
       <header><h3>${esc(c.name)}</h3><code>${c.tag}</code></header>
       <p>${esc(c.text)}</p>
-      <button type="button" class="bascule" aria-expanded="false" aria-controls="yaml-${i}">YAML</button>
+      <button type="button" class="toggle" aria-expanded="false" aria-controls="yaml-${i}">YAML</button>
       <div id="yaml-${i}" hidden>${block(c.yaml)}</div>
-      <a class="doc-lien" href="${c.page}">Toutes les options →</a>
+      <a class="doc-link" href="${c.page}">${TEXT.options}</a>
     </article>`).join('');
-  document.getElementById('liste-cards').innerHTML = window.GLASSHAUS_CATALOG.cardCfgs.map((c) => `
+  document.getElementById('card-list').innerHTML = window.GLASSHAUS_CATALOG.cardCfgs.map((c) => `
     <li><a href="${c.page}"><strong>Glasshaus · ${esc(c.name)}</strong><span>${esc(c.text)}</span></a></li>`).join('');
 
   // Icons declared in the HTML
@@ -24,14 +30,14 @@
 
   // Show or hide the YAML, copy
   document.addEventListener('click', async (e) => {
-    const b = e.target.closest('.bascule');
+    const b = e.target.closest('.toggle');
     if (b) {
       const opened = b.getAttribute('aria-expanded') === 'true';
       b.setAttribute('aria-expanded', String(!opened));
       document.getElementById(b.getAttribute('aria-controls')).hidden = opened;
       return;
     }
-    const c = e.target.closest('.copier');
+    const c = e.target.closest('.copy');
     if (c) {
       try {
         await navigator.clipboard.writeText(c.parentElement.querySelector('code').textContent);
@@ -43,9 +49,9 @@
 
   // Theme of the embedded demo (without reloading it) and background tint
   const frame = document.getElementById('demo');
-  document.querySelectorAll('.choix button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.theme-picker button').forEach((b) => b.addEventListener('click', () => {
     const t = b.dataset.theme;
-    document.querySelectorAll('.choix button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll('.theme-picker button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     document.body.dataset.themeDemo = t;
     document.querySelectorAll('iframe').forEach((f) => f.contentWindow?.postMessage({ glasshausTheme: `Glasshaus ${t}` }, '*'));
   }));
@@ -54,7 +60,7 @@
   const screen = frame.parentElement;
   const adjust = new ResizeObserver(() => {
     const k = screen.clientWidth / 390;
-    frame.style.setProperty('--echelle', k);
+    frame.style.setProperty('--scale', k);
     frame.style.height = `${screen.clientHeight / k}px`;
   });
   adjust.observe(screen);
@@ -67,8 +73,8 @@
   let activeCard = CONF[0];
   const valuesList = {};
   CONF.forEach((c) => { valuesList[c.type] = structuredClone(c.init); });
-  const preview = document.getElementById('apercu');
-  const form = document.getElementById('champs');
+  const preview = document.getElementById('preview');
+  const form = document.getElementById('fields');
   const output = document.querySelector('#yaml-config code');
 
   // Simple YAML: values, lists and lists of one-key objects
@@ -109,25 +115,25 @@
   const options = (f) => entityList.filter(([id, , dc]) => f.dom.includes(id.split('.')[0]) && (!f.dc || dc === f.dc) && (!f.filterFn || f.filterFn.test(id)));
   const fieldHtml = (f) => {
     const v = valuesList[activeCard.type][f.n];
-    const cls = `champ${f.full ? ' plein' : ''}`;
+    const cls = `field${f.full ? ' full' : ''}`;
     const id = `f-${f.n}`;
-    if (f.k === 'bool') return `<label class="${cls} interrupteur"><input type="checkbox" id="${id}" data-n="${f.n}" ${(v ?? f.def) ? 'checked' : ''}>${esc(f.label)}</label>`;
+    if (f.k === 'bool') return `<label class="${cls} switch-field"><input type="checkbox" id="${id}" data-n="${f.n}" ${(v ?? f.def) ? 'checked' : ''}>${esc(f.label)}</label>`;
     if (f.k === 'text') return `<label class="${cls}">${esc(f.label)}<input type="text" id="${id}" data-n="${f.n}" value="${esc(v ?? '')}" placeholder="${esc(f.ph || '')}"></label>`;
-    if (f.k === 'num') return `<label class="${cls}">${esc(f.label)}<input type="number" inputmode="numeric" id="${id}" data-n="${f.n}" min="${f.min}" max="${f.max}" step="${f.step || 1}" value="${v ?? ''}" placeholder="par défaut"></label>`;
+    if (f.k === 'num') return `<label class="${cls}">${esc(f.label)}<input type="number" inputmode="numeric" id="${id}" data-n="${f.n}" min="${f.min}" max="${f.max}" step="${f.step || 1}" value="${v ?? ''}" placeholder="${TEXT.byDefault}"></label>`;
     if (f.k === 'select') return `<label class="${cls}">${esc(f.label)}<select id="${id}" data-n="${f.n}">${f.opts.map(([o, l]) => `<option value="${o}" ${o === (v || '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
     if (f.k === 'entity') return `<label class="${cls}">${esc(f.label)}<select id="${id}" data-n="${f.n}"><option value="">—</option>${options(f).map(([e, name]) => `<option value="${esc(e)}" ${e === v ? 'selected' : ''}>${esc(e)} · ${esc(name)}</option>`).join('')}</select></label>`;
     const list = f.k === 'checks' ? f.opts : options(f).map(([e, name]) => [e, name, e]);
-    return `<div class="${cls}" role="group" aria-label="${esc(f.label)}">${esc(f.label)}<div class="liste">${list.map(([val, name, small]) =>
+    return `<div class="${cls}" role="group" aria-label="${esc(f.label)}">${esc(f.label)}<div class="option-list">${list.map(([val, name, small]) =>
       `<label><input type="checkbox" data-m="${f.n}" value="${esc(val)}" ${(v || []).includes(val) ? 'checked' : ''}>${esc(name)}${small ? `<small>${esc(small)}</small>` : ''}</label>`).join('')}</div></div>`;
   };
 
   const draw = () => {
-    document.getElementById('types').innerHTML = CONF.map((c) => `<button type="button" data-type="${c.type}" aria-pressed="${c === activeCard}">${esc(c.name)}</button>`).join('');
+    document.getElementById('card-types').innerHTML = CONF.map((c) => `<button type="button" data-type="${c.type}" aria-pressed="${c === activeCard}">${esc(c.name)}</button>`).join('');
     form.innerHTML = activeCard.fields.map(fieldHtml).join('');
     refreshAll();
   };
 
-  document.getElementById('types').addEventListener('click', (e) => {
+  document.getElementById('card-types').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-type]');
     if (!b) return;
     activeCard = CONF.find((c) => c.type === b.dataset.type);
@@ -144,12 +150,12 @@
     refreshAll();
   });
   form.addEventListener('submit', (e) => e.preventDefault());
-  document.getElementById('reinit').addEventListener('click', () => { valuesList[activeCard.type] = structuredClone(activeCard.init); draw(); });
+  document.getElementById('reset').addEventListener('click', () => { valuesList[activeCard.type] = structuredClone(activeCard.init); draw(); });
 
   // The preview demo sends its fake entities when it's ready
   window.addEventListener('message', (e) => {
     if (e.source !== preview.contentWindow || !e.data?.glasshausEntities) return;
-    entityList = e.data.glasshausEntities.sort((a, b) => a[1].localeCompare(b[1], 'fr'));
+    entityList = e.data.glasshausEntities.sort((a, b) => a[1].localeCompare(b[1], FR ? 'fr' : 'en'));
     preview.contentWindow.postMessage({ glasshausTheme: `Glasshaus ${document.body.dataset.themeDemo}` }, '*');
     draw();
   });
@@ -167,7 +173,7 @@
 
   // Soft fade-in on scroll
   const seen = new IntersectionObserver((entryList) => entryList.forEach((en) => {
-    if (en.isIntersecting) { en.target.classList.add('vu'); seen.unobserve(en.target); }
+    if (en.isIntersecting) { en.target.classList.add('seen'); seen.unobserve(en.target); }
   }), { rootMargin: '0px 0px -8% 0px' });
-  document.querySelectorAll('.anime').forEach((el) => seen.observe(el));
+  document.querySelectorAll('.reveal').forEach((el) => seen.observe(el));
 }

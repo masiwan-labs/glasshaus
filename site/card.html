@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{TITRE}} · Glasshaus pour Home Assistant</title>
+<title>{{TITLE}} · Glasshaus for Home Assistant</title>
 <meta name="description" content="{{DESCRIPTION}}">
 <meta name="theme-color" content="#0b111e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='16' fill='%237cc4ff' fill-opacity='.35' stroke='%23f4f6fb' stroke-opacity='.6' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='7' fill='%23f2c46d'/%3E%3C/svg%3E">
@@ -12,32 +12,33 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="../../style.css">
 </head>
-<!-- Gabarit des pages de cards (cards/<nom>/), rempli par scripts/build-site.ts depuis la fiche et l'éditeur visuel de chaque card. -->
+<!-- Template of the card pages (cards/<name>/), filled by scripts/build-site.ts from each card's info and visual editor. The French pages use fr/card.html. -->
 <body data-theme-demo="Midnight">
-<div class="fond" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="backdrop" aria-hidden="true"><span></span><span></span><span></span></div>
 
 <header class="nav">
-  <a class="logo" href="../../"><span class="pastille" aria-hidden="true"></span>Glasshaus</a>
+  <a class="logo" href="../../"><span class="logo-dot" aria-hidden="true"></span>Glasshaus</a>
   <nav aria-label="Sections">
     <a href="../../#cards">Cards</a>
-    <a href="../../#configurateur">Configurateur</a>
+    <a href="../../#configurator">Configurator</a>
     <a href="../../#installation">Installation</a>
   </nav>
-  <a class="btn petit" href="../../demo/index.html">Démo</a>
+  <a class="lang" href="../../fr/{{PAGE}}" hreflang="fr" lang="fr" title="Version française">FR</a>
+  <a class="btn btn-small" href="../../demo/index.html">Demo</a>
 </header>
 
-<main class="bloc doc-page">
-  <p class="retour"><a href="../../#toutes-les-cards">← Toutes les cards</a></p>
-  <article class="doc verre-panneau">
-    <p class="sur-titre"><code>{{TAG}}</code></p>
-{{CONTENU}}
+<main class="block doc-page">
+  <p class="back"><a href="../../#all-cards">← All the cards</a></p>
+  <article class="doc glass-panel">
+    <p class="eyebrow"><code>{{TAG}}</code></p>
+{{CONTENT}}
   </article>
 </main>
 
-<footer class="pied">
+<footer class="site-footer">
   <span>Glasshaus · v{{VERSION}}</span>
-  <span>Cards personnalisées pour <a href="https://www.home-assistant.io/">Home Assistant</a>, projet indépendant.</span>
-  <a href="https://github.com/masiwan-labs/glasshaus/issues/new/choose">Signaler un bug ou proposer une idée</a>
+  <span>Custom cards for <a href="https://www.home-assistant.io/">Home Assistant</a>, an independent project.</span>
+  <a href="https://github.com/masiwan-labs/glasshaus/issues/new/choose">Report a bug or suggest an idea</a>
 </footer>
 </body>
 </html>

@@ -1,6 +1,6 @@
 name: README images
 
-# After a merge that changes the rendering or a card's info file: regenerates the README screenshots and card gallery
+# After a merge that changes the rendering or a card's info file: regenerates the README screenshots and card gallery (English and French READMEs)
 # and, if they changed, proposes the "chore: update README images" PR (no effect on the version number).
 on:
   push:
@@ -14,6 +14,7 @@ on:
       - 'scripts/build-thumbnails.ts'
       - 'scripts/build-gallery.ts'
       - 'scripts/lib/gallery.ts'
+      - 'scripts/lib/docs-fr.ts'
       - 'scripts/lib/page-demo.ts'
   workflow_dispatch:
 
@@ -50,7 +51,7 @@ jobs:
           if git diff --quiet -- 'docs/images/*.png' 'docs/images/cards/*.png' && [ -z "$(git status --porcelain -- docs/images/cards)" ]; then
             git checkout -- docs/images/demo-interactions.gif docs/images/thumbnails
           fi
-          echo "Changed files: $(git status --porcelain -- docs/images README.md | wc -l)"
+          echo "Changed files: $(git status --porcelain -- docs/images README.md README.fr.md | wc -l)"
 
       - name: Propose the new images
         id: pr
@@ -61,6 +62,7 @@ jobs:
           add-paths: |
             docs/images/**
             README.md
+            README.fr.md
           commit-message: "chore: update README images"
           title: "chore: update README images"
           body: |

@@ -1,141 +1,143 @@
-# Installer Glasshaus
+# Installing Glasshaus
 
-- **Durée :** une trentaine de minutes, depuis un Home Assistant neuf
-- **Il faut :** Home Assistant 2026.11 ou plus récent (pour le *Marketplace*), et un accès aux fichiers pour les thèmes :
-  add-on **File editor** ou **Samba share** (*Paramètres › Modules complémentaires › Boutique*)
-- **Étapes :** 1 à 4 pour installer ; 5 pour mettre à jour ; 6 et 7 facultatives
+**English** · [Français](INSTALLATION.fr.md)
 
-## 1. Installer les cards
+- **Time:** about thirty minutes, from a fresh Home Assistant
+- **You need:** Home Assistant 2026.11 or later (for the *Marketplace*), and file access for the themes:
+  the **File editor** or **Samba share** add-on (*Settings › Add-ons › Add-on store*)
+- **Steps:** 1 to 4 to install; 5 to update; 6 and 7 are optional
 
-### Avec le Marketplace (conseillé)
+## 1. Install the cards
 
-1. *Paramètres › Marketplace › ⋮ › Dépôts personnalisés* : ajouter `https://github.com/masiwan-labs/glasshaus`, catégorie **Dashboard**.
-2. Chercher **Glasshaus**, **Télécharger**, puis recharger la page.
+### With the Marketplace (recommended)
 
-Le Marketplace déclare lui-même la ressource et signale chaque nouvelle version.
+1. *Settings › Marketplace › ⋮ › Custom repositories*: add `https://github.com/masiwan-labs/glasshaus`, category **Dashboard**.
+2. Search for **Glasshaus**, **Download**, then reload the page.
 
-### À la main
+The Marketplace registers the resource itself and tells you about each new version.
 
-1. Copier `glasshaus.js` (*Assets* de la [dernière release](https://github.com/masiwan-labs/glasshaus/releases/latest)) dans `/config/www/` (créer `www` si besoin).
-2. *Paramètres › Tableaux de bord › ⋮ › Ressources › Ajouter une ressource* : URL `/local/glasshaus.js`, type **Module JavaScript**.
-   Le menu *Ressources* n'apparaît qu'avec le **mode avancé** (profil).
+### By hand
 
-## 2. Installer les thèmes
+1. Copy `glasshaus.js` (*Assets* of the [latest release](https://github.com/masiwan-labs/glasshaus/releases/latest)) into `/config/www/` (create `www` if needed).
+2. *Settings › Dashboards › ⋮ › Resources › Add resource*: URL `/local/glasshaus.js`, type **JavaScript module**.
+   The *Resources* menu only shows up in **advanced mode** (profile).
 
-Le Marketplace n'installe que les cards : les thèmes se copient à la main.
+## 2. Install the themes
 
-1. Copier `glasshaus-themes.yaml` (même release) dans `/config/themes/` (créer `themes`).
-2. Dans `/config/configuration.yaml` :
+The Marketplace only installs the cards: the themes are copied by hand.
+
+1. Copy `glasshaus-themes.yaml` (same release) into `/config/themes/` (create `themes`).
+2. In `/config/configuration.yaml`:
 
    ```yaml
    frontend:
      themes: !include_dir_merge_named themes
    ```
 
-3. Redémarrer (*Paramètres › Système › Redémarrer*).
+3. Restart (*Settings › System › Restart*).
 
-## 3. Choisir le thème
+## 3. Pick the theme
 
-*Profil › Thème* : **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel** ou **Glasshaus Auto** (Frost en mode clair, Midnight en mode sombre).
-Le choix se fait par appareil.
+*Profile › Theme*: **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel** or **Glasshaus Auto** (Frost in light mode, Midnight in dark mode).
+The choice is made per device.
 
-## 4. Créer le tableau de bord
+## 4. Create the dashboard
 
-### Avec l'assistant (conseillé)
+### With the wizard (recommended)
 
-1. Sur n'importe quel tableau de bord : *⋮ › Modifier › Ajouter une carte › **Glasshaus · Assistant de démarrage***, enregistrer.
-2. Choisir les pièces, le style, puis **Créer**.
+1. On any dashboard: *⋮ › Edit › Add card › **Glasshaus · Setup wizard***, then save.
+2. Pick the rooms and the style, then **Create**.
 
-Il utilise vos pièces et appareils (*Paramètres › Zones et pièces*) pour créer un accueil et une page par pièce, avec la barre de navigation.
-Il faut être administrateur ; sinon, le bouton **YAML** copie la configuration à coller à la main. Retirez la card ensuite.
+It uses your areas and devices (*Settings › Areas*) to create a home page and one page per room, with the navigation bar.
+You need to be an administrator; otherwise the **YAML** button copies the configuration to paste by hand. Remove the card afterwards.
 
-**Ancien tableau de bord** (toutes les cards dans une « Mise en page ») : sur le premier écran de l'assistant, **Convertir**
-le passe en sections en gardant vos cards et leurs réglages.
+**Older dashboard** (all cards inside one "Layout" card): on the wizard's first screen, **Convert**
+turns it into sections and keeps your cards and their settings.
 
-### À la main, avec le tableau de bord d'exemple
+### By hand, with the example dashboard
 
-1. *Paramètres › Tableaux de bord › Ajouter › Nouveau tableau de bord à partir de zéro* : titre **Maison**, icône `mdi:home`,
-   **URL `my-home`** (obligatoire : la barre de navigation utilise `/my-home/...`).
-2. Dans ce tableau : *⋮ › Modifier › ⋮ › Éditeur de configuration brute*, remplacer tout par `glasshaus-dashboard.yaml` (release), **Enregistrer**.
+1. *Settings › Dashboards › Add › New dashboard from scratch*: title **My home**, icon `mdi:home`,
+   **URL `my-home`** (required: the navigation bar uses `/my-home/...`).
+2. In that dashboard: *⋮ › Edit › ⋮ › Raw configuration editor*, replace everything with `glasshaus-dashboard.yaml` (release), **Save**.
 
-Les 7 vues apparaissent : Accueil, Salon, Cuisine, Chambre, Salle de bain, Extérieur, Énergie. Il reste à y brancher vos appareils :
-les noms d'exemple (`light.living_room_ceiling`…) sont listés dans `entities.txt` (release). Pour chacun, renommez votre entité
-(*Paramètres › Appareils et services › Entités*) ou remplacez le nom dans l'éditeur de configuration brute.
-Une entité absente affiche « Introuvable » sans rien casser ; supprimez le bloc de ce que vous n'avez pas.
+The 7 views show up: Home, Living room, Kitchen, Bedroom, Bathroom, Outside, Energy. All that's left is connecting your devices:
+the example entity ids (`light.living_room_ceiling`…) are listed in `entities.txt` (release). For each one, rename your entity
+(*Settings › Devices & services › Entities*) or replace the id in the raw configuration editor.
+A missing entity shows "Not found" without breaking anything; delete the block for what you don't have.
 
-### Réorganiser
+### Rearranging
 
-Chaque page est une **vue en sections**. En mode modification (crayon) :
+Each page is a **sections view**. In edit mode (pencil):
 
-- **déplacer** une card : la glisser, même vers une autre section ;
-- **la modifier** : la toucher, l'éditeur visuel Glasshaus s'ouvre ;
-- **sa largeur** : onglet **Disposition** ;
-- **une section** : poignée en haut à droite ;
-- **le nombre de colonnes** : crayon à côté du nom de la page (une sur téléphone, jusqu'à quatre sur grand écran).
+- **move** a card: drag it, even into another section;
+- **edit** it: tap it, the Glasshaus visual editor opens;
+- **its width**: **Layout** tab;
+- **a section**: handle at the top right;
+- **the number of columns**: pencil next to the page name (one on a phone, up to four on a large screen).
 
-La barre de navigation est dans le pied de page de chaque vue.
+The navigation bar sits in each view's footer.
 
-## 5. Mettre à jour
+## 5. Update
 
-- **Cards, avec le Marketplace :** il propose la mise à jour dans *Paramètres* ; l'accepter, puis recharger la page.
-- **Cards, à la main :** remplacer `/config/www/glasshaus.js`, puis dans *Ressources* changer le numéro en fin d'URL,
-  par exemple `/local/glasshaus.js?v=0.4.0` (il doit changer à chaque fois).
-- **Thèmes :** remplacer `/config/themes/glasshaus-themes.yaml`, puis *Outils de développement › Actions* : `frontend.reload_themes`.
+- **Cards, with the Marketplace:** it offers the update in *Settings*; accept it, then reload the page.
+- **Cards, by hand:** replace `/config/www/glasshaus.js`, then in *Resources* change the number at the end of the URL,
+  for example `/local/glasshaus.js?v=0.4.0` (it must change every time).
+- **Themes:** replace `/config/themes/glasshaus-themes.yaml`, then *Developer tools › Actions*: `frontend.reload_themes`.
 
-Les notes de chaque [release](https://github.com/masiwan-labs/glasshaus/releases) listent les nouveautés.
-Sur l'app mobile, si rien ne change : *Paramètres de l'app › Débogage › Réinitialiser le cache du frontend*.
+The notes of each [release](https://github.com/masiwan-labs/glasshaus/releases) list what's new.
+In the mobile app, if nothing changes: *App settings › Troubleshooting › Reset frontend cache*.
 
-## 6. Finitions (facultatif)
+## 6. Finishing touches (optional)
 
-- **Plein écran sans la barre du haut** : card *kiosk-mode* (via HACS), avec `kiosk_mode: { hide_header: true }` en tête de la configuration.
-- **Vos images météo** : photos dans `/config/www/meteo/`, puis dans la card météo
-  `images: { sunny: /local/meteo/soleil.jpg, sunny-night: /local/meteo/nuit.jpg, rainy: /local/meteo/pluie.jpg }`.
-- **Visuels d'appareils** sur les tuiles : `image: /local/appareils/lampe.png` (PNG détouré).
-- **Fenêtre native de Home Assistant** : lien « Plus d'options » en bas de chaque panneau de détails.
+- **Full screen without the top bar**: the *kiosk-mode* card (through HACS), with `kiosk_mode: { hide_header: true }` at the top of the configuration.
+- **Your own weather pictures**: photos in `/config/www/weather/`, then in the weather card
+  `images: { sunny: /local/weather/sunny.jpg, sunny-night: /local/weather/night.jpg, rainy: /local/weather/rainy.jpg }`.
+- **Device pictures** on tiles: `image: /local/devices/lamp.png` (PNG with a transparent background).
+- **Home Assistant's own dialog**: "More options" link at the bottom of every details panel.
 
-## 7. Horaires des transports (Île-de-France Mobilités)
+## 7. Transit times (Île-de-France Mobilités)
 
-La card **Transports** affiche les prochains métros, RER, trains, trams ou bus, en temps réel via le portail gratuit **PRIM**.
+The **Transport** card shows the next metros, RER, trains, trams or buses in the Paris region, in real time through the free **PRIM** portal.
 
-### a. Clé d'accès PRIM
+### a. PRIM access key
 
-1. Créer un compte sur [prim.iledefrance-mobilites.fr](https://prim.iledefrance-mobilites.fr).
-2. Générer un jeton dans [Mon jeton API](https://prim.iledefrance-mobilites.fr/fr/mon-jeton-api), et le garder pour soi comme un mot de passe.
-3. Si on vous propose de vous abonner aux API : « Prochains passages (requête unitaire) » et « Messages Info Trafic ».
+1. Create an account on [prim.iledefrance-mobilites.fr](https://prim.iledefrance-mobilites.fr).
+2. Generate a token in [Mon jeton API](https://prim.iledefrance-mobilites.fr/fr/mon-jeton-api), and keep it to yourself like a password.
+3. If you are offered API subscriptions: "Prochains passages (requête unitaire)" and "Messages Info Trafic".
 
-### b. Intégration « Ile de france Mobilite »
+### b. "Ile de france Mobilite" integration
 
-1. *Paramètres › Marketplace*, chercher **Ile de france Mobilite** (auteur *droso-hass*), **Installer**, redémarrer.
-2. *Paramètres › Appareils et services › Ajouter une intégration › Ile de france Mobilite* : coller le jeton,
-   puis choisir type de transport, ligne, arrêt et direction.
-3. Recommencer pour chaque ligne et direction.
+1. *Settings › Marketplace*, search for **Ile de france Mobilite** (author *droso-hass*), **Install**, restart.
+2. *Settings › Devices & services › Add integration › Ile de france Mobilite*: paste the token,
+   then pick the kind of transport, line, stop and direction.
+3. Repeat for each line and direction.
 
-Chaque ligne crée 4 capteurs de départ (`sensor.idfm_…_0` à `_3`) et un capteur de perturbations (`binary_sensor.idfm_…`),
-mis à jour toutes les 3 minutes (sauf de 1 h 30 à 5 h 30) ; la card décompte les minutes entre deux.
+Each line creates 4 departure sensors (`sensor.idfm_…_0` to `_3`) and a disruption sensor (`binary_sensor.idfm_…`),
+updated every 3 minutes (except from 1:30 to 5:30 am); the card counts the minutes down in between.
 
-### c. Régler la card
+### c. Set up the card
 
-*Ajouter une carte › Glasshaus · Transports*, ou dans le YAML de `glasshaus-transport-card` :
+*Add card › Glasshaus · Transport*, or in the YAML of `glasshaus-transport-card`:
 
-- le **premier capteur** de chaque ligne (celui en `_0`) suffit, les suivants sont trouvés seuls ;
-- `line` (`"14"`, `"A"`, `"T3a"`, `"91"`…) choisit la couleur et la forme du badge ;
-- `walk_minutes` (temps de marche jusqu'à l'arrêt) affiche « Partir dans 3 min » et grise les départs trop proches.
+- the **first sensor** of each line (the one ending in `_0`) is enough, the next ones are found automatically;
+- `line` (`"14"`, `"A"`, `"T3a"`, `"91"`…) picks the badge colour and shape;
+- `walk_minutes` (walking time to the stop) shows "Leave in 3 min" and greys out departures you can no longer catch.
 
-**Un seul sens, plusieurs terminus** (par exemple le RER C vers le sud) : choisissez la direction « any » dans
-l'intégration, puis cachez les terminus de l'autre sens avec `exclude_destinations: [Pontoise, Montigny]`
-(champ « Cacher ces destinations » du formulaire). À l'inverse, `destinations: […]` garde seulement celles-ci.
-Un bout de nom suffit, majuscules et accents ignorés. Comme les 4 capteurs sont partagés entre les deux sens,
-choisissez un nombre d'entités plus grand (8 par exemple) en ajoutant l'intégration.
+**One direction, several terminuses** (for example the RER C going south): pick the "any" direction in
+the integration, then hide the other direction's terminuses with `exclude_destinations: [Pontoise, Montigny]`
+("Hide these destinations" field of the form). The other way round, `destinations: […]` keeps only those.
+Part of a name is enough, case and accents are ignored. Since the 4 sensors are shared between both directions,
+pick a larger number of entities (8 for example) when adding the integration.
 
 <details>
-<summary>Variante sans intégration : capteur REST branché sur PRIM</summary>
+<summary>Without the integration: a REST sensor on PRIM</summary>
 
-Il faut l'identifiant de l'arrêt (colonne *ZdA* de [arrets-lignes](https://data.iledefrance-mobilites.fr/explore/dataset/arrets-lignes/table)).
-Dans `/config/secrets.yaml` : `prim_api_key: votre-jeton`, puis dans `configuration.yaml` :
+You need the stop id (*ZdA* column of [arrets-lignes](https://data.iledefrance-mobilites.fr/explore/dataset/arrets-lignes/table)).
+In `/config/secrets.yaml`: `prim_api_key: your-token`, then in `configuration.yaml`:
 
 ```yaml
 rest:
-  # 43135 : exemple, remplacez-le par l'identifiant de votre arrêt
+  # 43135: example, replace it with your stop's id
   - resource: https://prim.iledefrance-mobilites.fr/marketplace/stop-monitoring?MonitoringRef=STIF:StopArea:SP:43135:
     headers:
       apikey: !secret prim_api_key
@@ -147,10 +149,10 @@ rest:
         json_attributes: [MonitoredStopVisit]
 recorder:
   exclude:
-    entities: [sensor.prim_gare_de_lyon]   # trop gros pour l'historique
+    entities: [sensor.prim_gare_de_lyon]   # too big for the history
 ```
 
-Dans la card : `entity: sensor.prim_gare_de_lyon`, `line_ref: C01742` (colonne *ID_Line* du
-[référentiel des lignes](https://data.iledefrance-mobilites.fr/explore/dataset/referentiel-des-lignes/table)) et
-`destinations: [Marne-la-Vallée, Boissy]` pour ne garder qu'une ligne et une direction.
+In the card: `entity: sensor.prim_gare_de_lyon`, `line_ref: C01742` (*ID_Line* column of the
+[line reference](https://data.iledefrance-mobilites.fr/explore/dataset/referentiel-des-lignes/table)) and
+`destinations: [Marne-la-Vallée, Boissy]` to keep only one line and one direction.
 </details>

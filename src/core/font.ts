@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------ */
-/* Police                                                              */
+/* Font                                                                */
 /* ------------------------------------------------------------------ */
 if (!document.getElementById('glasshaus-font')) {
   const link = document.createElement('link');
