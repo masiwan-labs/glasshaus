@@ -1,55 +1,64 @@
-name: Signaler un bug
-description: Quelque chose ne s'affiche pas ou ne fonctionne pas comme prévu
-title: "Bug : "
+name: Report a bug
+description: Something does not show up or does not work as expected
+title: "Bug: "
 labels: [bug]
 body:
-  - type: textarea
-    id: probleme
+  - type: markdown
     attributes:
-      label: Que se passe-t-il ?
-      description: Ce que vous voyez, et ce que vous attendiez à la place.
+      value: Thanks for taking the time! You can write in English or in French.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens?
+      description: What you see, and what you expected instead.
     validations:
       required: true
   - type: textarea
-    id: etapes
+    id: steps
     attributes:
-      label: Comment le reproduire
+      label: How to reproduce it
       placeholder: |
-        1. Ouvrir la vue Salon
-        2. Appui long sur la tuile Lampadaire
+        1. Open the Living room view
+        2. Long press on the Floor lamp tile
         3. …
     validations:
       required: true
   - type: input
     id: card
     attributes:
-      label: Card concernée
+      label: Card concerned
       placeholder: glasshaus-tile-card
   - type: input
     id: version
     attributes:
-      label: Version de Glasshaus
-      description: Affichée dans la console du navigateur (« GLASSHAUS v… ») ou sur la release téléchargée.
-      placeholder: 0.1.0
+      label: Glasshaus version
+      description: Shown in the browser console ("GLASSHAUS v…"), in the Marketplace, or on the downloaded release.
+      placeholder: 1.0.0
     validations:
       required: true
+  - type: input
+    id: ha-version
+    attributes:
+      label: Home Assistant version
+      description: Settings › About.
+      placeholder: 2026.12.2
   - type: dropdown
     id: theme
     attributes:
-      label: Thème
-      options: [Glasshaus Midnight, Glasshaus Frost, Glasshaus Pastel, Glasshaus Auto, Autre]
+      label: Theme
+      options: [Glasshaus Midnight, Glasshaus Frost, Glasshaus Pastel, Glasshaus Auto, Another theme]
   - type: input
-    id: appareil
+    id: device
     attributes:
-      label: Appareil et navigateur
-      placeholder: iPhone 15, app Home Assistant · PC, Chrome
+      label: Device and browser
+      placeholder: iPhone 15, Home Assistant app · PC, Chrome
   - type: textarea
     id: config
     attributes:
-      label: Configuration YAML de la card
+      label: YAML configuration of the card
       render: yaml
   - type: textarea
-    id: captures
+    id: screenshots
     attributes:
-      label: Captures d'écran ou erreurs de la console
-      description: Glissez une image ici. Les erreurs se trouvent dans les outils de développement du navigateur (F12, onglet Console).
+      label: Screenshots or console errors
+      description: Drop an image here. Errors are in the browser's developer tools (F12, Console tab).
