@@ -113,6 +113,12 @@ mis à jour toutes les 3 minutes (sauf de 1 h 30 à 5 h 30) ; la card décompte 
 - `line` (`"14"`, `"A"`, `"T3a"`, `"91"`…) choisit la couleur et la forme du badge ;
 - `walk_minutes` (temps de marche jusqu'à l'arrêt) affiche « Partir dans 3 min » et grise les départs trop proches.
 
+**Un seul sens, plusieurs terminus** (par exemple le RER C vers le sud) : choisissez la direction « any » dans
+l'intégration, puis cachez les terminus de l'autre sens avec `exclude_destinations: [Pontoise, Montigny]`
+(champ « Cacher ces destinations » du formulaire). À l'inverse, `destinations: […]` garde seulement celles-ci.
+Un bout de nom suffit, majuscules et accents ignorés. Comme les 4 capteurs sont partagés entre les deux sens,
+choisissez un nombre d'entités plus grand (8 par exemple) en ajoutant l'intégration.
+
 <details>
 <summary>Variante sans intégration : capteur REST branché sur PRIM</summary>
 
