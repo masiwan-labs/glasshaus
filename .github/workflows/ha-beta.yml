@@ -19,7 +19,7 @@ jobs:
       contents: read
       issues: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup
         with:
@@ -44,7 +44,7 @@ jobs:
       - name: Keep the screenshots (30 days)
         if: always() && hashFiles('ha-screenshots/*.jpg') != ''
         id: screenshots
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ha-beta-screenshots
           path: |
