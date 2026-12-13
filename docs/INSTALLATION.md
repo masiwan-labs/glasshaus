@@ -1,7 +1,10 @@
 # Installer Glass Cards
 
-Depuis un Home Assistant neuf, environ 30 minutes. Il faut un accès aux fichiers : add-on **File editor** ou **Samba share**
-(*Paramètres › Modules complémentaires › Boutique*).
+| | |
+|---|---|
+| **Durée** | une trentaine de minutes, depuis un Home Assistant neuf |
+| **Il faut** | un accès aux fichiers de Home Assistant : add-on **File editor** ou **Samba share** (*Paramètres › Modules complémentaires › Boutique*) |
+| **Étapes** | 1 à 4 pour installer ; 5 pour mettre à jour ; 6 et 7 facultatives |
 
 ## 1. Copier les fichiers
 
@@ -91,7 +94,7 @@ La card **Transports** affiche les prochains métros, RER, trains, trams ou bus,
 ### a. Clé d'accès PRIM
 
 1. Créer un compte sur [prim.iledefrance-mobilites.fr](https://prim.iledefrance-mobilites.fr).
-2. Générer un jeton dans [Mon jeton API](https://prim.iledefrance-mobilites.fr/fr/mon-jeton-api). C'est un mot de passe : le garder pour soi.
+2. Générer un jeton dans [Mon jeton API](https://prim.iledefrance-mobilites.fr/fr/mon-jeton-api), et le garder pour soi comme un mot de passe.
 3. Si on vous propose de vous abonner aux API : « Prochains passages (requête unitaire) » et « Messages Info Trafic ».
 
 ### b. Intégration « Ile de france Mobilite »

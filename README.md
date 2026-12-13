@@ -62,26 +62,34 @@ Sur grand écran, la même vue passe à quatre colonnes :
 4. Redémarrer, puis choisir le thème dans *Profil › Thème*.
 5. Ajouter la card **Glass · Assistant de démarrage** : elle crée un tableau de bord complet à partir de vos pièces et appareils, sans YAML.
 
-Guide détaillé, tableau de bord d'exemple et mises à jour : [docs/INSTALLATION.md](docs/INSTALLATION.md).
+Le [guide d'installation](docs/INSTALLATION.md) détaille chaque étape, le tableau de bord d'exemple et les mises à jour.
 
 ## Les cards
 
 En-tête, pastilles de résumé, météo illustrée, lecteur multimédia, tuiles (lumière, volet, thermostat, serrure…),
 pièces, graphiques, alertes, horaires des transports, barre de navigation, grille « Mise en page »,
-et l'assistant de démarrage.
+et l'assistant de démarrage qui crée le tableau de bord pour vous.
 
-- **Exemples et toutes les options** : [une page par card sur le site](https://ha-glass-cards.masiwan-aitahmed.workers.dev/#toutes-les-cards), générée depuis le code, avec un configurateur.
-- **Éditeur visuel complet** : *Ajouter une carte › Glass · …* règle toutes les options, listes comprises, et pré-remplit
-  ce qu'il peut (choisir une pièce remplit ses capteurs et ses boutons).
-- **Vues en sections** de Home Assistant : on glisse une card pour la déplacer, l'onglet *Disposition* règle sa largeur.
-- **Actions** : `tap_action` et `hold_action` acceptent les actions de Home Assistant (`toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`).
+| | |
+|---|---|
+| **Exemples et options** | [une page par card sur le site](https://ha-glass-cards.masiwan-aitahmed.workers.dev/#toutes-les-cards), toujours à jour car générée depuis le code, et un configurateur qui compose une card réglage par réglage |
+| **Éditeur visuel** | *Ajouter une carte › Glass · …* règle toutes les options, listes comprises, et pré-remplit ce qu'il peut : choisir la pièce d'une card Pièce remplit ses capteurs et ses boutons |
+| **Réorganiser** | les tableaux de bord créés par l'assistant sont des vues en sections de Home Assistant : on glisse une card pour la déplacer, l'onglet *Disposition* règle sa largeur |
+| **Actions** | `tap_action` et `hold_action` acceptent les actions de Home Assistant : `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none` |
+| **Tableau de bord d'exemple** | `glass-dashboard.yaml`, joint à chaque [release](../../releases/latest) : 7 vues prêtes à brancher sur vos appareils |
 
 ## Démo sans Home Assistant
 
-[En ligne](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/) ou avec `glass-cards-demo.html` (joint à chaque release) :
-fausses données, trois thèmes, mobile ou desktop. [L'assistant](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/?assistant) s'y essaie aussi.
+| | |
+|---|---|
+| **En ligne** | [la démo](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/) : fausses données, trois thèmes, mobile ou desktop, tout réagit au toucher |
+| **Assistant de démarrage** | [à essayer sur une maison fictive](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/?assistant) |
+| **Hors ligne** | `glass-cards-demo.html`, joint à chaque release, à ouvrir dans un navigateur |
 
 ## Contribuer
 
-Bug ou idée : [ouvrir une issue](../../issues/new/choose).
-Modifier le code : [CONTRIBUTING.md](CONTRIBUTING.md). Vérifications et tâches automatiques : [docs/AUTOMATISMES.md](docs/AUTOMATISMES.md).
+| Pour… | Voir |
+|---|---|
+| signaler un bug ou proposer une idée | [ouvrir une issue](../../issues/new/choose) |
+| modifier le code, ajouter une card | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| comprendre les vérifications et tâches automatiques | [docs/AUTOMATISMES.md](docs/AUTOMATISMES.md) |

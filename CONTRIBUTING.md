@@ -64,7 +64,13 @@ Ensuite :
 2. compléter sa fiche (description, exemple, capture, `ordre`) et ses cas de test ;
 3. si besoin, l'ajouter à `dashboard/dashboard.ts`.
 
-Options : `--essai` (sans rien écrire), `--sans-build`, `--retirer personnes`. Une card peut tenir en plusieurs `.ts` dans son dossier (voir `src/cards/setup/`).
+| Option | Effet |
+|---|---|
+| `--essai` | montre ce qui serait fait, sans rien écrire |
+| `--sans-build` | ne reconstruit pas après la création |
+| `--retirer personnes` | supprime le dossier de la card |
+
+Une card peut tenir en plusieurs fichiers `.ts` dans son dossier (voir `src/cards/setup/`) : tous, sauf `fiche.ts` et `test.ts`, sont assemblés dans `glass-cards.js`.
 
 Un cas de test (entités de `demo/demo.js` et du champ `demo` de la fiche) :
 
@@ -82,7 +88,8 @@ TypeScript + [Lit](https://lit.dev), en héritant de `GlassBase` (`src/socle/bas
 - `template()` renvoie `` html`…` `` : le texte venant de Home Assistant est échappé automatiquement.
 - `css()` : le style propre à la card ; les styles communs sont dans `src/socle/styles.ts`.
 - `watched()` : les entités suivies ; la card ne se redessine que quand l'une d'elles change.
-- `${this.appui(entité, tap_action, hold_action)}` pour l'appui court et long ; `@click=${…}` pour le reste. Directives communes : `src/socle/lit.ts`.
+- `${this.appui(entité, tap_action, hold_action)}` gère l'appui court et l'appui long ; les autres événements s'écrivent `@click=${…}`.
+- Les directives communes (appui, curseur à glisser…) sont dans `src/socle/lit.ts`.
 
 ## Vérifier
 
@@ -141,7 +148,9 @@ Un bouton dans Home Assistant installe la version d'une PR (ou de `main`) depuis
 6. Dans *Ressources*, remplacez `/local/glass-cards.js?v=…` par **`/local/glass-cards-chargeur.js`**.
 
 **Essayer une PR :** collez l'adresse *Preview* du commentaire Cloudflare dans **Glass Cards · adresse de la version**,
-appuyez sur **Glass Cards · installer la version**, puis rechargez la page. Pour revenir : **revenir à la version principale**.
+appuyez sur **Glass Cards · installer la version**, puis rechargez la page.
+
+**Revenir à `main` :** appuyez sur **Glass Cards · revenir à la version principale**.
 
 ## Les versions
 
