@@ -68,33 +68,35 @@ Le [guide d'installation](docs/INSTALLATION.md) détaille chaque étape, le tabl
 
 Touchez une card pour voir sa page : exemples, toutes les options et configurateur.
 
-<!-- galerie des cards : une case par card (capture docs/images/cards/ et lien vers sa page du site). « npm run nouvelle-card » ajoute la case d'une nouvelle card ; « npm run coherence » vérifie qu'aucune ne manque. -->
+<!-- galerie:debut -->
+<!-- Générée depuis les fiches des cards par « npm run galerie » (et par le workflow « Images du README ») : ne pas modifier à la main. -->
 <table>
 <tr>
-<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/header/"><img src="docs/images/cards/header.png" alt="Card En-tête" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/header/"><b>En-tête</b></a> : salutation selon l'heure, titre, badges d'alerte</td>
-<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/chips/"><img src="docs/images/cards/chips.png" alt="Card Pastilles" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/chips/"><b>Pastilles</b></a> : résumé : lumières allumées, présence, températures…</td>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/header/"><img src="docs/images/cards/header.png" alt="Card En-tête" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/header/"><b>En-tête</b></a> : Salutation selon l'heure, titre, badges d'alerte</td>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/chips/"><img src="docs/images/cards/chips.png" alt="Card Pastilles" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/chips/"><b>Pastilles</b></a> : Pastilles de résumé (lumières allumées, présence, températures…)</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/weather/"><img src="docs/images/cards/weather.png" alt="Card Météo" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/weather/"><b>Météo</b></a> : paysage qui change selon le temps et l'heure, prévisions</td>
-<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/media/"><img src="docs/images/cards/media.png" alt="Card Média" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/media/"><b>Média</b></a> : titre, pochette, commandes, volume</td>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/weather/"><img src="docs/images/cards/weather.png" alt="Card Météo" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/weather/"><b>Météo</b></a> : Météo illustrée (paysage qui change selon le temps et l'heure), prévisions</td>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/media/"><img src="docs/images/cards/media.png" alt="Card Média" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/media/"><b>Média</b></a> : Lecteur multimédia : titre, pochette, commandes, volume</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/tile/"><img src="docs/images/cards/tile.png" alt="Card Tuile" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/tile/"><b>Tuile</b></a> : lumière, serrure, thermostat, volet, prise, capteur…</td>
-<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/room/"><img src="docs/images/cards/room.png" alt="Card Pièce" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/room/"><b>Pièce</b></a> : température, humidité et boutons rapides</td>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/tile/"><img src="docs/images/cards/tile.png" alt="Card Tuile" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/tile/"><b>Tuile</b></a> : Tuile pour lumière, serrure, thermostat, volet, prise, capteur…</td>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/room/"><img src="docs/images/cards/room.png" alt="Card Pièce" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/room/"><b>Pièce</b></a> : Pièce : température, humidité et boutons rapides</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/graph/"><img src="docs/images/cards/graph.png" alt="Card Graphique" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/graph/"><b>Graphique</b></a> : valeur et historique en barres</td>
-<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/alerts/"><img src="docs/images/cards/alerts.png" alt="Card Alertes" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/alerts/"><b>Alertes</b></a> : fuites, fumée, portes ouvertes, batteries faibles…</td>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/graph/"><img src="docs/images/cards/graph.png" alt="Card Graphique" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/graph/"><b>Graphique</b></a> : Valeur + historique en barres (consommation, température…)</td>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/alerts/"><img src="docs/images/cards/alerts.png" alt="Card Alertes" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/alerts/"><b>Alertes</b></a> : Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/transport/"><img src="docs/images/cards/transport.png" alt="Card Transports" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/transport/"><b>Transports</b></a> : prochains départs en Île-de-France, temps de marche</td>
-<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/nav/"><img src="docs/images/cards/nav.png" alt="Card Navigation" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/nav/"><b>Navigation</b></a> : barre pour passer d’une page à l’autre</td>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/transport/"><img src="docs/images/cards/transport.png" alt="Card Transports" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/transport/"><b>Transports</b></a> : Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche</td>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/nav/"><img src="docs/images/cards/nav.png" alt="Card Navigation" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/nav/"><b>Navigation</b></a> : Barre de navigation flottante entre les vues</td>
 </tr>
 <tr>
-<td valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/setup/"><b>Assistant de démarrage</b></a> : crée un tableau de bord complet à partir de vos pièces et appareils (<a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/?assistant">l’essayer</a>)</td>
-<td valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/layout/"><b>Mise en page</b></a> : grille de cards, 2 colonnes sur mobile, 4 sur grand écran</td>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/setup/"><b>Assistant de démarrage</b></a> : Assistant de démarrage : détecte pièces et appareils, puis crée un tableau de bord complet (accueil + une page par pièce)</td>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/layout/"><b>Mise en page</b></a> : Grille responsive : 2 colonnes sur mobile, 4 sur grand écran</td>
 </tr>
 </table>
+<!-- galerie:fin -->
 
 Et aussi :
 

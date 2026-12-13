@@ -7,7 +7,7 @@
 //   5. les liens des fiches mènent quelque part ;
 //   6. aucun texte ne parle d'une card qui n'existe pas, et les nombres de cards et de vues sont justes ;
 //   7. les liens vers des fichiers du dépôt ne sont pas cassés, et ne visent pas un fichier généré (absent de GitHub) ;
-//   8. la galerie des cards du README a une case par card (lien vers sa page du site), avec sa capture si elle en a une.
+//   8. la galerie des cards du README garde ses marques (elle est régénérée par npm run galerie).
 // Rien ici ne dépend de fichiers générés : pas besoin de « npm run build » avant.
 // Lancer : npm run coherence (fait aussi partie de npm test).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -17,7 +17,8 @@ import vm from 'node:vm';
 import yaml from 'js-yaml';
 import catalogue from '../src/catalogue.ts';
 import { chargerCards } from './lib/bundle.ts';
-import { catalogueSite, liensNotes, nomsOptions, resumeDashboard, slugDe } from './lib/docs.ts';
+import { catalogueSite, liensNotes, nomsOptions, resumeDashboard } from './lib/docs.ts';
+import { DEBUT, FIN } from './lib/galerie.ts';
 
 const racine = new URL('../', import.meta.url).pathname;
 const lire = (p) => readFileSync(join(racine, p), 'utf8');
@@ -136,21 +137,8 @@ for (const f of TEXTES) {
   }
 }
 
-/* 8. La galerie des cards du README : une case par card, avec sa capture si sa fiche en déclare une */
-{
-  const readme = lire('README.md');
-  const liees = new Set([...readme.matchAll(/workers\.dev\/cards\/([a-z0-9-]+)\//g)].map((m) => m[1]));
-  const imgs = new Set([...readme.matchAll(/docs\/images\/cards\/([a-z0-9-]+)\.png/g)].map((m) => m[1]));
-  const slugs = new Set(catalogue.map((c) => slugDe(c.tag)));
-  for (const c of catalogue) {
-    const slug = slugDe(c.tag);
-    if (!liees.has(slug)) erreur('README.md', `la galerie des cards n'a pas « ${c.nom} » : ajoutez sa case, avec un lien vers …/cards/${slug}/`);
-    else if ((c.images || []).length && !(c.images || []).some((i) => imgs.has(i.fichier))) {
-      erreur('README.md', `galerie : ajoutez la capture de « ${c.nom} » dans sa case (docs/images/cards/${c.images[0].fichier}.png)`);
-    }
-  }
-  for (const s of liees) if (!slugs.has(s)) erreur('README.md', `la galerie parle de la card « ${s} », qui n'existe pas`);
-}
+/* 8. La galerie des cards du README (générée par npm run galerie) garde ses marques */
+if (!lire('README.md').includes(DEBUT) || !lire('README.md').includes(FIN)) erreur('README.md', `marques de la galerie des cards disparues : remettez ${DEBUT} et ${FIN}, puis npm run galerie`);
 
 /* 7. Liens vers des fichiers du dépôt */
 const ancres = (f) => new Set([...lire(f).matchAll(/^#+ (.+)$/gm)].map((m) => m[1].trim().toLowerCase()

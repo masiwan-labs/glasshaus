@@ -55,22 +55,21 @@ npm run nouvelle-card -- personnes --nom "Personnes" --description "Qui est à l
 ```
 
 Elle crée `src/cards/personnes/` avec une card qui fonctionne déjà (`personnes.ts`, éditeur visuel compris), sa fiche (`fiche.ts`)
-et ses tests (`test.ts`), et ajoute sa case dans la galerie du README. Chaque dossier de `src/cards/` est trouvé au build
-et obtient sa place dans « Ajouter une carte », sa page et sa vignette sur le site, et le configurateur.
+et ses tests (`test.ts`). Aucun fichier commun n'est modifié : chaque dossier de `src/cards/` est trouvé au build
+et obtient sa place dans « Ajouter une carte », sa page et sa vignette sur le site, le configurateur,
+et sa case dans la galerie du README (ajoutée après la fusion par le workflow *Images du README*).
 
 Ensuite :
 
 1. dessiner la card (endroits marqués « À FAIRE ») ;
 2. compléter sa fiche (description, exemple, capture, `ordre`) et ses cas de test ;
-3. ajouter sa capture dans sa case de la galerie du README : la déclarer dans `images` de sa fiche, lancer `npm run images`,
-   puis mettre la balise `img` de `docs/images/cards/<nom>.png` dans sa case (`npm run coherence` le rappelle si on l'oublie) ;
-4. si besoin, l'ajouter à `dashboard/dashboard.ts`.
+3. si besoin, l'ajouter à `dashboard/dashboard.ts`.
 
 | Option | Effet |
 |---|---|
 | `--essai` | montre ce qui serait fait, sans rien écrire |
 | `--sans-build` | ne reconstruit pas après la création |
-| `--retirer personnes` | supprime le dossier de la card et sa case de la galerie |
+| `--retirer personnes` | supprime le dossier de la card |
 
 Une card peut tenir en plusieurs fichiers `.ts` dans son dossier (voir `src/cards/setup/`) : tous, sauf `fiche.ts` et `test.ts`, sont assemblés dans `glass-cards.js`.
 
@@ -102,7 +101,8 @@ npm test            # tout : build, syntaxe, types, cohérence, démo dans Chrom
 npm run site && npm run vrai-ha   # vrai Home Assistant (Docker) ; RAPIDE=1 pour un seul thème
 ```
 
-Les images du README viennent de `npm run images` (il faut `ffmpeg`) : ne pas les modifier à la main, une PR automatique les met à jour.
+Les images du README et sa galerie des cards sont générées : ne pas les modifier à la main. Après chaque fusion, une PR automatique les met à jour.
+En local : `npm run galerie` (galerie seule, instantané) ou `npm run images` (captures et galerie, il faut `ffmpeg`).
 
 ## Le titre de la pull request
 

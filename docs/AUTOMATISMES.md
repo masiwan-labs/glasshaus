@@ -12,7 +12,7 @@ et que faire quand elle est rouge. Pour proposer une modification pas à pas, vo
 | [Vrai Home Assistant](#vrai-home-assistant) | chaque PR, chaque fusion | commentaire « Vrai Home Assistant » | oui |
 | [Aperçu Cloudflare](#aperçu-cloudflare) | chaque push | commentaire *Preview URL* | oui |
 | [Release](#release) | chaque fusion | PR « chore(main): release x.y.z » et son commentaire ✅ / ❌ | à lire avant de publier |
-| [Images du README](#images-du-readme) | fusion qui change le rendu | PR « chore: images du README à jour » | — |
+| [Images du README](#images-du-readme) | fusion qui change le rendu ou une fiche | PR « chore: images du README à jour » (captures et galerie) | — |
 | [Home Assistant bêta](#home-assistant-bêta) | chaque lundi, 6 h 17 (Paris, hiver) | issue, seulement si ça casse | — |
 | [Relecture de la doc](#relecture-quotidienne-de-la-doc) | chaque jour, 7 h 43 (Paris) | message dans le projet Claude | — |
 
@@ -66,7 +66,7 @@ Une étape par contrôle. Toutes tournent, même si l'une échoue, pour voir tou
 | Construction | `glass-cards.js`, les thèmes, le tableau de bord, la démo et le site se construisent |
 | Syntaxe, modules et version | le fichier assemblé est valide et porte le bon numéro de version |
 | Types TypeScript | `tsc` ne trouve aucune erreur de type |
-| Cohérence doc ↔ code | chaque card a sa fiche et son éditeur ; exemples et configurateur n'utilisent que des options qui existent ; captures et liens valides ; nombres de cards et de vues justes ; chaque card a sa case, avec sa capture, dans la galerie du README. En local : `npm run coherence`. |
+| Cohérence doc ↔ code | chaque card a sa fiche et son éditeur ; exemples et configurateur n'utilisent que des options qui existent ; captures et liens valides ; nombres de cards et de vues justes. En local : `npm run coherence`. |
 | Démo dans Chrome | 7 vues × 3 thèmes × mobile et desktop, sans erreur JavaScript ni card vide ; un panneau de détails, l'assistant et chaque éditeur visuel s'ouvrent |
 | Chaque card seule | sa configuration par défaut et les cas de `src/cards/<card>/test.ts`, dans les 3 thèmes |
 | Commande « nouvelle-card » | essayée sur une copie du projet |
@@ -148,17 +148,19 @@ Trois tâches, dans l'ordre :
 
 ### Images du README
 
-**À quoi il sert :** garder les images du README fidèles au rendu actuel, sans les refaire à la main.
+**À quoi il sert :** garder les images du README et sa galerie des cards fidèles au code actuel, sans rien refaire à la main.
+Une nouvelle card apparaît ainsi dans la galerie, avec sa capture, juste après la fusion de sa PR.
 
 **Ce qu'il fait :**
 
 1. ouvre la démo dans Chrome et refait chaque capture et l'animation ;
-2. compare avec les images du dépôt : si rien n'a changé, il s'arrête ;
-3. sinon, propose les nouvelles images dans une PR.
+2. regénère la galerie des cards du README depuis leurs fiches (nom, description, capture, lien vers la page du site) ;
+3. compare avec le dépôt : si rien n'a changé, il s'arrête ;
+4. sinon, propose les nouvelles images et la galerie dans une PR.
 
 - **Fichier :** [images-readme.yml](../.github/workflows/images-readme.yml)
-- **Quand :** après une fusion qui touche `src/`, `demo/`, `themes/`, `dashboard/` ou `scripts/build-images.ts`
-- **À faire :** regarder les images dans *Files changed*, puis fusionner. Cette PR ne change pas le numéro de version.
+- **Quand :** après une fusion qui touche `src/` (dont les fiches des cards), `demo/`, `themes/`, `dashboard/` ou les scripts des images et de la galerie
+- **À faire :** regarder les images et la galerie dans *Files changed*, puis fusionner. Cette PR ne change pas le numéro de version.
 
 ## Selon un horaire
 
