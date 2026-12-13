@@ -1,7 +1,9 @@
 # Contribuer à Glass Cards
 
 Merci de votre intérêt ! Ce guide explique comment proposer une modification, comment elle est
-vérifiée, et comment elle finit dans une version publiée.
+vérifiée, et comment elle finit dans une version publiée. Toutes les vérifications et tâches automatiques
+(quand elles tournent, où voir leur résultat, quoi faire quand elles sont rouges) sont détaillées dans
+[docs/AUTOMATISMES.md](docs/AUTOMATISMES.md).
 
 ## Le circuit en un coup d'œil
 
@@ -161,6 +163,9 @@ Le titre devient le message du commit sur `main` et une ligne du CHANGELOG : éc
 pour un utilisateur (« feat: carte personnes avec photo et lieu »).
 
 ## Ce qui est vérifié sur votre pull request
+
+En résumé ci-dessous ; le détail de chaque vérification, et de ce qui tourne après la fusion ou selon un horaire,
+est dans [docs/AUTOMATISMES.md](docs/AUTOMATISMES.md).
 
 - **Titre de la PR** : format Conventional Commits.
 - **Build et tests** : installation propre, construction de `glass-cards.js`, de la démo et du site, syntaxe et version cohérentes,
