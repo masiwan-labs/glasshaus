@@ -118,6 +118,7 @@ console.log(`
   2. Ouvrez demo/index.html après « npm run build », ou le site (npm run site) : elle est dans le configurateur.
   3. Complétez ses cas de test dans ${dossier}test.ts, puis : npm test
   4. Complétez sa fiche ${dossier}fiche.ts (description, exemple, notes, capture, place dans les listes) :
-     sa page et sa vignette sur le site en sont générées ; ses options viennent toutes seules de son éditeur visuel.
+     sa page et sa vignette sur le site, et sa case dans la galerie du README (après fusion), en sont générées ;
+     ses options viennent toutes seules de son éditeur visuel.
   5. Facultatif : placez-la dans le tableau de bord « Maison » (dashboard/dashboard.ts).
 Vous vous êtes trompé ? npm run nouvelle-card -- --retirer ${slug}`);

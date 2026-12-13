@@ -12,7 +12,8 @@
     "coherence": "node scripts/check-coherence.ts",
     "types": "tsc -p . && tsc -p scripts",
     "preimages": "npm run build",
-    "images": "node scripts/build-images.ts",
+    "images": "node scripts/build-images.ts && node scripts/build-galerie.ts",
+    "galerie": "node scripts/build-galerie.ts",
     "nouvelle-card": "node scripts/nouvelle-card.ts",
     "vrai-ha": "node scripts/vrai-ha.ts",
     "comparer-captures": "node scripts/comparer-captures.ts"

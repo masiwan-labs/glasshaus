@@ -1,0 +1,156 @@
+name: Vérifications
+
+# Sur chaque PR et chaque fusion dans main : build et tests, puis le test dans un vrai Home Assistant.
+# Lancé aussi par « Release » sur la PR de release (GitHub ne lance rien sur une PR créée par un workflow).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un nouveau push sur une PR annule la vérification précédente, devenue inutile. Jamais sur main.
+concurrency:
+  group: verifications-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tests:
+    name: Build et tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write   # commentaire de la PR de release
+    env:
+      CAPTURES: captures
+      RAPPORT: rapport.md
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/preparer
+        with:
+          navigateur: true
+
+      # Les fichiers construits ne sont pas dans le dépôt : ils sont construits ici, à la release et par Cloudflare.
+      - name: Construire (cards, thèmes, tableau de bord, démo, site)
+        id: build
+        run: npm run site --silent
+
+      # Les mêmes contrôles que « npm test », un par étape : chacun tourne même si un autre échoue.
+      - name: Syntaxe, modules et version
+        id: syntaxe
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/check.ts
+
+      - name: Types TypeScript
+        id: types
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run types --silent && echo "✓ Types vérifiés"
+
+      - name: Cohérence doc ↔ code
+        id: coherence
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/check-coherence.ts
+
+      - name: Démo dans Chrome
+        id: demo
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/smoke-test.ts
+
+      - name: Chaque card seule
+        id: cards
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/test-cards.ts
+
+      - name: Commande « nouvelle-card »
+        id: gabarit
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/test-gabarit.ts
+
+      - name: Résumé
+        if: always()
+        env:
+          ETAPES: |
+            Construction|${{ steps.build.outcome }}
+            Syntaxe, modules et version|${{ steps.syntaxe.outcome }}
+            Types TypeScript|${{ steps.types.outcome }}
+            Cohérence doc ↔ code|${{ steps.coherence.outcome }}
+            Démo dans Chrome|${{ steps.demo.outcome }}
+            Chaque card seule|${{ steps.cards.outcome }}
+            Commande « nouvelle-card »|${{ steps.gabarit.outcome }}
+        run: bash .github/scripts/resume-etapes.sh "Build et tests" rapport.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Garder les captures et la démo (30 jours)
+        id: apercu
+        if: always() && hashFiles('captures/*.png') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: apercu-captures-et-demo
+          path: |
+            captures/
+            demo/glass-cards-demo.html
+          retention-days: 30
+
+      - name: Commenter la PR de release
+        if: always() && startsWith(github.ref_name, 'release-please--')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCHE: ${{ github.ref_name }}
+          STATUT: ${{ job.status }}
+          APERCU: ${{ steps.apercu.outputs.artifact-url }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash .github/scripts/commenter-release.sh
+
+  # Home Assistant neuf (Docker, appareils fictifs) : voir scripts/vrai-ha.ts.
+  # Sur main, ses captures deviennent la référence de l'avant/après des PR (branche captures-ha).
+  vrai-ha:
+    name: Vrai Home Assistant
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write        # branche captures-ha
+      pull-requests: write   # commentaire « Vrai Home Assistant »
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/preparer
+        with:
+          navigateur: true
+
+      - name: Télécharger Home Assistant (stable)
+        run: docker pull -q homeassistant/home-assistant:stable
+
+      - name: Construire le site (les fichiers que le bouton installe)
+        run: npm run site --silent
+
+      - name: Tester dans Home Assistant
+        id: ha
+        run: node scripts/vrai-ha.ts
+
+      - name: Résumé
+        if: always() && hashFiles('rapport-ha.md') != ''
+        run: cat rapport-ha.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publier les captures et commenter la PR
+        if: always() && hashFiles('captures-ha/captures.json') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          STATUT: ${{ steps.ha.outcome }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash .github/scripts/publier-vrai-ha.sh
+
+      - name: Garder les captures (30 jours)
+        if: always() && hashFiles('captures-ha/*.jpg') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-vrai-ha
+          path: |
+            captures-ha/
+            rapport-ha.md
+          retention-days: 30

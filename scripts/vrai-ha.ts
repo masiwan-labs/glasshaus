@@ -13,7 +13,7 @@
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join } from 'node:path';
+import { extname, join, relative } from 'node:path';
 import { chromium } from 'playwright';
 import { testerActions } from './lib/vrai-ha/actions.ts';
 import { testerAssistant } from './lib/vrai-ha/assistant.ts';
@@ -76,7 +76,14 @@ docker('rm', '-f', CONTENEUR);
 const lancement = docker('run', '-d', '--name', CONTENEUR, '--network', 'host', '-e', 'TZ=Europe/Paris', '-v', `${join(TRAVAIL, 'config')}:/config`, IMAGE);
 if (lancement.status !== 0) { console.error(lancement.stderr); process.exit(1); }
 
-const test = (nom, ok, detail = '') => { tests.push([nom, ok, detail]); if (!ok) problemes.push(`${nom} : ${detail}`); };
+// Journal court : une ligne par étape et par vérification (le détail complet est dans rapport-ha.md)
+const court = (t: unknown) => { const x = String(t).replace(/\s+/g, ' '); return x.length > 140 ? `${x.slice(0, 139)}…` : x; };
+const etape = (nom: string) => console.log(`▸ ${nom}`);
+const test = (nom, ok, detail = '') => {
+  tests.push([nom, ok, detail]);
+  if (!ok) problemes.push(`${nom} : ${detail}`);
+  console.log(`  ${ok ? '✓' : '✗'} ${nom}${detail ? ` : ${court(detail)}` : ''}`);
+};
 
 async function fin() {
   // Les échecs de téléchargement du bouton (shell_command) sont vérifiés par ses notifications, pas ici
@@ -108,7 +115,8 @@ async function fin() {
   const rapport = lignes.join('\n');
   writeFileSync(RAPPORT, `${rapport}\n`);
   writeFileSync(join(SORTIE, 'captures.json'), JSON.stringify({ versionHA, ok, captures }, null, 1));
-  console.log(rapport);
+  const reussis = tests.filter(([, o]) => o).length;
+  console.log(`${ok ? '✓' : '✗'} Vrai Home Assistant${versionHA ? ` ${versionHA}` : ''} : ${reussis}/${tests.length} vérifications réussies, ${captures.length} captures. Détail : ${relative(RACINE, RAPPORT)}`);
   process.exit(ok ? 0 : 1);
 }
 
@@ -130,6 +138,7 @@ function compterErreursDansPage() {
 
 try {
   // 1. Démarrage et premier compte
+  etape(`Démarrage de Home Assistant (${IMAGE})`);
   let pret = false;
   for (let i = 0; i < 150 && !pret; i++) { await attendre(2000); pret = await fetch(`${HA}/api/onboarding`).then((r) => r.ok, () => false); }
   if (!pret) throw new Error('Home Assistant n’a pas démarré en 5 minutes');
@@ -151,6 +160,7 @@ try {
 
 
   // 2. Navigateur connecté
+  etape(`Home Assistant ${versionHA} prêt : installation par le bouton`);
   const navigateur = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
   const contexte = await navigateur.newContext({ viewport: FORMATS.mobile, deviceScaleFactor: 2, locale: 'fr-FR', timezoneId: FUSEAU });
   await contexte.addInitScript((t) => localStorage.setItem('hassTokens', JSON.stringify({ ...t, hassUrl: location.origin, clientId: `${location.origin}/`, expires: Date.now() + 3600e3 })), jetons);
@@ -210,6 +220,7 @@ try {
   await api('/api/states/binary_sensor.idfm_14_gare_de_lyon', { method: 'POST', headers: auth, body: JSON.stringify({ state: 'off', attributes: { friendly_name: 'Métro 14', device_class: 'problem', severity: 0, description: '' } }) });
 
   // 3. Ressource et tableau de bord de test
+  etape('Chargement des cards');
   await ws({ type: 'lovelace/resources/create', res_type: 'module', url: '/local/glass-cards-chargeur.js' });
   await ws({ type: 'lovelace/dashboards/create', url_path: TABLEAU, title: 'Glass', icon: 'mdi:home', show_in_sidebar: true, require_admin: false, mode: 'storage' });
   const cards = [
@@ -259,6 +270,7 @@ try {
   const ouvrirInfos = (id) => page.evaluate((e) => document.querySelector('home-assistant').dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: e }, bubbles: true, composed: true })), id);
   const erreursParTheme = [];
   for (const [themeId, nom, schema, libelle] of THEMES) {
+    etape(`Captures et lisibilité : ${libelle}`);
     await page.emulateMedia({ colorScheme: schema as 'light' | 'dark' });
     await page.evaluate((name) => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name }), nom);
     for (const [format, taille] of Object.entries(FORMATS)) {
@@ -291,6 +303,7 @@ try {
   test('Aucune card en erreur, dans chaque thème et format', !erreursParTheme.length, erreursParTheme.join(' ; ') || `${THEMES.length} thèmes × 2 formats`);
 
   // 5. Vraies actions (Midnight, mobile)
+  etape('Vraies actions');
   await page.setViewportSize(FORMATS.mobile);
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glass Midnight' }));
@@ -299,6 +312,7 @@ try {
 
   // 6. Éditeur et assistant
   if (!RAPIDE) {
+    etape('Éditeur visuel et assistant de démarrage');
     for (const [n, o, d] of await testerEditeur(page, VUE, ws, TABLEAU)) test(n, o, d);
     await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glass Frost' }));
     await page.emulateMedia({ colorScheme: 'light' });

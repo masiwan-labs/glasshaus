@@ -1,0 +1,63 @@
+name: Home Assistant bêta
+
+# Chaque lundi : le test « Vrai Home Assistant » sur la prochaine version de Home Assistant (image « beta »,
+# qui est la stable quand aucune bêta n'est en cours). Si ça casse, une issue le signale ; elle se ferme quand tout repasse.
+on:
+  schedule:
+    - cron: '17 5 * * 1'   # lundi, 6 h 17 à Paris (heure d'hiver)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  beta:
+    name: Vrai Home Assistant (bêta)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/preparer
+        with:
+          navigateur: true
+
+      - name: Télécharger Home Assistant (bêta)
+        run: docker pull -q homeassistant/home-assistant:beta
+
+      - name: Construire le site
+        run: npm run site --silent
+
+      - name: Tester dans Home Assistant bêta
+        id: ha
+        env:
+          HA_VERSION: beta
+        run: node scripts/vrai-ha.ts
+
+      - name: Résumé
+        if: always() && hashFiles('rapport-ha.md') != ''
+        run: cat rapport-ha.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Garder les captures (30 jours)
+        if: always() && hashFiles('captures-ha/*.jpg') != ''
+        id: captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-ha-beta
+          path: |
+            captures-ha/
+            rapport-ha.md
+          retention-days: 30
+
+      - name: Ouvrir, mettre à jour ou fermer l'issue
+        if: always() && hashFiles('rapport-ha.md') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          STATUT: ${{ steps.ha.outcome }}
+          CAPTURES: ${{ steps.captures.outputs.artifact-url }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash .github/scripts/issue-ha-beta.sh

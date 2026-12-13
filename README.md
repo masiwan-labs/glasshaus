@@ -6,7 +6,7 @@
 Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un tableau de bord complet.
 
 ![Version](https://img.shields.io/badge/version-0.2.0) <!-- x-release-please-version -->
-[![Vérifications](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/actions/workflows/ci.yml/badge.svg)](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/actions/workflows/ci.yml)
+[![Vérifications](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/actions/workflows/verifications.yml/badge.svg)](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/actions/workflows/verifications.yml)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-cards-41bdf5?logo=homeassistant&logoColor=white)
 ![Sans dépendance](https://img.shields.io/badge/d%C3%A9pendances-aucune-success)
 
@@ -24,26 +24,24 @@ Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un table
 <td width="34%" align="center"><img src="docs/images/demo-interactions.gif" alt="Glisser pour régler une lumière, puis appui long pour ouvrir son panneau de détails" width="300"></td>
 <td>
 
-**Glisser pour régler** : sur une lumière, un volet, un ventilateur ou une enceinte, le doigt glisse sur la tuile
-pour régler l'intensité, la position, la vitesse ou le volume.
+- **Appui court** : agit (allumer, verrouiller…).
+- **Glisser** sur une tuile : règle l'intensité, la position, la vitesse ou le volume (`slider: false` pour désactiver).
+- **Appui long** : panneau de détails glass adapté à l'appareil (variateur et couleurs, consigne et modes, position, historique…).
+  `hold_action: { action: native-more-info }` ouvre plutôt la fenêtre de Home Assistant.
+- **Micro-animations discrètes** : halo sur ce qui est allumé, ventilateur qui tourne, météo animée.
+  Coupées si l'appareil demande de réduire les animations.
 
-**Appui long** : un panneau de détails glass adapté à l'appareil s'ouvre, avec variateur et couleurs pour une lumière,
-consigne et modes pour un thermostat, position pour un volet, historique pour un capteur.
-
-**Micro-animations discrètes** : halo doux sur ce qui est allumé, ventilateur qui tourne, volet dont le tablier
-suit la position, pluie et nuages dans la météo. Rien de voyant.
-
-[**▶ Essayer la démo en ligne**](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/) : fausses données, trois thèmes, tout réagit au toucher.
+[**▶ Essayer la démo en ligne**](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/)
 
 </td>
 </tr>
 </table>
 
-**Sur grand écran**, la même vue passe à quatre colonnes :
+Sur grand écran, la même vue passe à quatre colonnes :
 
 <img src="docs/images/apercu-desktop.png" alt="Le tableau de bord sur ordinateur" width="100%">
 
-## Les thèmes
+## Thèmes
 
 | Thème | Ambiance |
 |---|---|
@@ -54,80 +52,67 @@ suit la position, pluie et nuages dans la météo. Rien de voyant.
 
 ## Installation
 
-1. Télécharger `glass-cards.js` depuis la [dernière release](../../releases/latest) (dans *Assets*) et le copier dans le dossier `/config/www/` de Home Assistant.
-2. *Paramètres › Tableaux de bord › ⋮ › Ressources › Ajouter* : URL `/local/glass-cards.js`, type **Module JavaScript**.
-3. Copier `glass-themes.yaml` (même release) dans `/config/themes/`, puis ajouter dans `configuration.yaml` :
+1. Copier `glass-cards.js` (dans *Assets* de la [dernière release](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/releases/latest)) dans `/config/www/`.
+2. *Paramètres › Tableaux de bord › ⋮ › Ressources › Ajouter* : `/local/glass-cards.js`, **Module JavaScript**.
+3. Copier `glass-themes.yaml` (même release) dans `/config/themes/`, et dans `configuration.yaml` :
    ```yaml
    frontend:
      themes: !include_dir_merge_named themes
    ```
-4. Redémarrer Home Assistant, puis choisir le thème dans *Profil › Thème*.
-5. Le plus simple ensuite : ajouter la card **Glass · Assistant de démarrage** sur n'importe quel tableau de bord. Elle détecte vos pièces et appareils et crée un tableau de bord complet en trois étapes, sans écrire de YAML.
+4. Redémarrer, puis choisir le thème dans *Profil › Thème*.
+5. Ajouter la card **Glass · Assistant de démarrage** : elle crée un tableau de bord complet à partir de vos pièces et appareils, sans YAML.
+
+Le [guide d'installation](docs/INSTALLATION.md) détaille chaque étape, le tableau de bord d'exemple et les mises à jour.
 
 ## Les cards
 
-En-tête, pastilles de résumé, météo illustrée, lecteur multimédia, tuiles (lumière, volet, thermostat, serrure…),
-pièces, graphiques, alertes, horaires des transports, barre de navigation, grille « Mise en page » et un assistant
-de démarrage qui crée le tableau de bord pour vous.
+Touchez une card pour voir sa page : exemples, toutes les options et configurateur.
 
-**[Voir toutes les cards, leurs exemples et toutes leurs options sur le site](https://ha-glass-cards.masiwan-aitahmed.workers.dev/#toutes-les-cards)** :
-une page par card, toujours à jour, générée depuis le code.
+<!-- galerie:debut -->
+<!-- Générée depuis les fiches des cards par « npm run galerie » (et par le workflow « Images du README ») : ne pas modifier à la main. -->
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/header/"><img src="docs/images/cards/header.png" alt="Card En-tête" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/header/"><b>En-tête</b></a> : Salutation selon l'heure, titre, badges d'alerte</td>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/chips/"><img src="docs/images/cards/chips.png" alt="Card Pastilles" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/chips/"><b>Pastilles</b></a> : Pastilles de résumé (lumières allumées, présence, températures…)</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/weather/"><img src="docs/images/cards/weather.png" alt="Card Météo" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/weather/"><b>Météo</b></a> : Météo illustrée (paysage qui change selon le temps et l'heure), prévisions</td>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/media/"><img src="docs/images/cards/media.png" alt="Card Média" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/media/"><b>Média</b></a> : Lecteur multimédia : titre, pochette, commandes, volume</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/tile/"><img src="docs/images/cards/tile.png" alt="Card Tuile" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/tile/"><b>Tuile</b></a> : Tuile pour lumière, serrure, thermostat, volet, prise, capteur…</td>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/room/"><img src="docs/images/cards/room.png" alt="Card Pièce" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/room/"><b>Pièce</b></a> : Pièce : température, humidité et boutons rapides</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/graph/"><img src="docs/images/cards/graph.png" alt="Card Graphique" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/graph/"><b>Graphique</b></a> : Valeur + historique en barres (consommation, température…)</td>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/alerts/"><img src="docs/images/cards/alerts.png" alt="Card Alertes" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/alerts/"><b>Alertes</b></a> : Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/transport/"><img src="docs/images/cards/transport.png" alt="Card Transports" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/transport/"><b>Transports</b></a> : Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche</td>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/nav/"><img src="docs/images/cards/nav.png" alt="Card Navigation" width="100%"></a><br><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/nav/"><b>Navigation</b></a> : Barre de navigation flottante entre les vues</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/setup/"><b>Assistant de démarrage</b></a> : Assistant de démarrage : détecte pièces et appareils, puis crée un tableau de bord complet (accueil + une page par pièce)</td>
+<td width="50%" valign="top"><a href="https://ha-glass-cards.masiwan-aitahmed.workers.dev/cards/layout/"><b>Mise en page</b></a> : Grille responsive : 2 colonnes sur mobile, 4 sur grand écran</td>
+</tr>
+</table>
+<!-- galerie:fin -->
 
-**Tableau de bord complet prêt à l'emploi** : `glass-dashboard.yaml`, joint à chaque [release](../../releases/latest).
-Guide pas à pas : [docs/INSTALLATION.md](docs/INSTALLATION.md).
+Et aussi :
 
-**Simple à réorganiser** : les tableaux de bord créés par l'assistant (et celui d'exemple) sont des vues en sections
-de Home Assistant. En mode modification, on glisse une card pour la déplacer, on la touche pour la modifier,
-et l'onglet *Disposition* règle sa largeur. La barre de navigation reste en pied de page. Un tableau de bord
-fait avec l'ancienne « Mise en page » se convertit en un clic depuis l'assistant.
-
-Partout : un appui court agit (allumer, verrouiller…), un appui long ouvre un **panneau de détails glass**
-adapté à l'appareil : variateur et couleur pour une lumière, consigne et modes pour un thermostat,
-position pour un volet, lecteur complet, historique pour un capteur, prévisions pour la météo.
-`hold_action: { action: native-more-info }` ouvre plutôt la fenêtre standard de Home Assistant.
-
-**Glisser pour régler** : sur une tuile de lumière, de volet, de ventilateur ou d'enceinte, glissez le doigt
-horizontalement pour régler l'intensité, la position, la vitesse ou le volume (`slider: false` pour désactiver).
-
-**Micro-animations discrètes** : halo doux autour de ce qui est allumé, icône qui s'allume en douceur,
-ventilateur qui tourne selon sa vitesse, volet dessiné dont le tablier suit la position, « clic » de serrure,
-pluie, neige, nuages et étoiles animés dans la météo, égaliseur pendant la lecture, apparition des cards en fondu.
-Tout est coupé si l'appareil est réglé sur « réduire les animations ».
-
-**Éditeur visuel** : dans Home Assistant, *Modifier le tableau de bord › Ajouter une carte › Glass · …*
-ouvre un formulaire qui couvre **toutes** les options, listes comprises (badges, pastilles, boutons d'une pièce,
-lignes de transport, alertes personnalisées, boutons de navigation, cards d'une mise en page) : plus besoin du YAML.
-Il propose aussi des valeurs par défaut : choisir la pièce Home Assistant d'une card Pièce remplit son nom, son icône,
-ses capteurs de température et d'humidité, sa présence et ses boutons ; un capteur de puissance propose l'énergie
-du même appareil ; une ligne IDFM trouve son capteur de perturbations. Les cards Glass sont aussi proposées
-dans « Ajouter une carte » quand on part d'une entité.
-`tap_action` et `hold_action` acceptent les actions habituelles de Home Assistant
-(`toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`).
-
-Exemples de YAML et tableau des options de chaque card : [sur le site](https://ha-glass-cards.masiwan-aitahmed.workers.dev/#toutes-les-cards).
+- **Éditeur visuel :** *Ajouter une carte › Glass · …* règle toutes les options, listes comprises, et pré-remplit ce qu'il peut : choisir la pièce d'une card Pièce remplit ses capteurs et ses boutons
+- **Réorganiser :** les tableaux de bord créés par l'assistant sont des vues en sections de Home Assistant : on glisse une card pour la déplacer, l'onglet *Disposition* règle sa largeur
+- **Actions :** `tap_action` et `hold_action` acceptent les actions de Home Assistant : `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`
+- **Tableau de bord d'exemple :** `glass-dashboard.yaml`, joint à chaque [release](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/releases/latest) : 7 vues prêtes à brancher sur vos appareils
 
 ## Démo sans Home Assistant
 
-[En ligne](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/), ou en ouvrant `glass-cards-demo.html` (joint à chaque release) dans un navigateur : fausses données,
-trois thèmes, affichage mobile ou desktop, et toutes les cards réagissent au toucher.
-[L'assistant de démarrage](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/?assistant) s'essaie aussi en ligne, sur une maison fictive.
-
-## Site vitrine
-
-[Le site](https://ha-glass-cards.masiwan-aitahmed.workers.dev) présente la bibliothèque : démo en direct dans un téléphone,
-galerie des cards avec leur YAML, une page par card avec toutes ses options, et un **configurateur** qui compose une card réglage par réglage, avec aperçu en direct
-et YAML prêt à copier. Il est construit par `npm run site` (dossier `_site/`, sources dans `site/`) et publié
-automatiquement sur Cloudflare à chaque fusion dans `main` ; chaque PR reçoit sa propre adresse d'aperçu.
+- **En ligne :** [la démo](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/) : fausses données, trois thèmes, mobile ou desktop, tout réagit au toucher
+- **Assistant de démarrage :** [à essayer sur une maison fictive](https://ha-glass-cards.masiwan-aitahmed.workers.dev/demo/?assistant)
+- **Hors ligne :** `glass-cards-demo.html`, joint à chaque release, à ouvrir dans un navigateur
 
 ## Contribuer
 
-Les idées et corrections sont les bienvenues : signalez un bug ou proposez une idée dans les
-[issues](../../issues/new/choose). Pour modifier le code, le guide [CONTRIBUTING.md](CONTRIBUTING.md)
-explique tout le circuit, de la branche à la release, et le style à respecter ;
-[docs/AUTOMATISMES.md](docs/AUTOMATISMES.md) détaille chaque vérification et tâche automatique.
-
-Chaque card vit dans son propre dossier, `src/cards/<nom>/` : son code et sa fiche (nom, description, exemple),
-d'où sont générées sa place dans Home Assistant, sa page et sa vignette sur le site. Aucune liste centrale à modifier :
-`npm run nouvelle-card` crée le dossier d'une nouvelle card, et deux pull requests ne se marchent pas dessus.
-Les fichiers construits (`glass-cards.js`, thèmes, tableau de bord, démo) ne sont pas dans le dépôt : `npm run build`
-les produit en local, la release les joint, et le site est construit par Cloudflare. Détails dans [CONTRIBUTING.md](CONTRIBUTING.md).
+- Un bug ou une idée : [ouvrir une issue](https://github.com/masiwanaitahmed-glitch/ha-glass-cards/issues/new/choose).
+- Modifier le code ou ajouter une card : [CONTRIBUTING.md](CONTRIBUTING.md).
+- Les vérifications et tâches automatiques : [docs/AUTOMATISMES.md](docs/AUTOMATISMES.md).

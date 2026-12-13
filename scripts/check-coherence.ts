@@ -6,7 +6,8 @@
 //   4. le configurateur du site ne propose que des options qui existent ;
 //   5. les liens des fiches mènent quelque part ;
 //   6. aucun texte ne parle d'une card qui n'existe pas, et les nombres de cards et de vues sont justes ;
-//   7. les liens vers des fichiers du dépôt ne sont pas cassés, et ne visent pas un fichier généré (absent de GitHub).
+//   7. les liens vers des fichiers du dépôt ne sont pas cassés, et ne visent pas un fichier généré (absent de GitHub) ;
+//   8. la galerie des cards du README garde ses marques (elle est régénérée par npm run galerie).
 // Rien ici ne dépend de fichiers générés : pas besoin de « npm run build » avant.
 // Lancer : npm run coherence (fait aussi partie de npm test).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -17,6 +18,7 @@ import yaml from 'js-yaml';
 import catalogue from '../src/catalogue.ts';
 import { chargerCards } from './lib/bundle.ts';
 import { catalogueSite, liensNotes, nomsOptions, resumeDashboard } from './lib/docs.ts';
+import { DEBUT, FIN } from './lib/galerie.ts';
 
 const racine = new URL('../', import.meta.url).pathname;
 const lire = (p) => readFileSync(join(racine, p), 'utf8');
@@ -134,6 +136,9 @@ for (const f of TEXTES) {
     if (![catalogue.length, dash.cards].includes(Number(m[1]))) erreur(f, `« ${m[0]} » : il y a ${catalogue.length} cards (et ${dash.cards} dans le tableau de bord)`);
   }
 }
+
+/* 8. La galerie des cards du README (générée par npm run galerie) garde ses marques */
+if (!lire('README.md').includes(DEBUT) || !lire('README.md').includes(FIN)) erreur('README.md', `marques de la galerie des cards disparues : remettez ${DEBUT} et ${FIN}, puis npm run galerie`);
 
 /* 7. Liens vers des fichiers du dépôt */
 const ancres = (f) => new Set([...lire(f).matchAll(/^#+ (.+)$/gm)].map((m) => m[1].trim().toLowerCase()

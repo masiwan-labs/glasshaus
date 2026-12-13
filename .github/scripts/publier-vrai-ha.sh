@@ -37,7 +37,7 @@ for essai in 1 2 3; do
   cat > "$travail/arbre/README.md" <<'TXT'
 # Captures du vrai Home Assistant
 
-Branche écrite par la vérification « Vrai Home Assistant » (.github/workflows/ci.yml). Ne pas modifier à la main.
+Branche écrite par la vérification « Vrai Home Assistant » (.github/workflows/verifications.yml). Ne pas modifier à la main.
 - `main/` : captures de la branche main, référence de l'avant/après.
 - `pr-<numéro>/` : captures et avant/après de chaque PR ouverte.
 TXT
@@ -58,6 +58,9 @@ TXT
   sleep $((essai * 5))
 done
 
+lien="https://github.com/$REPO/tree/$BRANCHE/$DOSSIER"
+echo "Captures publiées : $lien"
+echo "📸 [Captures publiées sur la branche $BRANCHE]($lien)" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 [ -z "${PR:-}" ] && exit 0
 
 # Commentaire de la PR
@@ -108,6 +111,8 @@ url() { echo "https://github.com/$REPO/blob/$commit/$DOSSIER/$1?raw=true"; }
 ancien_commentaire=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" --jq '[.[] | select(.body | startswith("<!-- vrai-ha -->"))][0].id')
 if [ -n "$ancien_commentaire" ] && [ "$ancien_commentaire" != "null" ]; then
   gh api -X PATCH "repos/$REPO/issues/comments/$ancien_commentaire" -F body=@commentaire-ha.md > /dev/null
+  echo "Commentaire « Vrai Home Assistant » mis à jour sur la PR #$PR"
 else
   gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@commentaire-ha.md > /dev/null
+  echo "Commentaire « Vrai Home Assistant » ajouté sur la PR #$PR"
 fi
