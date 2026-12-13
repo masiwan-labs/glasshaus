@@ -8,6 +8,12 @@ const root = new URL('../', import.meta.url);
 const errors: string[] = [];
 
 execFileSync(process.execPath, ['--check', new URL('dist/glasshaus.js', root).pathname], { stdio: 'inherit' });
+// The plain browser scripts too (site, demo, Home Assistant loader): an error there blanks the page without failing the build
+for (const dir of ['site/', 'demo/', 'ha/']) {
+  for (const f of readdirSync(new URL(dir, root)).filter((x) => x.endsWith('.js'))) {
+    try { execFileSync(process.execPath, ['--check', new URL(dir + f, root).pathname], { stdio: 'pipe' }); } catch (e) { errors.push(`${dir}${f}: ${String(e.stderr).split('\n').slice(0, 5).join(' ')}`); }
+  }
+}
 
 const listAll = (dir: string, pre = ''): string[] => readdirSync(new URL(dir, root)).flatMap((f) =>
   statSync(new URL(dir + f, root)).isDirectory() ? listAll(`${dir}${f}/`, `${pre}${f}/`) : [pre + f]);

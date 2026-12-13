@@ -156,14 +156,14 @@
   draw();
 
   // Preview: the demo keeps a phone's width (430 px at most), shrunk if space runs short
-  const frame = preview.parentElement;
+  const previewBox = preview.parentElement;
   const previewResizer = new ResizeObserver(() => {
-    const k = Math.min(1, frame.clientWidth / 390);
+    const k = Math.min(1, previewBox.clientWidth / 390);
     preview.style.transform = k < 1 ? `scale(${k})` : '';
     preview.style.width = k < 1 ? '390px' : '100%';
-    preview.style.height = `${frame.clientHeight / k}px`;
+    preview.style.height = `${previewBox.clientHeight / k}px`;
   });
-  previewResizer.observe(frame);
+  previewResizer.observe(previewBox);
 
   // Soft fade-in on scroll
   const seen = new IntersectionObserver((entryList) => entryList.forEach((en) => {
