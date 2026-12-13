@@ -1,18 +1,18 @@
 // Info for glasshaus-header-card: name, description, example, screenshots… (fields described in src/catalog.ts)
 import type { CardInfo } from '../../types.ts';
 export default {
-  order: 10, group: 'Accueil',
+  order: 10, group: 'Home',
   tag: 'glasshaus-header-card', className: 'GlassHeaderCard',
   name: 'Header',
   summary: 'Greeting, title and alert badges',
-  description: "Salutation selon l'heure, titre, badges d'alerte",
+  description: 'Greeting that follows the time of day, title, alert badges',
   example: `type: custom:glasshaus-header-card
-title: Maison
+title: My home
 badges:
-  - domain: lock            # nombre de serrures déverrouillées (masqué si 0)
+  - domain: lock            # number of unlocked locks (hidden when 0)
     icon: mdi:lock-open-variant`,
-  images: [{ file: 'header', caption: 'En-tête', width: 400, tagline: 'Salutation selon l’heure, titre et badges d’alerte.' }],
+  images: [{ file: 'header', caption: 'Header', width: 400, tagline: 'Greeting for the time of day, title and alert badges.' }],
   // Showcase site configurator: offered settings and starting values (see site/configurator.js)
-  configurator: ({ txt }) => ({ position: 9, init: { title: 'Maison' }, fields: [
-    txt('title', 'Titre'), txt('subtitle', 'Sous-titre (remplace la salutation)', { full: true }), txt('icon', 'Icône', { ph: 'mdi:home' })] }),
+  configurator: ({ txt }) => ({ position: 9, init: { title: 'My home' }, fields: [
+    txt('title', 'Title'), txt('subtitle', 'Subtitle (replaces the greeting)', { full: true }), txt('icon', 'Icon', { ph: 'mdi:home' })] }),
 } satisfies CardInfo;

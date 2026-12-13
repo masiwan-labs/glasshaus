@@ -1,29 +1,29 @@
 // Info for glasshaus-weather-card: name, description, example, screenshots… (fields described in src/catalog.ts)
 import type { CardInfo } from '../../types.ts';
 export default {
-  order: 30, group: 'Accueil',
+  order: 30, group: 'Home',
   tag: 'glasshaus-weather-card', className: 'GlassWeatherCard',
   name: 'Weather',
   summary: 'Illustrated weather with hourly and daily forecast',
-  description: "Météo illustrée (paysage qui change selon le temps et l'heure), prévisions",
+  description: 'Illustrated weather (a landscape that changes with the weather and the time of day), forecasts',
   example: `type: custom:glasshaus-weather-card
-entity: weather.maison
-show_daily: true        # prévisions sur plusieurs jours (masquées sur petit écran)
+entity: weather.home
+show_daily: true        # forecast for several days (hidden on small screens)
 days: 3
-images:                 # optionnel : vos propres photos par condition
-  sunny: /local/meteo/soleil.jpg
-  sunny-night: /local/meteo/nuit.jpg`,
+images:                 # optional: your own photos for each condition
+  sunny: /local/weather/sunny.jpg
+  sunny-night: /local/weather/night.jpg`,
   images: [{
-    file: 'weather', caption: 'Météo', width: 420, tagline: 'Un paysage qui change avec le temps et l’heure, et les prévisions.',
+    file: 'weather', caption: 'Weather', width: 420, tagline: 'A landscape that changes with the weather and the time of day, plus the forecast.',
     example: `type: custom:glasshaus-weather-card
-entity: weather.maison
+entity: weather.home
 show_daily: true
 days: 3`,
   }],
   // Showcase site configurator: offered settings and starting values (see site/configurator.js)
-  configurator: ({ ent, txt, yes, num }) => ({ position: 3, init: { entity: 'weather.maison' }, fields: [
-    ent('entity', 'Entité météo', ['weather']), txt('name', 'Nom'),
-    num('hours', 'Nombre d’heures', 2, 12), num('days', 'Nombre de jours', 1, 7),
-    yes('show_hourly', 'Prévisions horaires', true), yes('show_curve', 'Courbe de température', true),
-    yes('show_daily', 'Prévisions sur plusieurs jours'), yes('compact', 'Version compacte')] }),
+  configurator: ({ ent, txt, yes, num }) => ({ position: 3, init: { entity: 'weather.home' }, fields: [
+    ent('entity', 'Weather entity', ['weather']), txt('name', 'Name'),
+    num('hours', 'Number of hours', 2, 12), num('days', 'Number of days', 1, 7),
+    yes('show_hourly', 'Hourly forecast', true), yes('show_curve', 'Temperature curve', true),
+    yes('show_daily', 'Forecast for several days'), yes('compact', 'Compact version')] }),
 } satisfies CardInfo;

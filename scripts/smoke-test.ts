@@ -28,7 +28,7 @@ for (const [format, viewport] of FORMATS) {
   for (const theme of THEMES) {
     await page.click(`button[data-theme="${theme}"]`);
     for (const view of viewList) {
-      await page.evaluate((p) => window.__glasshausDemo.navigate(`/maison/${p}`), view);
+      await page.evaluate((p) => window.__glasshausDemo.navigate(`/my-home/${p}`), view);
       await page.waitForTimeout(250);
       const stateObj = await page.evaluate(() => {
         const find = (root) => [...root.querySelectorAll('*')].flatMap((el) =>
@@ -49,9 +49,9 @@ for (const [format, viewport] of FORMATS) {
 
   await page.click('button[data-theme="Glasshaus Midnight"]');
   await page.evaluate(() => {
-    window.__glasshausDemo.navigate('/maison/accueil');
+    window.__glasshausDemo.navigate('/my-home/home');
     const hass = document.querySelector('.view > *').hass;
-    window.Glasshaus.openPopup(hass, 'light.lampe_salon', document.body);
+    window.Glasshaus.openPopup(hass, 'light.living_room_lamp', document.body);
   });
   await page.waitForTimeout(600);
   const popup = await page.evaluate(() => !!document.querySelector('glasshaus-popup')?.shadowRoot?.innerHTML.trim());
@@ -105,10 +105,10 @@ let editors = 0;
   }
   await page.evaluate(() => window.__glasshausOpenEditor('glasshaus-room-card'));
   await page.waitForTimeout(250);
-  await page.selectOption('#editor select >> nth=0', 'salon');
+  await page.selectOption('#editor select >> nth=0', 'living_room');
   await page.waitForTimeout(300);
   const yaml = await page.textContent('#yaml');
-  if (!/temperature: sensor\.thermostat_salon_temperature/.test(yaml) || !/light\.lampe_salon/.test(yaml)) errors.push('Room editor: choosing the area does not fill in the sensors and buttons');
+  if (!/temperature: sensor\.living_room_thermostat_temperature/.test(yaml) || !/light\.living_room_lamp/.test(yaml)) errors.push('Room editor: choosing the area does not fill in the sensors and buttons');
   await page.close();
 }
 await browser.close();

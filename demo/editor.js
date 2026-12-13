@@ -6,12 +6,12 @@
   const now = Date.now();
   const S = {}; const ENT = {}; const DEV = {};
   const AREAS = {
-    salon: { area_id: 'salon', name: 'Salon', icon: 'mdi:sofa-outline' },
-    cuisine: { area_id: 'cuisine', name: 'Cuisine', icon: 'mdi:silverware-fork-knife' },
-    chambre: { area_id: 'chambre', name: 'Chambre', icon: 'mdi:bed-outline' },
-    sdb: { area_id: 'sdb', name: 'Salle de bain', icon: 'mdi:shower' },
-    entry: { area_id: 'entree', name: 'Entrée', icon: 'mdi:door' },
-    exterieur: { area_id: 'exterieur', name: 'Extérieur', icon: 'mdi:tree-outline' },
+    living_room: { area_id: 'living_room', name: 'Living room', icon: 'mdi:sofa-outline' },
+    kitchen: { area_id: 'kitchen', name: 'Kitchen', icon: 'mdi:silverware-fork-knife' },
+    bedroom: { area_id: 'bedroom', name: 'Bedroom', icon: 'mdi:bed-outline' },
+    bathroom: { area_id: 'bathroom', name: 'Bathroom', icon: 'mdi:shower' },
+    entrance: { area_id: 'entrance', name: 'Entrance', icon: 'mdi:door' },
+    outside: { area_id: 'outside', name: 'Outside', icon: 'mdi:tree-outline' },
   };
   const add = (id, state, attributes = {}, { area, device, min = 30 } = {}) => {
     S[id] = { entity_id: id, state, attributes, last_changed: new Date(now - min * 60e3).toISOString() };
@@ -21,64 +21,64 @@
   const sensor = (id, v, unit, dc, name, o) => add(id, String(v), { unit_of_measurement: unit, device_class: dc, friendly_name: name, state_class: 'measurement' }, o);
   const dim = { supported_color_modes: ['brightness'] };
 
-  add('sun.sun', 'above_horizon', { friendly_name: 'Soleil' });
-  add('weather.maison', 'partlycloudy', { friendly_name: 'Paris', temperature: 8, humidity: 70 });
-  add('person.masiwan', 'home', { friendly_name: 'Masiwan' });
+  add('sun.sun', 'above_horizon', { friendly_name: 'Sun' });
+  add('weather.home', 'partlycloudy', { friendly_name: 'Paris', temperature: 8, humidity: 70 });
+  add('person.alex', 'home', { friendly_name: 'Alex' });
   // Salon
-  add('light.lampe_salon', 'on', { friendly_name: 'Lampadaire', brightness: 200, ...dim }, { area: 'salon' });
-  add('light.salon_plafond', 'off', { friendly_name: 'Plafonnier', ...dim }, { area: 'salon' });
-  add('media_player.tv_salon', 'playing', { friendly_name: 'TV du salon', media_title: 'Jazz du soir', media_artist: 'Trio Lumière', volume_level: 0.3 }, { area: 'salon' });
-  add('fan.salon', 'off', { friendly_name: 'Ventilateur', percentage: 0 }, { area: 'salon' });
-  add('cover.baie_vitree', 'open', { friendly_name: 'Baie vitrée', current_position: 100 }, { area: 'salon' });
-  add('climate.salon', 'heat', { friendly_name: 'Thermostat', hvac_action: 'heating', current_temperature: 20.4, temperature: 21, target_temp_step: 0.5, hvac_modes: ['off', 'heat'] }, { area: 'salon', device: 'Thermostat salon' });
-  sensor('sensor.thermostat_salon_temperature', 21.4, '°C', 'temperature', 'Température', { area: 'salon', device: 'Thermostat salon' });
-  sensor('sensor.thermostat_salon_humidite', 48, '%', 'humidity', 'Humidité', { area: 'salon', device: 'Thermostat salon' });
-  add('binary_sensor.presence_salon', 'on', { friendly_name: 'Présence salon', device_class: 'occupancy' }, { area: 'salon', min: 2 });
-  sensor('sensor.co2_salon', 640, 'ppm', 'carbon_dioxide', 'CO₂ salon', { area: 'salon' });
-  add('switch.prise_tv', 'on', { friendly_name: 'Prise TV' }, { area: 'salon', device: 'Prise TV' });
-  sensor('sensor.prise_tv_puissance', 86, 'W', 'power', 'Puissance prise TV', { area: 'salon', device: 'Prise TV' });
-  sensor('sensor.prise_tv_energie', 1.3, 'kWh', 'energy', 'Énergie prise TV', { area: 'salon', device: 'Prise TV' });
+  add('light.living_room_lamp', 'on', { friendly_name: 'Floor lamp', brightness: 200, ...dim }, { area: 'living_room' });
+  add('light.living_room_ceiling', 'off', { friendly_name: 'Ceiling light', ...dim }, { area: 'living_room' });
+  add('media_player.living_room_tv', 'playing', { friendly_name: 'Living room TV', media_title: 'Evening Jazz', media_artist: 'Light Trio', volume_level: 0.3 }, { area: 'living_room' });
+  add('fan.living_room', 'off', { friendly_name: 'Fan', percentage: 0 }, { area: 'living_room' });
+  add('cover.patio_door', 'open', { friendly_name: 'Patio door', current_position: 100 }, { area: 'living_room' });
+  add('climate.living_room', 'heat', { friendly_name: 'Thermostat', hvac_action: 'heating', current_temperature: 20.4, temperature: 21, target_temp_step: 0.5, hvac_modes: ['off', 'heat'] }, { area: 'living_room', device: 'Living room thermostat' });
+  sensor('sensor.living_room_thermostat_temperature', 21.4, '°C', 'temperature', 'Temperature', { area: 'living_room', device: 'Living room thermostat' });
+  sensor('sensor.living_room_thermostat_humidity', 48, '%', 'humidity', 'Humidity', { area: 'living_room', device: 'Living room thermostat' });
+  add('binary_sensor.living_room_presence', 'on', { friendly_name: 'Living room presence', device_class: 'occupancy' }, { area: 'living_room', min: 2 });
+  sensor('sensor.living_room_co2', 640, 'ppm', 'carbon_dioxide', 'Living room CO₂', { area: 'living_room' });
+  add('switch.tv_outlet', 'on', { friendly_name: 'TV outlet' }, { area: 'living_room', device: 'TV outlet' });
+  sensor('sensor.tv_outlet_power', 86, 'W', 'power', 'TV outlet power', { area: 'living_room', device: 'TV outlet' });
+  sensor('sensor.tv_outlet_energy', 1.3, 'kWh', 'energy', 'TV outlet energy', { area: 'living_room', device: 'TV outlet' });
   // Cuisine
-  add('light.cuisine', 'off', { friendly_name: 'Plafonnier cuisine', ...dim }, { area: 'cuisine' });
-  add('light.ilot', 'on', { friendly_name: 'Îlot', brightness: 230, ...dim }, { area: 'cuisine' });
-  add('media_player.cuisine', 'paused', { friendly_name: 'Enceinte cuisine', media_title: 'Podcast du matin' }, { area: 'cuisine' });
-  sensor('sensor.temperature_cuisine', 22.1, '°C', 'temperature', 'Température cuisine', { area: 'cuisine' });
-  sensor('sensor.humidite_cuisine', 52, '%', 'humidity', 'Humidité cuisine', { area: 'cuisine' });
-  add('binary_sensor.fuite_cuisine', 'off', { friendly_name: 'Sous l’évier', device_class: 'moisture' }, { area: 'cuisine' });
+  add('light.kitchen', 'off', { friendly_name: 'Kitchen ceiling', ...dim }, { area: 'kitchen' });
+  add('light.kitchen_island', 'on', { friendly_name: 'Island', brightness: 230, ...dim }, { area: 'kitchen' });
+  add('media_player.kitchen_radio', 'paused', { friendly_name: 'Kitchen speaker', media_title: 'Morning podcast' }, { area: 'kitchen' });
+  sensor('sensor.kitchen_temperature', 22.1, '°C', 'temperature', 'Kitchen temperature', { area: 'kitchen' });
+  sensor('sensor.kitchen_humidity', 52, '%', 'humidity', 'Kitchen humidity', { area: 'kitchen' });
+  add('binary_sensor.kitchen_leak', 'off', { friendly_name: 'Under the sink', device_class: 'moisture' }, { area: 'kitchen' });
   // Chambre
-  add('light.chevet', 'off', { friendly_name: 'Chevet', ...dim }, { area: 'chambre' });
-  add('cover.volet_chambre', 'closed', { friendly_name: 'Volet chambre', current_position: 0 }, { area: 'chambre' });
-  sensor('sensor.temperature_chambre', 19.2, '°C', 'temperature', 'Température chambre', { area: 'chambre', device: 'Capteur chambre' });
-  sensor('sensor.humidite_chambre', 55, '%', 'humidity', 'Humidité chambre', { area: 'chambre', device: 'Capteur chambre' });
-  sensor('sensor.capteur_chambre_batterie', 14, '%', 'battery', 'Batterie capteur chambre', { area: 'chambre', device: 'Capteur chambre' });
-  add('binary_sensor.fenetre_chambre', 'off', { friendly_name: 'Fenêtre chambre', device_class: 'window' }, { area: 'chambre' });
-  add('binary_sensor.mouvement_chambre', 'off', { friendly_name: 'Mouvement chambre', device_class: 'motion' }, { area: 'chambre' });
+  add('light.bedside', 'off', { friendly_name: 'Bedside lamp', ...dim }, { area: 'bedroom' });
+  add('cover.bedroom_shutter', 'closed', { friendly_name: 'Bedroom shutter', current_position: 0 }, { area: 'bedroom' });
+  sensor('sensor.bedroom_temperature', 19.2, '°C', 'temperature', 'Bedroom temperature', { area: 'bedroom', device: 'Bedroom sensor' });
+  sensor('sensor.bedroom_humidity', 55, '%', 'humidity', 'Bedroom humidity', { area: 'bedroom', device: 'Bedroom sensor' });
+  sensor('sensor.bedroom_sensor_battery', 14, '%', 'battery', 'Bedroom sensor battery', { area: 'bedroom', device: 'Bedroom sensor' });
+  add('binary_sensor.bedroom_window', 'off', { friendly_name: 'Bedroom window', device_class: 'window' }, { area: 'bedroom' });
+  add('binary_sensor.bedroom_motion', 'off', { friendly_name: 'Bedroom motion', device_class: 'motion' }, { area: 'bedroom' });
   // Bathroom, entrance, outdoor
-  add('light.miroir', 'off', { friendly_name: 'Miroir', ...dim }, { area: 'sdb' });
-  add('fan.extracteur', 'on', { friendly_name: 'Extracteur', percentage: 40 }, { area: 'sdb' });
-  sensor('sensor.temperature_sdb', 23, '°C', 'temperature', 'Température salle de bain', { area: 'sdb' });
-  sensor('sensor.humidite_sdb', 68, '%', 'humidity', 'Humidité salle de bain', { area: 'sdb' });
-  add('lock.porte_entree', 'locked', { friendly_name: "Porte d'entrée" }, { area: 'entree' });
-  add('light.couloir', 'on', { friendly_name: 'Couloir', brightness: 170, ...dim }, { area: 'entree' });
-  add('light.jardin', 'off', { friendly_name: 'Jardin', supported_color_modes: ['onoff'] }, { area: 'exterieur' });
-  sensor('sensor.temperature_exterieure', 6.2, '°C', 'temperature', 'Température extérieure', { area: 'exterieur' });
-  sensor('sensor.puissance', 1240, 'W', 'power', 'Consommation maison', {});
-  sensor('sensor.energie_jour', 7.8, 'kWh', 'energy', 'Énergie du jour', {});
+  add('light.mirror', 'off', { friendly_name: 'Mirror', ...dim }, { area: 'bathroom' });
+  add('fan.bathroom_fan', 'on', { friendly_name: 'Extractor fan', percentage: 40 }, { area: 'bathroom' });
+  sensor('sensor.bathroom_temperature', 23, '°C', 'temperature', 'Bathroom temperature', { area: 'bathroom' });
+  sensor('sensor.bathroom_humidity', 68, '%', 'humidity', 'Bathroom humidity', { area: 'bathroom' });
+  add('lock.entrance', 'locked', { friendly_name: 'Front door' }, { area: 'entrance' });
+  add('light.hallway', 'on', { friendly_name: 'Hallway', brightness: 170, ...dim }, { area: 'entrance' });
+  add('light.garden', 'off', { friendly_name: 'Garden', supported_color_modes: ['onoff'] }, { area: 'outside' });
+  sensor('sensor.outdoor_temperature', 6.2, '°C', 'temperature', 'Outdoor temperature', { area: 'outside' });
+  sensor('sensor.power', 1240, 'W', 'power', 'Home consumption', {});
+  sensor('sensor.energy_today', 7.8, 'kWh', 'energy', 'Energy today', {});
   // Transit (IDFM integration: one device per stop and per line)
   const dep = (base, every, dest, dev) => {
     for (let i = 0; i < 3; i += 1) {
-      add(`${base}_${i}`, new Date(now + (1.5 + i * every) * 60e3).toISOString(), { friendly_name: `Départ ${i + 1}`, device_class: 'timestamp', destination: dest, status: 'onTime' }, { device: dev });
+      add(`${base}_${i}`, new Date(now + (1.5 + i * every) * 60e3).toISOString(), { friendly_name: `Departure ${i + 1}`, device_class: 'timestamp', destination: dest, status: 'onTime' }, { device: dev });
     }
   };
   dep('sensor.idfm_gare_de_lyon_saint_denis_pleyel', 2.5, 'Saint-Denis Pleyel', 'Gare de Lyon');
-  add('binary_sensor.idfm_14_gare_de_lyon', 'off', { friendly_name: 'Trafic ligne 14', device_class: 'problem' }, { device: 'Gare de Lyon' });
+  add('binary_sensor.idfm_14_gare_de_lyon', 'off', { friendly_name: 'Line 14 traffic', device_class: 'problem' }, { device: 'Gare de Lyon' });
   dep('sensor.idfm_diderot_champ_de_mars', 9, 'Champ de Mars', 'Gare de Lyon - Diderot');
-  add('scene.film', 'scening', { friendly_name: 'Soirée film' });
-  add('script.reveil_doux', 'off', { friendly_name: 'Réveil doux' });
+  add('scene.movie', 'scening', { friendly_name: 'Movie night' });
+  add('script.gentle_wakeup', 'off', { friendly_name: 'Gentle wake-up' });
 
-  const LANG = new URLSearchParams(location.search).get('lang') || 'fr'; // ?lang=en: the editor in English
+  const LANG = new URLSearchParams(location.search).get('lang') || 'en'; // ?lang=fr: the editor in French
   const hass = {
-    states: S, entities: ENT, devices: DEV, areas: AREAS, user: { name: 'Masiwan' }, language: LANG, locale: { language: LANG }, themes: { darkMode: true },
+    states: S, entities: ENT, devices: DEV, areas: AREAS, user: { name: 'Alex' }, language: LANG, locale: { language: LANG }, themes: { darkMode: true },
     callService: () => Promise.resolve(),
     callWS: (msg) => {
       if (msg.type === 'history/history_during_period') {
@@ -112,7 +112,7 @@
     if (o.device_class && ![].concat(o.device_class).includes(S[id].attributes.device_class)) return false;
     return true;
   }).sort();
-  const ACTIONS = [['', 'Par défaut'], ['more-info', 'Afficher les détails'], ['toggle', 'Basculer'], ['navigate', 'Naviguer'], ['perform-action', 'Exécuter une action'], ['url', 'Ouvrir une URL'], ['none', 'Aucune action']];
+  const ACTIONS = [['', 'Default'], ['more-info', 'Show details'], ['toggle', 'Toggle'], ['navigate', 'Navigate'], ['perform-action', 'Perform action'], ['url', 'Open URL'], ['none', 'No action']];
   const formatValue = (v, selector = {}) => {
     if (v == null || v === '') return '';
     if (selector.entity) return [].concat(v).map(fname).join(', ');
@@ -128,8 +128,8 @@
     if (selector.entity && selector.entity.multiple) {
       const list = [].concat(value || []);
       return row(h('div', { class: 'multi' },
-        ...list.map((id, i) => h('span', { class: 'chip' }, fname(id), h('button', { type: 'button', 'aria-label': 'Retirer', onclick: () => set(list.filter((_, j) => j !== i)) }, '×'))),
-        h('select', { onchange: (e) => e.target.value && set([...list, e.target.value]) }, ...options(entityList(selector.entity).filter((id) => !list.includes(id)).map((id) => [id, `${fname(id)} (${id})`]), '', '+ Ajouter une entité'))));
+        ...list.map((id, i) => h('span', { class: 'chip' }, fname(id), h('button', { type: 'button', 'aria-label': 'Remove', onclick: () => set(list.filter((_, j) => j !== i)) }, '×'))),
+        h('select', { onchange: (e) => e.target.value && set([...list, e.target.value]) }, ...options(entityList(selector.entity).filter((id) => !list.includes(id)).map((id) => [id, `${fname(id)} (${id})`]), '', '+ Add entity'))));
     }
     if (selector.entity) return row(h('select', { onchange: (e) => set(e.target.value) }, ...options(entityList(selector.entity).map((id) => [id, `${fname(id)} (${id})`]), value)));
     if (selector.area) return row(h('select', { onchange: (e) => set(e.target.value) }, ...options(Object.values(AREAS).map((a) => [a.area_id, a.name]), value)));
@@ -140,15 +140,15 @@
       return row(h('span', { class: 'num' }, h('input', { type: 'number', min: n.min, max: n.max, step: n.step === 'any' ? 'any' : n.step, value: value ?? '', onchange: (e) => set(e.target.value === '' ? undefined : Number(e.target.value)) }), n.unit_of_measurement ? h('em', {}, n.unit_of_measurement) : null));
     }
     if (selector.icon) return row(h('span', { class: 'num' }, h('ha-icon', { icon: value || 'mdi:circle-outline' }), h('input', { value: value || '', placeholder: 'mdi:…', onchange: (e) => set(e.target.value) })));
-    if (selector.text && selector.text.multiple) return row(h('input', { value: [].concat(value || []).join(', '), placeholder: 'séparées par des virgules', onchange: (e) => set(e.target.value.split(',').map((x) => x.trim()).filter(Boolean)) }));
+    if (selector.text && selector.text.multiple) return row(h('input', { value: [].concat(value || []).join(', '), placeholder: 'comma-separated', onchange: (e) => set(e.target.value.split(',').map((x) => x.trim()).filter(Boolean)) }));
     if (selector.text && selector.text.type === 'color') return row(h('span', { class: 'num' }, h('input', { type: 'color', value: value || '#888888', onchange: (e) => set(e.target.value) }), h('input', { value: value || '', placeholder: '#RRGGBB', onchange: (e) => set(e.target.value) })));
     if (selector.text) return row(h('input', { value: value ?? '', onchange: (e) => set(e.target.value) }));
     if (selector.ui_action) {
       const a = value || {};
-      const extra = a.action === 'navigate' ? h('input', { value: a.navigation_path || '', placeholder: '/maison/salon', onchange: (e) => set({ ...a, navigation_path: e.target.value }) })
+      const extra = a.action === 'navigate' ? h('input', { value: a.navigation_path || '', placeholder: '/my-home/living-room', onchange: (e) => set({ ...a, navigation_path: e.target.value }) })
         : a.action === 'url' ? h('input', { value: a.url_path || '', placeholder: 'https://…', onchange: (e) => set({ ...a, url_path: e.target.value }) })
           : a.action === 'perform-action' ? h('input', { value: a.perform_action || '', placeholder: 'light.turn_on', onchange: (e) => set({ ...a, perform_action: e.target.value }) }) : null;
-      return row(h('span', { class: 'col' }, h('select', { onchange: (e) => set(e.target.value ? { action: e.target.value } : undefined) }, ...ACTIONS.slice(1).map(([v, t]) => h('option', { value: v, selected: v === a.action }, t)).reduce((acc, o) => [...acc, o], [h('option', { value: '' }, 'Par défaut')])), extra));
+      return row(h('span', { class: 'col' }, h('select', { onchange: (e) => set(e.target.value ? { action: e.target.value } : undefined) }, ...ACTIONS.slice(1).map(([v, t]) => h('option', { value: v, selected: v === a.action }, t)).reduce((acc, o) => [...acc, o], [h('option', { value: '' }, 'Default')])), extra));
     }
     if (selector.object && selector.object.fields) return objectList(selector.object, value, label, set);
     return row(h('textarea', { rows: 3, onchange: (e) => { try { set(JSON.parse(e.target.value)); } catch (err) { /* ignore */ } } }, value ? JSON.stringify(value) : ''));
@@ -163,29 +163,29 @@
     const box = h('div', { class: 'obj' }, h('div', { class: 'l' }, label));
     const edit = (i) => {
       const dlg = h('div', { class: 'dlg' });
-      const panel = h('div', { class: 'pan' }, h('h3', {}, i < 0 ? 'Ajouter' : 'Modifier'));
+      const panel = h('div', { class: 'pan' }, h('h3', {}, i < 0 ? 'Add' : 'Edit'));
       const form = document.createElement('ha-form');
       let data = i < 0 ? Object.fromEntries(Object.entries(fields).filter(([, f]) => 'default' in f).map(([k, f]) => [k, f.default])) : { ...items[i] };
       form.computeLabel = (s) => fields[s.name] ? fields[s.name].label : s.name;
       form.hass = hass; form.schema = schema; form.data = data;
       form.addEventListener('value-changed', (e) => { e.stopPropagation(); data = e.detail.value; form.data = data; });
       const close = () => dlg.remove();
-      panel.append(form, h('div', { class: 'btns' }, h('button', { type: 'button', class: 'ghost', onclick: close }, 'Annuler'), h('button', { type: 'button', class: 'pri', onclick: () => {
+      panel.append(form, h('div', { class: 'btns' }, h('button', { type: 'button', class: 'ghost', onclick: close }, 'Cancel'), h('button', { type: 'button', class: 'pri', onclick: () => {
         const clean = Object.fromEntries(Object.entries(data).filter(([, x]) => x !== '' && x != null));
         set(i < 0 ? [...items, clean] : items.map((x, j) => (j === i ? clean : x))); close();
-      } }, 'Enregistrer')));
+      } }, 'Save')));
       dlg.append(panel);
       document.body.append(dlg);
     };
     items.forEach((it, i) => {
       const desc = o.description_field ? formatValue(it[o.description_field], fields[o.description_field].selector) : '';
       box.append(h('div', { class: 'item' },
-        h('span', { class: 'mv' }, h('button', { type: 'button', 'aria-label': 'Monter', disabled: i === 0, onclick: () => { const n = items.slice(); n.splice(i - 1, 0, n.splice(i, 1)[0]); set(n); } }, '↑')),
+        h('span', { class: 'mv' }, h('button', { type: 'button', 'aria-label': 'Move up', disabled: i === 0, onclick: () => { const n = items.slice(); n.splice(i - 1, 0, n.splice(i, 1)[0]); set(n); } }, '↑')),
         h('span', { class: 'tx' }, h('b', {}, labelOf(it)), desc ? h('small', {}, desc) : null),
-        h('button', { type: 'button', 'aria-label': 'Modifier', onclick: () => edit(i) }, '✎'),
-        h('button', { type: 'button', 'aria-label': 'Supprimer', onclick: () => set(items.filter((_, j) => j !== i)) }, '🗑')));
+        h('button', { type: 'button', 'aria-label': 'Edit', onclick: () => edit(i) }, '✎'),
+        h('button', { type: 'button', 'aria-label': 'Delete', onclick: () => set(items.filter((_, j) => j !== i)) }, '🗑')));
     });
-    box.append(h('button', { type: 'button', class: 'pri add', onclick: () => edit(-1) }, 'Ajouter'));
+    box.append(h('button', { type: 'button', class: 'pri add', onclick: () => edit(-1) }, 'Add'));
     return box;
   };
 
@@ -235,12 +235,12 @@
       this.innerHTML = '';
       this.append(h('div', { class: 'obj' }, h('div', { class: 'l' }, `Cards de la grille (${cards.length})`),
         ...cards.map((c, i) => h('div', { class: 'item' }, h('span', { class: 'tx' }, h('b', {}, (window.customCards.find((x) => `custom:${x.type}` === c.type) || { name: c.type }).name), h('small', {}, c.span ? `${c.span} colonne(s)` : '1 colonne')),
-          h('button', { type: 'button', 'aria-label': 'Supprimer', onclick: () => emit(cards.filter((_, j) => j !== i)) }, '🗑'))),
+          h('button', { type: 'button', 'aria-label': 'Delete', onclick: () => emit(cards.filter((_, j) => j !== i)) }, '🗑'))),
         h('select', { onchange: (e) => {
           const t = e.target.value; if (!t) return;
           const cls = customElements.get(t);
           emit([...cards, { type: `custom:${t}`, ...(cls.getStubConfig ? cls.getStubConfig(hass) : {}) }]);
-        } }, h('option', { value: '' }, '+ Ajouter une card'), ...GLASSHAUS_TYPES.map((t) => h('option', { value: t }, window.customCards.find((x) => x.type === t).name)))));
+        } }, h('option', { value: '' }, '+ Add card'), ...GLASSHAUS_TYPES.map((t) => h('option', { value: t }, window.customCards.find((x) => x.type === t).name)))));
     }
   }
   customElements.define('hui-stack-card-editor-demo', StackEditor);
@@ -264,7 +264,7 @@
   const START = {
     'glasshaus-room-card': { type: 'custom:glasshaus-room-card', name: '', buttons: [] },
     'glasshaus-transport-card': { type: 'custom:glasshaus-transport-card', title: 'Gare de Lyon', walk_minutes: 4, line: '14', entity: 'sensor.idfm_gare_de_lyon_saint_denis_pleyel_0' },
-    'glasshaus-layout-card': { type: 'custom:glasshaus-layout-card', columns: 4, mobile_columns: 2, cards: [{ type: 'custom:glasshaus-tile-card', entity: 'light.lampe_salon' }, { type: 'custom:glasshaus-tile-card', entity: 'climate.salon' }] },
+    'glasshaus-layout-card': { type: 'custom:glasshaus-layout-card', columns: 4, mobile_columns: 2, cards: [{ type: 'custom:glasshaus-tile-card', entity: 'light.living_room_lamp' }, { type: 'custom:glasshaus-tile-card', entity: 'climate.living_room' }] },
   };
   const TYPES = window.customCards;
   const tabs = document.getElementById('types');

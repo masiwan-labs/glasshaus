@@ -12,99 +12,99 @@
   const rgb = { supported_color_modes: ['color_temp', 'hs'], min_color_temp_kelvin: 2200, max_color_temp_kelvin: 6500, color_temp_kelvin: 3000 };
   const sensor = (id, v, unit, dc, name) => add(id, String(v), { unit_of_measurement: unit, device_class: dc, friendly_name: name, state_class: 'measurement' });
 
-  add('sun.sun', 'below_horizon', { friendly_name: 'Soleil' });
-  add('weather.maison', 'partlycloudy', { friendly_name: 'Paris', temperature: 6, humidity: 71, wind_speed: 14, wind_speed_unit: 'km/h' });
+  add('sun.sun', 'below_horizon', { friendly_name: 'Sun' });
+  add('weather.home', 'partlycloudy', { friendly_name: 'Paris', temperature: 6, humidity: 71, wind_speed: 14, wind_speed_unit: 'km/h' });
 
   // Lights
-  add('light.couloir', 'on', { friendly_name: 'Couloir', brightness: 178, ...ct });
-  add('light.salon_plafond', 'off', { friendly_name: 'Plafonnier', ...ct });
-  add('light.lampe_salon', 'on', { friendly_name: 'Lampadaire', brightness: 200, ...rgb, rgb_color: [255, 190, 120] });
-  add('light.ruban_tv', 'on', { friendly_name: 'Ruban TV', brightness: 90, ...rgb, rgb_color: [140, 110, 255] });
-  add('light.cuisine', 'off', { friendly_name: 'Plafonnier cuisine', ...ct });
-  add('light.ilot', 'on', { friendly_name: 'Îlot', brightness: 230, ...dimmable });
-  add('light.chambre_plafond', 'off', { friendly_name: 'Plafonnier chambre', ...ct });
-  add('light.chevet', 'off', { friendly_name: 'Chevet', ...rgb });
-  add('light.sdb_plafond', 'off', { friendly_name: 'Plafonnier', ...dimmable });
-  add('light.miroir', 'off', { friendly_name: 'Miroir', ...ct });
-  add('light.facade', 'on', { friendly_name: 'Façade', brightness: 140, ...dimmable });
-  add('light.jardin', 'off', { friendly_name: 'Jardin', supported_color_modes: ['onoff'] });
+  add('light.hallway', 'on', { friendly_name: 'Hallway', brightness: 178, ...ct });
+  add('light.living_room_ceiling', 'off', { friendly_name: 'Ceiling light', ...ct });
+  add('light.living_room_lamp', 'on', { friendly_name: 'Floor lamp', brightness: 200, ...rgb, rgb_color: [255, 190, 120] });
+  add('light.tv_strip', 'on', { friendly_name: 'TV strip', brightness: 90, ...rgb, rgb_color: [140, 110, 255] });
+  add('light.kitchen', 'off', { friendly_name: 'Kitchen ceiling', ...ct });
+  add('light.kitchen_island', 'on', { friendly_name: 'Island', brightness: 230, ...dimmable });
+  add('light.bedroom_ceiling', 'off', { friendly_name: 'Bedroom ceiling', ...ct });
+  add('light.bedside', 'off', { friendly_name: 'Bedside lamp', ...rgb });
+  add('light.bathroom_ceiling', 'off', { friendly_name: 'Ceiling light', ...dimmable });
+  add('light.mirror', 'off', { friendly_name: 'Mirror', ...ct });
+  add('light.porch', 'on', { friendly_name: 'Porch', brightness: 140, ...dimmable });
+  add('light.garden', 'off', { friendly_name: 'Garden', supported_color_modes: ['onoff'] });
 
   // Openings, security
-  add('lock.porte_entree', 'locked', { friendly_name: "Porte d'entrée" });
-  add('lock.garage', 'unlocked', { friendly_name: 'Porte du garage' }, 12);
-  add('lock.portail', 'locked', { friendly_name: 'Portail' });
-  add('cover.baie_vitree', 'open', { friendly_name: 'Baie vitrée', current_position: 100 });
-  add('cover.volet_chambre', 'closed', { friendly_name: 'Volet chambre', current_position: 0 });
+  add('lock.entrance', 'locked', { friendly_name: 'Front door' });
+  add('lock.garage', 'unlocked', { friendly_name: 'Garage door' }, 12);
+  add('lock.gate', 'locked', { friendly_name: 'Gate' });
+  add('cover.patio_door', 'open', { friendly_name: 'Patio door', current_position: 100 });
+  add('cover.bedroom_shutter', 'closed', { friendly_name: 'Bedroom shutter', current_position: 0 });
   add('cover.garage', 'closed', { friendly_name: 'Garage', device_class: 'garage' });
-  add('binary_sensor.mouvement_salon', 'on', { friendly_name: 'Mouvement salon', device_class: 'motion' }, 2);
-  add('binary_sensor.mouvement_jardin', 'off', { friendly_name: 'Jardin', device_class: 'motion' });
-  add('binary_sensor.fenetre_chambre', 'off', { friendly_name: 'Fenêtre chambre', device_class: 'window' });
-  add('binary_sensor.fuite_cuisine', 'off', { friendly_name: 'Sous l’évier', device_class: 'moisture' });
-  add('binary_sensor.fuite_sdb', 'off', { friendly_name: 'Lave-linge', device_class: 'moisture' });
-  add('binary_sensor.fumee_couloir', 'off', { friendly_name: 'Détecteur de fumée', device_class: 'smoke' });
+  add('binary_sensor.living_room_motion', 'on', { friendly_name: 'Living room motion', device_class: 'motion' }, 2);
+  add('binary_sensor.garden_motion', 'off', { friendly_name: 'Garden', device_class: 'motion' });
+  add('binary_sensor.bedroom_window', 'off', { friendly_name: 'Bedroom window', device_class: 'window' });
+  add('binary_sensor.kitchen_leak', 'off', { friendly_name: 'Under the sink', device_class: 'moisture' });
+  add('binary_sensor.bathroom_leak', 'off', { friendly_name: 'Washing machine', device_class: 'moisture' });
+  add('binary_sensor.hallway_smoke', 'off', { friendly_name: 'Smoke detector', device_class: 'smoke' });
 
-  // Climat
+  // Climate
   const climate = { hvac_modes: ['off', 'heat', 'auto'], preset_modes: ['comfort', 'eco', 'away', 'boost'], target_temp_step: 0.5, min_temp: 7, max_temp: 30 };
-  add('climate.salon', 'heat', { friendly_name: 'Thermostat salon', hvac_action: 'heating', current_temperature: 20.4, current_humidity: 48, temperature: 21, preset_mode: 'comfort', ...climate });
-  add('climate.chambre', 'heat', { friendly_name: 'Radiateur chambre', hvac_action: 'idle', current_temperature: 19.2, temperature: 18.5, preset_mode: 'eco', ...climate });
-  [['salon', 21.4, 48], ['cuisine', 22.1, 52], ['chambre', 19.2, 55], ['sdb', 23.0, 68]].forEach(([r, t, h]) => {
-    sensor(`sensor.temperature_${r}`, t, '°C', 'temperature', 'Température');
-    sensor(`sensor.humidite_${r}`, h, '%', 'humidity', 'Humidité');
+  add('climate.living_room', 'heat', { friendly_name: 'Living room thermostat', hvac_action: 'heating', current_temperature: 20.4, current_humidity: 48, temperature: 21, preset_mode: 'comfort', ...climate });
+  add('climate.bedroom', 'heat', { friendly_name: 'Bedroom heater', hvac_action: 'idle', current_temperature: 19.2, temperature: 18.5, preset_mode: 'eco', ...climate });
+  [['living_room', 21.4, 48], ['kitchen', 22.1, 52], ['bedroom', 19.2, 55], ['bathroom', 23.0, 68]].forEach(([r, t, h]) => {
+    sensor(`sensor.${r}_temperature`, t, '°C', 'temperature', 'Temperature');
+    sensor(`sensor.${r}_humidity`, h, '%', 'humidity', 'Humidity');
   });
-  sensor('sensor.temperature_exterieure', 6.2, '°C', 'temperature', 'Température extérieure');
-  sensor('sensor.humidite_exterieure', 71, '%', 'humidity', 'Humidité extérieure');
-  sensor('sensor.co2_salon', 640, 'ppm', 'carbon_dioxide', 'CO₂ salon');
-  sensor('sensor.co2_chambre', 820, 'ppm', 'carbon_dioxide', 'CO₂ chambre');
-  sensor('sensor.temperature_frigo', 4.1, '°C', 'temperature', 'Réfrigérateur');
-  sensor('sensor.pluie', 0.4, 'mm', 'precipitation', 'Pluie');
+  sensor('sensor.outdoor_temperature', 6.2, '°C', 'temperature', 'Outdoor temperature');
+  sensor('sensor.outdoor_humidity', 71, '%', 'humidity', 'Outdoor humidity');
+  sensor('sensor.living_room_co2', 640, 'ppm', 'carbon_dioxide', 'Living room CO₂');
+  sensor('sensor.bedroom_co2', 820, 'ppm', 'carbon_dioxide', 'Bedroom CO₂');
+  sensor('sensor.fridge_temperature', 4.1, '°C', 'temperature', 'Fridge');
+  sensor('sensor.rain', 0.4, 'mm', 'precipitation', 'Rain');
 
-  // Appareils
-  add('fan.salon', 'off', { friendly_name: 'Ventilateur', percentage: 40, oscillating: false, preset_modes: ['normal', 'nature', 'sleep'], preset_mode: 'normal' });
-  add('fan.hotte', 'off', { friendly_name: 'Hotte', percentage: 33 });
-  add('fan.extracteur', 'off', { friendly_name: 'Extracteur', percentage: 50 });
-  add('switch.cafetiere', 'on', { friendly_name: 'Cafetière', device_class: 'outlet' }, 8);
-  add('switch.seche_serviettes', 'off', { friendly_name: 'Sèche-serviettes' });
-  add('switch.purificateur', 'on', { friendly_name: 'Purificateur' });
-  add('switch.arrosage', 'off', { friendly_name: 'Arrosage pelouse' });
-  add('switch.prise_bureau', 'on', { friendly_name: 'Prise bureau', device_class: 'outlet' });
-  add('switch.prise_tv', 'on', { friendly_name: 'Prise TV', device_class: 'outlet' });
-  add('switch.chauffe_eau', 'off', { friendly_name: 'Chauffe-eau' });
-  add('switch.borne_recharge', 'on', { friendly_name: 'Borne de recharge' });
-  add('sensor.lave_vaisselle', 'Lavage · 42 min', { friendly_name: 'Lave-vaisselle' });
-  add('sensor.four', 'Éteint', { friendly_name: 'Four' });
-  add('sensor.machine_a_laver', 'Terminé', { friendly_name: 'Lave-linge' });
-  add('sensor.seche_linge', 'Séchage · 25 min', { friendly_name: 'Sèche-linge' });
-  sensor('sensor.eau_chaude', 58, '°C', 'temperature', 'Ballon eau chaude');
-  add('sensor.boite_aux_lettres', 'Courrier reçu', { friendly_name: 'Boîte aux lettres' }, 140);
-  add('vacuum.robot', 'docked', { friendly_name: 'Robot aspirateur', battery_level: 100 });
-  sensor('sensor.batterie_detecteur_salon', 12, '%', 'battery', 'Détecteur de mouvement salon');
-  sensor('sensor.batterie_poignee_chambre', 64, '%', 'battery', 'Capteur fenêtre chambre');
+  // Devices
+  add('fan.living_room', 'off', { friendly_name: 'Fan', percentage: 40, oscillating: false, preset_modes: ['normal', 'nature', 'sleep'], preset_mode: 'normal' });
+  add('fan.cooker_hood', 'off', { friendly_name: 'Cooker hood', percentage: 33 });
+  add('fan.bathroom_fan', 'off', { friendly_name: 'Extractor fan', percentage: 50 });
+  add('switch.coffee_maker', 'on', { friendly_name: 'Coffee maker', device_class: 'outlet' }, 8);
+  add('switch.towel_warmer', 'off', { friendly_name: 'Towel warmer' });
+  add('switch.air_purifier', 'on', { friendly_name: 'Air purifier' });
+  add('switch.sprinklers', 'off', { friendly_name: 'Lawn sprinklers' });
+  add('switch.office_outlet', 'on', { friendly_name: 'Office outlet', device_class: 'outlet' });
+  add('switch.tv_outlet', 'on', { friendly_name: 'TV outlet', device_class: 'outlet' });
+  add('switch.water_heater', 'off', { friendly_name: 'Water heater' });
+  add('switch.car_charger', 'on', { friendly_name: 'Car charger' });
+  add('sensor.dishwasher', 'Washing · 42 min', { friendly_name: 'Dishwasher' });
+  add('sensor.oven', 'Off', { friendly_name: 'Oven' });
+  add('sensor.washing_machine', 'Done', { friendly_name: 'Washing machine' });
+  add('sensor.dryer', 'Drying · 25 min', { friendly_name: 'Dryer' });
+  sensor('sensor.hot_water', 58, '°C', 'temperature', 'Hot water tank');
+  add('sensor.mailbox', 'Mail received', { friendly_name: 'Mailbox' }, 140);
+  add('vacuum.robot', 'docked', { friendly_name: 'Robot vacuum', battery_level: 100 });
+  sensor('sensor.living_room_motion_battery', 12, '%', 'battery', 'Living room motion sensor');
+  sensor('sensor.bedroom_handle_battery', 64, '%', 'battery', 'Bedroom window sensor');
 
   // Media
-  add('media_player.salon', 'playing', { friendly_name: 'Enceinte salon', media_title: 'Lo-fi Beats', media_artist: 'Chill Station', volume_level: 0.4, is_volume_muted: false, source: 'Spotify', source_list: ['Spotify', 'Radio France', 'AirPlay'] });
-  add('media_player.tv_salon', 'off', { friendly_name: 'TV salon', device_class: 'tv', volume_level: 0.2, source_list: ['TF1', 'Netflix', 'YouTube', 'Console'] });
-  add('media_player.cuisine', 'paused', { friendly_name: 'Radio cuisine', media_title: 'Le 7/9', media_artist: 'France Inter', volume_level: 0.3 });
-  add('media_player.chambre', 'off', { friendly_name: 'Enceinte chambre', volume_level: 0.15 });
+  add('media_player.living_room_speaker', 'playing', { friendly_name: 'Living room speaker', media_title: 'Lo-fi Beats', media_artist: 'Chill Station', volume_level: 0.4, is_volume_muted: false, source: 'Spotify', source_list: ['Spotify', 'Radio', 'AirPlay'] });
+  add('media_player.living_room_tv', 'off', { friendly_name: 'Living room TV', device_class: 'tv', volume_level: 0.2, source_list: ['TV', 'Netflix', 'YouTube', 'Console'] });
+  add('media_player.kitchen_radio', 'paused', { friendly_name: 'Kitchen radio', media_title: 'Morning Show', media_artist: 'City Radio', volume_level: 0.3 });
+  add('media_player.bedroom_speaker', 'off', { friendly_name: 'Bedroom speaker', volume_level: 0.15 });
 
   // Presence, scenes
-  add('person.masiwan', 'home', { friendly_name: 'Masiwan' });
-  add('person.invite', 'home', { friendly_name: 'Invité' });
-  [['bonjour', 'Bonjour'], ['bonsoir', 'Bonsoir'], ['film', 'Film'], ['nuit', 'Nuit'], ['absent', 'Absent'], ['lecture', 'Lecture'], ['diner', 'Dîner'],
-    ['salon_off', 'Tout éteindre'], ['lecture_lit', 'Lecture au lit']].forEach(([k, n]) => add(`scene.${k}`, '2026-12-11T18:00:00', { friendly_name: n }));
-  add('script.reveil_doux', 'off', { friendly_name: 'Réveil doux' });
+  add('person.alex', 'home', { friendly_name: 'Alex' });
+  add('person.guest', 'home', { friendly_name: 'Guest' });
+  [['morning', 'Good morning'], ['evening', 'Good evening'], ['movie', 'Movie'], ['night', 'Night'], ['away', 'Away'], ['reading', 'Reading'], ['dinner', 'Dinner'],
+    ['all_off', 'All off'], ['reading_in_bed', 'Reading in bed']].forEach(([k, n]) => add(`scene.${k}`, '2026-12-11T18:00:00', { friendly_name: n }));
+  add('script.gentle_wakeup', 'off', { friendly_name: 'Gentle wake-up' });
 
   // Energy
-  sensor('sensor.puissance', 1240, 'W', 'power', 'Consommation');
-  sensor('sensor.production_solaire', 0, 'W', 'power', 'Production solaire');
-  sensor('sensor.energie_jour', 8.6, 'kWh', 'energy', "Aujourd'hui");
-  sensor('sensor.production_jour', 3.1, 'kWh', 'energy', 'Production du jour');
-  sensor('sensor.energie_mois', 214, 'kWh', 'energy', 'Ce mois-ci');
-  sensor('sensor.cout_jour', 1.83, '€', 'monetary', 'Coût du jour');
-  sensor('sensor.autoconsommation', 36, '%', null, 'Autoconsommation');
-  sensor('sensor.batterie_maison', 62, '%', 'battery', 'Batterie');
-  sensor('sensor.reseau', 1240, 'W', 'power', 'Réseau');
-  sensor('sensor.voiture_charge', 78, '%', 'battery', 'Voiture');
-  sensor('sensor.eau_jour', 186, 'L', 'water', 'Eau du jour');
+  sensor('sensor.power', 1240, 'W', 'power', 'Consumption');
+  sensor('sensor.solar_power', 0, 'W', 'power', 'Solar production');
+  sensor('sensor.energy_today', 8.6, 'kWh', 'energy', 'Today');
+  sensor('sensor.solar_today', 3.1, 'kWh', 'energy', 'Produced today');
+  sensor('sensor.energy_month', 214, 'kWh', 'energy', 'This month');
+  sensor('sensor.cost_today', 1.83, '€', 'monetary', 'Cost today');
+  sensor('sensor.self_consumption', 36, '%', null, 'Self-consumption');
+  sensor('sensor.home_battery', 62, '%', 'battery', 'Battery');
+  sensor('sensor.grid', 1240, 'W', 'power', 'Grid');
+  sensor('sensor.car_battery', 78, '%', 'battery', 'Car');
+  sensor('sensor.water_today', 186, 'L', 'water', 'Water today');
 
   // Transport: sensors like those of the "Île-de-France Mobilités" integration (one timestamp sensor per departure).
   // Times follow the clock: the demo "runs" on its own.
@@ -121,7 +121,7 @@
         const n = n0 + i;
         const t = (l.shift + n * l.every + (l.delayed === i ? 3 : 0)) * 60e3;
         add(`${l.base}_${i}`, new Date(t).toISOString(), {
-          friendly_name: `Départ ${i + 1}`, device_class: 'timestamp', destination: l.dest[n % l.dest.length], direction: l.dest[0],
+          friendly_name: `Departure ${i + 1}`, device_class: 'timestamp', destination: l.dest[n % l.dest.length], direction: l.dest[0],
           at_stop: t - Date.now() < 30e3, platform: l.platform, details: l.notes ? l.notes[n % l.notes.length] : '',
           status: l.delayed === i ? 'delayed' : l.cancelled === i ? 'cancelled' : 'onTime',
         });
@@ -130,22 +130,22 @@
   };
   transports();
   const traffic = (on) => add('binary_sensor.idfm_14_gare_de_lyon', on ? 'on' : 'off', {
-    friendly_name: 'Métro 14', device_class: 'problem', severity: on ? 3 : 0,
-    description: on ? 'Trafic ralenti entre Gare de Lyon et Olympiades en raison d’un incident technique. Reprise estimée vers 8 h 30.' : '',
+    friendly_name: 'Metro 14', device_class: 'problem', severity: on ? 3 : 0,
+    description: on ? 'Slow traffic between Gare de Lyon and Olympiades due to a technical incident. Expected to resume around 8:30.' : '',
   });
   traffic(false);
 
   /* Fake rooms, floors and devices (Home Assistant registries), for the setup wizard */
-  const floors = { rdc: { floor_id: 'rdc', name: 'Rez-de-chaussée', level: 0 }, floorName: { floor_id: 'etage', name: 'Étage', level: 1 } };
+  const floors = { ground: { floor_id: 'ground', name: 'Ground floor', level: 0 }, upstairs: { floor_id: 'upstairs', name: 'Upstairs', level: 1 } };
   const areas = {};
-  [['salon', 'Salon', 'rdc'], ['cuisine', 'Cuisine', 'rdc'], ['entree', 'Entrée', 'rdc'], ['chambre', 'Chambre', 'etage'],
-    ['salle_de_bain', 'Salle de bain', 'etage'], ['bureau', 'Bureau', 'etage'], ['exterieur', 'Extérieur', null]]
+  [['living_room', 'Living room', 'ground'], ['kitchen', 'Kitchen', 'ground'], ['entrance', 'Entrance', 'ground'], ['bedroom', 'Bedroom', 'upstairs'],
+    ['bathroom', 'Bathroom', 'upstairs'], ['office', 'Office', 'upstairs'], ['outside', 'Outside', null]]
     .forEach(([area_id, name, floor_id]) => { areas[area_id] = { area_id, name, floor_id, icon: null }; });
   const ROOM_OF = [
-    [/salon|tv_salon|baie_vitree|ruban/, 'salon'], [/cuisine|ilot|cafetiere|hotte|frigo|four|lave_vaisselle/, 'cuisine'],
-    [/chambre|chevet|purificateur/, 'chambre'], [/sdb|miroir|extracteur|seche_serviettes|machine_a_laver|seche_linge|eau_chaude/, 'salle_de_bain'],
-    [/couloir|porte_entree|fumee/, 'entree'], [/bureau/, 'bureau'],
-    [/jardin|facade|portail|garage|arrosage|exterieure|pluie|boite/, 'exterieur'],
+    [/living_room|tv_strip|patio_door/, 'living_room'], [/kitchen|coffee|cooker|fridge|oven|dishwasher/, 'kitchen'],
+    [/bedroom|bedside|air_purifier/, 'bedroom'], [/bathroom|mirror|towel|washing_machine|dryer|hot_water/, 'bathroom'],
+    [/hallway|entrance/, 'entrance'], [/office/, 'office'],
+    [/garden|porch|gate|garage|sprinklers|outdoor|rain|mailbox/, 'outside'],
   ];
   const devices = {};
   const registry = () => {
@@ -154,13 +154,13 @@
       const t = ROOM_OF.find(([re]) => re.test(id));
       const device_id = `dev_${id.replace('.', '_')}`;
       devices[device_id] = { id: device_id, area_id: t ? t[1] : null, name: S[id].attributes.friendly_name };
-      entities[id] = { entity_id: id, device_id, area_id: null, hidden: false, entity_category: /batterie_(detecteur|poignee)/.test(id) ? 'diagnostic' : null };
+      entities[id] = { entity_id: id, device_id, area_id: null, hidden: false, entity_category: /(motion|handle)_battery/.test(id) ? 'diagnostic' : null };
     });
     return entities;
   };
   const entities = registry();
-  /* A "Ma maison" dashboard made with the old Layout card: the wizard offers to convert it */
-  const dashboards = [{ id: 'ma-maison', url_path: 'ma-maison', title: 'Ma maison', mode: 'storage' }];
+  /* An "Old home" dashboard made with the old Layout card: the wizard offers to convert it */
+  const dashboards = [{ id: 'old-home', url_path: 'old-home', title: 'Old home', mode: 'storage' }];
 
   /* ---------------------------------------------------------------- */
   const toast = (msg) => {
@@ -174,8 +174,8 @@
   };
 
   const forecast = (type) => {
-    const cond = S['weather.maison'].state;
-    const base = S['weather.maison'].attributes.temperature;
+    const cond = S['weather.home'].state;
+    const base = S['weather.home'].attributes.temperature;
     if (type === 'hourly') {
       const h = new Date(); h.setMinutes(0, 0, 0);
       return Array.from({ length: 12 }, (_, i) => ({
@@ -205,10 +205,10 @@
       const t = start + i * step;
       const hr = new Date(t).getHours() + new Date(t).getMinutes() / 60;
       let v;
-      if (id === 'sensor.puissance' || id === 'sensor.reseau') v = 250 + 900 * Math.exp(-((hr - 8) ** 2) / 3) + 1300 * Math.exp(-((hr - 19.5) ** 2) / 4) + ((i * 37) % 11) * 15;
-      else if (id === 'sensor.production_solaire') v = Math.max(0, 2600 * Math.sin(((hr - 8) / 9) * Math.PI));
+      if (id === 'sensor.power' || id === 'sensor.grid') v = 250 + 900 * Math.exp(-((hr - 8) ** 2) / 3) + 1300 * Math.exp(-((hr - 19.5) ** 2) / 4) + ((i * 37) % 11) * 15;
+      else if (id === 'sensor.solar_power') v = Math.max(0, 2600 * Math.sin(((hr - 8) / 9) * Math.PI));
       else if (id.includes('co2')) v = cur * (0.75 + 0.35 * Math.exp(-((hr - 3) ** 2) / 8)) + ((i * 13) % 7) * 5;
-      else if (id === 'sensor.pluie') v = Math.max(0, Math.sin(hr / 3)) * 0.8;
+      else if (id === 'sensor.rain') v = Math.max(0, Math.sin(hr / 3)) * 0.8;
       else v = cur + Math.sin((hr / 24) * Math.PI * 2 - 2) * Math.max(0.6, Math.abs(cur) * 0.06) + (((i * 17) % 9) - 4) * 0.05;
       return { s: String(Math.round(v * 10) / 10), readVal: t / 1000 };
     });
@@ -216,8 +216,8 @@
 
   const hass = () => ({
     states: { ...S },
-    user: { name: embed ? 'Alex' : 'Masiwan', is_admin: true },
-    language: params.get('lang') || 'fr', // ?lang=en: the cards in English
+    user: { name: 'Alex', is_admin: true },
+    language: params.get('lang') || 'en', // ?lang=fr: the cards in French
     themes: { darkMode: document.body.dataset.dark === '1', themes: window.GLASSHAUS_THEMES ? { ...window.GLASSHAUS_THEMES, 'Glasshaus Auto': {} } : {} },
     areas, floors, devices, entities,
     callService(domain, service, data = {}) {
@@ -273,14 +273,14 @@
         if (service === 'turn_on') set(id, { state: 'idle' });
         if (service === 'turn_off') set(id, { state: 'off' });
         if (service === 'media_next_track' || service === 'media_previous_track') {
-          const titles = ['Lo-fi Beats', 'Jazz du soir', 'Ambient Rain', 'Piano Focus'];
+          const titles = ['Lo-fi Beats', 'Evening Jazz', 'Ambient Rain', 'Piano Focus'];
           const i = titles.indexOf(a.media_title);
           set(id, { state: 'playing', attributes: { media_title: titles[(i + (service === 'media_next_track' ? 1 : 3)) % titles.length] } });
         }
       } else if (domain === 'vacuum') {
         set(id, { state: service === 'start' ? 'cleaning' : service === 'pause' ? 'paused' : 'returning' });
         if (service === 'return_to_base') setTimeout(() => { set(id, { state: 'docked' }); push(); }, 2500);
-      } else if (domain === 'scene' || domain === 'script') toast(`« ${st ? st.attributes.friendly_name : id} » lancé`);
+      } else if (domain === 'scene' || domain === 'script') toast(`"${st ? st.attributes.friendly_name : id}" started`);
       else toast(`Service ${domain}.${service}`);
       push();
       return Promise.resolve();
@@ -292,7 +292,7 @@
       }
       if (msg.type === 'lovelace/dashboards/list') return Promise.resolve(dashboards);
       if (msg.type === 'lovelace/config') {
-        return msg.url_path === 'ma-maison' ? Promise.resolve(window.GLASSHAUS_LEGACY_DASHBOARD) : Promise.reject({ code: 'config_not_found', message: 'Aucune configuration' });
+        return msg.url_path === 'old-home' ? Promise.resolve(window.GLASSHAUS_LEGACY_DASHBOARD) : Promise.reject({ code: 'config_not_found', message: 'No configuration' });
       }
       if (msg.type === 'lovelace/dashboards/create') {
         const { type, ...d } = msg;
@@ -378,7 +378,7 @@
       host.appendChild(el);
       el.hass = H;
       renderedEls.push(el);
-      document.title = 'Assistant de démarrage · Glasshaus';
+      document.title = 'Setup wizard · Glasshaus';
       return;
     }
     if (single) {
@@ -406,7 +406,7 @@
     window.scrollTo(0, 0);
   };
   window.__glasshausDemo = {
-    path: '/maison/accueil',
+    path: '/my-home/home',
     navigate(p) { this.path = p; assistant = false; syncAssistant(); render(); window.dispatchEvent(new CustomEvent('location-changed')); },
     // A card placed outside the views (README screenshots) also receives state changes
     follow(el) { el.hass = H; renderedEls.push(el); },
@@ -424,18 +424,18 @@
   const syncAssistant = () => { const b = document.getElementById('assistant'); if (b) b.setAttribute('aria-pressed', String(assistant)); };
   document.getElementById('assistant')?.addEventListener('click', () => { assistant = !assistant; syncAssistant(); render(); window.scrollTo(0, 0); });
   syncAssistant();
-  document.addEventListener('hass-more-info', (e) => toast('Ici s’ouvrirait la fenêtre avancée de Home Assistant'));
+  document.addEventListener('hass-more-info', (e) => toast('Home Assistant’s advanced dialog would open here'));
   document.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', () => applyTheme(b.dataset.theme)));
   document.querySelectorAll('[data-layout]').forEach((b) => b.addEventListener('click', () => {
     document.body.dataset.layout = b.dataset.layout;
     document.querySelectorAll('[data-layout]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   }));
-  document.getElementById('cond').addEventListener('change', (e) => { set('weather.maison', { state: e.target.value }); push(); });
-  document.getElementById('leak').addEventListener('change', (e) => { set('binary_sensor.fuite_cuisine', { state: e.target.checked ? 'on' : 'off' }); push(); });
-  document.getElementById('window').addEventListener('change', (e) => { set('binary_sensor.fenetre_chambre', { state: e.target.checked ? 'on' : 'off' }); push(); });
+  document.getElementById('cond').addEventListener('change', (e) => { set('weather.home', { state: e.target.value }); push(); });
+  document.getElementById('leak').addEventListener('change', (e) => { set('binary_sensor.kitchen_leak', { state: e.target.checked ? 'on' : 'off' }); push(); });
+  document.getElementById('window').addEventListener('change', (e) => { set('binary_sensor.bedroom_window', { state: e.target.checked ? 'on' : 'off' }); push(); });
   document.getElementById('night').addEventListener('change', (e) => { set('sun.sun', { state: e.target.checked ? 'below_horizon' : 'above_horizon' }); push(); });
 
-  document.getElementById('trafic').addEventListener('change', (e) => { traffic(e.target.checked); push(); });
+  document.getElementById('traffic').addEventListener('change', (e) => { traffic(e.target.checked); push(); });
   setInterval(() => { transports(); push(); }, 15e3);
 
   if (embed) document.querySelector('.bar')?.remove();

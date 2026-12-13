@@ -15,7 +15,7 @@ export const pageOf = (tag) => `cards/${slugDe(tag)}/`;
 export const DEPOT = 'https://github.com/masiwan-labs/glasshaus';
 export const showcaseImages = () => catalog.flatMap((c) => (c.images || []).map((i) => ({ ...i, card: c })));
 
-/* The "Maison" dashboard: number of views and cards */
+/* The "My home" dashboard: number of views and cards */
 export const dashboardSummary = () => {
   const n = dash.views.reduce((t, v) => t + v.cards[0].cards.length, 0);
   return { viewList: dash.views.length, cards: n };

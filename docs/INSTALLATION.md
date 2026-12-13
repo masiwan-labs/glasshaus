@@ -55,11 +55,11 @@ le passe en sections en gardant vos cards et leurs réglages.
 ### À la main, avec le tableau de bord d'exemple
 
 1. *Paramètres › Tableaux de bord › Ajouter › Nouveau tableau de bord à partir de zéro* : titre **Maison**, icône `mdi:home`,
-   **URL `maison`** (obligatoire : la barre de navigation utilise `/maison/...`).
+   **URL `my-home`** (obligatoire : la barre de navigation utilise `/my-home/...`).
 2. Dans ce tableau : *⋮ › Modifier › ⋮ › Éditeur de configuration brute*, remplacer tout par `glasshaus-dashboard.yaml` (release), **Enregistrer**.
 
 Les 7 vues apparaissent : Accueil, Salon, Cuisine, Chambre, Salle de bain, Extérieur, Énergie. Il reste à y brancher vos appareils :
-les noms d'exemple (`light.salon_plafond`…) sont listés dans `entities.txt` (release). Pour chacun, renommez votre entité
+les noms d'exemple (`light.living_room_ceiling`…) sont listés dans `entities.txt` (release). Pour chacun, renommez votre entité
 (*Paramètres › Appareils et services › Entités*) ou remplacez le nom dans l'éditeur de configuration brute.
 Une entité absente affiche « Introuvable » sans rien casser ; supprimez le bloc de ce que vous n'avez pas.
 

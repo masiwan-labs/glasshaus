@@ -77,7 +77,7 @@ Un cas de test (entités de `demo/demo.js` et du champ `demo` de la fiche) :
 
 ```ts
 export default [
-  { nom: 'présent', config: { entity: 'person.masiwan' }, contient: ['Masiwan'] },
+  { nom: 'présent', config: { entity: 'person.alex' }, contient: ['Masiwan'] },
   { nom: 'sans entité', config: {}, erreur: 'entité' },   // configuration refusée
 ];
 ```
