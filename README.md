@@ -7,7 +7,7 @@ One JavaScript file with no dependencies, three matching themes and a complete d
 
 **English** · [Français](README.fr.md)
 
-![Version](https://img.shields.io/badge/version-0.3.0) <!-- x-release-please-version -->
+![Version](https://img.shields.io/badge/version-0.4.0) <!-- x-release-please-version -->
 [![Checks](https://github.com/masiwan-labs/glasshaus/actions/workflows/checks.yml/badge.svg)](https://github.com/masiwan-labs/glasshaus/actions/workflows/checks.yml)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-cards-41bdf5?logo=homeassistant&logoColor=white)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-success)

@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.4.0](https://github.com/masiwan-labs/glasshaus/compare/v0.3.0...v0.4.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* nouveau nom Glasshaus ([#41](https://github.com/masiwan-labs/glasshaus/issues/41))
+
+### Features
+
+* cards in English and French ([#46](https://github.com/masiwan-labs/glasshaus/issues/46)) ([3025c62](https://github.com/masiwan-labs/glasshaus/commit/3025c627acee30606f4474f993c7188fae04252d))
+* demo, example dashboard and card info in English ([#47](https://github.com/masiwan-labs/glasshaus/issues/47)) ([2fd5d82](https://github.com/masiwan-labs/glasshaus/commit/2fd5d82545ff48a3ee6edda1942eb24b75830762))
+* installation par le Marketplace (HACS) et licence MIT ([#43](https://github.com/masiwan-labs/glasshaus/issues/43)) ([5887194](https://github.com/masiwan-labs/glasshaus/commit/58871944629b7bec8e348e447bd688ada136ff45))
+* nouveau nom Glasshaus ([#41](https://github.com/masiwan-labs/glasshaus/issues/41)) ([d315aa1](https://github.com/masiwan-labs/glasshaus/commit/d315aa1cb10b725668e4e925282b44b4cb4c8395))
+
+
+### Documentation
+
+* code of conduct, security policy and English issue templates ([#50](https://github.com/masiwan-labs/glasshaus/issues/50)) ([1b88034](https://github.com/masiwan-labs/glasshaus/commit/1b8803495e92c09d0655e3e2db7d876d974aaf2e))
+* English README, docs and website, with a French version ([#49](https://github.com/masiwan-labs/glasshaus/issues/49)) ([9e90d1f](https://github.com/masiwan-labs/glasshaus/commit/9e90d1f43d9d72e27dd2f14997f7679490928189))
+* sign the website and READMEs as masiwan-labs ([#51](https://github.com/masiwan-labs/glasshaus/issues/51)) ([36f1fa6](https://github.com/masiwan-labs/glasshaus/commit/36f1fa653b6685b8eb6c23718843ac999f17981d))
+
 ## [0.3.0](https://github.com/masiwan-labs/glasshaus/compare/v0.2.0...v0.3.0) (2026-12-13)
 
 
