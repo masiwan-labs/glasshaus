@@ -27,7 +27,7 @@ export class GlassChipsCard extends GlassBase {
   }
   css() {
     return `.wrap{display:flex;flex-wrap:${this._config.scroll ? 'nowrap' : 'wrap'};gap:8px;${this._config.scroll ? 'overflow-x:auto;scrollbar-width:none;padding:2px' : ''}}
-    .card.pill{padding:7px 14px 7px 7px;flex:none}.pill .ic{width:30px;height:30px}.pill .ic ha-icon{--mdc-icon-size:16px}
+    .card.pill{padding:7px 14px 7px 7px;${this._config.scroll ? 'flex:none' : 'flex:1 1 0;min-width:max-content'}}.pill .ic{width:30px;height:30px}.pill .ic ha-icon{--mdc-icon-size:16px}
     .n{font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap}.v{font-size:11px;line-height:1.3;white-space:nowrap}`;
   }
   chip(c, i) {
