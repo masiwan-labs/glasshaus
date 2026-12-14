@@ -25,7 +25,8 @@ One JavaScript file with no dependencies, three matching themes and a complete d
 
 ## In action
 
-<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions.webp" alt="A tour of the home view, the living room opened from its card, a tap on the ceiling light, a slide on the floor lamp, a long press that opens its details panel where the brightness is fine-tuned, then back home" width="200">&nbsp;&nbsp;<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="The dashboard on a computer" width="444"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions.webp" alt="A tour of the home view, the living room opened from its card, a tap on the ceiling light, a slide on the floor lamp, a long press that opens its details panel where the brightness is fine-tuned, then back home" width="30%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="The dashboard on a computer" width="68%"></p>
 <p align="center"><sub>The phone animation, and the same view on a large screen, in four columns.</sub></p>
 
 The animation starts with a look around the home view and opens the living room from its card. Then, with a finger, right on the cards:
@@ -104,44 +105,30 @@ The button opens Glasshaus in your Home Assistant, ready to install:
 
 The [installation guide](https://github.com/masiwan-labs/glasshaus/blob/main/docs/INSTALLATION.md) covers each step, the example dashboard and updates.
 
-## More
-
-<details>
-<summary><b>Languages</b></summary>
+## Languages
 
 The cards follow Home Assistant's language: **English** by default, **French** when Home Assistant is set to French.
 That covers the cards, their visual editor, the details panel and the setup wizard.
 Want another language? See [Adding a language](https://github.com/masiwan-labs/glasshaus/blob/main/CONTRIBUTING.md#languages).
 
-</details>
-
-<details>
-<summary><b>Demo without Home Assistant</b></summary>
+## Demo without Home Assistant
 
 - **Online:** [the demo](https://glasshaus.masiwan-labs.workers.dev/demo/): made-up data, three themes, mobile or desktop, everything reacts to touch
 - **Setup wizard:** [try it on a made-up home](https://glasshaus.masiwan-labs.workers.dev/demo/?assistant)
 - **Offline:** `glasshaus-demo.html`, attached to every release, opens in any browser
 
-</details>
-
-<details>
-<summary><b>FAQ</b></summary>
+## FAQ
 
 - **Do I need to write YAML?** No. The setup wizard builds the dashboard and the visual editor sets every option.
 - **Does it work with the default Home Assistant theme?** Yes. The cards stay readable with any theme; the Glasshaus themes add the glass background.
 - **Mobile, tablet, computer?** All three. Views go from one column on a phone to four on a large screen.
 - **Is my data sent anywhere?** No. The cards only talk to your Home Assistant, in your browser. The one outside request loads the Manrope font from Google Fonts.
 
-</details>
-
-<details>
-<summary><b>Contributing</b></summary>
+## Contributing
 
 - A bug or an idea: [open an issue](https://github.com/masiwan-labs/glasshaus/issues/new/choose).
 - Changing the code, adding a card or a language: [CONTRIBUTING.md](https://github.com/masiwan-labs/glasshaus/blob/main/CONTRIBUTING.md).
 - Automatic checks and tasks: [docs/AUTOMATION.md](https://github.com/masiwan-labs/glasshaus/blob/main/docs/AUTOMATION.md).
-
-</details>
 
 ## License
 

@@ -25,7 +25,8 @@ Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un table
 
 ## En action
 
-<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions-fr.webp" alt="Un tour de l'accueil, le salon ouvert depuis sa card, un appui sur le plafonnier, un glissé sur le lampadaire, un appui long qui ouvre son panneau de détails où l'on règle finement l'intensité, puis retour à l'accueil" width="200">&nbsp;&nbsp;<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="Le tableau de bord sur ordinateur" width="444"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions-fr.webp" alt="Un tour de l'accueil, le salon ouvert depuis sa card, un appui sur le plafonnier, un glissé sur le lampadaire, un appui long qui ouvre son panneau de détails où l'on règle finement l'intensité, puis retour à l'accueil" width="30%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="Le tableau de bord sur ordinateur" width="68%"></p>
 <p align="center"><sub>L'animation sur téléphone, et la même vue sur grand écran, en quatre colonnes.</sub></p>
 
 L'animation commence par un tour de l'accueil, puis ouvre le salon depuis sa card. Ensuite, au doigt, directement sur les cards :
@@ -104,44 +105,30 @@ Le bouton ouvre Glasshaus dans votre Home Assistant, prêt à installer :
 
 Le [guide d'installation](https://github.com/masiwan-labs/glasshaus/blob/main/docs/INSTALLATION.fr.md) détaille chaque étape, le tableau de bord d'exemple et les mises à jour.
 
-## Plus
-
-<details>
-<summary><b>Langues</b></summary>
+## Langues
 
 Les cards suivent la langue de Home Assistant : **anglais** par défaut, **français** quand Home Assistant est en français.
 Cela vaut pour les cards, leur éditeur visuel, le panneau de détails et l'assistant de démarrage.
 Une autre langue ? Voir [ajouter une langue](https://github.com/masiwan-labs/glasshaus/blob/main/CONTRIBUTING.md#languages) (en anglais).
 
-</details>
-
-<details>
-<summary><b>Démo sans Home Assistant</b></summary>
+## Démo sans Home Assistant
 
 - **En ligne :** [la démo](https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr) : fausses données, trois thèmes, mobile ou desktop, tout réagit au toucher
 - **Assistant de démarrage :** [à essayer sur une maison fictive](https://glasshaus.masiwan-labs.workers.dev/demo/?assistant&lang=fr)
 - **Hors ligne :** `glasshaus-demo.html`, joint à chaque release, à ouvrir dans un navigateur
 
-</details>
-
-<details>
-<summary><b>Questions fréquentes</b></summary>
+## Questions fréquentes
 
 - **Faut-il écrire du YAML ?** Non. L'assistant de démarrage crée le tableau de bord et l'éditeur visuel règle toutes les options.
 - **Ça marche avec le thème par défaut de Home Assistant ?** Oui. Les cards restent lisibles avec n'importe quel thème ; les thèmes Glasshaus ajoutent le fond en verre.
 - **Téléphone, tablette, ordinateur ?** Les trois. Les vues passent d'une colonne sur téléphone à quatre sur grand écran.
 - **Mes données partent-elles quelque part ?** Non. Les cards ne parlent qu'à votre Home Assistant, dans votre navigateur. Seule la police Manrope est chargée depuis Google Fonts.
 
-</details>
-
-<details>
-<summary><b>Contribuer</b></summary>
+## Contribuer
 
 - Un bug ou une idée : [ouvrir une issue](https://github.com/masiwan-labs/glasshaus/issues/new/choose).
 - Modifier le code, ajouter une card ou une langue : [CONTRIBUTING.md](https://github.com/masiwan-labs/glasshaus/blob/main/CONTRIBUTING.md) (en anglais).
 - Les vérifications et tâches automatiques : [docs/AUTOMATION.md](https://github.com/masiwan-labs/glasshaus/blob/main/docs/AUTOMATION.md) (en anglais).
-
-</details>
 
 ## Licence
 
