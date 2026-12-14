@@ -18,7 +18,7 @@ One JavaScript file with no dependencies, three matching themes and a complete d
 <a href="https://glasshaus.masiwan-labs.workers.dev"><img alt="Visit the website" src="https://img.shields.io/badge/Visit%20the%20website-f4f6fb?style=for-the-badge"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/demo/"><img alt="Try the live demo" src="https://img.shields.io/badge/%E2%96%B6%20Try%20the%20live%20demo-0d1322?style=for-the-badge"></a>
 
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="The home view on a phone in the Midnight, Frost and Pastel themes" width="100%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="The home view on a computer and the living room and energy views on two phones, in the Midnight, Frost and Pastel themes" width="100%">
 
 </div>
 
