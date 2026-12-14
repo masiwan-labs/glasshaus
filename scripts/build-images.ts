@@ -1,5 +1,5 @@
-// Generates the README images from the demo: desktop view, header image (the desktop view
-// with a phone on each side, in the three themes), gesture animation (tap, drag, long press, details panel) and one screenshot per card,
+// Generates the README images from the demo: desktop view, header image (hand-arranged
+// screens on a computer and two phones, in the three themes), gesture animation (tap, drag, long press, details panel) and one screenshot per card,
 // plus the small visuals of the showcase site's feature panels (docs/images/site/).
 // Run: npm run images (after npm run build). Optional browser: CHROME_PATH=/usr/bin/google-chrome
 import { execFileSync } from 'node:child_process';
@@ -7,6 +7,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'nod
 import { chromium } from 'playwright';
 import { showcaseImages } from './lib/docs.ts';
 import { imageConfig, openDemo, placeCard } from './lib/page-demo.ts';
+import showcase from './lib/showcase.ts';
 
 const root = new URL('../', import.meta.url);
 const output = new URL('docs/images/', root);
@@ -19,7 +20,6 @@ const view = async (page, p) => { await page.evaluate((x) => window.__glasshausD
 const png = (buf) => `data:image/png;base64,${buf.toString('base64')}`;
 
 /* 1. Desktop view */
-let desktop;
 {
   // The whole view: the window takes the page height, so the background and the navigation bar (in the footer) are in place
   const { page, context } = await open({ width: 1440, height: 900 }, { format: 'desktop' });
@@ -27,7 +27,7 @@ let desktop;
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   await page.setViewportSize({ width: 1440, height: height });
   await page.waitForTimeout(400);
-  desktop = await page.screenshot();
+  const desktop = await page.screenshot();
   await context.close();
   const p = await browser.newPage({ viewport: { width: 1440, height: height }, deviceScaleFactor: 1 });
   await p.setContent(`<body style="margin:0"><img src="${png(desktop)}" style="width:1440px;height:${height}px;display:block"></body>`);
@@ -35,17 +35,34 @@ let desktop;
   await p.close();
 }
 
-/* 2. Header: the desktop view (Midnight) in a window, with a phone on each side (Frost, Pastel),
+/* 2. Header: hand-arranged screens (scripts/lib/showcase.ts) — the desktop in a window (Midnight),
+   the living room on one phone (Frost), energy on the other (Pastel), each named by a glass tag,
    on the showcase site's background (three soft glows, fine grain, Manrope) */
 {
-  const phones = [];
-  for (const theme of ['Glasshaus Frost', 'Glasshaus Pastel']) {
-    const { page, context } = await open({ width: 390, height: 844 }, { theme });
-    await view(page, 'home');
-    phones.push(await page.screenshot());
+  const shot = async (config, viewport, options) => {
+    const { page, context } = await open(viewport, options);
+    await page.evaluate((c) => {
+      const host = document.querySelector('.view');
+      host.innerHTML = '';
+      const el: any = document.createElement('glasshaus-layout-card');
+      el.setConfig(c);
+      host.appendChild(el);
+      window.__glasshausDemo.follow(el);
+    }, config);
+    await page.waitForTimeout(800);
+    if (options.format === 'desktop') {
+      // The whole page, so the navigation bar sits under the cards
+      await page.setViewportSize({ width: viewport.width, height: await page.evaluate(() => document.documentElement.scrollHeight) });
+      await page.waitForTimeout(400);
+    }
+    const buf = await page.screenshot();
     await context.close();
-  }
-  const pill = THEMES.map(([, name]) => `<b${name === 'Midnight' ? ' class="on"' : ''}>${name}</b>`).join('');
+    return buf;
+  };
+  const screen = await shot(showcase.desktop, { width: 1440, height: 900 }, { format: 'desktop' });
+  const left = await shot(showcase.livingRoom, { width: 390, height: 844 }, { theme: 'Glasshaus Frost' });
+  const right = await shot(showcase.energy, { width: 390, height: 844 }, { theme: 'Glasshaus Pastel' });
+  const tag = (x, name, word, swatch, glow) => `<div class="tag" style="left:${x}px"><i style="background:${swatch};--glow:${glow}"></i>${name}<small>${word}</small></div>`;
   const grain = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
   const page = await browser.newPage({ viewport: { width: 1280, height: 680 }, deviceScaleFactor: 1.5 });
   await page.setContent(`<!doctype html><html><head>
@@ -58,7 +75,7 @@ let desktop;
     .g2{background:#6a5a9e;top:200px;right:-420px;opacity:.45}
     .g3{background:#1d5a5a;bottom:-520px;left:260px;opacity:.5}
     body::after{content:'';position:absolute;inset:0;z-index:9;opacity:.06;mix-blend-mode:overlay;background-image:${grain}}
-    .window{position:absolute;left:330px;top:24px;width:620px;border-radius:20px;overflow:hidden;background:#0c1322;
+    .window{position:absolute;left:290px;top:40px;width:700px;border-radius:20px;overflow:hidden;background:#0c1322;
       box-shadow:0 50px 100px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.16)}
     .window .bar{height:30px;display:flex;align-items:center;gap:7px;padding:0 14px;background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.08)}
     .window .bar i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.22)}
@@ -66,20 +83,22 @@ let desktop;
     .phone{position:absolute;top:100px;width:300px;height:640px;padding:8px;border-radius:46px;background:#05070c;z-index:2;
       box-shadow:0 50px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.16),inset 0 0 0 2px rgba(255,255,255,.06)}
     .phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:38px;display:block}
-    .left{left:60px;transform:rotate(-3deg)} .right{right:60px;transform:rotate(3deg)}
-    .fade{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,#0b111e 92%);z-index:3}
-    .themes{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:4px;padding:4px;border-radius:999px;
-      background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(22px) saturate(140%);
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 50px rgba(0,0,0,.3)}
-    .themes b{font-weight:700;font-size:15px;padding:10px 20px;border-radius:999px;color:rgba(236,240,250,.7)}
-    .themes b.on{background:#f4f6fb;color:#0c1322}
+    .left{left:22px;transform:rotate(-3deg)} .right{right:22px;transform:rotate(3deg)}
+    .fade{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(transparent,#0b111e 88%);z-index:3}
+    .tag{position:absolute;z-index:6;top:596px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:9px 18px 9px 10px;border-radius:999px;
+      background:rgba(12,18,32,.62);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(22px) saturate(140%);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 40px rgba(0,0,0,.35);color:#f4f6fb;font-weight:700;font-size:15px;letter-spacing:.01em}
+    .tag i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 0 12px var(--glow)}
+    .tag small{font-weight:600;font-size:12px;color:rgba(236,240,250,.6);margin-left:2px}
   </style></head><body>
     <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
-    <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="${png(desktop)}"></div>
-    <div class="phone left"><img src="${png(phones[0])}"></div>
-    <div class="phone right"><img src="${png(phones[1])}"></div>
+    <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="${png(screen)}"></div>
+    <div class="phone left"><img src="${png(left)}"></div>
+    <div class="phone right"><img src="${png(right)}"></div>
     <div class="fade"></div>
-    <div class="themes">${pill}</div>
+    ${tag(185, 'Frost', 'light', 'linear-gradient(135deg,#ffffff,#bcd3ea)', 'rgba(188,211,234,.5)')}
+    ${tag(640, 'Midnight', 'dark', 'linear-gradient(135deg,#4d7fd0,#0b111e)', 'rgba(77,127,208,.55)')}
+    ${tag(1095, 'Pastel', 'soft', 'linear-gradient(135deg,#c9b8f0,#f3c9dc)', 'rgba(201,184,240,.55)')}
   </body></html>`, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);

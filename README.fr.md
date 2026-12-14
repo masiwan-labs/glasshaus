@@ -18,7 +18,7 @@ Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un table
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/"><img alt="Découvrir le site" src="https://img.shields.io/badge/D%C3%A9couvrir%20le%20site-f4f6fb?style=for-the-badge"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr"><img alt="Essayer la démo en ligne" src="https://img.shields.io/badge/%E2%96%B6%20Essayer%20la%20d%C3%A9mo%20en%20ligne-0d1322?style=for-the-badge"></a>
 
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="L'accueil sur ordinateur et sur deux téléphones, dans les thèmes Midnight, Frost et Pastel" width="100%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="L'accueil sur ordinateur, le salon et l'énergie sur deux téléphones, dans les thèmes Midnight, Frost et Pastel" width="100%">
 
 </div>
 
