@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.5.0](https://github.com/masiwan-labs/glasshaus/compare/v0.4.2...v0.5.0) (2026-12-14)
+
+
+### Features
+
+* **demo:** hide and show the settings toolbar ([#70](https://github.com/masiwan-labs/glasshaus/issues/70)) ([8b4a965](https://github.com/masiwan-labs/glasshaus/commit/8b4a96562228c5e90a4b9201b84e87b55b6675e6))
+* energy flow card (solar, grid, battery, home) ([#76](https://github.com/masiwan-labs/glasshaus/issues/76)) ([44bccb9](https://github.com/masiwan-labs/glasshaus/commit/44bccb962a7f150868c34519de1588cf6d1e5e0f))
+* people card with presence, zone, time there and phone battery ([#77](https://github.com/masiwan-labs/glasshaus/issues/77)) ([5042f5d](https://github.com/masiwan-labs/glasshaus/commit/5042f5d9e6c156138647b55eb592c9431e5ca65e))
+* **site:** phone menu, cleaner gallery, real feature visuals, card page navigation ([#67](https://github.com/masiwan-labs/glasshaus/issues/67)) ([f2acad9](https://github.com/masiwan-labs/glasshaus/commit/f2acad99778b46de83e9788ce9af3198d97e6f0e))
+
+
+### Bug fixes
+
+* embed the Manrope font instead of loading it from Google Fonts ([#78](https://github.com/masiwan-labs/glasshaus/issues/78)) ([e71bb43](https://github.com/masiwan-labs/glasshaus/commit/e71bb432846ed7729b8b40d8f704b6f46e28cbc2))
+* swipe the details panel down to close it ([#66](https://github.com/masiwan-labs/glasshaus/issues/66)) ([1aac3b9](https://github.com/masiwan-labs/glasshaus/commit/1aac3b95312d52f3571ba4bfe9c4a972786ce6cc))
+
+
+### Documentation
+
+* release notes and install time match the code ([#64](https://github.com/masiwan-labs/glasshaus/issues/64)) ([0a06910](https://github.com/masiwan-labs/glasshaus/commit/0a06910be12be824738ae2ddba940770c67f0ce7))
+
 ## [0.4.2](https://github.com/masiwan-labs/glasshaus/compare/v0.4.1...v0.4.2) (2026-12-14)
 
 
