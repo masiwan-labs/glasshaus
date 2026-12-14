@@ -15,8 +15,8 @@ One JavaScript file with no dependencies, three matching themes and a complete d
 ![No dependencies](https://img.shields.io/badge/dependencies-none-success)
 ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Fran%C3%A7ais-7cc4ff)
 
-<a href="https://glasshaus.masiwan-labs.workers.dev"><img alt="Visit the website" src="https://img.shields.io/badge/Visit%20the%20website-f4f6fb?style=for-the-badge"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/demo/"><img alt="Try the live demo" src="https://img.shields.io/badge/%E2%96%B6%20Try%20the%20live%20demo-0d1322?style=for-the-badge"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev"><img alt="Visit the website" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website.png" width="242" height="70"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/demo/"><img alt="Try the live demo" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo.png" width="218" height="70"></a>
 
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="The home view on a computer and the living room and energy views on two phones, in the Midnight, Frost and Pastel themes" width="100%">
 
@@ -24,10 +24,7 @@ One JavaScript file with no dependencies, three matching themes and a complete d
 
 ## In action
 
-<table>
-<tr>
-<td width="34%" align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions.gif" alt="A tap turns on the ceiling light, a slide dims the floor lamp, a long press opens its details panel where a colour is picked" width="300"></td>
-<td>
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions.gif" alt="A tap turns on the ceiling light, a slide dims the floor lamp, a long press opens its details panel where a colour is picked" width="280"></p>
 
 Everything happens with a finger, right on the cards. In the animation, in order:
 
@@ -41,11 +38,7 @@ Everything happens with a finger, right on the cards. In the animation, in order
 Micro-animations stay subtle: a glow on what is on, a spinning fan, animated weather.
 They switch off when the device asks for reduced motion.
 
-[**▶ Try the live demo**](https://glasshaus.masiwan-labs.workers.dev/demo/)
-
-</td>
-</tr>
-</table>
+<p align="center"><a href="https://glasshaus.masiwan-labs.workers.dev/demo/"><img alt="Try the live demo" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo.png" width="218" height="70"></a></p>
 
 On a large screen, the same view switches to four columns:
 
