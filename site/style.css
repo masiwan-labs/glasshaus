@@ -254,8 +254,15 @@ body::after {
 
 .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; counter-reset: e; }
 .steps li { padding: 28px; counter-increment: e; }
-/* Step number on the title: the panel's own ::before and ::after draw the glass edge and light */
-.steps h3::before { content: counter(e); display: flex; width: 34px; height: 34px; border-radius: 50%; align-items: center; justify-content: center; background: var(--text); color: #0c1322; font-size: 16px; font-weight: 800; letter-spacing: 0; margin-bottom: 14px; }
+/* Step number: a large translucent figure in the corner, fading downwards, behind the text
+   (the panel's own ::before and ::after draw the glass edge and light) */
+.steps li { overflow: hidden; }
+.steps h3 { padding-right: 84px; }
+.steps h3::before {
+  content: counter(e, decimal-leading-zero); position: absolute; top: 0; right: 22px; padding-top: 12px; z-index: -1; pointer-events: none;
+  font-size: clamp(80px, 9vw, 112px); font-weight: 800; line-height: 1.15; letter-spacing: -.04em;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 85%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 .steps p { color: var(--muted); margin: 10px 0 0; }
 .steps li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .steps .code { margin-top: 14px; }
