@@ -143,19 +143,24 @@ body::after {
 .ico { display: inline-flex; width: 44px; height: 44px; border-radius: 14px; align-items: center; justify-content: center; background: var(--glass-strong); border: 1px solid var(--line); color: var(--amber); margin-bottom: 18px; }
 .ico svg.i { width: 22px; height: 22px; }
 
-.bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.bento { display: grid; grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr)); gap: 18px; }
 .bento article { padding: 28px; display: flex; flex-direction: column; }
 /* A real visual at the bottom of each panel */
+/* Every visual sits in a frame of the same height, so the panels of a row line up */
 .mini { margin-top: auto; padding-top: 22px; }
-.mini-shot { width: 100%; border-radius: 16px; box-shadow: 0 14px 30px rgba(0, 0, 0, .3); }
-.mini-shot.tall { height: 230px; object-fit: cover; object-position: top; }
+.mini:has(.mini-shot) { height: 262px; }
+.mini:has(.mini-shot) > * { display: block; height: 100%; }
+.mini-shot { width: 100%; height: 100%; object-fit: contain; border-radius: 16px; }
+.mini-shot.tall { object-fit: cover; object-position: top; box-shadow: 0 14px 30px rgba(0, 0, 0, .3); }
+/* A smaller visual is centred on a soft glass plate that fills the frame */
+.mini-shot:not(.tall) { padding: 14px; background: radial-gradient(120% 120% at 50% 0%, rgba(255, 255, 255, .08), rgba(0, 0, 0, .2)); border: 1px solid var(--line); }
 .mini-file { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: rgba(5, 8, 14, .45); border: 1px solid var(--line); }
 .mini-file svg.i { width: 26px; height: 26px; color: var(--amber); }
 .mini-file strong { display: block; font: 600 14px ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
 .mini-file small { color: var(--muted); font-size: 13px; }
 .bento p { color: var(--muted); margin: 10px 0 0; font-size: 15px; }
 .bento .big { grid-row: span 2; display: flex; flex-direction: column; gap: 24px; }
-.bento .big img { width: min(240px, 80%); margin: auto auto 0; border-radius: 30px; box-shadow: 0 20px 40px rgba(0, 0, 0, .35); }
+.bento .big img { width: 100%; max-width: 380px; margin: auto; border-radius: 30px; box-shadow: 0 20px 40px rgba(0, 0, 0, .35); }
 .bento .large { grid-column: span 2; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 24px; align-items: center; }
 .bento .large img { border-radius: 16px; border: 1px solid var(--line); }
 
@@ -307,6 +312,7 @@ body::after {
   .gallery-card:last-child:nth-child(odd) { grid-column: span 2; }
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bento .large { grid-column: span 2; }
+  .bento article:last-child { grid-column: span 2; }
 }
 @media (max-width: 700px) {
   .nav nav { display: none; }
@@ -324,7 +330,7 @@ body::after {
   .dots span { width: 6px; height: 6px; border-radius: 9px; background: var(--line); transition: width .3s, background .3s; }
   .dots span.on { width: 18px; background: var(--text); }
   .bento, .themes-list, .steps { grid-template-columns: minmax(0, 1fr); }
-  .bento .big, .bento .large { grid-row: auto; grid-column: auto; }
+  .bento .big, .bento .large, .bento article:last-child { grid-row: auto; grid-column: auto; }
   .bento .large { grid-template-columns: minmax(0, 1fr); }
   .dashboard-panel { grid-template-columns: minmax(0, 1fr); }
   .dashboard-panel .actions { flex-wrap: wrap; }
