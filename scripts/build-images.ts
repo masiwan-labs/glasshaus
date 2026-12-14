@@ -1,5 +1,5 @@
-// Generates the README images from the demo: header image (three themes on a phone),
-// desktop view, gesture animation (tap, drag, long press, details panel) and one screenshot per card,
+// Generates the README images from the demo: desktop view, header image (the desktop view
+// with a phone on each side, in the three themes), gesture animation (tap, drag, long press, details panel) and one screenshot per card,
 // plus the small visuals of the showcase site's feature panels (docs/images/site/).
 // Run: npm run images (after npm run build). Optional browser: CHROME_PATH=/usr/bin/google-chrome
 import { execFileSync } from 'node:child_process';
@@ -18,30 +18,8 @@ const open = (viewport, options = {}) => openDemo(browser, viewport, options);
 const view = async (page, p) => { await page.evaluate((x) => window.__glasshausDemo.navigate(`/my-home/${x}`), p); await page.waitForTimeout(600); };
 const png = (buf) => `data:image/png;base64,${buf.toString('base64')}`;
 
-/* 1. Header: the home view on a phone in the three themes */
-const screens = [];
-for (const [theme, name] of THEMES) {
-  const { page, context } = await open({ width: 390, height: 820 }, { theme });
-  await view(page, 'home');
-  screens.push([name, await page.screenshot()]);
-  await context.close();
-}
-{
-  const page = await browser.newPage({ viewport: { width: 1280, height: 760 }, deviceScaleFactor: 1.5 });
-  await page.setContent(`<!doctype html><html><head><style>
-    body{margin:0;height:760px;display:flex;align-items:center;justify-content:center;gap:44px;font-family:system-ui,sans-serif;
-      background:radial-gradient(circle at 20% 15%,#2b3a63 0,transparent 45%),radial-gradient(circle at 85% 90%,#6b4a2b 0,transparent 40%),#0d1322}
-    figure{margin:0;text-align:center;color:#e8ecf5;font-size:20px;font-weight:600;letter-spacing:.3px}
-    .tel{width:330px;height:640px;border-radius:44px;padding:9px;background:#05070c;box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12)}
-    .tel img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:36px;display:block}
-    figcaption{margin-top:18px;opacity:.85}
-  </style></head><body>${screens.map(([name, b]) => `<figure><div class="tel"><img src="${png(b)}"></div><figcaption>${name}</figcaption></figure>`).join('')}</body></html>`);
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: new URL('preview-themes.png', output).pathname });
-  await page.close();
-}
-
-/* 2. Vue desktop */
+/* 1. Desktop view */
+let desktop;
 {
   // The whole view: the window takes the page height, so the background and the navigation bar (in the footer) are in place
   const { page, context } = await open({ width: 1440, height: 900 }, { format: 'desktop' });
@@ -49,12 +27,64 @@ for (const [theme, name] of THEMES) {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   await page.setViewportSize({ width: 1440, height: height });
   await page.waitForTimeout(400);
-  const buf = await page.screenshot();
+  desktop = await page.screenshot();
   await context.close();
   const p = await browser.newPage({ viewport: { width: 1440, height: height }, deviceScaleFactor: 1 });
-  await p.setContent(`<body style="margin:0"><img src="${png(buf)}" style="width:1440px;height:${height}px;display:block"></body>`);
+  await p.setContent(`<body style="margin:0"><img src="${png(desktop)}" style="width:1440px;height:${height}px;display:block"></body>`);
   await p.screenshot({ path: new URL('preview-desktop.png', output).pathname });
   await p.close();
+}
+
+/* 2. Header: the desktop view (Midnight) in a window, with a phone on each side (Frost, Pastel),
+   on the showcase site's background (three soft glows, fine grain, Manrope) */
+{
+  const phones = [];
+  for (const theme of ['Glasshaus Frost', 'Glasshaus Pastel']) {
+    const { page, context } = await open({ width: 390, height: 844 }, { theme });
+    await view(page, 'home');
+    phones.push(await page.screenshot());
+    await context.close();
+  }
+  const pill = THEMES.map(([, name]) => `<b${name === 'Midnight' ? ' class="on"' : ''}>${name}</b>`).join('');
+  const grain = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
+  const page = await browser.newPage({ viewport: { width: 1280, height: 680 }, deviceScaleFactor: 1.5 });
+  await page.setContent(`<!doctype html><html><head>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&display=swap">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;width:1280px;height:680px;overflow:hidden;position:relative;background:#0b111e;font-family:Manrope,'Segoe UI',system-ui,sans-serif}
+    .glow{position:absolute;width:760px;height:760px;border-radius:50%;filter:blur(110px)}
+    .g1{background:#2c4f86;top:-380px;left:-200px;opacity:.55}
+    .g2{background:#6a5a9e;top:200px;right:-420px;opacity:.45}
+    .g3{background:#1d5a5a;bottom:-520px;left:260px;opacity:.5}
+    body::after{content:'';position:absolute;inset:0;z-index:9;opacity:.06;mix-blend-mode:overlay;background-image:${grain}}
+    .window{position:absolute;left:330px;top:24px;width:620px;border-radius:20px;overflow:hidden;background:#0c1322;
+      box-shadow:0 50px 100px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.16)}
+    .window .bar{height:30px;display:flex;align-items:center;gap:7px;padding:0 14px;background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.08)}
+    .window .bar i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.22)}
+    .window img{width:100%;display:block}
+    .phone{position:absolute;top:100px;width:300px;height:640px;padding:8px;border-radius:46px;background:#05070c;z-index:2;
+      box-shadow:0 50px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.16),inset 0 0 0 2px rgba(255,255,255,.06)}
+    .phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:38px;display:block}
+    .left{left:60px;transform:rotate(-3deg)} .right{right:60px;transform:rotate(3deg)}
+    .fade{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,#0b111e 92%);z-index:3}
+    .themes{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:4px;padding:4px;border-radius:999px;
+      background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(22px) saturate(140%);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 50px rgba(0,0,0,.3)}
+    .themes b{font-weight:700;font-size:15px;padding:10px 20px;border-radius:999px;color:rgba(236,240,250,.7)}
+    .themes b.on{background:#f4f6fb;color:#0c1322}
+  </style></head><body>
+    <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+    <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="${png(desktop)}"></div>
+    <div class="phone left"><img src="${png(phones[0])}"></div>
+    <div class="phone right"><img src="${png(phones[1])}"></div>
+    <div class="fade"></div>
+    <div class="themes">${pill}</div>
+  </body></html>`, { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: new URL('preview-themes.png', output).pathname });
+  await page.close();
 }
 
 /* 3. "In action" animation: a finger (white dot) performs the four README gestures.
