@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import type { Browser, Frame } from 'playwright';
 import { HOUR } from './page-demo.ts';
+import { manropeStyle } from './font.ts';
 
 const demo = new URL('../../demo/glasshaus-demo.html', import.meta.url).href;
 const logo = readFileSync(new URL('../../docs/brand/logo.svg', import.meta.url), 'utf8');
@@ -35,7 +36,7 @@ export async function filmGestures(browser: Browser, output: URL, name = 'demo-i
     ${STEPS[k] ? `<b class="n">${STEPS[k]}</b>` : `<span class="lg">${logo.replace(/width="64" height="64"/, 'width="30" height="30"')}</span>`}
     <span class="t">${c[lang][0]}</span><span class="h">${c[lang][1]}</span></div>`).join('');
   writeFileSync(new URL('stage.html', tmp), `<!doctype html><html><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&display=swap">
+${manropeStyle()}
 <style>
 body{margin:0;width:470px;height:900px;overflow:hidden;position:relative;font-family:Manrope,'Segoe UI',system-ui,sans-serif;color:#eef3ff;
  background:radial-gradient(circle at 10% 12%,#2f4170 0,transparent 45%),radial-gradient(circle at 92% 88%,#7a5330 0,transparent 42%),

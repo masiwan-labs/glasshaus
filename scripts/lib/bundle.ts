@@ -1,6 +1,6 @@
 // Bundling of dist/glasshaus.js (not versioned: built by npm run build, at release and for the site), shared by scripts/build-cards.ts and the documentation scripts.
 // The cards' code is written in TypeScript, as modules (src/); esbuild merges them into a single standalone JavaScript file,
-// with no dependency to load alongside.
+// with no dependency to load alongside (the Manrope font is embedded, see src/core/font.ts).
 import { buildSync, type Metafile } from 'esbuild';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -48,6 +48,7 @@ export const entry = (internal = false) => {
 const build = (internal = false): { code: string; metafile: Metafile } => {
   const r = buildSync({
     stdin: { contents: entry(internal), resolveDir: SRC, sourcefile: 'glasshaus.ts', loader: 'ts' },
+    loader: { '.woff2': 'dataurl' },
     bundle: true,
     format: 'iife',
     target: 'es2022',

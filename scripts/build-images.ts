@@ -9,6 +9,7 @@ import { showcaseImages } from './lib/docs.ts';
 import { imageConfig, openDemo, placeCard } from './lib/page-demo.ts';
 import showcase from './lib/showcase.ts';
 import { filmGestures } from './lib/gesture-film.ts';
+import { manropeStyle } from './lib/font.ts';
 
 const root = new URL('../', import.meta.url);
 const output = new URL('docs/images/', root);
@@ -67,7 +68,7 @@ const png = (buf) => `data:image/png;base64,${buf.toString('base64')}`;
   const grain = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
   const page = await browser.newPage({ viewport: { width: 1280, height: 680 }, deviceScaleFactor: 1.5 });
   await page.setContent(`<!doctype html><html><head>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&display=swap">
+  ${manropeStyle()}
   <style>
     *{box-sizing:border-box}
     body{margin:0;width:1280px;height:680px;overflow:hidden;position:relative;background:#0b111e;font-family:Manrope,'Segoe UI',system-ui,sans-serif}

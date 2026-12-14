@@ -19,9 +19,9 @@ for (const dir of ['site/', 'demo/', 'ha/']) {
 const listAll = (dir: string, pre = ''): string[] => readdirSync(new URL(dir, root)).flatMap((f) =>
   statSync(new URL(dir + f, root)).isDirectory() ? listAll(`${dir}${f}/`, `${pre}${f}/`) : [pre + f]);
 // Every .ts file in src/ must end up in glasshaus.js (imported by a card or by the core),
-// except the cards' info files and test cases, the catalog and the types (read at build time, or only by TypeScript).
+// except the cards' info files and test cases, the catalog and the types (read at build time, or only by TypeScript: types.ts and the .d.ts declarations).
 const bundled = new Set(bundledModules());
-const outsideBundle = (f: string) => NOT_CODE.includes(f.split('/').pop()!) || ['catalog.ts', 'types.ts'].includes(f);
+const outsideBundle = (f: string) => NOT_CODE.includes(f.split('/').pop()!) || ['catalog.ts', 'types.ts'].includes(f) || f.endsWith('.d.ts');
 for (const f of listAll('src/')) {
   if (f.endsWith('.js')) errors.push(`src/${f}: code is written in TypeScript (.ts)`);
   else if (f.endsWith('.ts') && !outsideBundle(f) && !bundled.has(f)) errors.push(`src/${f} is not bundled: import it from the module that uses it`);
