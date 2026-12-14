@@ -25,7 +25,8 @@ Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un table
 
 ## En action
 
-<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions-fr.webp" alt="Un tour de l'accueil, le salon ouvert depuis sa card, un appui sur le plafonnier, un glissé sur le lampadaire, un appui long qui ouvre son panneau de détails où l'on règle finement l'intensité, puis retour à l'accueil" width="300"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions-fr.webp" alt="Un tour de l'accueil, le salon ouvert depuis sa card, un appui sur le plafonnier, un glissé sur le lampadaire, un appui long qui ouvre son panneau de détails où l'on règle finement l'intensité, puis retour à l'accueil" width="200">&nbsp;&nbsp;<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="Le tableau de bord sur ordinateur" width="444"></p>
+<p align="center"><sub>L'animation sur téléphone, et la même vue sur grand écran, en quatre colonnes.</sub></p>
 
 L'animation commence par un tour de l'accueil, puis ouvre le salon depuis sa card. Ensuite, au doigt, directement sur les cards :
 
@@ -39,11 +40,43 @@ L'animation commence par un tour de l'accueil, puis ouvre le salon depuis sa car
 Les micro-animations restent discrètes : halo sur ce qui est allumé, ventilateur qui tourne, météo animée.
 Elles sont coupées si l'appareil demande de réduire les animations.
 
-<p align="center"><a href="https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr"><img alt="Essayer la démo en ligne" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo-fr.png" width="212"></a></p>
+## Les cards
 
-Sur grand écran, la même vue passe à quatre colonnes :
+Touchez une card pour voir sa page : exemple YAML, toutes les options et configurateur.
 
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="Le tableau de bord sur ordinateur" width="100%">
+<!-- gallery:start -->
+<!-- Generated from the card info files by "npm run gallery" (and by the "README images" workflow): do not edit by hand. -->
+<h3 align="center">Accueil</h3>
+<p align="center">
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/header/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/header.webp" alt="En-tête: Salutation selon l'heure, titre, badges d'alerte" title="En-tête" width="260"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/chips/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/chips.webp" alt="Pastilles: Pastilles de résumé (lumières allumées, présence, températures…)" title="Pastilles" width="260"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/weather/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/weather.webp" alt="Météo: Météo illustrée (paysage qui change selon le temps et l'heure), prévisions" title="Météo" width="260"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/alerts/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/alerts.webp" alt="Alertes: Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso" title="Alertes" width="260"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/transport/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/transport.webp" alt="Transports: Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche" title="Transports" width="260"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/nav/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/nav.webp" alt="Navigation: Barre de navigation flottante entre les vues" title="Navigation" width="260"></a>
+</p>
+
+<h3 align="center">Appareils</h3>
+<p align="center">
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/media/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/media.webp" alt="Média: Lecteur multimédia : titre, pochette, commandes, volume" title="Média" width="260"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/tile/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/tile.webp" alt="Tuile: Tuile pour lumière, serrure, thermostat, volet, prise, capteur…" title="Tuile" width="260"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/room/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/room.webp" alt="Pièce: Pièce : température, humidité et boutons rapides" title="Pièce" width="260"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/graph/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/graph.webp" alt="Graphique: Valeur + historique en barres (consommation, température…)" title="Graphique" width="260"></a>
+</p>
+
+<h3 align="center">Mise en place</h3>
+<p align="center">
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/setup/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/setup.webp" alt="Assistant de démarrage: Assistant de démarrage : détecte pièces et appareils, puis crée un tableau de bord complet (accueil + une page par pièce)" title="Assistant de démarrage" width="260"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/layout/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/layout.webp" alt="Mise en page: Grille responsive : 2 colonnes sur mobile, 4 sur grand écran" title="Mise en page" width="260"></a>
+</p>
+<!-- gallery:end -->
+
+Et aussi :
+
+- **Éditeur visuel :** *Ajouter une carte › Glasshaus · …* règle toutes les options, listes comprises, et pré-remplit ce qu'il peut : choisir la pièce d'une card Pièce remplit ses capteurs et ses boutons
+- **Réorganiser :** les tableaux de bord créés par l'assistant sont des vues en sections de Home Assistant : on glisse une card pour la déplacer, l'onglet *Disposition* règle sa largeur
+- **Actions :** `tap_action` et `hold_action` acceptent les actions de Home Assistant : `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`
+- **Tableau de bord d'exemple :** `glasshaus-dashboard.yaml`, joint à chaque [release](https://github.com/masiwan-labs/glasshaus/releases/latest) : 7 vues prêtes à brancher sur vos appareils
 
 ## Thèmes
 
@@ -71,68 +104,44 @@ Le bouton ouvre Glasshaus dans votre Home Assistant, prêt à installer :
 
 Le [guide d'installation](https://github.com/masiwan-labs/glasshaus/blob/main/docs/INSTALLATION.fr.md) détaille chaque étape, le tableau de bord d'exemple et les mises à jour.
 
-## Langues
+## Plus
+
+<details>
+<summary><b>Langues</b></summary>
 
 Les cards suivent la langue de Home Assistant : **anglais** par défaut, **français** quand Home Assistant est en français.
 Cela vaut pour les cards, leur éditeur visuel, le panneau de détails et l'assistant de démarrage.
 Une autre langue ? Voir [ajouter une langue](https://github.com/masiwan-labs/glasshaus/blob/main/CONTRIBUTING.md#languages) (en anglais).
 
-## Les cards
+</details>
 
-Touchez une card pour voir sa page : exemple YAML, toutes les options et configurateur.
-
-<!-- gallery:start -->
-<!-- Generated from the card info files by "npm run gallery" (and by the "README images" workflow): do not edit by hand. -->
-<h3>Accueil</h3>
-<p>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/header/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/header.webp" alt="En-tête: Salutation selon l'heure, titre, badges d'alerte" title="En-tête" width="400"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/chips/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/chips.webp" alt="Pastilles: Pastilles de résumé (lumières allumées, présence, températures…)" title="Pastilles" width="400"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/weather/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/weather.webp" alt="Météo: Météo illustrée (paysage qui change selon le temps et l'heure), prévisions" title="Météo" width="400"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/alerts/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/alerts.webp" alt="Alertes: Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso" title="Alertes" width="400"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/transport/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/transport.webp" alt="Transports: Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche" title="Transports" width="400"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/nav/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/nav.webp" alt="Navigation: Barre de navigation flottante entre les vues" title="Navigation" width="400"></a>
-</p>
-
-<h3>Appareils</h3>
-<p>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/media/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/media.webp" alt="Média: Lecteur multimédia : titre, pochette, commandes, volume" title="Média" width="400"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/tile/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/tile.webp" alt="Tuile: Tuile pour lumière, serrure, thermostat, volet, prise, capteur…" title="Tuile" width="400"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/room/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/room.webp" alt="Pièce: Pièce : température, humidité et boutons rapides" title="Pièce" width="400"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/graph/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/graph.webp" alt="Graphique: Valeur + historique en barres (consommation, température…)" title="Graphique" width="400"></a>
-</p>
-
-<h3>Mise en place</h3>
-<p>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/setup/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/setup.webp" alt="Assistant de démarrage: Assistant de démarrage : détecte pièces et appareils, puis crée un tableau de bord complet (accueil + une page par pièce)" title="Assistant de démarrage" width="400"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/layout/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/layout.webp" alt="Mise en page: Grille responsive : 2 colonnes sur mobile, 4 sur grand écran" title="Mise en page" width="400"></a>
-</p>
-<!-- gallery:end -->
-
-Et aussi :
-
-- **Éditeur visuel :** *Ajouter une carte › Glasshaus · …* règle toutes les options, listes comprises, et pré-remplit ce qu'il peut : choisir la pièce d'une card Pièce remplit ses capteurs et ses boutons
-- **Réorganiser :** les tableaux de bord créés par l'assistant sont des vues en sections de Home Assistant : on glisse une card pour la déplacer, l'onglet *Disposition* règle sa largeur
-- **Actions :** `tap_action` et `hold_action` acceptent les actions de Home Assistant : `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`
-- **Tableau de bord d'exemple :** `glasshaus-dashboard.yaml`, joint à chaque [release](https://github.com/masiwan-labs/glasshaus/releases/latest) : 7 vues prêtes à brancher sur vos appareils
-
-## Démo sans Home Assistant
+<details>
+<summary><b>Démo sans Home Assistant</b></summary>
 
 - **En ligne :** [la démo](https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr) : fausses données, trois thèmes, mobile ou desktop, tout réagit au toucher
 - **Assistant de démarrage :** [à essayer sur une maison fictive](https://glasshaus.masiwan-labs.workers.dev/demo/?assistant&lang=fr)
 - **Hors ligne :** `glasshaus-demo.html`, joint à chaque release, à ouvrir dans un navigateur
 
-## Questions fréquentes
+</details>
+
+<details>
+<summary><b>Questions fréquentes</b></summary>
 
 - **Faut-il écrire du YAML ?** Non. L'assistant de démarrage crée le tableau de bord et l'éditeur visuel règle toutes les options.
 - **Ça marche avec le thème par défaut de Home Assistant ?** Oui. Les cards restent lisibles avec n'importe quel thème ; les thèmes Glasshaus ajoutent le fond en verre.
 - **Téléphone, tablette, ordinateur ?** Les trois. Les vues passent d'une colonne sur téléphone à quatre sur grand écran.
 - **Mes données partent-elles quelque part ?** Non. Les cards ne parlent qu'à votre Home Assistant, dans votre navigateur. Seule la police Manrope est chargée depuis Google Fonts.
 
-## Contribuer
+</details>
+
+<details>
+<summary><b>Contribuer</b></summary>
 
 - Un bug ou une idée : [ouvrir une issue](https://github.com/masiwan-labs/glasshaus/issues/new/choose).
 - Modifier le code, ajouter une card ou une langue : [CONTRIBUTING.md](https://github.com/masiwan-labs/glasshaus/blob/main/CONTRIBUTING.md) (en anglais).
 - Les vérifications et tâches automatiques : [docs/AUTOMATION.md](https://github.com/masiwan-labs/glasshaus/blob/main/docs/AUTOMATION.md) (en anglais).
+
+</details>
 
 ## Licence
 
