@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="docs/brand/logo.svg" alt="" width="96" height="96">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/logo-180.png" alt="" width="96" height="96">
 
 # Glasshaus for Home Assistant
 
 **Frosted-glass cards: elegant, minimal, ready to use.**<br>
 One JavaScript file with no dependencies, three matching themes and a complete dashboard.
 
-**English** · [Français](README.fr.md)
+**English** · [Français](https://github.com/masiwan-labs/glasshaus/blob/main/README.fr.md)
 
-![Version](https://img.shields.io/badge/version-0.4.1) <!-- x-release-please-version -->
+[![Latest release](https://img.shields.io/github/v/release/masiwan-labs/glasshaus?label=release&color=7cc4ff)](https://github.com/masiwan-labs/glasshaus/releases/latest)
 [![Checks](https://github.com/masiwan-labs/glasshaus/actions/workflows/checks.yml/badge.svg)](https://github.com/masiwan-labs/glasshaus/actions/workflows/checks.yml)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-cards-41bdf5?logo=homeassistant&logoColor=white)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-success)
@@ -18,7 +18,7 @@ One JavaScript file with no dependencies, three matching themes and a complete d
 <a href="https://glasshaus.masiwan-labs.workers.dev"><img alt="Visit the website" src="https://img.shields.io/badge/Visit%20the%20website-f4f6fb?style=for-the-badge"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/demo/"><img alt="Try the live demo" src="https://img.shields.io/badge/%E2%96%B6%20Try%20the%20live%20demo-0d1322?style=for-the-badge"></a>
 
-<img src="docs/images/preview-themes.png" alt="The home view on a phone in the Midnight, Frost and Pastel themes" width="100%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="The home view on a phone in the Midnight, Frost and Pastel themes" width="100%">
 
 </div>
 
@@ -26,7 +26,7 @@ One JavaScript file with no dependencies, three matching themes and a complete d
 
 <table>
 <tr>
-<td width="34%" align="center"><img src="docs/images/demo-interactions.gif" alt="A tap turns on the ceiling light, a slide dims the floor lamp, a long press opens its details panel where a colour is picked" width="300"></td>
+<td width="34%" align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions.gif" alt="A tap turns on the ceiling light, a slide dims the floor lamp, a long press opens its details panel where a colour is picked" width="300"></td>
 <td>
 
 Everything happens with a finger, right on the cards. In the animation, in order:
@@ -49,7 +49,7 @@ They switch off when the device asks for reduced motion.
 
 On a large screen, the same view switches to four columns:
 
-<img src="docs/images/preview-desktop.png" alt="The dashboard on a computer" width="100%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="The dashboard on a computer" width="100%">
 
 ## Themes
 
@@ -62,7 +62,7 @@ On a large screen, the same view switches to four columns:
 
 ## Installation
 
-1. **Cards:** in *Settings › Marketplace › ⋮ › Custom repositories*, add `https://github.com/masiwan-labs/glasshaus` with the **Dashboard** category, then install **Glasshaus**.
+1. **Cards:** in *Settings › Marketplace*, **Add from link**: `masiwan-labs/glasshaus` (type **Dashboard**), then **Install** **Glasshaus** and reload the page.
 2. **Themes:** copy `glasshaus-themes.yaml` (under *Assets* in the [latest release](https://github.com/masiwan-labs/glasshaus/releases/latest)) into `/config/themes/`, and add to `configuration.yaml`:
    ```yaml
    frontend:
@@ -71,13 +71,13 @@ On a large screen, the same view switches to four columns:
 3. Restart, then pick the theme in *Profile › Theme*.
 4. Add the **Glasshaus · Setup wizard** card: it creates a complete dashboard from your rooms and devices, without YAML.
 
-The [installation guide](docs/INSTALLATION.md) covers each step, the example dashboard and updates.
+The [installation guide](https://github.com/masiwan-labs/glasshaus/blob/main/docs/INSTALLATION.md) covers each step, the example dashboard and updates.
 
 ## Languages
 
 The cards follow Home Assistant's language: **English** by default, **French** when Home Assistant is set to French.
 That covers the cards, their visual editor, the details panel and the setup wizard.
-Want another language? See [Adding a language](CONTRIBUTING.md#languages).
+Want another language? See [Adding a language](https://github.com/masiwan-labs/glasshaus/blob/main/CONTRIBUTING.md#languages).
 
 ## The cards
 
@@ -87,26 +87,26 @@ Tap a card to open its page: YAML example, every option and a configurator.
 <!-- Generated from the card info files by "npm run gallery" (and by the "README images" workflow): do not edit by hand. -->
 <h3>Home</h3>
 <p>
-<a href="https://glasshaus.masiwan-labs.workers.dev/cards/header/"><img src="docs/images/thumbnails/header.webp" alt="Header: Greeting that follows the time of day, title, alert badges" title="Header" width="400"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/cards/chips/"><img src="docs/images/thumbnails/chips.webp" alt="Chips: Summary chips (lights on, presence, temperatures…)" title="Chips" width="400"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/cards/weather/"><img src="docs/images/thumbnails/weather.webp" alt="Weather: Illustrated weather (a landscape that changes with the weather and the time of day), forecasts" title="Weather" width="400"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/cards/alerts/"><img src="docs/images/thumbnails/alerts.webp" alt="Alerts: Alert banner: leaks, smoke, doors left open, unlocked locks, low batteries, your own rules" title="Alerts" width="400"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/cards/transport/"><img src="docs/images/thumbnails/transport.webp" alt="Transport: Next metro, RER, train, tram and bus departures (Île-de-France Mobilités), disruptions, walking time" title="Transport" width="400"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/cards/nav/"><img src="docs/images/thumbnails/nav.webp" alt="Navigation: Floating navigation bar between views" title="Navigation" width="400"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/header/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/header.webp" alt="Header: Greeting that follows the time of day, title, alert badges" title="Header" width="400"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/chips/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/chips.webp" alt="Chips: Summary chips (lights on, presence, temperatures…)" title="Chips" width="400"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/weather/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/weather.webp" alt="Weather: Illustrated weather (a landscape that changes with the weather and the time of day), forecasts" title="Weather" width="400"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/alerts/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/alerts.webp" alt="Alerts: Alert banner: leaks, smoke, doors left open, unlocked locks, low batteries, your own rules" title="Alerts" width="400"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/transport/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/transport.webp" alt="Transport: Next metro, RER, train, tram and bus departures (Île-de-France Mobilités), disruptions, walking time" title="Transport" width="400"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/nav/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/nav.webp" alt="Navigation: Floating navigation bar between views" title="Navigation" width="400"></a>
 </p>
 
 <h3>Devices</h3>
 <p>
-<a href="https://glasshaus.masiwan-labs.workers.dev/cards/media/"><img src="docs/images/thumbnails/media.webp" alt="Media: Media player: title, artwork, controls, volume" title="Media" width="400"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/cards/tile/"><img src="docs/images/thumbnails/tile.webp" alt="Tile: Tile for a light, lock, thermostat, shutter, outlet, sensor…" title="Tile" width="400"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/cards/room/"><img src="docs/images/thumbnails/room.webp" alt="Room: Room: temperature, humidity and quick buttons" title="Room" width="400"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/cards/graph/"><img src="docs/images/thumbnails/graph.webp" alt="Graph: Value and bar history (consumption, temperature…)" title="Graph" width="400"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/media/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/media.webp" alt="Media: Media player: title, artwork, controls, volume" title="Media" width="400"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/tile/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/tile.webp" alt="Tile: Tile for a light, lock, thermostat, shutter, outlet, sensor…" title="Tile" width="400"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/room/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/room.webp" alt="Room: Room: temperature, humidity and quick buttons" title="Room" width="400"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/graph/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/graph.webp" alt="Graph: Value and bar history (consumption, temperature…)" title="Graph" width="400"></a>
 </p>
 
 <h3>Setup</h3>
 <p>
-<a href="https://glasshaus.masiwan-labs.workers.dev/cards/setup/"><img src="docs/images/thumbnails/setup.webp" alt="Setup wizard: Setup wizard: detects rooms and devices, then creates a complete dashboard (home page + one page per room)" title="Setup wizard" width="400"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/cards/layout/"><img src="docs/images/thumbnails/layout.webp" alt="Layout: Responsive grid: 2 columns on mobile, 4 on a large screen" title="Layout" width="400"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/setup/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/setup.webp" alt="Setup wizard: Setup wizard: detects rooms and devices, then creates a complete dashboard (home page + one page per room)" title="Setup wizard" width="400"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/layout/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/layout.webp" alt="Layout: Responsive grid: 2 columns on mobile, 4 on a large screen" title="Layout" width="400"></a>
 </p>
 <!-- gallery:end -->
 
@@ -133,11 +133,11 @@ And also:
 ## Contributing
 
 - A bug or an idea: [open an issue](https://github.com/masiwan-labs/glasshaus/issues/new/choose).
-- Changing the code, adding a card or a language: [CONTRIBUTING.md](CONTRIBUTING.md).
-- Automatic checks and tasks: [docs/AUTOMATION.md](docs/AUTOMATION.md).
+- Changing the code, adding a card or a language: [CONTRIBUTING.md](https://github.com/masiwan-labs/glasshaus/blob/main/CONTRIBUTING.md).
+- Automatic checks and tasks: [docs/AUTOMATION.md](https://github.com/masiwan-labs/glasshaus/blob/main/docs/AUTOMATION.md).
 
 ## License
 
-[MIT](LICENSE): free to use, change and share, as long as the copyright notice stays.
+[MIT](https://github.com/masiwan-labs/glasshaus/blob/main/LICENSE): free to use, change and share, as long as the copyright notice stays.
 
 Made with care by [masiwan-labs](https://github.com/masiwan-labs). If Glasshaus makes your home nicer, a ⭐ on the repository helps others find it.

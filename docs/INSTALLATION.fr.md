@@ -11,10 +11,12 @@
 
 ### Avec le Marketplace (conseillé)
 
-1. *Paramètres › Marketplace › ⋮ › Dépôts personnalisés* : ajouter `https://github.com/masiwan-labs/glasshaus`, catégorie **Dashboard**.
-2. Chercher **Glasshaus**, **Télécharger**, puis recharger la page.
+1. *Paramètres › Marketplace*, **Ajouter depuis un lien** (en haut à droite) : saisir `masiwan-labs/glasshaus`, puis **Ajouter**
+   (type **Dashboard** si demandé). La première fois, le Marketplace demande de connecter un compte GitHub.
+2. Sur la page **Glasshaus**, **Installer**, vérifier la version, **Installer** encore, puis recharger la page.
 
 Le Marketplace déclare lui-même la ressource et signale chaque nouvelle version.
+Quand Glasshaus sera dans le catalogue du Marketplace, l'étape 1 disparaîtra : il suffira de chercher **Glasshaus**.
 
 ### À la main
 

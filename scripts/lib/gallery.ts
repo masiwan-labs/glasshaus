@@ -14,6 +14,7 @@ export const READMES = { en: 'README.md', fr: 'README.fr.md' } as const;
 const html = (t: string) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const GROUPS = ['Home', 'Devices', 'Setup'];
+const RAW = 'https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/';
 
 export function gallery(lang: keyof typeof READMES = 'en'): string {
   const tr = (s: string) => (lang === 'fr' ? fr(s) : s);
@@ -22,7 +23,8 @@ export function gallery(lang: keyof typeof READMES = 'en'): string {
     const image = `docs/images/thumbnails/${lang === 'fr' ? 'fr/' : ''}${slugDe(c.tag)}.webp`;
     const text = `${tr(c.name)}: ${tr(c.description)}`;
     return existsSync(new URL(image, root))
-      ? `<a href="${link}"><img src="${image}" alt="${html(text)}" title="${html(tr(c.name))}" width="400"></a>`
+      // Absolute address: the Marketplace shows the README outside GitHub, where relative paths don't resolve
+      ? `<a href="${link}"><img src="${RAW}${image}" alt="${html(text)}" title="${html(tr(c.name))}" width="400"></a>`
       : `<a href="${link}"><b>${html(tr(c.name))}</b></a>`;
   };
   const blocks = [...GROUPS, ''].map((g) => {
