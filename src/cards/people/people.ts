@@ -138,7 +138,7 @@ export class GlasshausPeopleCard extends GlassBase {
     .av.away .in,.av.unknown .in{color:var(--_muted)}
     .bdg{position:absolute;right:-6px;bottom:-5px;width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;
       background:var(--_ring);box-shadow:0 2px 6px var(--_shadow)}
-    .av.away .bdg,.av.unknown .bdg{background:var(--_glass);border:1px solid var(--_stroke);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+    .av.away .bdg,.av.unknown .bdg{background:var(--_glass);border:1px solid var(--_stroke)}
     .bdg ha-icon{--mdc-icon-size:11px;color:var(--_accentT)}
     .av.away .bdg ha-icon,.av.unknown .bdg ha-icon{color:var(--_muted)}
     .av.arrive::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--_ring);animation:gh-arrive 1.6s cubic-bezier(.2,.8,.2,1) both;pointer-events:none}

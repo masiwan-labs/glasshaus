@@ -30,7 +30,7 @@ export class GlassNavCard extends GlassBase {
     return p === path || (path && p.startsWith(path + '/'));
   }
   template() {
-    return html`<div class="wrap"><nav class="card">${this._config.items.map((it) => {
+    return html`<div class="wrap"><nav class="card frost">${this._config.items.map((it) => {
       const cur = !!this.current(it.path);
       return html`<button class="rb ${cur ? 'cur' : ''}" aria-label=${it.name || it.path} aria-current=${cur ? 'page' : nothing}
         ${press(() => runAction(this, this._hass, it.tap_action || { action: 'navigate', navigation_path: it.path }, it.entity),

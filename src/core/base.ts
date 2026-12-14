@@ -4,6 +4,9 @@ import { domainOf, isActive, runAction } from './utils.ts';
 import { press } from './lit.ts';
 import { BASE_CSS } from './styles.ts';
 import { setLanguage, t } from './i18n.ts';
+
+/* Continuous animations are paused on the cards that are off screen (class off, see styles.ts) */
+let offscreen: IntersectionObserver | undefined;
 import type { ActionConfig, CardConfig, Hass, HassEntity } from '../types.ts';
 /* ------------------------------------------------------------------ */
 /* Base class of the cards (Lit)                                       */
@@ -33,6 +36,13 @@ export class GlassBase extends LitElement {
   /** Elements that were already spinning (continuous animation) at the last render */
   declare _spinning: WeakSet<Element>;
 
+  connectedCallback() {
+    super.connectedCallback();
+    if (!('IntersectionObserver' in window)) return;
+    offscreen = offscreen || new IntersectionObserver((entries) => entries.forEach((e) => (e.target as HTMLElement).classList.toggle('off', !e.isIntersecting)));
+    offscreen.observe(this);
+  }
+  disconnectedCallback() { super.disconnectedCallback(); offscreen?.unobserve(this); }
   setConfig(config: CardConfig) {
     if (!config) throw new Error(t('Missing configuration'));
     this.validate(config);
