@@ -156,7 +156,7 @@ Three jobs, in order:
 
 | Job | What it does |
 |---|---|
-| Prepare the version | Release Please creates or updates the "chore(main): release x.y.z" PR: number worked out from the PR titles, `CHANGELOG.md`, number in `package.json`, `src/version.ts` and the READMEs |
+| Prepare the version | Release Please creates or updates the "chore(main): release x.y.z" PR: number worked out from the PR titles, `CHANGELOG.md`, number in `package.json` and `src/version.ts` (the README badge reads the latest release by itself) |
 | Check the release PR | GitHub runs no check on a PR created by a workflow: this job starts *Build and tests* on it, which ends with the comment "✅ Version x.y.z checked: ready to publish" or "❌ do not publish", with the screenshots. *Real Home Assistant* doesn't run there: it already ran on `main`, which has the same code. |
 | Attach the files to the release | when the release PR is merged: builds from the release commit and attaches `glasshaus.js`, `glasshaus-themes.yaml`, `glasshaus-dashboard.yaml`, `entities.txt` and `glasshaus-demo.html` |
 

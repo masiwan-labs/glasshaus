@@ -2,7 +2,7 @@
 
 [English](INSTALLATION.md) · **Français**
 
-- **Durée :** une trentaine de minutes, depuis un Home Assistant neuf
+- **Durée :** environ cinq minutes, depuis un Home Assistant neuf
 - **Il faut :** Home Assistant 2026.11 ou plus récent (pour le *Marketplace*), et un accès aux fichiers pour les thèmes :
   add-on **File editor** ou **Samba share** (*Paramètres › Modules complémentaires › Boutique*)
 - **Étapes :** 1 à 4 pour installer ; 5 pour mettre à jour ; 6 et 7 facultatives

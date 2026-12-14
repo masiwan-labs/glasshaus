@@ -2,7 +2,7 @@
 
 **English** · [Français](INSTALLATION.fr.md)
 
-- **Time:** about thirty minutes, from a fresh Home Assistant
+- **Time:** about five minutes, from a fresh Home Assistant
 - **You need:** Home Assistant 2026.11 or later (for the *Marketplace*), and file access for the themes:
   the **File editor** or **Samba share** add-on (*Settings › Add-ons › Add-on store*)
 - **Steps:** 1 to 4 to install; 5 to update; 6 and 7 are optional
