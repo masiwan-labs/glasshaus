@@ -25,7 +25,10 @@ const POPUP_CSS = `.wrap{position:fixed;inset:0;z-index:1000;display:flex;align-
     .wrap.in .sheet{transform:none}
     .sheet.card{background:var(--gh-popup-background,color-mix(in srgb,var(--primary-background-color,#0c1322) 55%,transparent))}
     @media (min-width:700px){.wrap{align-items:center}.sheet{border-radius:32px;padding-bottom:24px}}
-    .grab{width:40px;height:5px;border-radius:3px;background:var(--_muted);opacity:.5;margin:0 auto 12px}
+    .grab{position:relative;width:40px;height:5px;border-radius:3px;background:var(--_muted);opacity:.5;margin:0 auto 12px;cursor:grab;touch-action:none}
+    .grab::before{content:'';position:absolute;inset:-14px -60px -10px}
+    .top{touch-action:none}.top .x{touch-action:manipulation}
+    .sheet.dragging{transition:none;user-select:none;-webkit-user-select:none}.sheet.dragging .grab{cursor:grabbing}
     .top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.top .t{flex:1;min-width:0}
     .top h2{margin:0;font-size:19px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .x{background:var(--_chip);border:0;color:var(--_text);width:40px;height:40px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -84,6 +87,9 @@ export class GlassPopup extends LitElement {
   declare _subs: Promise<unknown>[] | null;
   declare _drag: boolean;
   declare _key: (e: KeyboardEvent) => void;
+  /** Swipe-down-to-close gesture in progress (start point and time) */
+  declare _swipe: { id: number; y: number; t: number; dy: number } | null;
+  declare _swipedAt: number;
   declare _spinning: WeakSet<Element>;
   constructor() {
     super();
@@ -97,14 +103,18 @@ export class GlassPopup extends LitElement {
     /* Safety net: a click arriving right after opening comes from the gesture
        that opened the panel; it must neither close it nor press a button. */
     root.addEventListener('click', (e) => {
-      if (performance.now() - (this._openedAt || 0) < 350) { e.stopPropagation(); e.preventDefault(); }
+      const now = performance.now();
+      /* Same for the click that ends a swipe on the handle */
+      if (now - (this._openedAt || 0) < 350 || now - (this._swipedAt || 0) < 100) { e.stopPropagation(); e.preventDefault(); }
     }, true);
     return root;
   }
   get isOpen() { return !!this._id; }
   open(hass: Hass, entityId: string, node: HTMLElement | null) {
     this._openedAt = performance.now(); this._hass = hass; this._id = entityId; this._shown = entityId; this._node = node; this._hist = null; this._fc = {}; this._range = 24; this._lastState = undefined;
-    this._in = false; this._first = true;
+    this._in = false; this._first = true; this._swipe = null;
+    const sheet = this.renderRoot?.querySelector<HTMLElement>('.sheet');
+    if (sheet) { sheet.style.transform = ''; sheet.style.transition = ''; sheet.classList.remove('dragging'); }
     document.addEventListener('keydown', this._key);
     this.requestUpdate();
     /* The panel enters the screen right after its first render */
@@ -121,6 +131,46 @@ export class GlassPopup extends LitElement {
       setTimeout(() => { if (!this._id) { this._shown = null; this.requestUpdate(); } }, 260);
     }
     this._id = null;
+  }
+  /* Swipe down on the handle (or the header) to close, like a native bottom sheet */
+  private _swipeStart(e: PointerEvent) {
+    if (e.button !== 0 || (e.target as HTMLElement).closest('button') || !this._in) return;
+    const zone = e.currentTarget as HTMLElement;
+    this._swipe = { id: e.pointerId, y: e.clientY, t: performance.now(), dy: 0 };
+    zone.setPointerCapture?.(e.pointerId);
+    zone.closest('.sheet')!.classList.add('dragging');
+  }
+  private _swipeMove(e: PointerEvent) {
+    const s = this._swipe;
+    if (!s || s.id !== e.pointerId) return;
+    const raw = e.clientY - s.y;
+    /* Down follows the finger; up resists (the panel is already fully open) */
+    s.dy = raw > 0 ? raw : raw / 6;
+    const sheet = this.renderRoot.querySelector<HTMLElement>('.sheet')!;
+    sheet.style.transform = `translateY(${s.dy}px)`;
+    const wrap = this.renderRoot.querySelector<HTMLElement>('.wrap')!;
+    wrap.style.opacity = String(Math.max(0.3, 1 - Math.max(0, s.dy) / (sheet.offsetHeight || 400)));
+  }
+  private _swipeEnd(e: PointerEvent) {
+    const s = this._swipe;
+    if (!s || s.id !== e.pointerId) return;
+    this._swipe = null;
+    const sheet = this.renderRoot.querySelector<HTMLElement>('.sheet')!;
+    const wrap = this.renderRoot.querySelector<HTMLElement>('.wrap')!;
+    sheet.classList.remove('dragging');
+    wrap.style.opacity = '';
+    const speed = s.dy / Math.max(1, performance.now() - s.t); // px per ms
+    const far = s.dy > Math.min(120, sheet.offsetHeight * 0.25);
+    const flick = s.dy > 30 && speed > 0.5;
+    if (e.type !== 'pointercancel' && (far || flick)) {
+      /* Leave from where the finger let go, then the usual closing */
+      sheet.style.transform = 'translateY(100%)';
+      this.close();
+    } else {
+      sheet.style.transform = '';
+    }
+    /* A drag is not a click: swallow the click that follows the release */
+    if (Math.abs(s.dy) > 6) this._swipedAt = performance.now();
   }
   set hass(h: Hass) {
     const old = this._hass; this._hass = h;
@@ -309,8 +359,9 @@ export class GlassPopup extends LitElement {
     const more = () => { const n = this._node; this.close(); fire(n || document.body, 'hass-more-info', { entityId: id, native: true }); };
     return html`
       <div class="wrap ${this._in ? 'in' : ''}"><div class="bd" @click=${() => this.close()}></div>
-      <div class="sheet card" role="dialog" aria-modal="true" aria-label=${name}><div class="grab"></div>
-        <div class="top"><div class="ic ${st && isActive(st) && domainOf(id) === 'light' ? 'on' : ''}">${entIcon(st, undefined, 22, 'pop')}</div>
+      <div class="sheet card" role="dialog" aria-modal="true" aria-label=${name}>
+        <div class="grab" @pointerdown=${this._swipeStart} @pointermove=${this._swipeMove} @pointerup=${this._swipeEnd} @pointercancel=${this._swipeEnd}></div>
+        <div class="top" @pointerdown=${this._swipeStart} @pointermove=${this._swipeMove} @pointerup=${this._swipeEnd} @pointercancel=${this._swipeEnd}><div class="ic ${st && isActive(st) && domainOf(id) === 'light' ? 'on' : ''}">${entIcon(st, undefined, 22, 'pop')}</div>
           <div class="t"><div class="lbl m">${domainText(domainOf(id))}</div><h2>${name}</h2></div>
           <button class="x" aria-label="Fermer" @click=${() => this.close()}>${icon('mdi:close')}</button></div>
         ${st ? this.body(st) : html`<div class="center m">${t('Entity not found')}</div>`}
