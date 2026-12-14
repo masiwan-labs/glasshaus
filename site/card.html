@@ -20,21 +20,28 @@
 
 <header class="nav">
   <a class="logo" href="../../"><img class="logo-mark" src="../../brand/logo.svg" alt="" width="30" height="30">Glasshaus</a>
-  <nav aria-label="Sections">
+  <nav id="site-menu" aria-label="Sections">
     <a href="../../#cards">Cards</a>
     <a href="../../#configurator">Configurator</a>
     <a href="../../#installation">Installation</a>
   </nav>
   <a class="lang" href="../../fr/{{PAGE}}" hreflang="fr" lang="fr" title="Version française">FR</a>
+  <button type="button" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-menu"><i data-i="menu"></i></button>
   <a class="btn btn-small" href="../../demo/index.html">Demo</a>
 </header>
 
 <main class="block doc-page">
   <p class="back"><a href="../../#all-cards">← All the cards</a></p>
-  <article class="doc glass-panel">
-    <p class="eyebrow"><code>{{TAG}}</code></p>
+  <div class="doc-wrap">
+{{SIDEBAR}}
+    <div class="doc-col">
+    <article class="doc glass-panel">
+      <p class="eyebrow"><code>{{TAG}}</code></p>
 {{CONTENT}}
-  </article>
+    </article>
+{{PAGER}}
+    </div>
+  </div>
 </main>
 
 <footer class="site-footer">
@@ -42,5 +49,7 @@
   <span>Custom cards for <a href="https://www.home-assistant.io/">Home Assistant</a>, an independent project.</span>
   <a href="https://github.com/masiwan-labs/glasshaus/issues/new/choose">Report a bug or suggest an idea</a>
 </footer>
+<script src="../../icons.js"></script>
+<script src="../../site.js"></script>
 </body>
 </html>

@@ -24,7 +24,7 @@
 
 <header class="nav">
   <a class="logo" href="#top"><img class="logo-mark" src="../brand/logo.svg" alt="" width="30" height="30">Glasshaus</a>
-  <nav aria-label="Sections">
+  <nav id="site-menu" aria-label="Sections">
     <a href="#features">Fonctions</a>
     <a href="#cards">Cards</a>
     <a href="#configurator">Configurateur</a>
@@ -32,6 +32,7 @@
     <a href="#installation">Installation</a>
   </nav>
   <a class="lang" href="../" hreflang="en" lang="en" title="English version">EN</a>
+  <button type="button" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-menu"><i data-i="menu"></i></button>
   <a class="btn btn-small" href="../demo/index.html?lang=fr">Démo</a>
 </header>
 
@@ -39,7 +40,7 @@
   <section class="hero">
     <div class="hero-text">
       <p class="eyebrow">Cards pour Home Assistant · v{{VERSION}}</p>
-      <h1>Votre maison,<br>derrière une vitre.</h1>
+      <h1>Votre maison,<br><span class="sheen">derrière une vitre.</span></h1>
       <p class="intro">Des cards au style verre dépoli, élégantes et minimalistes. Un seul fichier JavaScript,
         trois thèmes assortis et un tableau de bord complet, prêt à coller.</p>
       <div class="actions">
@@ -85,21 +86,25 @@
         <i data-i="hold" class="ico"></i>
         <h3>Panneaux de détails</h3>
         <p>Un appui long ouvre un panneau glass adapté à l’appareil : couleurs d’une lumière, consigne et modes d’un thermostat, historique d’un capteur, prévisions météo.</p>
+        <div class="mini"><img class="mini-shot tall" src="../images/site/details-panel.png" alt="Le panneau de détails d’un lampadaire : intensité, température du blanc et couleurs" width="400" height="694" loading="lazy"></div>
       </article>
       <article class="glass-panel reveal">
         <i data-i="sparkle" class="ico"></i>
         <h3>Animations discrètes</h3>
         <p>Halo doux sur ce qui est allumé, ventilateur qui tourne, volet dont le tablier suit la position, pluie dans la météo. Coupées si l’appareil demande moins d’animations.</p>
+        <div class="mini"><img class="mini-shot" src="../images/site/animations.gif" alt="La pluie qui tombe dans la météo, un ventilateur qui tourne et un volet qui s’ouvre puis se ferme" width="340" height="346" loading="lazy"></div>
       </article>
       <article class="glass-panel reveal">
         <i data-i="alert" class="ico"></i>
         <h3>Alertes qui veillent</h3>
         <p>Fuite, fumée, porte ouverte trop longtemps, serrure oubliée, batterie faible. Et vos propres règles, avec un bouton pour agir.</p>
+        <div class="mini"><img class="mini-shot" src="../images/cards/alerts.png" alt="Une alerte pour une porte de garage déverrouillée avec un bouton Verrouiller, et une alerte de batterie faible" loading="lazy"></div>
       </article>
       <article class="glass-panel reveal">
         <i data-i="editor" class="ico"></i>
         <h3>Éditeur visuel</h3>
         <p>Chaque option se règle dans un formulaire, listes comprises : plus besoin de YAML. Choisir une pièce remplit tout seul son nom, ses capteurs et ses boutons.</p>
+        <div class="mini"><img class="mini-shot tall" src="../images/site/editor.png" alt="L’éditeur visuel d’une tuile : entité, nom, icône, hauteur et interrupteurs" width="562" height="651" loading="lazy"></div>
       </article>
       <article class="glass-panel large reveal">
         <div>
@@ -113,6 +118,7 @@
         <i data-i="code" class="ico"></i>
         <h3>Léger et autonome</h3>
         <p>Un seul fichier, aucune dépendance, aucune autre card à installer. Les actions habituelles de Home Assistant fonctionnent partout.</p>
+        <div class="mini"><div class="mini-file"><i data-i="code"></i><span><strong>glasshaus.js</strong><small>{{SIZE_KB}} ko · compressé, tout compris</small></span></div></div>
       </article>
     </div>
   </section>
@@ -122,7 +128,7 @@
     <p class="lead">Lumières, chauffage, volets, musique, météo, transports : tout partage le même verre. Touchez « YAML » pour voir la configuration.</p>
     <div class="gallery" id="gallery"></div>
     <div class="all-cards" id="all-cards">
-      <h3>Toutes les cards et leurs options</h3>
+      <h3>Chaque card a sa page, avec toutes ses options</h3>
       <ul class="card-list" id="card-list"></ul>
     </div>
   </section>

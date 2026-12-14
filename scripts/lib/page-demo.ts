@@ -6,7 +6,7 @@ const demo = new URL('../../demo/glasshaus-demo.html', import.meta.url).href;
 export const HOUR = new Date('2026-06-20T10:30:00');
 
 export async function openDemo(browser: Browser, viewport: { width: number; height: number },
-  { format = 'mobile', theme = 'Glasshaus Midnight', animations = false, scale = 0, lang = 'en' } = {}) {
+  { format = 'mobile', theme = 'Glasshaus Midnight', animations = false, scale = 0, lang = 'en', weather = '' } = {}) {
   const context = await browser.newContext({
     viewport, deviceScaleFactor: scale || (animations ? 1 : 2), reducedMotion: animations ? 'no-preference' : 'reduce',
   });
@@ -16,6 +16,7 @@ export async function openDemo(browser: Browser, viewport: { width: number; heig
   await page.click(`button[data-layout="${format}"]`);
   await page.click(`button[data-theme="${theme}"]`);
   if (await page.isChecked('#night')) await page.click('#night');
+  if (weather) await page.selectOption('#cond', weather);
   await page.evaluate(() => {
     document.querySelector('.bar')?.remove(); // demo toolbar
     // Neutral first name in the greeting of public images
