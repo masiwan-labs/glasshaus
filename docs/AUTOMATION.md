@@ -34,7 +34,7 @@ and what to do when it's red. To propose a change step by step, see [CONTRIBUTIN
 Release Please reads its prefix (`feat:`, `fix:`…) to work out the next version number. So this workflow rejects
 a badly formed title before it reaches `main`.
 
-**What it does:** it reads the PR title, checks its format with the *semantic-pull-request* action, then writes
+**What it does:** it reads the PR title, checks its format with a short script (no third-party action), then writes
 "✅ Valid title" or "❌ Title rejected" in the summary, with the expected format. It doesn't look at the code.
 
 - **File:** [pr-title.yml](../.github/workflows/pr-title.yml)
