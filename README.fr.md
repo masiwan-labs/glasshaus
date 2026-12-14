@@ -49,26 +49,26 @@ Touchez une card pour voir sa page : exemple YAML, toutes les options et configu
 <!-- Generated from the card info files by "npm run gallery" (and by the "README images" workflow): do not edit by hand. -->
 <h3 align="center">Accueil</h3>
 <p align="center">
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/header/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/header.webp" alt="En-tête: Salutation selon l'heure, titre, badges d'alerte" title="En-tête" width="260"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/chips/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/chips.webp" alt="Pastilles: Pastilles de résumé (lumières allumées, présence, températures…)" title="Pastilles" width="260"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/weather/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/weather.webp" alt="Météo: Météo illustrée (paysage qui change selon le temps et l'heure), prévisions" title="Météo" width="260"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/alerts/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/alerts.webp" alt="Alertes: Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso" title="Alertes" width="260"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/transport/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/transport.webp" alt="Transports: Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche" title="Transports" width="260"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/nav/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/nav.webp" alt="Navigation: Barre de navigation flottante entre les vues" title="Navigation" width="260"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/header/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/header.webp" alt="En-tête: Salutation selon l'heure, titre, badges d'alerte" title="En-tête" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/chips/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/chips.webp" alt="Pastilles: Pastilles de résumé (lumières allumées, présence, températures…)" title="Pastilles" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/weather/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/weather.webp" alt="Météo: Météo illustrée (paysage qui change selon le temps et l'heure), prévisions" title="Météo" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/alerts/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/alerts.webp" alt="Alertes: Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso" title="Alertes" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/transport/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/transport.webp" alt="Transports: Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche" title="Transports" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/nav/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/nav.webp" alt="Navigation: Barre de navigation flottante entre les vues" title="Navigation" width="32%"></a>
 </p>
 
 <h3 align="center">Appareils</h3>
 <p align="center">
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/media/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/media.webp" alt="Média: Lecteur multimédia : titre, pochette, commandes, volume" title="Média" width="260"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/tile/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/tile.webp" alt="Tuile: Tuile pour lumière, serrure, thermostat, volet, prise, capteur…" title="Tuile" width="260"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/room/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/room.webp" alt="Pièce: Pièce : température, humidité et boutons rapides" title="Pièce" width="260"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/graph/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/graph.webp" alt="Graphique: Valeur + historique en barres (consommation, température…)" title="Graphique" width="260"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/media/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/media.webp" alt="Média: Lecteur multimédia : titre, pochette, commandes, volume" title="Média" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/tile/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/tile.webp" alt="Tuile: Tuile pour lumière, serrure, thermostat, volet, prise, capteur…" title="Tuile" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/room/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/room.webp" alt="Pièce: Pièce : température, humidité et boutons rapides" title="Pièce" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/graph/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/graph.webp" alt="Graphique: Valeur + historique en barres (consommation, température…)" title="Graphique" width="32%"></a>
 </p>
 
 <h3 align="center">Mise en place</h3>
 <p align="center">
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/setup/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/setup.webp" alt="Assistant de démarrage: Assistant de démarrage : détecte pièces et appareils, puis crée un tableau de bord complet (accueil + une page par pièce)" title="Assistant de démarrage" width="260"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/layout/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/layout.webp" alt="Mise en page: Grille responsive : 2 colonnes sur mobile, 4 sur grand écran" title="Mise en page" width="260"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/setup/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/setup.webp" alt="Assistant de démarrage: Assistant de démarrage : détecte pièces et appareils, puis crée un tableau de bord complet (accueil + une page par pièce)" title="Assistant de démarrage" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/layout/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/layout.webp" alt="Mise en page: Grille responsive : 2 colonnes sur mobile, 4 sur grand écran" title="Mise en page" width="32%"></a>
 </p>
 <!-- gallery:end -->
 
