@@ -96,6 +96,8 @@ In the mobile app, if nothing changes: *App settings › Troubleshooting › Res
   `images: { sunny: /local/weather/sunny.jpg, sunny-night: /local/weather/night.jpg, rainy: /local/weather/rainy.jpg }`.
 - **Device pictures** on tiles: `image: /local/devices/lamp.png` (PNG with a transparent background).
 - **Home Assistant's own dialog**: "More options" link at the bottom of every details panel.
+- **Blurred cards** (for a photo background): add `gh-card-backdrop: blur(24px) saturate(160%)` to the theme.
+  By default only the floating bar and the details panel are blurred: the blur is costly on old tablets.
 
 ## 7. Transit times (Île-de-France Mobilités)
 

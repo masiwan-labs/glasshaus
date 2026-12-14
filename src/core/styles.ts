@@ -19,9 +19,14 @@ export const BASE_CSS = `
   --_blur:var(--gh-blur,24px);--_r:var(--gh-radius,28px);
   font-family:var(--gh-font,Manrope,'Segoe UI',system-ui,sans-serif);color:var(--_text)}
 *{box-sizing:border-box}
-.card{background:var(--_glass);border:1px solid var(--_stroke);backdrop-filter:blur(var(--_blur)) saturate(160%);
-  -webkit-backdrop-filter:blur(var(--_blur)) saturate(160%);border-radius:var(--_r);
+/* No blur on the cards: on the themes' soft gradient backgrounds it hardly shows, and redrawing it on every frame
+   is what makes old tablets stutter. The translucent fill gives the glass look. A theme can bring the blur back
+   with gh-card-backdrop: blur(24px) saturate(160%). Surfaces with content passing under them (floating bar,
+   details panel) keep their blur: .frost */
+.card{background:var(--_glass);border:1px solid var(--_stroke);backdrop-filter:var(--gh-card-backdrop,none);
+  -webkit-backdrop-filter:var(--gh-card-backdrop,none);border-radius:var(--_r);
   box-shadow:inset 0 1px 0 var(--_hl),0 12px 32px var(--_shadow);position:relative;overflow:hidden;color:var(--_text)}
+.card.frost{backdrop-filter:blur(var(--_blur)) saturate(160%);-webkit-backdrop-filter:blur(var(--_blur)) saturate(160%)}
 .m{color:var(--_muted)}
 .ic{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--_chip);color:var(--_text);flex:none;position:relative;transition:background .25s,color .25s}
 .ic ha-icon{--mdc-icon-size:22px}
@@ -60,6 +65,8 @@ export const BASE_CSS = `
 @keyframes gh-spin{to{transform:rotate(360deg)}}@keyframes gh-bob{50%{transform:translateY(2px)}}
 @keyframes gh-rise{0%{transform:translateY(4px);opacity:.35}60%{opacity:1}100%{transform:translateY(-4px);opacity:.35}}
 @keyframes gh-fall{0%{transform:translateY(-4px);opacity:.35}60%{opacity:1}100%{transform:translateY(4px);opacity:.35}}
+/* Off screen: continuous animations wait */
+:host(.off) *{animation-play-state:paused!important}
 :host(.noanim) *,:host(.noanim){animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,:host{animation:none!important;transition:none!important}}
 `;

@@ -96,6 +96,8 @@ Sur l'app mobile, si rien ne change : *Paramètres de l'app › Débogage › R�
   `images: { sunny: /local/weather/sunny.jpg, sunny-night: /local/weather/night.jpg, rainy: /local/weather/rainy.jpg }`.
 - **Visuels d'appareils** sur les tuiles : `image: /local/devices/lamp.png` (PNG détouré).
 - **Fenêtre native de Home Assistant** : lien « Plus d'options » en bas de chaque panneau de détails.
+- **Cards floutées** (pour un fond photo) : ajoutez `gh-card-backdrop: blur(24px) saturate(160%)` au thème.
+  Par défaut seuls la barre flottante et le panneau de détails sont floutés : le flou est coûteux sur une vieille tablette.
 
 ## 7. Horaires des transports (Île-de-France Mobilités)
 

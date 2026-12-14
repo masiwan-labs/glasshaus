@@ -19,7 +19,7 @@ export const SWATCHES = [[255, 180, 107], [255, 236, 200], [255, 255, 255], [255
 /* The panel's style (on top of the shared style) */
 const POPUP_CSS = `.wrap{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .25s}
     .wrap.in{opacity:1}
-    .bd{position:absolute;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+    .bd{position:absolute;inset:0;background:rgba(0,0,0,.42)}
     .sheet{position:relative;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;border-radius:32px 32px 0 0;padding:14px 20px calc(24px + env(safe-area-inset-bottom));
       transform:translateY(40px);transition:transform .28s cubic-bezier(.2,.8,.2,1);--_glass:var(--gh-popup,var(--gh-glass,rgba(30,36,52,.6)))}
     .wrap.in .sheet{transform:none}
@@ -359,7 +359,7 @@ export class GlassPopup extends LitElement {
     const more = () => { const n = this._node; this.close(); fire(n || document.body, 'hass-more-info', { entityId: id, native: true }); };
     return html`
       <div class="wrap ${this._in ? 'in' : ''}"><div class="bd" @click=${() => this.close()}></div>
-      <div class="sheet card" role="dialog" aria-modal="true" aria-label=${name}>
+      <div class="sheet card frost" role="dialog" aria-modal="true" aria-label=${name}>
         <div class="grab" @pointerdown=${this._swipeStart} @pointermove=${this._swipeMove} @pointerup=${this._swipeEnd} @pointercancel=${this._swipeEnd}></div>
         <div class="top" @pointerdown=${this._swipeStart} @pointermove=${this._swipeMove} @pointerup=${this._swipeEnd} @pointercancel=${this._swipeEnd}><div class="ic ${st && isActive(st) && domainOf(id) === 'light' ? 'on' : ''}">${entIcon(st, undefined, 22, 'pop')}</div>
           <div class="t"><div class="lbl m">${domainText(domainOf(id))}</div><h2>${name}</h2></div>
