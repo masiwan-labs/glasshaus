@@ -153,14 +153,39 @@ const siteLink = (targetEl, lang: Lang = 'en') => {
 };
 
 /* A card's HTML page for the site: the Markdown from its info file, in the site/card.html (or site/fr/card.html) template */
+/* Card page: list of every card (sidebar) and links to the previous and next card */
+const NAV_TEXT = { en: { cards: 'Cards', previous: 'Previous', next: 'Next' }, fr: { cards: 'Cards', previous: 'Précédente', next: 'Suivante' } };
+const pageNavigation = (c, lang: Lang) => {
+  const T = NAV_TEXT[lang];
+  const images = lang === 'fr' ? '../../../images/thumbnails/fr/' : '../../images/thumbnails/';
+  const name = (x) => inLang(lang, x.name).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const link = (x) => `../${slugDe(x.tag)}/`;
+  const items = catalog.map((x) => `        <a href="${link(x)}"${x === c ? ' aria-current="page"' : ''}><img src="${images}${slugDe(x.tag)}.webp" alt="" width="26" height="26" loading="lazy">${name(x)}</a>`);
+  const i = catalog.indexOf(c);
+  const prev = catalog[(i + catalog.length - 1) % catalog.length];
+  const next = catalog[(i + 1) % catalog.length];
+  return {
+    SIDEBAR: `    <nav class="doc-side glass-panel" aria-label="${T.cards}">\n      <p>${T.cards}</p>\n      <div class="doc-side-list">\n${items.join('\n')}\n      </div>\n    </nav>`,
+    PAGER: `    <nav class="doc-pager" aria-label="${T.previous} / ${T.next}">\n      <a class="glass-panel" href="${link(prev)}" rel="prev"><small>← ${T.previous}</small><strong>${name(prev)}</strong></a>\n      <a class="glass-panel" href="${link(next)}" rel="next"><small>${T.next} →</small><strong>${name(next)}</strong></a>\n    </nav>`,
+  };
+};
+
+/* YAML examples: keys and comments in colour (the HTML is already escaped by marked) */
+const highlightYaml = (html: string) => html.replace(/<pre><code class="language-yaml">([\s\S]*?)<\/code><\/pre>/g, (m, code) => `<pre><code class="language-yaml">${code
+  .split('\n').map((line) => line
+    .replace(/^(\s*(?:- )?)([\w.-]+):/, '$1<span class="k">$2</span>:')
+    .replace(/(^|\s)(#\s.*)$/, '$1<span class="c">$2</span>'))
+  .join('\n')}</code></pre>`);
+
 export const pageHtml = (c, template, version, lang: Lang = 'en') => {
   const rendered = new marked.Renderer();
   const link = rendered.link.bind(rendered);
   rendered.link = (t) => link({ ...t, href: siteLink(t.href, lang) });
-  const html = marked.parse(pageCard(c, lang), { renderer: rendered });
+  const html = marked.parse(pageCard(c, lang), { renderer: rendered, async: false });
   const esc = (v) => String(v).replace(/[&<>"]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
   const replaceIn = {
-    TITLE: esc(`Glasshaus · ${inLang(lang, c.name)}`), DESCRIPTION: esc(inLang(lang, c.description)), TAG: c.tag, VERSION: version, CONTENT: html, PAGE: pageOf(c.tag),
+    TITLE: esc(`Glasshaus · ${inLang(lang, c.name)}`), DESCRIPTION: esc(inLang(lang, c.description)), TAG: c.tag, VERSION: version, CONTENT: highlightYaml(html).replace(/<table>/g, '<div class="table-scroll"><table>').replace(/<\/table>/g, '</table></div>'), PAGE: pageOf(c.tag),
+    ...pageNavigation(c, lang),
   };
   return template.replace(/\{\{([A-Z]+)\}\}/g, (m, k) => (k in replaceIn ? replaceIn[k] : m));
 };

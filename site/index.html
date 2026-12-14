@@ -24,7 +24,7 @@
 
 <header class="nav">
   <a class="logo" href="#top"><img class="logo-mark" src="brand/logo.svg" alt="" width="30" height="30">Glasshaus</a>
-  <nav aria-label="Sections">
+  <nav id="site-menu" aria-label="Sections">
     <a href="#features">Features</a>
     <a href="#cards">Cards</a>
     <a href="#configurator">Configurator</a>
@@ -32,6 +32,7 @@
     <a href="#installation">Installation</a>
   </nav>
   <a class="lang" href="fr/" hreflang="fr" lang="fr" title="Version française">FR</a>
+  <button type="button" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-menu"><i data-i="menu"></i></button>
   <a class="btn btn-small" href="demo/index.html">Demo</a>
 </header>
 
@@ -39,7 +40,7 @@
   <section class="hero">
     <div class="hero-text">
       <p class="eyebrow">Cards for Home Assistant · v{{VERSION}}</p>
-      <h1>Your home,<br>behind glass.</h1>
+      <h1>Your home,<br><span class="sheen">behind glass.</span></h1>
       <p class="intro">Frosted glass cards, elegant and minimal. One JavaScript file,
         three matching themes and a complete dashboard, ready to paste.</p>
       <div class="actions">
@@ -85,21 +86,25 @@
         <i data-i="hold" class="ico"></i>
         <h3>Details panels</h3>
         <p>A long press opens a glass panel suited to the device: a light’s colours, a thermostat’s target and modes, a sensor’s history, the weather forecast.</p>
+        <div class="mini"><img class="mini-shot tall" src="images/site/details-panel.png" alt="The details panel of a floor lamp: brightness, white temperature and colours" width="400" height="694" loading="lazy"></div>
       </article>
       <article class="glass-panel reveal">
         <i data-i="sparkle" class="ico"></i>
         <h3>Subtle animations</h3>
         <p>A soft glow on what is on, a spinning fan, a shutter whose slats follow its position, rain in the weather. Turned off when the device asks for less motion.</p>
+        <div class="mini"><img class="mini-shot" src="images/site/animations.gif" alt="Rain falling in the weather card, a spinning fan and a shutter opening then closing" width="340" height="346" loading="lazy"></div>
       </article>
       <article class="glass-panel reveal">
         <i data-i="alert" class="ico"></i>
         <h3>Alerts that keep watch</h3>
         <p>Leak, smoke, a door left open too long, a forgotten lock, a low battery. And your own rules, with a button to act.</p>
+        <div class="mini"><img class="mini-shot" src="images/cards/alerts.png" alt="An alert for an unlocked garage door with a Lock it button, and a low battery alert" loading="lazy"></div>
       </article>
       <article class="glass-panel reveal">
         <i data-i="editor" class="ico"></i>
         <h3>Visual editor</h3>
         <p>Every option is set in a form, lists included: no YAML needed. Picking a room fills in its name, sensors and buttons by itself.</p>
+        <div class="mini"><img class="mini-shot tall" src="images/site/editor.png" alt="The visual editor of a tile card: entity, name, icon, height and switches" width="562" height="651" loading="lazy"></div>
       </article>
       <article class="glass-panel large reveal">
         <div>
@@ -113,6 +118,7 @@
         <i data-i="code" class="ico"></i>
         <h3>Light and self-contained</h3>
         <p>One file, no dependencies, no other card to install. Home Assistant’s usual actions work everywhere.</p>
+        <div class="mini"><div class="mini-file"><i data-i="code"></i><span><strong>glasshaus.js</strong><small>{{SIZE_KB}} kB · gzipped, everything included</small></span></div></div>
       </article>
     </div>
   </section>
@@ -122,7 +128,7 @@
     <p class="lead">Lights, heating, shutters, music, weather, transit: everything shares the same glass. Tap “YAML” to see the configuration.</p>
     <div class="gallery" id="gallery"></div>
     <div class="all-cards" id="all-cards">
-      <h3>All the cards and their options</h3>
+      <h3>Every card has its own page, with all its options</h3>
       <ul class="card-list" id="card-list"></ul>
     </div>
   </section>

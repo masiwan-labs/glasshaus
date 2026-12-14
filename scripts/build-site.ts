@@ -10,6 +10,7 @@
 // `npm run site` runs `npm run build` first: nothing built here is committed.
 import { execSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import catalog from '../src/catalog.ts';
 import { siteCatalog, generatePages } from './lib/docs.ts';
 
@@ -21,11 +22,13 @@ rmSync(site, { recursive: true, force: true });
 mkdirSync(new URL('demo/', site), { recursive: true });
 
 const version = read('src/version.ts').match(/VERSION = '([^']+)'/)[1];
+// Weight of the card file as downloaded (gzip), shown in the "Light and self-contained" panel
+const sizeKb = String(Math.round(gzipSync(readFileSync(new URL('dist/glasshaus.js', root))).length / 1024));
 // Shared files (style, scripts, icons) at the root; the pages and their catalog.js are written per language below
 cpSync(new URL('site/', root), site, { recursive: true, filter: (src) => !src.endsWith('.html') && !src.includes('/site/fr') });
 for (const [dir, lang] of [['', 'en'], ['fr/', 'fr']] as const) {
   mkdirSync(new URL(dir || '.', site), { recursive: true });
-  writeFileSync(new URL(`${dir}index.html`, site), read(`site/${dir}index.html`).replaceAll('{{VERSION}}', version).replaceAll('{{NB_CARDS}}', String(catalog.length)));
+  writeFileSync(new URL(`${dir}index.html`, site), read(`site/${dir}index.html`).replaceAll('{{VERSION}}', version).replaceAll('{{NB_CARDS}}', String(catalog.length)).replaceAll('{{SIZE_KB}}', sizeKb));
   writeFileSync(new URL(`${dir}catalog.js`, site), siteCatalog(lang));
 }
 const pages = generatePages({ en: read('site/card.html'), fr: read('site/fr/card.html') }, version);

@@ -1,5 +1,35 @@
-// Glasshaus showcase site: gallery, theme of the embedded demo, YAML copy, reveal on scroll.
+// Glasshaus showcase site: menu, gallery, theme of the embedded demo, YAML copy, reveal on scroll.
+// Also loaded by the card pages (cards/<name>/), which only use the shared part (icons, menu, glass light).
 {
+  const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${window.ICONS[n] || ''}"/></svg>`;
+
+  /* ---------------- Shared: navigation bar and glass ---------------- */
+  const nav = document.querySelector('.nav');
+  // Denser bar once the page has scrolled
+  const scrolled = () => nav.classList.toggle('scrolled', window.scrollY > 30);
+  window.addEventListener('scroll', scrolled, { passive: true });
+  scrolled();
+  // Menu on phones: the button opens the sections, choosing one closes it
+  const menuButton = nav.querySelector('.menu-btn');
+  const setMenu = (open) => { nav.classList.toggle('open', open); menuButton.setAttribute('aria-expanded', String(open)); };
+  menuButton.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  nav.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  // Soft light that follows the mouse over a glass panel (see .glass-panel::after)
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const panel = e.target.closest?.('.glass-panel');
+    if (!panel) return;
+    const r = panel.getBoundingClientRect();
+    panel.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    panel.style.setProperty('--my', `${e.clientY - r.top}px`);
+  });
+  // Icons declared in the HTML
+  document.querySelectorAll('i[data-i]').forEach((el) => { el.outerHTML = el.className ? `<span class="${el.className}">${icon(el.dataset.i)}</span>` : icon(el.dataset.i); });
+}
+
+/* ---------------- Home page only ---------------- */
+if (document.getElementById('gallery')) {
   // Gallery and card list: generated from the cards' info by scripts/build-site.ts (catalog.js)
   const CARDS = window.GLASSHAUS_CATALOG.gallery;
   // English site at the root, French site in fr/ (same script, texts below)
@@ -18,15 +48,35 @@
       <div class="visual${c.narrow ? ' narrow' : ''}"><img src="${ROOT}images/cards/${c.img}.png" alt="${esc(c.name)}" loading="lazy"></div>
       <header><h3>${esc(c.name)}</h3><code>${c.tag}</code></header>
       <p>${esc(c.text)}</p>
-      <button type="button" class="toggle" aria-expanded="false" aria-controls="yaml-${i}">YAML</button>
+      <div class="card-actions">
+        <button type="button" class="toggle" aria-expanded="false" aria-controls="yaml-${i}">YAML</button>
+        <a class="doc-link" href="${c.page}">${TEXT.options}</a>
+      </div>
       <div id="yaml-${i}" hidden>${block(c.yaml)}</div>
-      <a class="doc-link" href="${c.page}">${TEXT.options}</a>
     </article>`).join('');
+  // Phones: the gallery is a carousel, the dots show where you are
+  const gallery = document.getElementById('gallery');
+  const dots = document.createElement('div');
+  dots.className = 'dots';
+  dots.setAttribute('aria-hidden', 'true');
+  dots.innerHTML = CARDS.map((c, i) => `<span${i ? '' : ' class="on"'}></span>`).join('');
+  gallery.after(dots);
+  gallery.addEventListener('scroll', () => {
+    const step = gallery.children[0].offsetWidth + 12;
+    const at = Math.round(gallery.scrollLeft / step);
+    [...dots.children].forEach((d, i) => d.classList.toggle('on', i === at));
+  }, { passive: true });
+  // Every card, as a row of chips: thumbnail and name, the description on hover
+  const thumbs = `${ROOT}images/thumbnails/${FR ? 'fr/' : ''}`;
   document.getElementById('card-list').innerHTML = window.GLASSHAUS_CATALOG.cardCfgs.map((c) => `
-    <li><a href="${c.page}"><strong>Glasshaus · ${esc(c.name)}</strong><span>${esc(c.text)}</span></a></li>`).join('');
+    <li><a href="${c.page}" title="${esc(c.text)}"><img src="${thumbs}${c.page.split('/')[1]}.webp" alt="" width="30" height="30" loading="lazy"><strong>${esc(c.name)}</strong></a></li>`).join('');
 
-  // Icons declared in the HTML
-  document.querySelectorAll('i[data-i]').forEach((el) => { el.outerHTML = el.className ? `<span class="${el.className}">${icon(el.dataset.i)}</span>` : icon(el.dataset.i); });
+  // The section on screen is highlighted in the menu
+  const sectionLinks = [...document.querySelectorAll('.nav nav a[href^="#"]')];
+  const onScreen = new IntersectionObserver((entryList) => entryList.forEach((en) => {
+    if (en.isIntersecting) sectionLinks.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === `#${en.target.id}`)));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  sectionLinks.forEach((a) => { const section = document.querySelector(a.getAttribute('href')); if (section) onScreen.observe(section); });
 
   // Show or hide the YAML, copy
   document.addEventListener('click', async (e) => {
