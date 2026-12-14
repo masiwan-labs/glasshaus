@@ -24,16 +24,16 @@ One JavaScript file with no dependencies, three matching themes and a complete d
 
 ## In action
 
-<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions.gif" alt="A tap turns on the ceiling light, a slide dims the floor lamp, a long press opens its details panel where a colour is picked" width="280"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions.webp" alt="A tour of the home view, the living room opened from its card, a tap on the ceiling light, a slide on the floor lamp, a long press that opens its details panel where the brightness is fine-tuned, then back home" width="300"></p>
 
-Everything happens with a finger, right on the cards. In the animation, in order:
+The animation starts with a look around the home view and opens the living room from its card. Then, with a finger, right on the cards:
 
 1. **Tap:** turns on or off (here the ceiling light). It also locks a lock, starts media…
 2. **Slide** on a tile: sets the brightness, a shutter's position, the speed or the volume.
    `slider: false` turns this gesture off.
 3. **Long press:** opens the glass details panel, made for the device (dimmer and colours, target temperature and modes, position, history…).
    `hold_action: { action: native-more-info }` opens Home Assistant's own dialog instead.
-4. **In the panel:** pick a colour, then close it.
+4. **In the panel:** fine-tune the brightness, then close it.
 
 Micro-animations stay subtle: a glow on what is on, a spinning fan, animated weather.
 They switch off when the device asks for reduced motion.

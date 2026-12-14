@@ -24,16 +24,16 @@ Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un table
 
 ## En action
 
-<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions.gif" alt="Un appui allume le plafonnier, un glissé règle le lampadaire, un appui long ouvre son panneau de détails où l'on choisit une couleur" width="280"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions-fr.webp" alt="Un tour de l'accueil, le salon ouvert depuis sa card, un appui sur le plafonnier, un glissé sur le lampadaire, un appui long qui ouvre son panneau de détails où l'on règle finement l'intensité, puis retour à l'accueil" width="300"></p>
 
-Tout se fait au doigt, directement sur les cards. Dans l'animation, dans l'ordre :
+L'animation commence par un tour de l'accueil, puis ouvre le salon depuis sa card. Ensuite, au doigt, directement sur les cards :
 
 1. **Appui court** : allume ou éteint (ici le plafonnier). Il verrouille aussi une serrure, lance un média…
 2. **Glisser** sur une tuile : règle l'intensité, la position d'un volet, la vitesse ou le volume.
    `slider: false` désactive ce geste.
 3. **Appui long** : ouvre le panneau de détails glass, adapté à l'appareil (variateur et couleurs, consigne et modes, position, historique…).
    `hold_action: { action: native-more-info }` ouvre plutôt la fenêtre de Home Assistant.
-4. **Dans le panneau** : on choisit une couleur, puis on referme.
+4. **Dans le panneau** : on règle finement l'intensité, puis on referme.
 
 Les micro-animations restent discrètes : halo sur ce qui est allumé, ventilateur qui tourne, météo animée.
 Elles sont coupées si l'appareil demande de réduire les animations.
