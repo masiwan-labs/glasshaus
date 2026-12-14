@@ -181,8 +181,8 @@ press **Glasshaus · install version**, then reload the page.
 ## Versions
 
 [Release Please](https://github.com/googleapis/release-please) keeps the "chore(main): release x.y.z" PR up to date after each merge:
-number worked out from the PR titles, `CHANGELOG.md`, and the number in `package.json`, `src/version.ts` and the README badges
-(`x-release-please-version` lines). A ✅ / ❌ comment on it says whether the version is ready.
+number worked out from the PR titles, `CHANGELOG.md`, and the number in `package.json` and `src/version.ts`
+(`x-release-please-version` line). The README's release badge reads the latest GitHub release by itself. A ✅ / ❌ comment on it says whether the version is ready.
 
 **Merging the release PR publishes the version**: tag `vx.y.z`, GitHub release, and the files to install attached
 (`glasshaus.js`, `glasshaus-themes.yaml`, `glasshaus-dashboard.yaml`, `entities.txt`, `glasshaus-demo.html`). Only merge it on a ✅.

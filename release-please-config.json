@@ -53,9 +53,7 @@
         }
       ],
       "extra-files": [
-        "src/version.ts",
-        "README.md",
-        "README.fr.md"
+        "src/version.ts"
       ]
     }
   }
