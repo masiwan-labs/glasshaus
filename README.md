@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/logo-180.png" alt="" width="96" height="96">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/logo-180.png" alt="" width="96">
 
 # Glasshaus for Home Assistant
 
@@ -15,8 +15,8 @@ One JavaScript file with no dependencies, three matching themes and a complete d
 ![No dependencies](https://img.shields.io/badge/dependencies-none-success)
 ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Fran%C3%A7ais-7cc4ff)
 
-<a href="https://glasshaus.masiwan-labs.workers.dev"><img alt="Visit the website" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website.png" width="242" height="70"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/demo/"><img alt="Try the live demo" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo.png" width="218" height="70"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev"><img alt="Visit the website" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website.png" width="242"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/demo/"><img alt="Try the live demo" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo.png" width="218"></a>
 
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="The home view on a computer and the living room and energy views on two phones, in the Midnight, Frost and Pastel themes" width="100%">
 
@@ -38,7 +38,7 @@ The animation starts with a look around the home view and opens the living room 
 Micro-animations stay subtle: a glow on what is on, a spinning fan, animated weather.
 They switch off when the device asks for reduced motion.
 
-<p align="center"><a href="https://glasshaus.masiwan-labs.workers.dev/demo/"><img alt="Try the live demo" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo.png" width="218" height="70"></a></p>
+<p align="center"><a href="https://glasshaus.masiwan-labs.workers.dev/demo/"><img alt="Try the live demo" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo.png" width="218"></a></p>
 
 On a large screen, the same view switches to four columns:
 
