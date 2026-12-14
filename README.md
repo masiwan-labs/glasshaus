@@ -15,6 +15,7 @@ One JavaScript file with no dependencies, three matching themes and a complete d
 ![No dependencies](https://img.shields.io/badge/dependencies-none-success)
 ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Fran%C3%A7ais-7cc4ff)
 
+<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img alt="Install in Home Assistant" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install.png" width="277"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev"><img alt="Visit the website" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website.png" width="242"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/demo/"><img alt="Try the live demo" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo.png" width="218"></a>
 
@@ -55,7 +56,11 @@ On a large screen, the same view switches to four columns:
 
 ## Installation
 
-1. **Cards:** in *Settings › Marketplace*, **Add from link**: `masiwan-labs/glasshaus` (type **Dashboard**), then **Install** **Glasshaus** and reload the page.
+The button opens Glasshaus in your Home Assistant, ready to install:
+
+<p><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img alt="Install in Home Assistant" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install.png" width="277"></a></p>
+
+1. **Cards:** click the button above, pick your Home Assistant, then **Install** **Glasshaus** and reload the page. Or by hand: in *Settings › Marketplace*, **Add from link**: `masiwan-labs/glasshaus` (type **Dashboard**).
 2. **Themes:** copy `glasshaus-themes.yaml` (under *Assets* in the [latest release](https://github.com/masiwan-labs/glasshaus/releases/latest)) into `/config/themes/`, and add to `configuration.yaml`:
    ```yaml
    frontend:
