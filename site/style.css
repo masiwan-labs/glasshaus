@@ -254,7 +254,8 @@ body::after {
 
 .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; counter-reset: e; }
 .steps li { padding: 28px; counter-increment: e; }
-.steps li::before { content: counter(e); display: inline-flex; width: 34px; height: 34px; border-radius: 50%; align-items: center; justify-content: center; background: var(--text); color: #0c1322; font-weight: 800; margin-bottom: 14px; }
+/* Step number on the title: the panel's own ::before and ::after draw the glass edge and light */
+.steps h3::before { content: counter(e); display: flex; width: 34px; height: 34px; border-radius: 50%; align-items: center; justify-content: center; background: var(--text); color: #0c1322; font-size: 16px; font-weight: 800; letter-spacing: 0; margin-bottom: 14px; }
 .steps p { color: var(--muted); margin: 10px 0 0; }
 .steps li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .steps .code { margin-top: 14px; }
