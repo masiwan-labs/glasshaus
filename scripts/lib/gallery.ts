@@ -1,6 +1,6 @@
-// README card gallery, generated from the info files (src/cards/<name>/info.ts): a mosaic of thumbnails
+// README card gallery, generated from the info files (src/cards/<name>/info.ts): a centred mosaic of thumbnails
 // (docs/images/thumbnails/, name and tagline in the image), grouped by use ("group" field of the info),
-// each linked to the card's page on the site. Written in README.md (English) and README.fr.md (French).
+// each linked to the card's page on the site. 32% wide: three per row on every screen. Written in README.md (English) and README.fr.md (French).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import catalog from '../../src/catalog.ts';
 import { pageOf, slugDe } from './docs.ts';
@@ -24,13 +24,13 @@ export function gallery(lang: keyof typeof READMES = 'en'): string {
     const text = `${tr(c.name)}: ${tr(c.description)}`;
     return existsSync(new URL(image, root))
       // Absolute address: the Marketplace shows the README outside GitHub, where relative paths don't resolve
-      ? `<a href="${link}"><img src="${RAW}${image}" alt="${html(text)}" title="${html(tr(c.name))}" width="400"></a>`
+      ? `<a href="${link}"><img src="${RAW}${image}" alt="${html(text)}" title="${html(tr(c.name))}" width="32%"></a>`
       : `<a href="${link}"><b>${html(tr(c.name))}</b></a>`;
   };
   const blocks = [...GROUPS, ''].map((g) => {
     const cards = catalog.filter((c) => (c.group || '') === g);
     if (!cards.length) return '';
-    return `<h3>${tr(g || 'And also')}</h3>\n<p>\n${cards.map(thumbnail).join('\n')}\n</p>`;
+    return `<h3 align="center">${tr(g || 'And also')}</h3>\n<p align="center">\n${cards.map(thumbnail).join('\n')}\n</p>`;
   }).filter(Boolean);
   return `${START}\n<!-- Generated from the card info files by "npm run gallery" (and by the "README images" workflow): do not edit by hand. -->\n${blocks.join('\n\n')}\n${END}`;
 }
