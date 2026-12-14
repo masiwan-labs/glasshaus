@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/brand/logo.svg" alt="" width="96" height="96">
+
 # Glasshaus pour Home Assistant
 
 **Des cards au style « verre dépoli » : élégantes, minimalistes, prêtes à l'emploi.**<br>

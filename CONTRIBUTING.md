@@ -125,6 +125,9 @@ or `npm run images` (screenshots, animations and gallery, needs `ffmpeg`).
 In a card's info file, `group` picks its group in the mosaic (Home, Devices, Setup),
 and the `gesture` of its screenshot (a drag or a tap, see `src/cards/tile/info.ts`) animates its thumbnail. Without a gesture, the thumbnail is still.
 
+The logo has one source, `docs/brand/logo.svg`, used by the website, the demo and the READMEs.
+After changing it, `npm run brand` remakes its PNGs and the GitHub social preview (`docs/brand/social-preview.png`, to upload in *Settings › General*).
+
 ## The pull request title
 
 [Conventional Commits](https://www.conventionalcommits.org/) format, in English, written for a user: it becomes the commit

@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/brand/logo.svg" alt="" width="96" height="96">
+
 # Glasshaus for Home Assistant
 
 **Frosted-glass cards: elegant, minimal, ready to use.**<br>

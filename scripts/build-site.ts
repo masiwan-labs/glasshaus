@@ -34,6 +34,8 @@ for (const [f, html] of Object.entries(pages)) {
   writeFileSync(new URL(f, site), html);
 }
 cpSync(new URL('demo/glasshaus-demo.html', root), new URL('demo/index.html', site));
+// The logo (tab icon, menu) from its single source
+cpSync(new URL('docs/brand/', root), new URL('brand/', site), { recursive: true, filter: (src) => !/\.txt$|social-preview/.test(src) });
 cpSync(new URL('docs/images/', root), new URL('images/', site), {
   recursive: true,
   filter: (src) => !src.endsWith('.txt'),

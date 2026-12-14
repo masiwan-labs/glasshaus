@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glasshaus – demo</title>
+<link rel="icon" href="../docs/brand/logo.svg" type="image/svg+xml">
 <meta name="claude:search" content="Interactive demo of a frosted-glass (glassmorphism) Home Assistant card library. Switch between three themes (Midnight, Frost, Pastel) and a mobile or desktop layout, and tap the cards to turn on lights, lock a door or set the thermostat, with made-up data.">
 <style>
 html{background:var(--primary-background-color,#0c1322)}
 body{margin:0;min-height:100vh;background:var(--lovelace-background);background-attachment:fixed;font-family:Manrope,'Segoe UI',system-ui,sans-serif;color:var(--primary-text-color)}
 .bar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;padding:12px 16px;background:rgba(10,14,24,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#f4f6fb;font-size:13px}
-.bar strong{font-size:14px;letter-spacing:.2px}
+.bar strong{display:flex;align-items:center;gap:8px;font-size:14px;letter-spacing:.2px}
 .grp{display:flex;gap:4px;align-items:center;background:rgba(255,255,255,.08);border-radius:999px;padding:4px}
 .grp button{font:inherit;font-weight:600;color:inherit;background:none;border:0;border-radius:999px;padding:8px 14px;min-height:36px;cursor:pointer}
 .grp button[aria-pressed="true"]{background:#f4f6fb;color:#0c1322}
@@ -35,7 +36,7 @@ body[data-single] .view{padding:20px 16px}
 <body data-layout="mobile">
 <script>if (/[?&]card/.test(location.search)) document.body.dataset.single = "1";</script>
 <div class="bar">
-  <strong>Glasshaus · demo</strong>
+  <strong><img src="../docs/brand/logo.svg" alt="" width="22" height="22">Glasshaus · demo</strong>
   <div class="grp" role="group" aria-label="Theme">
     <button type="button" data-theme="Glasshaus Midnight" aria-pressed="true">Midnight</button>
     <button type="button" data-theme="Glasshaus Frost" aria-pressed="false">Frost</button>

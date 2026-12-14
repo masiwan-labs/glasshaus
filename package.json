@@ -12,6 +12,8 @@
     "consistency": "node scripts/check-consistency.ts",
     "types": "tsc -p . && tsc -p scripts",
     "preimages": "npm run build",
+    "prebrand": "npm run build",
+    "brand": "node scripts/build-brand.ts",
     "images": "node scripts/build-images.ts && node scripts/build-thumbnails.ts && node scripts/build-gallery.ts",
     "gallery": "node scripts/build-gallery.ts",
     "new-card": "node scripts/new-card.ts",
