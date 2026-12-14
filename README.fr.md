@@ -15,8 +15,8 @@ Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un table
 ![Sans dépendance](https://img.shields.io/badge/d%C3%A9pendances-aucune-success)
 ![Langues](https://img.shields.io/badge/langues-English%20%C2%B7%20Fran%C3%A7ais-7cc4ff)
 
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/"><img alt="Découvrir le site" src="https://img.shields.io/badge/D%C3%A9couvrir%20le%20site-f4f6fb?style=for-the-badge"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr"><img alt="Essayer la démo en ligne" src="https://img.shields.io/badge/%E2%96%B6%20Essayer%20la%20d%C3%A9mo%20en%20ligne-0d1322?style=for-the-badge"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/"><img alt="Découvrir le site" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website-fr.png" width="239" height="70"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr"><img alt="Essayer la démo en ligne" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo-fr.png" width="212" height="70"></a>
 
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="L'accueil sur ordinateur, le salon et l'énergie sur deux téléphones, dans les thèmes Midnight, Frost et Pastel" width="100%">
 
@@ -24,28 +24,21 @@ Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un table
 
 ## En action
 
-<table>
-<tr>
-<td width="34%" align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions.gif" alt="Un appui allume le plafonnier, un glissé règle le lampadaire, un appui long ouvre son panneau de détails où l'on choisit une couleur" width="300"></td>
-<td>
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions-fr.webp" alt="Un tour de l'accueil, le salon ouvert depuis sa card, un appui sur le plafonnier, un glissé sur le lampadaire, un appui long qui ouvre son panneau de détails où l'on règle finement l'intensité, puis retour à l'accueil" width="300"></p>
 
-Tout se fait au doigt, directement sur les cards. Dans l'animation, dans l'ordre :
+L'animation commence par un tour de l'accueil, puis ouvre le salon depuis sa card. Ensuite, au doigt, directement sur les cards :
 
 1. **Appui court** : allume ou éteint (ici le plafonnier). Il verrouille aussi une serrure, lance un média…
 2. **Glisser** sur une tuile : règle l'intensité, la position d'un volet, la vitesse ou le volume.
    `slider: false` désactive ce geste.
 3. **Appui long** : ouvre le panneau de détails glass, adapté à l'appareil (variateur et couleurs, consigne et modes, position, historique…).
    `hold_action: { action: native-more-info }` ouvre plutôt la fenêtre de Home Assistant.
-4. **Dans le panneau** : on choisit une couleur, puis on referme.
+4. **Dans le panneau** : on règle finement l'intensité, puis on referme.
 
 Les micro-animations restent discrètes : halo sur ce qui est allumé, ventilateur qui tourne, météo animée.
 Elles sont coupées si l'appareil demande de réduire les animations.
 
-[**▶ Essayer la démo en ligne**](https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr)
-
-</td>
-</tr>
-</table>
+<p align="center"><a href="https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr"><img alt="Essayer la démo en ligne" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo-fr.png" width="212" height="70"></a></p>
 
 Sur grand écran, la même vue passe à quatre colonnes :
 

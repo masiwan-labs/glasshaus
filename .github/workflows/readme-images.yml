@@ -54,7 +54,7 @@ jobs:
           python3 .github/scripts/drop-unchanged-images.py
           # Animations also vary in timing: only update them along with a real change of the screenshots
           if git diff --quiet -- 'docs/images/*.png' 'docs/images/cards/*.png' && [ -z "$(git status --porcelain -- docs/images/cards)" ]; then
-            git checkout -- docs/images/demo-interactions.gif docs/images/site/animations.gif docs/images/thumbnails
+            git checkout -- docs/images/demo-interactions.webp docs/images/demo-interactions-fr.webp docs/images/site/animations.gif docs/images/thumbnails
           fi
           echo "Changed files: $(git status --porcelain -- docs/images README.md README.fr.md | wc -l)"
 

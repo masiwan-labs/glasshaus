@@ -1,10 +1,12 @@
 // Generates the logo PNGs and the GitHub social preview from docs/brand/logo.svg (the only source of the logo).
 // Run by hand after changing the logo: npm run brand (after npm run build). Optional browser: CHROME_PATH=/usr/bin/google-chrome
 // The results are committed: docs/brand/logo-32.png (old browsers' tab icon), logo-180.png (phone home screen),
-// logo-512.png (avatars, large uses) and social-preview.png (to upload in Settings › General › Social preview).
+// logo-512.png (avatars, large uses), social-preview.png (to upload in Settings › General › Social preview)
+// and the README buttons button-*.png (scripts/lib/buttons.ts).
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { openDemo } from './lib/page-demo.ts';
+import { BUTTONS, renderButtons } from './lib/buttons.ts';
 
 const brand = new URL('../docs/brand/', import.meta.url);
 const logo = readFileSync(new URL('logo.svg', brand), 'utf8');
@@ -53,5 +55,8 @@ ${phone(shots[1], 'left:775px;top:60px;z-index:2')}
 </body></html>`);
 await page.waitForTimeout(400);
 await page.screenshot({ path: new URL('social-preview.png', brand).pathname });
+
+/* 3. README buttons (website and demo, English and French) */
+await renderButtons(browser, logo, brand);
 await browser.close();
-console.log('docs/brand/: logo-32.png, logo-180.png, logo-512.png, social-preview.png');
+console.log(`docs/brand/: logo-32.png, logo-180.png, logo-512.png, social-preview.png, ${BUTTONS.map((b) => b.file).join(', ')}`);

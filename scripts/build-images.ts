@@ -1,5 +1,5 @@
 // Generates the README images from the demo: desktop view, header image (hand-arranged
-// screens on a computer and two phones, in the three themes), gesture animation (tap, drag, long press, details panel) and one screenshot per card,
+// screens on a computer and two phones, in the three themes), gesture animation (home tour, tap, drag, long press, details panel; English and French captions) and one screenshot per card,
 // plus the small visuals of the showcase site's feature panels (docs/images/site/).
 // Run: npm run images (after npm run build). Optional browser: CHROME_PATH=/usr/bin/google-chrome
 import { execFileSync } from 'node:child_process';
@@ -8,6 +8,7 @@ import { chromium } from 'playwright';
 import { showcaseImages } from './lib/docs.ts';
 import { imageConfig, openDemo, placeCard } from './lib/page-demo.ts';
 import showcase from './lib/showcase.ts';
+import { filmGestures } from './lib/gesture-film.ts';
 
 const root = new URL('../', import.meta.url);
 const output = new URL('docs/images/', root);
@@ -106,119 +107,9 @@ const png = (buf) => `data:image/png;base64,${buf.toString('base64')}`;
   await page.close();
 }
 
-/* 3. "In action" animation: a finger (white dot) performs the four README gestures.
-   Short press to turn on, drag to adjust, long press to open the details panel,
-   pick a colour in the panel, then close.
-   Frames captured one by one (no video), assembled into a GIF by ffmpeg. */
-{
-  const tmp = new URL('tmp-gif/', output);
-  rmSync(tmp, { recursive: true, force: true });
-  mkdirSync(tmp, { recursive: true });
-  const { page, context } = await open({ width: 390, height: 700 }, { animations: true });
-  await page.evaluate(() => {
-    document.documentElement.style.scrollBehavior = 'auto';
-    const d = document.createElement('div');
-    d.id = 'finger';
-    d.style.cssText = 'position:fixed;left:0;top:0;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;'
-      + 'background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(0,0,0,.35);'
-      + 'pointer-events:none;z-index:2147483647;opacity:0;transition:none';
-    document.body.appendChild(d);
-  });
-  let n = 0;
-  const photo = async (times = 1) => {
-    for (let i = 0; i < times; i += 1) {
-      await page.screenshot({ path: new URL(`f${String(n).padStart(4, '0')}.png`, tmp).pathname });
-      n += 1;
-    }
-  };
-  // The finger follows the mouse; it shrinks when it presses
-  let pos = { x: 300, y: 640 };
-  const finger = (x, y, press = false, visible = true) => page.evaluate(([x, y, press, visible]) => {
-    const d = document.getElementById('finger');
-    d.style.left = `${x}px`; d.style.top = `${y}px`;
-    d.style.transform = press ? 'scale(.78)' : 'none';
-    d.style.opacity = visible ? '1' : '0';
-  }, [x, y, press, visible]);
-  const goTo = async (x, y, images = 6) => {
-    const de = pos;
-    for (let i = 1; i <= images; i += 1) {
-      const t = i / images, e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-      const p = { x: de.x + (x - de.x) * e, y: de.y + (y - de.y) * e };
-      await page.mouse.move(p.x, p.y);
-      await finger(p.x, p.y);
-      await photo();
-    }
-    pos = { x, y };
-  };
-  const press = async (long = false) => {
-    await finger(pos.x, pos.y, true);
-    await page.mouse.down();
-    if (long) { for (let i = 0; i < 8; i += 1) { await page.waitForTimeout(80); await photo(); } }
-    else await photo(2);
-    await page.mouse.up();
-    await finger(pos.x, pos.y);
-  };
-  const find = (filterFn) => page.evaluateHandle((source) => {
-    const everyone = (r) => [...r.querySelectorAll('*')].flatMap((el) => [el].concat(el.shadowRoot ? everyone(el.shadowRoot) : []));
-    return everyone(document).find(new Function('el', `return ${source}`));
-  }, filterFn);
-  const center = async (el, fx = 0.5, fy = 0.5) => {
-    const b = await el.boundingBox();
-    return { x: b.x + b.width * fx, y: b.y + b.height * fy };
-  };
-
-  await view(page, 'living-room');
-  const tileEl = (id) => find(`el.localName === 'glasshaus-tile-card' && el._config?.entity === '${id}'`);
-  const ceiling = await tileEl('light.living_room_ceiling');
-  const lamp = await tileEl('light.living_room_lamp');
-  await lamp.evaluate((t) => t.scrollIntoView({ block: 'center' }));
-  await page.waitForTimeout(800);
-  await finger(pos.x, pos.y);
-  await photo(8);
-
-  // 1. Short tap: turns on the ceiling light
-  let c = await center(ceiling);
-  await goTo(c.x, c.y, 8);
-  await press();
-  await photo(10);
-
-  // 2. Drag: sets the floor lamp, down then up
-  const b = await lamp.boundingBox();
-  const y = b.y + b.height * 0.6;
-  await goTo(b.x + b.width * 0.75, y, 7);
-  await finger(pos.x, pos.y, true);
-  await page.mouse.down();
-  for (let i = 1; i <= 12; i += 1) { const x = b.x + b.width * (0.75 - 0.6 * (i / 12)); await page.mouse.move(x, y); await finger(x, y, true); await photo(); }
-  for (let i = 1; i <= 12; i += 1) { const x = b.x + b.width * (0.15 + 0.7 * (i / 12)); await page.mouse.move(x, y); await finger(x, y, true); await photo(); }
-  await page.mouse.up();
-  pos = { x: b.x + b.width * 0.85, y };
-  await finger(pos.x, pos.y);
-  await photo(6);
-
-  // 3. Long press: opens the details panel
-  await goTo(b.x + b.width * 0.45, b.y + b.height * 0.45, 6);
-  await press(true);
-  await photo(12);
-
-  // 4. In the panel: a colour, then close
-  const rose = await find(`el.classList?.contains('sw') && el.dataset.sw === '4'`);
-  c = await center(rose);
-  await goTo(c.x, c.y, 8);
-  await press();
-  await photo(12);
-  const close = await find(`el.localName === 'button' && el.classList.contains('x') && el.getRootNode().host?.localName === 'glasshaus-popup'`);
-  c = await center(close);
-  await goTo(c.x, c.y, 8);
-  await press();
-  await photo(8);
-  await finger(pos.x, pos.y, false, false);
-  await photo(14);
-  await context.close();
-  const gif = new URL('demo-interactions.gif', output).pathname;
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '12', '-i', new URL('f%04d.png', tmp).pathname, '-vf',
-    'scale=320:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=sierra2_4a', gif]);
-  rmSync(tmp, { recursive: true, force: true });
-}
+/* 3. "In action" animation (scripts/lib/gesture-film.ts): a phone on the night background with a glass caption,
+   a tour of the home view, the living room opened from its card, the four README gestures, then back home */
+await filmGestures(browser, output);
 
 /* 4. Gallery: each card alone, with the config from its info file (or from the dashboard) */
 const GALLERY = await Promise.all(showcaseImages().map(async (i) => [i.file, await imageConfig(i), i.width || 420]));
