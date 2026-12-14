@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Glasshaus</title>
+  <defs>
+    <linearGradient id="gh-night" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c3d6b"/><stop offset="1" stop-color="#0e1528"/></linearGradient>
+    <linearGradient id="gh-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5d8ff" stop-opacity=".9"/><stop offset="1" stop-color="#5fa9ec" stop-opacity=".45"/></linearGradient>
+    <linearGradient id="gh-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#7db9ee"/></linearGradient>
+    <radialGradient id="gh-glow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- Night square, glass house, lit window -->
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#gh-night)" stroke="url(#gh-edge)" stroke-width="1.5"/>
+  <path transform="translate(9.92 8.73) scale(.69)" d="M28.2 8.9a6 6 0 0 1 7.6 0L55.8 25.2a6 6 0 0 1 2.2 4.6V52a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V29.8a6 6 0 0 1 2.2-4.6Z" fill="url(#gh-glass)" stroke="url(#gh-edge)" stroke-width="2.9" stroke-linejoin="round"/>
+  <circle cx="32" cy="38.5" r="13.5" fill="url(#gh-glow)"/>
+  <rect x="27" y="33.5" width="10" height="10" rx="2.8" fill="#f2c46d"/>
+</svg>
