@@ -15,11 +15,11 @@ One JavaScript file with no dependencies, three matching themes and a complete d
 ![No dependencies](https://img.shields.io/badge/dependencies-none-success)
 ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Fran%C3%A7ais-7cc4ff)
 
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="The home view on a computer and the living room and energy views on two phones, in the Midnight, Frost and Pastel themes" width="100%">
+
 <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img alt="Install in Home Assistant" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install.png" width="277"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev"><img alt="Visit the website" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website.png" width="242"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/demo/"><img alt="Try the live demo" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo.png" width="218"></a>
-
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="The home view on a computer and the living room and energy views on two phones, in the Midnight, Frost and Pastel themes" width="100%">
 
 </div>
 

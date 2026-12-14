@@ -15,11 +15,11 @@ Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un table
 ![Sans dépendance](https://img.shields.io/badge/d%C3%A9pendances-aucune-success)
 ![Langues](https://img.shields.io/badge/langues-English%20%C2%B7%20Fran%C3%A7ais-7cc4ff)
 
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="L'accueil sur ordinateur, le salon et l'énergie sur deux téléphones, dans les thèmes Midnight, Frost et Pastel" width="100%">
+
 <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img alt="Installer dans Home Assistant" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-fr.png" width="315"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/"><img alt="Découvrir le site" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website-fr.png" width="239"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr"><img alt="Essayer la démo en ligne" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo-fr.png" width="212"></a>
-
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="L'accueil sur ordinateur, le salon et l'énergie sur deux téléphones, dans les thèmes Midnight, Frost et Pastel" width="100%">
 
 </div>
 
