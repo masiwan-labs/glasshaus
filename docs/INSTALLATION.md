@@ -11,10 +11,12 @@
 
 ### With the Marketplace (recommended)
 
-1. *Settings › Marketplace › ⋮ › Custom repositories*: add `https://github.com/masiwan-labs/glasshaus`, category **Dashboard**.
-2. Search for **Glasshaus**, **Download**, then reload the page.
+1. *Settings › Marketplace*, **Add from link** (top right): enter `masiwan-labs/glasshaus`, then **Add**
+   (type **Dashboard** if asked). The first time, the Marketplace asks you to connect a GitHub account.
+2. On the **Glasshaus** page, **Install**, check the version, **Install** again, then reload the page.
 
 The Marketplace registers the resource itself and tells you about each new version.
+Once Glasshaus is listed in the Marketplace catalog, step 1 goes away: just search for **Glasshaus**.
 
 ### By hand
 

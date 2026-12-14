@@ -62,7 +62,7 @@ Sur grand écran, la même vue passe à quatre colonnes :
 
 ## Installation
 
-1. **Cards :** *Paramètres › Marketplace › ⋮ › Dépôts personnalisés*, ajouter `https://github.com/masiwan-labs/glasshaus` en catégorie **Dashboard**, puis installer **Glasshaus**.
+1. **Cards :** *Paramètres › Marketplace*, **Ajouter depuis un lien** : `masiwan-labs/glasshaus` (type **Dashboard**), puis **Installer** **Glasshaus** et recharger la page.
 2. **Thèmes :** copier `glasshaus-themes.yaml` (dans *Assets* de la [dernière release](https://github.com/masiwan-labs/glasshaus/releases/latest)) dans `/config/themes/`, et dans `configuration.yaml` :
    ```yaml
    frontend:

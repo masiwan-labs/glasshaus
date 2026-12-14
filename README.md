@@ -62,7 +62,7 @@ On a large screen, the same view switches to four columns:
 
 ## Installation
 
-1. **Cards:** in *Settings › Marketplace › ⋮ › Custom repositories*, add `https://github.com/masiwan-labs/glasshaus` with the **Dashboard** category, then install **Glasshaus**.
+1. **Cards:** in *Settings › Marketplace*, **Add from link**: `masiwan-labs/glasshaus` (type **Dashboard**), then **Install** **Glasshaus** and reload the page.
 2. **Themes:** copy `glasshaus-themes.yaml` (under *Assets* in the [latest release](https://github.com/masiwan-labs/glasshaus/releases/latest)) into `/config/themes/`, and add to `configuration.yaml`:
    ```yaml
    frontend:
