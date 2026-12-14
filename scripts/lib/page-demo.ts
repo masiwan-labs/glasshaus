@@ -19,6 +19,7 @@ export async function openDemo(browser: Browser, viewport: { width: number; heig
   if (weather) await page.selectOption('#cond', weather);
   await page.evaluate(() => {
     document.querySelector('.bar')?.remove(); // demo toolbar
+    document.getElementById('bar-toggle')?.remove(); // and its hide / show button
     // Neutral first name in the greeting of public images
     const find = (r) => [...r.querySelectorAll('*')].flatMap((el) => [el, ...(el.shadowRoot ? find(el.shadowRoot) : [])]);
     const hass = find(document).map((el) => el._hass).find(Boolean);

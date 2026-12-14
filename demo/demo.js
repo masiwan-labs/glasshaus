@@ -438,7 +438,29 @@
   document.getElementById('traffic').addEventListener('change', (e) => { traffic(e.target.checked); push(); });
   setInterval(() => { transports(); push(); }, 15e3);
 
-  if (embed) document.querySelector('.bar')?.remove();
+  if (embed) { document.querySelector('.bar')?.remove(); document.getElementById('bar-toggle')?.remove(); }
+  // Hide / show the toolbar (remembered for the next visit)
+  const bar = document.querySelector('.bar');
+  const barToggle = document.getElementById('bar-toggle');
+  if (bar && barToggle) {
+    const store = { get: () => { try { return localStorage.getItem('glasshaus-demo-bar'); } catch { return null; } },
+      set: (v) => { try { localStorage.setItem('glasshaus-demo-bar', v); } catch { /* private browsing */ } } };
+    new ResizeObserver(() => document.body.style.setProperty('--bar-h', `${bar.offsetHeight}px`)).observe(bar);
+    const showBar = (visible) => {
+      document.body.dataset.bar = visible ? 'shown' : 'hidden';
+      bar.inert = !visible;
+      const label = visible ? 'Hide the settings' : 'Show the settings';
+      barToggle.setAttribute('aria-expanded', String(visible));
+      barToggle.setAttribute('aria-label', label);
+      barToggle.title = label;
+    };
+    showBar(store.get() !== 'hidden');
+    barToggle.addEventListener('click', () => {
+      const visible = document.body.dataset.bar === 'hidden';
+      showBar(visible);
+      store.set(visible ? 'shown' : 'hidden');
+    });
+  }
   // The showcase site changes the theme without reloading the demo
   window.addEventListener('message', (e) => {
     const name = e.data && e.data.glasshausTheme;

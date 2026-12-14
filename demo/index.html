@@ -9,7 +9,7 @@
 <style>
 html{background:var(--primary-background-color,#0c1322)}
 body{margin:0;min-height:100vh;background:var(--lovelace-background);background-attachment:fixed;font-family:Manrope,'Segoe UI',system-ui,sans-serif;color:var(--primary-text-color)}
-.bar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;padding:12px 16px;background:rgba(10,14,24,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#f4f6fb;font-size:13px}
+.bar{position:sticky;top:0;z-index:10;display:flex;transition:margin-top .35s cubic-bezier(.2,.8,.2,1),opacity .25s;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;padding:12px 16px;background:rgba(10,14,24,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#f4f6fb;font-size:13px}
 .bar strong{display:flex;align-items:center;gap:8px;font-size:14px;letter-spacing:.2px}
 .grp{display:flex;gap:4px;align-items:center;background:rgba(255,255,255,.08);border-radius:999px;padding:4px}
 .grp button{font:inherit;font-weight:600;color:inherit;background:none;border:0;border-radius:999px;padding:8px 14px;min-height:36px;cursor:pointer}
@@ -25,6 +25,20 @@ body{margin:0;min-height:100vh;background:var(--lovelace-background);background-
 .bar input[type=checkbox]:checked{background:#7cc4ff}
 .bar input[type=checkbox]:checked::after{transform:translateX(14px);background:#fff}
 .bar :focus-visible{outline:2px solid #7cc4ff;outline-offset:2px}
+/* Hide / show the toolbar: a small glass button, top right, that stays when the bar is gone */
+.bar{padding-right:60px;padding-left:60px}
+@media (max-width:640px){.bar{padding-left:16px}}
+body[data-bar="hidden"] .bar{margin-top:calc(-1 * var(--bar-h,64px));opacity:0;pointer-events:none}
+#bar-toggle{position:fixed;top:14px;right:14px;z-index:11;display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.08);color:#f4f6fb;cursor:pointer;transition:background .2s,box-shadow .2s,opacity .2s}
+#bar-toggle:hover{background:rgba(255,255,255,.16)}
+#bar-toggle svg{width:20px;height:20px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+body[data-bar="hidden"] #bar-toggle{top:6px;right:auto;left:50%;transform:translateX(-50%);width:56px;height:24px;border-radius:999px;background:rgba(10,14,24,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 4px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.14);opacity:.7}
+body[data-bar="hidden"] #bar-toggle svg{transform:rotate(180deg)}
+body[data-bar="hidden"] .view{padding-top:22px}
+body[data-bar="hidden"] #bar-toggle:hover,body[data-bar="hidden"] #bar-toggle:focus-visible{opacity:1}
+#bar-toggle:focus-visible{outline:2px solid #7cc4ff;outline-offset:2px}
+body[data-bar="hidden"] #toast{top:40px}
+@media (prefers-reduced-motion:reduce){.bar,#bar-toggle svg{transition:none}}
 @media (prefers-reduced-motion:reduce){.bar input[type=checkbox],.bar input[type=checkbox]::after{transition:none}}
 .view{margin:0 auto}
 body[data-layout="mobile"] .view{max-width:430px}
@@ -44,7 +58,7 @@ body[data-single] .view{padding:20px 16px}
 </head>
 <body data-layout="mobile">
 <script>if (/[?&]card/.test(location.search)) document.body.dataset.single = "1";</script>
-<div class="bar">
+<div class="bar" id="demo-bar">
   <strong><img src="../docs/brand/logo.svg" alt="" width="22" height="22">Glasshaus · demo</strong>
   <div class="grp" role="group" aria-label="Theme">
     <button type="button" data-theme="Glasshaus Midnight" aria-pressed="true">Midnight</button>
@@ -74,6 +88,9 @@ body[data-single] .view{padding:20px 16px}
   <label><input type="checkbox" id="window"> Open the window</label>
   <label><input type="checkbox" id="traffic"> Metro 14 disruption</label>
 </div>
+<button type="button" id="bar-toggle" aria-controls="demo-bar" aria-expanded="true" aria-label="Hide the settings" title="Hide the settings">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.41,15.41L12,10.83L16.59,15.41L18,14L12,8L6,14L7.41,15.41Z"/></svg>
+</button>
 <div class="view"></div>
 <div id="toast" role="status"></div>
 <script src="icons.js"></script>
