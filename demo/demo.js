@@ -87,7 +87,7 @@
   add('media_player.bedroom_speaker', 'off', { friendly_name: 'Bedroom speaker', volume_level: 0.15 });
 
   // Presence, scenes
-  add('person.alex', 'home', { friendly_name: 'Alex' });
+  add('person.alex', 'home', { friendly_name: 'Alex', source: 'device_tracker.alex_phone' });
   add('person.guest', 'home', { friendly_name: 'Guest' });
   [['morning', 'Good morning'], ['evening', 'Good evening'], ['movie', 'Movie'], ['night', 'Night'], ['away', 'Away'], ['reading', 'Reading'], ['dinner', 'Dinner'],
     ['all_off', 'All off'], ['reading_in_bed', 'Reading in bed']].forEach(([k, n]) => add(`scene.${k}`, '2026-12-11T18:00:00', { friendly_name: n }));

@@ -109,6 +109,12 @@ export const DOCS_FR: Record<string, string> = {
   "Illustrated weather (a landscape that changes with the weather and the time of day), forecasts": "Météo illustrée (paysage qui change selon le temps et l'heure), prévisions",
   "Weather": "Météo",
   "A landscape that changes with the weather and the time of day, plus the forecast.": "Un paysage qui change avec le temps et l’heure, et les prévisions.",
+  // people card
+  "Who is home: presence, zone, time since arriving and phone battery": "Qui est à la maison : présence, zone, depuis quand et batterie du téléphone",
+  "Who is home: zone, time there and phone battery": "Qui est à la maison : zone, depuis quand et batterie du téléphone",
+  "Without `entities`, the card shows every person of Home Assistant. The phone battery is found automatically\nwhen the person is tracked by their phone (Companion app): its battery sensor on the same device, and the charging state next to it.\n`distance` takes a sensor from the [Proximity](https://www.home-assistant.io/integrations/proximity/) integration and\nadds \"12 km · heading home\" when the person is away. `compact: true` puts the avatars side by side, handy for a wall tablet.\nTapping someone opens their details panel. Pictures come from the person's profile in Home Assistant; without one, their initial is shown.":
+    "Sans `entities`, la card affiche toutes les personnes de Home Assistant. La batterie du téléphone est trouvée automatiquement\nquand la personne est suivie par son téléphone (application Companion) : son capteur de batterie sur le même appareil, et l'état de charge à côté.\n`distance` prend un capteur de l'intégration [Proximity](https://www.home-assistant.io/integrations/proximity/) et\najoute « 12 km · en route vers la maison » quand la personne est absente. `compact: true` met les avatars côte à côte, pratique pour une tablette murale.\nToucher quelqu'un ouvre son panneau de détails. Les photos viennent du profil de la personne dans Home Assistant ; sans photo, son initiale s'affiche.",
+  "Who is home at a glance: zone, time there, phone battery and distance.": "Qui est à la maison en un coup d'œil : zone, depuis quand, batterie du téléphone et distance.",
 };
 
 /* French text of an info text (falls back to the cards' dictionary, then to the English text) */
