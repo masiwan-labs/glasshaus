@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/masiwan-labs/glasshaus/compare/v0.4.1...v0.4.2) (2026-12-14)
+
+
+### Documentation
+
+* Marketplace install steps, release badge and README images ([#62](https://github.com/masiwan-labs/glasshaus/issues/62)) ([7259d6e](https://github.com/masiwan-labs/glasshaus/commit/7259d6e9cc607ac285174146462fb0cfa1fd54c3))
+
 ## [0.4.1](https://github.com/masiwan-labs/glasshaus/compare/v0.4.0...v0.4.1) (2026-12-13)
 
 
