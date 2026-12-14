@@ -4,6 +4,7 @@
 //   /fr/           the same site in French (site/fr/index.html, fr/catalog.js, fr/cards/<name>/)
 //   /demo/         standalone demo (demo/glasshaus-demo.html)
 //   /images/       captures (docs/images/)
+//   /fonts/        the Manrope font (from @fontsource-variable/manrope, no Google Fonts)
 //   /ha/           files downloaded by Home Assistant's "Install version" button (ha/glasshaus.yaml):
 //                  glasshaus.js, glasshaus-themes.yaml, the loader, and version.txt (version + commit)
 // The gallery, the card list, the configurator and the card count come from the info files (catalog.js and {{NB_CARDS}}).
@@ -13,6 +14,10 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib';
 import catalog from '../src/catalog.ts';
 import { siteCatalog, generatePages } from './lib/docs.ts';
+import { createRequire } from 'node:module';
+import { MANROPE_FILES, manropeCss } from '../src/core/font-face.ts';
+
+const require = createRequire(import.meta.url);
 
 const root = new URL('../', import.meta.url);
 const site = new URL('_site/', root);
@@ -43,6 +48,10 @@ cpSync(new URL('docs/images/', root), new URL('images/', site), {
   recursive: true,
   filter: (src) => !src.endsWith('.txt'),
 });
+// The Manrope font, served by the site itself (no Google Fonts): same @font-face rules as the cards
+mkdirSync(new URL('fonts/', site), { recursive: true });
+for (const f of Object.values(MANROPE_FILES)) cpSync(require.resolve(`@fontsource-variable/manrope/files/${f}`), new URL(`fonts/${f}`, site));
+writeFileSync(new URL('fonts/manrope.css', site), `${manropeCss({ latin: MANROPE_FILES.latin, latinExt: MANROPE_FILES.latinExt })}\n`);
 // Files for Home Assistant: each PR preview and the main site thus serve their own version.
 mkdirSync(new URL('ha/', site), { recursive: true });
 cpSync(new URL('dist/glasshaus.js', root), new URL('ha/glasshaus.js', site));

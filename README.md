@@ -124,7 +124,7 @@ Want another language? See [Adding a language](https://github.com/masiwan-labs/g
 - **Do I need to write YAML?** No. The setup wizard builds the dashboard and the visual editor sets every option.
 - **Does it work with the default Home Assistant theme?** Yes. The cards stay readable with any theme; the Glasshaus themes add the glass background.
 - **Mobile, tablet, computer?** All three. Views go from one column on a phone to four on a large screen.
-- **Is my data sent anywhere?** No. The cards only talk to your Home Assistant, in your browser. The one outside request loads the Manrope font from Google Fonts.
+- **Is my data sent anywhere?** No. The cards only talk to your Home Assistant, in your browser. They make no other request: even the Manrope font is included in the file, so they look the same without internet.
 
 ## Contributing
 

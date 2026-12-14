@@ -124,7 +124,7 @@ Une autre langue ? Voir [ajouter une langue](https://github.com/masiwan-labs/gla
 - **Faut-il écrire du YAML ?** Non. L'assistant de démarrage crée le tableau de bord et l'éditeur visuel règle toutes les options.
 - **Ça marche avec le thème par défaut de Home Assistant ?** Oui. Les cards restent lisibles avec n'importe quel thème ; les thèmes Glasshaus ajoutent le fond en verre.
 - **Téléphone, tablette, ordinateur ?** Les trois. Les vues passent d'une colonne sur téléphone à quatre sur grand écran.
-- **Mes données partent-elles quelque part ?** Non. Les cards ne parlent qu'à votre Home Assistant, dans votre navigateur. Seule la police Manrope est chargée depuis Google Fonts.
+- **Mes données partent-elles quelque part ?** Non. Les cards ne parlent qu'à votre Home Assistant, dans votre navigateur. Elles ne font aucune autre requête : même la police Manrope est incluse dans le fichier, elles gardent donc le même rendu sans internet.
 
 ## Contribuer
 

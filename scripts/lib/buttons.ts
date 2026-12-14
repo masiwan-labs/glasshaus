@@ -2,6 +2,7 @@
 // Drawn as PNG (not shields.io, not SVG) so the font and the glass look are the same on GitHub, in light and dark mode,
 // and in the Home Assistant Marketplace. The READMEs show them at half size (they are drawn at 2×).
 import type { Browser } from 'playwright';
+import { manropeStyle } from './font.ts';
 
 export const BUTTONS = [
   { file: 'button-website.png', label: 'Visit the website', kind: 'light' },
@@ -23,7 +24,7 @@ export async function renderButtons(browser: Browser, logo: string, folder: URL)
       : `<span class="play"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.2-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8Z" fill="#3a2706"/></svg></span>`;
     const arrow = `<svg class="arrow" viewBox="0 0 24 24" width="16" height="16"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     await page.setContent(`<!doctype html><html><head>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@700&display=swap">
+${manropeStyle()}
 <style>
 body{margin:0;background:transparent;font-family:Manrope,'Segoe UI',system-ui,sans-serif}
 #wrap{display:inline-block;padding:10px 14px 16px}
