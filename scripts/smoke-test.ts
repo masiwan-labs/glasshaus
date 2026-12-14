@@ -58,6 +58,27 @@ for (const [format, viewport] of FORMATS) {
   if (!popup) errors.push(`${format}: the details panel does not open`);
   else if (screenshots) await page.screenshot({ path: `${screenshots}/${format}-midnight-panneau-lumiere.png` });
 
+  // Swipe down on the handle: a short drag springs back, a long one closes the panel
+  const handle = page.locator('glasshaus-popup .grab');
+  const swipe = async (dy) => {
+    const box = await handle.boundingBox();
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    await page.mouse.move(x, y); await page.mouse.down();
+    for (let i = 1; i <= 10; i++) { await page.mouse.move(x, y + (dy * i) / 10); await page.waitForTimeout(30); }
+    await page.mouse.up();
+    await page.waitForTimeout(500);
+    return page.evaluate(() => !!(document.querySelector('glasshaus-popup') as any)?.isOpen);
+  };
+  if (popup) {
+    if (!(await swipe(25))) errors.push(`${format}: a short drag on the details handle closes the panel`);
+    else if (await swipe(220)) errors.push(`${format}: swiping the details handle down does not close the panel`);
+    await page.evaluate(() => {
+      const hass = document.querySelector('.view > *').hass;
+      window.Glasshaus.openPopup(hass, 'light.living_room_lamp', document.body);
+    });
+    await page.waitForTimeout(600);
+  }
+
   // Setup wizard: the three steps, the creation, then the generated dashboard shows
   await page.keyboard.press('Escape');
   await page.waitForTimeout(500);
