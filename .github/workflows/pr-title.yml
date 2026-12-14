@@ -1,43 +1,30 @@
 name: PR title
 
 # The title becomes the commit on main and a CHANGELOG line: it must follow Conventional Commits.
+# A few lines of shell, no third-party action: nothing to allow in the repository settings.
+# pull_request (not _target): the workflow comes from the PR itself, with a read-only token.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
-permissions:
-  pull-requests: read
+permissions: {}
 
 jobs:
   title:
     name: Conventional Commits title
     runs-on: ubuntu-latest
     steps:
-      - uses: amannn/action-semantic-pull-request@v6
+      - name: Check the title
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          types: |
-            feat
-            fix
-            perf
-            docs
-            style
-            refactor
-            test
-            ci
-            chore
-          requireScope: false
-          subjectPattern: ^.+$
-
-      - name: Summary
-        if: always()
-        env:
+          # Passed through the environment, never pasted into the script
           TITLE: ${{ github.event.pull_request.title }}
-          STATUS: ${{ job.status }}
         run: |
-          if [ "$STATUS" = success ]; then
+          # type, optional (scope), optional ! for a breaking change, then ": " and a description
+          pattern='^(feat|fix|perf|docs|style|refactor|test|ci|chore)(\([a-z0-9._/-]+\))?!?: [^ ].*$'
+          if printf '%s' "$TITLE" | grep -Eq "$pattern"; then
             echo "## ✅ Valid title: $TITLE" >> "$GITHUB_STEP_SUMMARY"
           else
-            printf '## ❌ Title rejected: %s\n\nExpected format: `type: description`, with feat, fix, perf, docs, style, refactor, test, ci or chore.\n' "$TITLE" >> "$GITHUB_STEP_SUMMARY"
+            printf '## ❌ Title rejected: %s\n\nExpected format: `type: description` (or `type(scope): description`), with feat, fix, perf, docs, style, refactor, test, ci or chore.\n' "$TITLE" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Title rejected: \"$TITLE\". Expected \"type: description\" with feat, fix, perf, docs, style, refactor, test, ci or chore."
+            exit 1
           fi
