@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/logo-180.png" alt="" width="96" height="96">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/logo-180.png" alt="" width="96">
 
 # Glasshaus pour Home Assistant
 
@@ -15,8 +15,8 @@ Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un table
 ![Sans dépendance](https://img.shields.io/badge/d%C3%A9pendances-aucune-success)
 ![Langues](https://img.shields.io/badge/langues-English%20%C2%B7%20Fran%C3%A7ais-7cc4ff)
 
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/"><img alt="Découvrir le site" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website-fr.png" width="239" height="70"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr"><img alt="Essayer la démo en ligne" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo-fr.png" width="212" height="70"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/"><img alt="Découvrir le site" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website-fr.png" width="239"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr"><img alt="Essayer la démo en ligne" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo-fr.png" width="212"></a>
 
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="L'accueil sur ordinateur, le salon et l'énergie sur deux téléphones, dans les thèmes Midnight, Frost et Pastel" width="100%">
 
@@ -38,7 +38,7 @@ L'animation commence par un tour de l'accueil, puis ouvre le salon depuis sa car
 Les micro-animations restent discrètes : halo sur ce qui est allumé, ventilateur qui tourne, météo animée.
 Elles sont coupées si l'appareil demande de réduire les animations.
 
-<p align="center"><a href="https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr"><img alt="Essayer la démo en ligne" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo-fr.png" width="212" height="70"></a></p>
+<p align="center"><a href="https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr"><img alt="Essayer la démo en ligne" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo-fr.png" width="212"></a></p>
 
 Sur grand écran, la même vue passe à quatre colonnes :
 
