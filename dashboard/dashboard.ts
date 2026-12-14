@@ -148,6 +148,8 @@ export default {
       { type: 'custom:glasshaus-chips-card', span: 4, mobile_span: 2, chips: [
         { entity: 'sensor.energy_today', name: 'Today', icon: 'mdi:lightning-bolt' }, { entity: 'sensor.cost_today', name: 'Cost today', icon: 'mdi:currency-eur' },
         { entity: 'sensor.energy_month', name: 'This month', icon: 'mdi:calendar-month-outline' }, { entity: 'sensor.self_consumption', name: 'Self-consumption', icon: 'mdi:solar-power' }] },
+      { type: 'custom:glasshaus-energy-flow-card', span: 2, row_span: 2, solar: 'sensor.pv_power', grid: 'sensor.grid_power', battery: 'sensor.battery_power',
+        battery_level: 'sensor.home_battery', home: 'sensor.power' },
       graph('sensor.power', { name: 'Consumption', icon: 'mdi:home-lightning-bolt-outline', secondary_entity: 'sensor.energy_today', secondary_name: 'Today', graph_height: 90 }),
       graph('sensor.solar_power', { name: 'Solar production', icon: 'mdi:solar-power-variant', secondary_entity: 'sensor.solar_today', secondary_name: 'Today', graph_height: 90 }),
       tile('sensor.home_battery', { icon: 'mdi:home-battery-outline', label: 'Battery' }),

@@ -109,6 +109,13 @@ export const DOCS_FR: Record<string, string> = {
   "Illustrated weather (a landscape that changes with the weather and the time of day), forecasts": "Météo illustrée (paysage qui change selon le temps et l'heure), prévisions",
   "Weather": "Météo",
   "A landscape that changes with the weather and the time of day, plus the forecast.": "Un paysage qui change avec le temps et l’heure, et les prévisions.",
+  // Energy flow card
+  "Live power between solar panels, grid, battery and home, with slowly flowing dots and self-sufficiency": "La puissance en direct entre panneaux solaires, réseau, batterie et maison, avec des points qui circulent lentement et l'autonomie",
+  "Signs follow Home Assistant's energy dashboard. Your inverter counts the other way round? `invert_grid: true` or `invert_battery: true`.\nOne sensor per direction? Use `grid_import` / `grid_export` and `battery_discharge` / `battery_charge` instead of `grid` and `battery`.\nWithout solar or battery, their bubble and lines disappear. Flows under 10 W are ignored (`idle_below`).\nTapping a bubble opens the details panel of its sensor, with its history.": "Les signes suivent le tableau de bord Énergie de Home Assistant. Votre onduleur compte dans l'autre sens ? `invert_grid: true` ou `invert_battery: true`.\nUn capteur par sens ? Utilisez `grid_import` / `grid_export` et `battery_discharge` / `battery_charge` à la place de `grid` et `battery`.\nSans solaire ou sans batterie, leur bulle et leurs lignes disparaissent. Les flux sous 10 W sont ignorés (`idle_below`).\nUn appui sur une bulle ouvre le panneau de détails de son capteur, avec son historique.",
+  "Solar, grid, battery and home, with the power flowing slowly between them.": "Solaire, réseau, batterie et maison, avec l'énergie qui circule lentement entre eux.",
+  "Grid power": "Puissance réseau",
+  "Battery power": "Puissance batterie",
+  "Home consumption": "Consommation de la maison",
 };
 
 /* French text of an info text (falls back to the cards' dictionary, then to the English text) */
