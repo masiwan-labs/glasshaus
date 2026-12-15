@@ -264,6 +264,9 @@ body::after {
   background: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 85%); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .steps p { color: var(--muted); margin: 10px 0 0; }
+.steps .btn { margin-top: 18px; color: #0c1322; }
+.steps .btn.glass { color: var(--text); }
+.steps .by-hand { font-size: 13px; margin-top: 14px; }
 .steps li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .steps .code { margin-top: 14px; }
 .steps a, .more a { color: var(--blue); }
