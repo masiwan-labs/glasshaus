@@ -56,7 +56,7 @@ ${phone(shots[1], 'left:775px;top:60px;z-index:2')}
 await page.waitForTimeout(400);
 await page.screenshot({ path: new URL('social-preview.png', brand).pathname });
 
-/* 3. README buttons (website, demo and install, English and French) */
+/* 3. README buttons (website and demo, English and French) */
 await renderButtons(browser, logo, brand);
 await browser.close();
 console.log(`docs/brand/: logo-32.png, logo-180.png, logo-512.png, social-preview.png, ${BUTTONS.map((b) => b.file).join(', ')}`);
