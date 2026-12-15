@@ -56,7 +56,8 @@ Once Glasshaus is listed in the Marketplace catalog, step 1 goes away: just sear
 ## 3. Pick the theme (optional)
 
 The setup wizard (step 4) already uses the theme on every page it creates.
-To use it everywhere on one device: *Profile › Theme*: **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**
+To use it everywhere on one device: *Profile › Theme*: **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**,
+**Glasshaus Aurora**, **Glasshaus Dune**, **Glasshaus Graphite**, **Glasshaus Sage**
 or **Glasshaus Auto** (Frost in light mode, Midnight in dark mode).
 
 ## 4. Create the dashboard

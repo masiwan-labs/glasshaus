@@ -20,6 +20,10 @@ export const WIZARD_THEMES = [
   ['Glasshaus Midnight', 'Midnight', 'Dark and deep', 'radial-gradient(circle at 20% 15%,#2c4f86 0,transparent 55%),radial-gradient(circle at 90% 70%,#7a4a2e 0,transparent 50%),#0c1322'],
   ['Glasshaus Frost', 'Frost', 'Light and bright', 'radial-gradient(circle at 20% 20%,#ffffff 0,transparent 55%),radial-gradient(circle at 85% 80%,#c9d8ee 0,transparent 55%),#e4ebf5'],
   ['Glasshaus Pastel', 'Pastel', 'Soft and colourful', 'radial-gradient(circle at 15% 20%,#f8c8dc 0,transparent 55%),radial-gradient(circle at 85% 30%,#c8d8ff 0,transparent 55%),radial-gradient(circle at 50% 95%,#d4f2e2 0,transparent 55%),#f3eef8'],
+  ['Glasshaus Aurora', 'Aurora', 'Northern lights, green and violet', 'radial-gradient(circle at 20% 15%,#1f7a63 0,transparent 55%),radial-gradient(circle at 90% 60%,#5b3a9e 0,transparent 50%),#0a0f1c'],
+  ['Glasshaus Dune', 'Dune', 'Warm sand', 'radial-gradient(circle at 20% 20%,#f6e7cc 0,transparent 55%),radial-gradient(circle at 85% 75%,#e6c39b 0,transparent 55%),#efe4d2'],
+  ['Glasshaus Graphite', 'Graphite', 'Matte black, sober', 'radial-gradient(circle at 20% 15%,#2c2c30 0,transparent 60%),#111112'],
+  ['Glasshaus Sage', 'Sage', 'Calm plant green', 'radial-gradient(circle at 20% 20%,#eef2e6 0,transparent 55%),radial-gradient(circle at 85% 75%,#c3d5bb 0,transparent 55%),#e4eadf'],
 ];
 export const STEPS = ['Welcome', 'Rooms', 'Style', 'Summary'];
 

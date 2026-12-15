@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glasshaus for Home Assistant</title>
-<meta name="claude:search" content="Showcase site of a Home Assistant card library in a frosted glass style (glassmorphism). You can try a live demo in a phone, switch themes (Midnight, Frost, Pastel), browse the card gallery with its YAML, build a card in a configurator with a live preview, and follow the installation. Night background, translucent glass panels, Manrope typeface.">
+<meta name="claude:search" content="Showcase site of a Home Assistant card library in a frosted glass style (glassmorphism). You can try a live demo in a phone, switch themes (Midnight, Frost, Pastel, Aurora, Dune, Graphite, Sage), browse the card gallery with its YAML, build a card in a configurator with a live preview, and follow the installation. Night background, translucent glass panels, Manrope typeface.">
 <meta name="description" content="Home Assistant cards in a frosted glass style: elegant, minimal, ready to use. One JavaScript file, three matching themes and a complete dashboard.">
 <meta property="og:title" content="Glasshaus for Home Assistant">
 <meta property="og:description" content="Frosted glass Home Assistant dashboards, elegant and minimal.">
@@ -64,6 +64,10 @@
           <button type="button" data-theme="Midnight" aria-pressed="true">Midnight</button>
           <button type="button" data-theme="Frost" aria-pressed="false">Frost</button>
           <button type="button" data-theme="Pastel" aria-pressed="false">Pastel</button>
+          <button type="button" data-theme="Aurora" aria-pressed="false">Aurora</button>
+          <button type="button" data-theme="Dune" aria-pressed="false">Dune</button>
+          <button type="button" data-theme="Graphite" aria-pressed="false">Graphite</button>
+          <button type="button" data-theme="Sage" aria-pressed="false">Sage</button>
         </div>
         <p class="caption">Live: tap, slide, hold. Fake data.</p>
       </figcaption>
@@ -153,13 +157,18 @@
   </section>
 
   <section id="themes" class="block">
-    <h2>Three moods, the same glass.</h2>
+    <h2>Seven moods, the same glass.</h2>
     <p class="lead">Matching Home Assistant themes, picked in your profile. <strong>Glasshaus Auto</strong> follows the device’s light or dark mode.</p>
     <img class="themes-image reveal" src="images/preview-themes.png" alt="The home view on a computer and the living room and energy views on two phones, in the Midnight, Frost and Pastel themes" width="1920" height="1020" loading="lazy">
     <div class="themes-list">
       <div class="reveal"><span class="swatch midnight"></span><h3>Glasshaus Midnight</h3><p>Dark glass on a night background, blue and amber.</p></div>
       <div class="reveal"><span class="swatch frost"></span><h3>Glasshaus Frost</h3><p>White frosted glass, bright and airy.</p></div>
       <div class="reveal"><span class="swatch pastel"></span><h3>Glasshaus Pastel</h3><p>Lavender background and dark round buttons.</p></div>
+      <div class="reveal"><span class="swatch aurora"></span><h3>Glasshaus Aurora</h3><p>Northern lights: green and violet on a night sky.</p></div>
+      <div class="reveal"><span class="swatch dune"></span><h3>Glasshaus Dune</h3><p>Warm sand, like late afternoon light.</p></div>
+      <div class="reveal"><span class="swatch graphite"></span><h3>Glasshaus Graphite</h3><p>Matte black and almost no colour: only what is on stands out.</p></div>
+      <div class="reveal"><span class="swatch sage"></span><h3>Glasshaus Sage</h3><p>Calm plant green, for wood and plants.</p></div>
+      <div class="reveal"><span class="swatch auto"></span><h3>Glasshaus Auto</h3><p>Frost by day, Midnight at night, following the device.</p></div>
     </div>
   </section>
 
@@ -189,7 +198,7 @@
       </li>
       <li class="glass-panel reveal install-tile themes">
         <h3>The themes</h3>
-        <p>Midnight, Frost, Pastel and Auto. Loaded right away, no restart.</p>
+        <p>Midnight, Frost, Pastel, Aurora, Dune, Graphite, Sage and Auto. Loaded right away, no restart.</p>
         <a class="btn-install themes" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus-themes&amp;category=theme" target="_blank" rel="noopener"><span class="chip"><i data-i="palette"></i></span><span class="txt"><strong>Install the themes</strong><small>Opens Home Assistant</small></span></a>
         <details class="by-hand"><summary>Install by hand</summary><p><em>Settings › Marketplace</em>, <strong>Add from link</strong>: <code>masiwan-labs/glasshaus-themes</code>, type <strong>Theme</strong>.</p></details>
       </li>
