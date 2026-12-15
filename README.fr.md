@@ -16,8 +16,8 @@ Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un table
 ![Langues](https://img.shields.io/badge/langues-English%20%C2%B7%20Fran%C3%A7ais-7cc4ff)
 
 <b>Cards</b> <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img align="absmiddle" alt="Ouvrir les cards Glasshaus dans le Marketplace de Home Assistant" src="https://my.home-assistant.io/badges/hacs_repository.svg" height="28"></a> &nbsp;&nbsp; <b>Thèmes</b> <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus-themes&amp;category=theme"><img align="absmiddle" alt="Ouvrir les thèmes Glasshaus dans le Marketplace de Home Assistant" src="https://my.home-assistant.io/badges/hacs_repository.svg" height="28"></a><br>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/"><img align="absmiddle" alt="Découvrir le site" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website-fr.png" height="38"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr"><img align="absmiddle" alt="Essayer la démo en ligne" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo-fr.png" height="38"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/"><img align="absmiddle" alt="Découvrir le site" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website-fr.png" height="46"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr"><img align="absmiddle" alt="Essayer la démo en ligne" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo-fr.png" height="46"></a>
 
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="L'accueil sur ordinateur, le salon et l'énergie sur deux téléphones, dans les thèmes Midnight, Frost et Pastel" width="100%">
 

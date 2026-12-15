@@ -1,7 +1,7 @@
 // README buttons ("Visit the website", "Try the live demo", English and French), in the Glasshaus glass style.
 // Drawn as PNG (not shields.io, not SVG) so the font and the glass look are the same on GitHub, in light and dark mode,
 // and in the Home Assistant Marketplace. Drawn at the size the READMEs show them (30 px high, next to the
-// 28 px Marketplace badges) and at 4×, so they stay sharp on every screen: the READMEs set height="38", the image's CSS height.
+// 28 px Marketplace badges) and at 4×, so they stay sharp on every screen: the READMEs show them a little larger (height="46").
 import type { Browser } from 'playwright';
 import { manropeStyle } from './font.ts';
 
