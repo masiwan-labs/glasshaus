@@ -3,8 +3,7 @@
 [English](INSTALLATION.md) · **Français**
 
 - **Durée :** environ cinq minutes, depuis un Home Assistant neuf
-- **Il faut :** Home Assistant 2026.11 ou plus récent (pour le *Marketplace*), et un accès aux fichiers pour les thèmes :
-  add-on **File editor** ou **Samba share** (*Paramètres › Modules complémentaires › Boutique*)
+- **Il faut :** Home Assistant 2026.11 ou plus récent (pour le *Marketplace*) ; rien d'autre
 - **Étapes :** 1 à 4 pour installer ; 5 pour mettre à jour ; 6 et 7 facultatives
 
 ## 1. Installer les cards
@@ -26,22 +25,25 @@ Quand Glasshaus sera dans le catalogue du Marketplace, l'étape 1 disparaîtra :
 
 ## 2. Installer les thèmes
 
-Le Marketplace n'installe que les cards : les thèmes se copient à la main.
+### Avec le Marketplace (conseillé)
 
-1. Copier `glasshaus-themes.yaml` (même release) dans `/config/themes/` (créer `themes`).
-2. Dans `/config/configuration.yaml` :
+1. *Paramètres › Marketplace*, **Ajouter depuis un lien** : saisir `masiwan-labs/glasshaus-themes`, puis **Ajouter** (type **Thème** si demandé).
+   Ou utiliser [ce lien](https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&repository=glasshaus-themes&category=theme), qui l'ouvre dans votre Home Assistant.
+2. Sur la page **Glasshaus Themes**, **Installer**. Les thèmes sont chargés aussitôt : pas de redémarrage.
 
-   ```yaml
-   frontend:
-     themes: !include_dir_merge_named themes
-   ```
+**Rien dans la liste des thèmes ?** `configuration.yaml` doit contenir `frontend:` puis `themes: !include_dir_merge_named themes`
+(Home Assistant écrit ces lignes lors d'une nouvelle installation). Les remettre si elles ont été retirées, puis redémarrer une fois.
 
-3. Redémarrer (*Paramètres › Système › Redémarrer*).
+### À la main
 
-## 3. Choisir le thème
+1. Copier `glasshaus-themes.yaml` (*Assets* de la même release) dans `/config/themes/` (créer `themes` si besoin).
+2. *Outils de développement › Actions* : `frontend.reload_themes`, **Exécuter l'action**. Pas besoin de redémarrer.
 
-*Profil › Thème* : **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel** ou **Glasshaus Auto** (Frost en mode clair, Midnight en mode sombre).
-Le choix se fait par appareil.
+## 3. Choisir le thème (facultatif)
+
+L'assistant de démarrage (étape 4) applique déjà le thème à chaque page qu'il crée.
+Pour l'utiliser partout sur un appareil : *Profil › Thème* : **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**
+ou **Glasshaus Auto** (Frost en mode clair, Midnight en mode sombre).
 
 ## 4. Créer le tableau de bord
 
@@ -84,7 +86,8 @@ La barre de navigation est dans le pied de page de chaque vue.
 - **Cards, avec le Marketplace :** il propose la mise à jour dans *Paramètres* ; l'accepter, puis recharger la page.
 - **Cards, à la main :** remplacer `/config/www/glasshaus.js`, puis dans *Ressources* changer le numéro en fin d'URL,
   par exemple `/local/glasshaus.js?v=0.4.0` (il doit changer à chaque fois).
-- **Thèmes :** remplacer `/config/themes/glasshaus-themes.yaml`, puis *Outils de développement › Actions* : `frontend.reload_themes`.
+- **Thèmes, avec le Marketplace :** comme les cards ; ils sont rechargés tout seuls.
+- **Thèmes, à la main :** remplacer `/config/themes/glasshaus-themes.yaml`, puis *Outils de développement › Actions* : `frontend.reload_themes`.
 
 Les notes de chaque [release](https://github.com/masiwan-labs/glasshaus/releases) listent les nouveautés.
 Sur l'app mobile, si rien ne change : *Paramètres de l'app › Débogage › Réinitialiser le cache du frontend*.

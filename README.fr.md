@@ -97,13 +97,8 @@ Le bouton ouvre Glasshaus dans votre Home Assistant, prêt à installer :
 <p><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img alt="Installer dans Home Assistant" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-fr.png" width="315"></a></p>
 
 1. **Cards :** cliquer sur le bouton ci-dessus, choisir son Home Assistant, puis **Installer** **Glasshaus** et recharger la page. Ou à la main : *Paramètres › Marketplace*, **Ajouter depuis un lien** : `masiwan-labs/glasshaus` (type **Dashboard**).
-2. **Thèmes :** copier `glasshaus-themes.yaml` (dans *Assets* de la [dernière release](https://github.com/masiwan-labs/glasshaus/releases/latest)) dans `/config/themes/`, et dans `configuration.yaml` :
-   ```yaml
-   frontend:
-     themes: !include_dir_merge_named themes
-   ```
-3. Redémarrer, puis choisir le thème dans *Profil › Thème*.
-4. Ajouter la card **Glasshaus · Assistant de démarrage** : elle crée un tableau de bord complet à partir de vos pièces et appareils, sans YAML.
+2. **Thèmes :** [installer **Glasshaus Themes**](https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&repository=glasshaus-themes&category=theme) de la même façon (ou **Ajouter depuis un lien** : `masiwan-labs/glasshaus-themes`, type **Thème**). Pas de redémarrage, pas de fichier à copier.
+3. Ajouter la card **Glasshaus · Assistant de démarrage** : elle crée un tableau de bord complet à partir de vos pièces et appareils, sans YAML.
 
 Le [guide d'installation](https://github.com/masiwan-labs/glasshaus/blob/main/docs/INSTALLATION.fr.md) détaille chaque étape, le tableau de bord d'exemple et les mises à jour.
 

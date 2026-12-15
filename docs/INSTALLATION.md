@@ -3,8 +3,7 @@
 **English** · [Français](INSTALLATION.fr.md)
 
 - **Time:** about five minutes, from a fresh Home Assistant
-- **You need:** Home Assistant 2026.11 or later (for the *Marketplace*), and file access for the themes:
-  the **File editor** or **Samba share** add-on (*Settings › Add-ons › Add-on store*)
+- **You need:** Home Assistant 2026.11 or later (for the *Marketplace*); nothing else
 - **Steps:** 1 to 4 to install; 5 to update; 6 and 7 are optional
 
 ## 1. Install the cards
@@ -26,22 +25,25 @@ Once Glasshaus is listed in the Marketplace catalog, step 1 goes away: just sear
 
 ## 2. Install the themes
 
-The Marketplace only installs the cards: the themes are copied by hand.
+### With the Marketplace (recommended)
 
-1. Copy `glasshaus-themes.yaml` (same release) into `/config/themes/` (create `themes`).
-2. In `/config/configuration.yaml`:
+1. *Settings › Marketplace*, **Add from link**: enter `masiwan-labs/glasshaus-themes`, then **Add** (type **Theme** if asked).
+   Or use [this link](https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&repository=glasshaus-themes&category=theme), which opens it in your Home Assistant.
+2. On the **Glasshaus Themes** page, **Install**. The themes are loaded right away: no restart.
 
-   ```yaml
-   frontend:
-     themes: !include_dir_merge_named themes
-   ```
+**Nothing in the theme list?** `configuration.yaml` must contain `frontend:` then `themes: !include_dir_merge_named themes`
+(Home Assistant writes these lines on a new install). Add them back if they were removed, then restart once.
 
-3. Restart (*Settings › System › Restart*).
+### By hand
 
-## 3. Pick the theme
+1. Copy `glasshaus-themes.yaml` (*Assets* of the same release) into `/config/themes/` (create `themes` if needed).
+2. *Developer tools › Actions*: `frontend.reload_themes`, **Perform action**. No restart needed.
 
-*Profile › Theme*: **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel** or **Glasshaus Auto** (Frost in light mode, Midnight in dark mode).
-The choice is made per device.
+## 3. Pick the theme (optional)
+
+The setup wizard (step 4) already uses the theme on every page it creates.
+To use it everywhere on one device: *Profile › Theme*: **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**
+or **Glasshaus Auto** (Frost in light mode, Midnight in dark mode).
 
 ## 4. Create the dashboard
 
@@ -84,7 +86,8 @@ The navigation bar sits in each view's footer.
 - **Cards, with the Marketplace:** it offers the update in *Settings*; accept it, then reload the page.
 - **Cards, by hand:** replace `/config/www/glasshaus.js`, then in *Resources* change the number at the end of the URL,
   for example `/local/glasshaus.js?v=0.4.0` (it must change every time).
-- **Themes:** replace `/config/themes/glasshaus-themes.yaml`, then *Developer tools › Actions*: `frontend.reload_themes`.
+- **Themes, with the Marketplace:** same as the cards; they are reloaded on their own.
+- **Themes, by hand:** replace `/config/themes/glasshaus-themes.yaml`, then *Developer tools › Actions*: `frontend.reload_themes`.
 
 The notes of each [release](https://github.com/masiwan-labs/glasshaus/releases) list what's new.
 In the mobile app, if nothing changes: *App settings › Troubleshooting › Reset frontend cache*.
