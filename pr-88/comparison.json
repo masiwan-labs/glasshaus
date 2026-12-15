@@ -1,0 +1,203 @@
+{
+ "changed": [],
+ "added": [
+  {
+   "file": "mobile-aurora-1-dashboard.jpg",
+   "theme": "Aurora",
+   "format": "mobile",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-aurora-2-dashboard-more.jpg",
+   "theme": "Aurora",
+   "format": "mobile",
+   "screen": "dashboard (continued)",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-aurora-3-dialog.jpg",
+   "theme": "Aurora",
+   "format": "mobile",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-aurora-4-settings.jpg",
+   "theme": "Aurora",
+   "format": "mobile",
+   "screen": "settings and menu",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-aurora-5-editor.jpg",
+   "theme": "Aurora",
+   "format": "mobile",
+   "screen": "card editor",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-aurora-1-dashboard.jpg",
+   "theme": "Aurora",
+   "format": "pc",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-aurora-3-dialog.jpg",
+   "theme": "Aurora",
+   "format": "pc",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-dune-1-dashboard.jpg",
+   "theme": "Dune",
+   "format": "mobile",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-dune-2-dashboard-more.jpg",
+   "theme": "Dune",
+   "format": "mobile",
+   "screen": "dashboard (continued)",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-dune-3-dialog.jpg",
+   "theme": "Dune",
+   "format": "mobile",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-dune-4-settings.jpg",
+   "theme": "Dune",
+   "format": "mobile",
+   "screen": "settings and menu",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-dune-5-editor.jpg",
+   "theme": "Dune",
+   "format": "mobile",
+   "screen": "card editor",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-dune-1-dashboard.jpg",
+   "theme": "Dune",
+   "format": "pc",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-dune-3-dialog.jpg",
+   "theme": "Dune",
+   "format": "pc",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-graphite-1-dashboard.jpg",
+   "theme": "Graphite",
+   "format": "mobile",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-graphite-2-dashboard-more.jpg",
+   "theme": "Graphite",
+   "format": "mobile",
+   "screen": "dashboard (continued)",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-graphite-3-dialog.jpg",
+   "theme": "Graphite",
+   "format": "mobile",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-graphite-4-settings.jpg",
+   "theme": "Graphite",
+   "format": "mobile",
+   "screen": "settings and menu",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-graphite-5-editor.jpg",
+   "theme": "Graphite",
+   "format": "mobile",
+   "screen": "card editor",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-graphite-1-dashboard.jpg",
+   "theme": "Graphite",
+   "format": "pc",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-graphite-3-dialog.jpg",
+   "theme": "Graphite",
+   "format": "pc",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-sage-1-dashboard.jpg",
+   "theme": "Sage",
+   "format": "mobile",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-sage-2-dashboard-more.jpg",
+   "theme": "Sage",
+   "format": "mobile",
+   "screen": "dashboard (continued)",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-sage-3-dialog.jpg",
+   "theme": "Sage",
+   "format": "mobile",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-sage-4-settings.jpg",
+   "theme": "Sage",
+   "format": "mobile",
+   "screen": "settings and menu",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-sage-5-editor.jpg",
+   "theme": "Sage",
+   "format": "mobile",
+   "screen": "card editor",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-sage-1-dashboard.jpg",
+   "theme": "Sage",
+   "format": "pc",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-sage-3-dialog.jpg",
+   "theme": "Sage",
+   "format": "pc",
+   "screen": "device dialog",
+   "unreadable": 0
+  }
+ ],
+ "identical": 50,
+ "reference": true
+}

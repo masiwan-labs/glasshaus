@@ -1,0 +1,552 @@
+{
+ "haVersion": "2026.12.2",
+ "ok": true,
+ "screenshots": [
+  {
+   "file": "mobile-midnight-1-dashboard.jpg",
+   "theme": "Midnight",
+   "format": "mobile",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-midnight-2-dashboard-more.jpg",
+   "theme": "Midnight",
+   "format": "mobile",
+   "screen": "dashboard (continued)",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-midnight-3-dialog.jpg",
+   "theme": "Midnight",
+   "format": "mobile",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-midnight-4-settings.jpg",
+   "theme": "Midnight",
+   "format": "mobile",
+   "screen": "settings and menu",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-midnight-5-editor.jpg",
+   "theme": "Midnight",
+   "format": "mobile",
+   "screen": "card editor",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-midnight-1-dashboard.jpg",
+   "theme": "Midnight",
+   "format": "pc",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-midnight-3-dialog.jpg",
+   "theme": "Midnight",
+   "format": "pc",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-frost-1-dashboard.jpg",
+   "theme": "Frost",
+   "format": "mobile",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-frost-2-dashboard-more.jpg",
+   "theme": "Frost",
+   "format": "mobile",
+   "screen": "dashboard (continued)",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-frost-3-dialog.jpg",
+   "theme": "Frost",
+   "format": "mobile",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-frost-4-settings.jpg",
+   "theme": "Frost",
+   "format": "mobile",
+   "screen": "settings and menu",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-frost-5-editor.jpg",
+   "theme": "Frost",
+   "format": "mobile",
+   "screen": "card editor",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-frost-1-dashboard.jpg",
+   "theme": "Frost",
+   "format": "pc",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-frost-3-dialog.jpg",
+   "theme": "Frost",
+   "format": "pc",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-pastel-1-dashboard.jpg",
+   "theme": "Pastel",
+   "format": "mobile",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-pastel-2-dashboard-more.jpg",
+   "theme": "Pastel",
+   "format": "mobile",
+   "screen": "dashboard (continued)",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-pastel-3-dialog.jpg",
+   "theme": "Pastel",
+   "format": "mobile",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-pastel-4-settings.jpg",
+   "theme": "Pastel",
+   "format": "mobile",
+   "screen": "settings and menu",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-pastel-5-editor.jpg",
+   "theme": "Pastel",
+   "format": "mobile",
+   "screen": "card editor",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-pastel-1-dashboard.jpg",
+   "theme": "Pastel",
+   "format": "pc",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-pastel-3-dialog.jpg",
+   "theme": "Pastel",
+   "format": "pc",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-aurora-1-dashboard.jpg",
+   "theme": "Aurora",
+   "format": "mobile",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-aurora-2-dashboard-more.jpg",
+   "theme": "Aurora",
+   "format": "mobile",
+   "screen": "dashboard (continued)",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-aurora-3-dialog.jpg",
+   "theme": "Aurora",
+   "format": "mobile",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-aurora-4-settings.jpg",
+   "theme": "Aurora",
+   "format": "mobile",
+   "screen": "settings and menu",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-aurora-5-editor.jpg",
+   "theme": "Aurora",
+   "format": "mobile",
+   "screen": "card editor",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-aurora-1-dashboard.jpg",
+   "theme": "Aurora",
+   "format": "pc",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-aurora-3-dialog.jpg",
+   "theme": "Aurora",
+   "format": "pc",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-dune-1-dashboard.jpg",
+   "theme": "Dune",
+   "format": "mobile",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-dune-2-dashboard-more.jpg",
+   "theme": "Dune",
+   "format": "mobile",
+   "screen": "dashboard (continued)",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-dune-3-dialog.jpg",
+   "theme": "Dune",
+   "format": "mobile",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-dune-4-settings.jpg",
+   "theme": "Dune",
+   "format": "mobile",
+   "screen": "settings and menu",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-dune-5-editor.jpg",
+   "theme": "Dune",
+   "format": "mobile",
+   "screen": "card editor",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-dune-1-dashboard.jpg",
+   "theme": "Dune",
+   "format": "pc",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-dune-3-dialog.jpg",
+   "theme": "Dune",
+   "format": "pc",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-graphite-1-dashboard.jpg",
+   "theme": "Graphite",
+   "format": "mobile",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-graphite-2-dashboard-more.jpg",
+   "theme": "Graphite",
+   "format": "mobile",
+   "screen": "dashboard (continued)",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-graphite-3-dialog.jpg",
+   "theme": "Graphite",
+   "format": "mobile",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-graphite-4-settings.jpg",
+   "theme": "Graphite",
+   "format": "mobile",
+   "screen": "settings and menu",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-graphite-5-editor.jpg",
+   "theme": "Graphite",
+   "format": "mobile",
+   "screen": "card editor",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-graphite-1-dashboard.jpg",
+   "theme": "Graphite",
+   "format": "pc",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-graphite-3-dialog.jpg",
+   "theme": "Graphite",
+   "format": "pc",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-sage-1-dashboard.jpg",
+   "theme": "Sage",
+   "format": "mobile",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-sage-2-dashboard-more.jpg",
+   "theme": "Sage",
+   "format": "mobile",
+   "screen": "dashboard (continued)",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-sage-3-dialog.jpg",
+   "theme": "Sage",
+   "format": "mobile",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-sage-4-settings.jpg",
+   "theme": "Sage",
+   "format": "mobile",
+   "screen": "settings and menu",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-sage-5-editor.jpg",
+   "theme": "Sage",
+   "format": "mobile",
+   "screen": "card editor",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-sage-1-dashboard.jpg",
+   "theme": "Sage",
+   "format": "pc",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-sage-3-dialog.jpg",
+   "theme": "Sage",
+   "format": "pc",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-auto-light-1-dashboard.jpg",
+   "theme": "Auto (light)",
+   "format": "mobile",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-auto-light-2-dashboard-more.jpg",
+   "theme": "Auto (light)",
+   "format": "mobile",
+   "screen": "dashboard (continued)",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-auto-light-3-dialog.jpg",
+   "theme": "Auto (light)",
+   "format": "mobile",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-auto-light-4-settings.jpg",
+   "theme": "Auto (light)",
+   "format": "mobile",
+   "screen": "settings and menu",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-auto-light-5-editor.jpg",
+   "theme": "Auto (light)",
+   "format": "mobile",
+   "screen": "card editor",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-auto-light-1-dashboard.jpg",
+   "theme": "Auto (light)",
+   "format": "pc",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-auto-light-3-dialog.jpg",
+   "theme": "Auto (light)",
+   "format": "pc",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-auto-dark-1-dashboard.jpg",
+   "theme": "Auto (dark)",
+   "format": "mobile",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-auto-dark-2-dashboard-more.jpg",
+   "theme": "Auto (dark)",
+   "format": "mobile",
+   "screen": "dashboard (continued)",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-auto-dark-3-dialog.jpg",
+   "theme": "Auto (dark)",
+   "format": "mobile",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-auto-dark-4-settings.jpg",
+   "theme": "Auto (dark)",
+   "format": "mobile",
+   "screen": "settings and menu",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-auto-dark-5-editor.jpg",
+   "theme": "Auto (dark)",
+   "format": "mobile",
+   "screen": "card editor",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-auto-dark-1-dashboard.jpg",
+   "theme": "Auto (dark)",
+   "format": "pc",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-auto-dark-3-dialog.jpg",
+   "theme": "Auto (dark)",
+   "format": "pc",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-ha-light-1-dashboard.jpg",
+   "theme": "HA theme (light)",
+   "format": "mobile",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-ha-light-2-dashboard-more.jpg",
+   "theme": "HA theme (light)",
+   "format": "mobile",
+   "screen": "dashboard (continued)",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-ha-light-3-dialog.jpg",
+   "theme": "HA theme (light)",
+   "format": "mobile",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-ha-light-4-settings.jpg",
+   "theme": "HA theme (light)",
+   "format": "mobile",
+   "screen": "settings and menu",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-ha-light-5-editor.jpg",
+   "theme": "HA theme (light)",
+   "format": "mobile",
+   "screen": "card editor",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-ha-light-1-dashboard.jpg",
+   "theme": "HA theme (light)",
+   "format": "pc",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-ha-light-3-dialog.jpg",
+   "theme": "HA theme (light)",
+   "format": "pc",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-ha-dark-1-dashboard.jpg",
+   "theme": "HA theme (dark)",
+   "format": "mobile",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-ha-dark-2-dashboard-more.jpg",
+   "theme": "HA theme (dark)",
+   "format": "mobile",
+   "screen": "dashboard (continued)",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-ha-dark-3-dialog.jpg",
+   "theme": "HA theme (dark)",
+   "format": "mobile",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-ha-dark-4-settings.jpg",
+   "theme": "HA theme (dark)",
+   "format": "mobile",
+   "screen": "settings and menu",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-ha-dark-5-editor.jpg",
+   "theme": "HA theme (dark)",
+   "format": "mobile",
+   "screen": "card editor",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-ha-dark-1-dashboard.jpg",
+   "theme": "HA theme (dark)",
+   "format": "pc",
+   "screen": "dashboard",
+   "unreadable": 0
+  },
+  {
+   "file": "pc-ha-dark-3-dialog.jpg",
+   "theme": "HA theme (dark)",
+   "format": "pc",
+   "screen": "device dialog",
+   "unreadable": 0
+  },
+  {
+   "file": "mobile-frost-6-wizard.jpg",
+   "theme": "Frost",
+   "format": "mobile",
+   "screen": "dashboard created by the wizard",
+   "unreadable": 0
+  }
+ ]
+}

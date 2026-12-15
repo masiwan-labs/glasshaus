@@ -1,0 +1,5 @@
+{
+  "name": "ha-screenshots",
+  "private": true,
+  "scripts": { "site": "mkdir -p _site && cp -r main pr-* _site/ 2>/dev/null; echo ok" }
+}
