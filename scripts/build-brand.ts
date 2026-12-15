@@ -3,10 +3,11 @@
 // The results are committed: docs/brand/logo-32.png (old browsers' tab icon), logo-180.png (phone home screen),
 // logo-512.png (avatars, large uses), social-preview.png (to upload in Settings › General › Social preview)
 // and the README buttons button-*.png (scripts/lib/buttons.ts).
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { openDemo } from './lib/page-demo.ts';
 import { BUTTONS, renderButtons } from './lib/buttons.ts';
+import { THEME_CARDS, renderThemeCards } from './lib/theme-cards.ts';
 
 const brand = new URL('../docs/brand/', import.meta.url);
 const logo = readFileSync(new URL('logo.svg', brand), 'utf8');
@@ -58,5 +59,10 @@ await page.screenshot({ path: new URL('social-preview.png', brand).pathname });
 
 /* 3. README buttons (website and demo, English and French) */
 await renderButtons(browser, logo, brand);
+
+/* 4. README theme cards (English and French), from the generated themes */
+const themeImages = new URL('../docs/images/themes/', import.meta.url);
+mkdirSync(themeImages, { recursive: true });
+await renderThemeCards(browser, new URL('../themes/glasshaus-themes.yaml', import.meta.url), themeImages);
 await browser.close();
-console.log(`docs/brand/: logo-32.png, logo-180.png, logo-512.png, social-preview.png, ${BUTTONS.map((b) => b.file).join(', ')}`);
+console.log(`docs/brand/: logo-32.png, logo-180.png, logo-512.png, social-preview.png, ${BUTTONS.map((b) => b.file).join(', ')}; docs/images/themes/: ${THEME_CARDS.map((c) => c.file).join(', ')}`);

@@ -15,9 +15,10 @@ Un seul fichier JavaScript, sans dépendance, trois thèmes assortis et un table
 ![Sans dépendance](https://img.shields.io/badge/d%C3%A9pendances-aucune-success)
 ![Langues](https://img.shields.io/badge/langues-English%20%C2%B7%20Fran%C3%A7ais-7cc4ff)
 
-<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img align="middle" alt="Ouvrir le dépôt dans le Marketplace de Home Assistant" src="https://my.home-assistant.io/badges/hacs_repository.svg"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/"><img align="middle" alt="Découvrir le site" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website-fr.png" width="239"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr"><img align="middle" alt="Essayer la démo en ligne" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo-fr.png" width="212"></a>
+<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img align="absmiddle" alt="Installer les cards" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-cards-fr.png" height="46"></a>
+<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus-themes&amp;category=theme"><img align="absmiddle" alt="Installer les thèmes" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-themes-fr.png" height="46"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/"><img align="absmiddle" alt="Découvrir le site" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website-fr.png" height="46"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr"><img align="absmiddle" alt="Essayer la démo en ligne" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo-fr.png" height="46"></a>
 
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="L'accueil sur ordinateur, le salon et l'énergie sur deux téléphones, dans les thèmes Midnight, Frost et Pastel" width="100%">
 
@@ -83,21 +84,24 @@ Et aussi :
 
 ## Thèmes
 
-| Thème | Ambiance |
-|---|---|
-| **Glasshaus Midnight** | verre sombre sur fond nuit bleu et ambre |
-| **Glasshaus Frost** | verre blanc dépoli, lumineux |
-| **Glasshaus Pastel** | fond lavande, boutons ronds sombres |
-| **Glasshaus Auto** | Frost en mode clair, Midnight en mode sombre |
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-midnight-fr.png" alt="Glasshaus Midnight : verre sombre sur une nuit bleue et ambre" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-frost-fr.png" alt="Glasshaus Frost : verre blanc dépoli, lumineux" width="49%">
+</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-pastel-fr.png" alt="Glasshaus Pastel : lavande douce, boutons ronds sombres" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-auto-fr.png" alt="Glasshaus Auto : Frost le jour, Midnight la nuit" width="49%">
+</p>
 
 ## Installation
 
-Le bouton ouvre Glasshaus dans votre Home Assistant, prêt à installer :
+Chaque bouton ouvre sa page dans le Marketplace de votre Home Assistant, prête à installer : d'abord les cards, puis les thèmes.
 
-<p><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img alt="Ouvrir le dépôt dans le Marketplace de Home Assistant" src="https://my.home-assistant.io/badges/hacs_repository.svg"></a></p>
+<p><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img align="absmiddle" alt="Installer les cards" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-cards-fr.png" height="46"></a>
+<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus-themes&amp;category=theme"><img align="absmiddle" alt="Installer les thèmes" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-themes-fr.png" height="46"></a></p>
 
-1. **Cards :** cliquer sur le bouton ci-dessus, choisir son Home Assistant, puis **Installer** **Glasshaus** et recharger la page. Ou à la main : *Paramètres › Marketplace*, **Ajouter depuis un lien** : `masiwan-labs/glasshaus` (type **Dashboard**).
-2. **Thèmes :** [installer **Glasshaus Themes**](https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&repository=glasshaus-themes&category=theme) de la même façon (ou **Ajouter depuis un lien** : `masiwan-labs/glasshaus-themes`, type **Thème**). Pas de redémarrage, pas de fichier à copier.
+1. **Cards :** cliquer sur **Installer les cards** ci-dessus, choisir son Home Assistant, puis **Installer** **Glasshaus** et recharger la page. Ou à la main : *Paramètres › Marketplace*, **Ajouter depuis un lien** : `masiwan-labs/glasshaus` (type **Dashboard**).
+2. **Thèmes :** cliquer sur **Installer les thèmes** de la même façon (ou **Ajouter depuis un lien** : `masiwan-labs/glasshaus-themes`, type **Thème**). Pas de redémarrage, pas de fichier à copier.
 3. Ajouter la card **Glasshaus · Assistant de démarrage** : elle crée un tableau de bord complet à partir de vos pièces et appareils, sans YAML.
 
 Le [guide d'installation](https://github.com/masiwan-labs/glasshaus/blob/main/docs/INSTALLATION.fr.md) détaille chaque étape, le tableau de bord d'exemple et les mises à jour.
