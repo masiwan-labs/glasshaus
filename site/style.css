@@ -111,6 +111,30 @@ body::after {
 .intro { font-size: clamp(17px, 1.6vw, 19px); color: var(--muted); max-width: 34em; margin: 22px 0 30px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .actions.center { justify-content: center; }
+/* Install buttons: a glass pill with a glowing colour chip, as on the README buttons */
+.btn-install {
+  display: inline-flex; align-items: center; gap: 14px; padding: 6px 26px 6px 6px; border-radius: 999px; text-decoration: none; color: var(--text);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .05));
+  border: 1px solid rgba(255, 255, 255, .16); backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 12px 32px rgba(0, 0, 0, .28);
+  transition: transform .2s ease, box-shadow .25s, border-color .25s;
+}
+.btn-install .chip {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 0 22px var(--glow);
+}
+.btn-install .chip svg.i { width: 22px; height: 22px; }
+.btn-install.cards { --glow: rgba(90, 180, 255, .55); }
+.btn-install.cards .chip { background: linear-gradient(160deg, #9edcff, #2f8cff); }
+.btn-install.themes { --glow: rgba(242, 170, 100, .5); }
+.btn-install.themes .chip { background: linear-gradient(160deg, #ffe09a, #ee8a5a); }
+.btn-install .txt { display: flex; flex-direction: column; line-height: 1.2; }
+.btn-install strong { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.btn-install small { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.btn-install:hover { transform: translateY(-1px); border-color: rgba(255, 255, 255, .28); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 12px 32px rgba(0, 0, 0, .28), 0 0 34px var(--glow); }
+@media (prefers-reduced-motion: reduce) { .btn-install { transition: none; } }
+.hero-demo { margin: 18px 0 0; }
+.hero-demo a { display: inline-flex; align-items: center; gap: 6px; color: var(--blue); font-weight: 700; text-decoration: none; }
 .stats { list-style: none; padding: 0; margin: 40px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
 .stats li { padding: 8px 16px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 .stats strong { color: var(--text); font-size: 16px; margin-right: 4px; }
@@ -264,6 +288,17 @@ body::after {
   background: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 85%); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .steps p { color: var(--muted); margin: 10px 0 0; }
+/* Install tiles: a coloured glow in the corner, a big button, the manual way folded away */
+.install-tile { display: flex; flex-direction: column; align-items: flex-start; }
+.install-tile.cards { background: radial-gradient(120% 90% at 0% 0%, rgba(124, 196, 255, .16), transparent 60%), var(--glass); }
+.install-tile.themes { background: radial-gradient(120% 90% at 0% 0%, rgba(242, 196, 109, .14), transparent 60%), var(--glass); }
+.install-tile .btn-install { margin-top: 24px; color: var(--text); }
+.by-hand { margin-top: 18px; font-size: 13.5px; color: var(--muted); }
+.by-hand summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+.by-hand summary::-webkit-details-marker { display: none; }
+.by-hand summary::after { content: '+'; font-weight: 700; opacity: .7; }
+.by-hand[open] summary::after { content: '−'; }
+.by-hand p { font-size: 13.5px; margin-top: 8px; }
 .steps li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .steps .code { margin-top: 14px; }
 .steps a, .more a { color: var(--blue); }
