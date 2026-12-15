@@ -15,6 +15,7 @@ on:
       - 'scripts/build-thumbnails.ts'
       - 'scripts/build-gallery.ts'
       - 'scripts/lib/gallery.ts'
+      - 'scripts/lib/in-action.ts'
       - 'scripts/lib/docs-fr.ts'
       - 'scripts/lib/page-demo.ts'
       - 'scripts/lib/showcase.ts'
