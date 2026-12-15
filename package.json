@@ -29,7 +29,8 @@
     "lit": "^3.3.3",
     "marked": "^18.4.1",
     "playwright": "^1.66.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "wrangler": "4.173.1"
   },
   "engines": {
     "node": ">=22.18"
