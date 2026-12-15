@@ -8,10 +8,11 @@
 
 **Le chemin court.** Chaque bouton ouvre son dépôt dans votre Home Assistant (*My Home Assistant* ; la première fois, il demande l'adresse de votre instance) :
 
-<p><b>Cards</b> <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img align="absmiddle" alt="Ouvrir les cards Glasshaus dans le Marketplace de Home Assistant" src="https://my.home-assistant.io/badges/hacs_repository.svg" height="24"></a> &nbsp;&nbsp; <b>Thèmes</b> <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus-themes&amp;category=theme"><img align="absmiddle" alt="Ouvrir les thèmes Glasshaus dans le Marketplace de Home Assistant" src="https://my.home-assistant.io/badges/hacs_repository.svg" height="24"></a></p>
+<p><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img align="absmiddle" alt="Installer les cards" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-cards-fr.png" height="46"></a>
+<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus-themes&amp;category=theme"><img align="absmiddle" alt="Installer les thèmes" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-themes-fr.png" height="46"></a></p>
 
-1. Appuyer sur **Cards**, puis **Installer**.
-2. Appuyer sur **Thèmes**, puis **Installer**. Pas de redémarrage, pas de fichier à copier.
+1. Appuyer sur **Installer les cards**, puis **Installer** dans Home Assistant.
+2. Appuyer sur **Installer les thèmes**, puis **Installer**. Pas de redémarrage, pas de fichier à copier.
 3. Ajouter la card **Glasshaus · Assistant de démarrage** sur un tableau de bord (étape 4 ci-dessous) : elle crée votre tableau de bord avec le thème choisi.
 
 Les sections suivantes détaillent chaque étape, et la méthode à la main si les boutons ne marchent pas chez vous.
@@ -20,7 +21,7 @@ Les sections suivantes détaillent chaque étape, et la méthode à la main si l
 
 ### Avec le Marketplace (conseillé)
 
-<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img align="absmiddle" alt="Ouvrir les cards Glasshaus dans le Marketplace de Home Assistant" src="https://my.home-assistant.io/badges/hacs_repository.svg" height="24"></a>
+<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img align="absmiddle" alt="Installer les cards" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-cards-fr.png" height="46"></a>
 
 1. Appuyer sur le bouton ci-dessus, ou *Paramètres › Marketplace*, **Ajouter depuis un lien** (en haut à droite) : saisir `masiwan-labs/glasshaus`, puis **Ajouter**
    (type **Dashboard** si demandé). La première fois, le Marketplace demande de connecter un compte GitHub.
@@ -39,7 +40,7 @@ Quand Glasshaus sera dans le catalogue du Marketplace, l'étape 1 disparaîtra :
 
 ### Avec le Marketplace (conseillé)
 
-<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus-themes&amp;category=theme"><img align="absmiddle" alt="Ouvrir les thèmes Glasshaus dans le Marketplace de Home Assistant" src="https://my.home-assistant.io/badges/hacs_repository.svg" height="24"></a>
+<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus-themes&amp;category=theme"><img align="absmiddle" alt="Installer les thèmes" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-themes-fr.png" height="46"></a>
 
 1. Appuyer sur le bouton ci-dessus, ou *Paramètres › Marketplace*, **Ajouter depuis un lien** : saisir `masiwan-labs/glasshaus-themes`, puis **Ajouter** (type **Thème** si demandé).
 2. Sur la page **Glasshaus Themes**, **Installer**. Les thèmes sont chargés aussitôt : pas de redémarrage.

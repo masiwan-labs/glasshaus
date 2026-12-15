@@ -10,12 +10,18 @@ export const BUTTONS = [
   { file: 'button-demo.png', label: 'Try the live demo', kind: 'dark' },
   { file: 'button-website-fr.png', label: 'Découvrir le site', kind: 'light' },
   { file: 'button-demo-fr.png', label: 'Essayer la démo', kind: 'dark' },
+  { file: 'button-install-cards.png', label: 'Install the cards', kind: 'install' },
+  { file: 'button-install-themes.png', label: 'Install the themes', kind: 'install' },
+  { file: 'button-install-cards-fr.png', label: 'Installer les cards', kind: 'install' },
+  { file: 'button-install-themes-fr.png', label: 'Installer les thèmes', kind: 'install' },
 ] as const;
 
 export async function renderButtons(browser: Browser, logo: string, folder: URL) {
   const page = await browser.newPage({ viewport: { width: 600, height: 200 }, deviceScaleFactor: 4 });
   for (const b of BUTTONS) {
-    const icon = b.kind === 'light'
+    const icon = b.kind === 'install'
+      ? `<span class="dl"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`
+      : b.kind === 'light'
       ? `<span class="logo">${logo.replace(/width="64" height="64"/, 'width="18" height="18"')}</span>`
       : `<span class="play"><svg viewBox="0 0 24 24" width="9" height="9"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.2-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8Z" fill="#3a2706"/></svg></span>`;
     const arrow = `<svg class="arrow" viewBox="0 0 24 24" width="12" height="12"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -34,6 +40,11 @@ body{margin:0;background:transparent;font-family:Manrope,'Segoe UI',system-ui,sa
 .dark{color:#eef3ff;padding-left:5px;background:radial-gradient(80px 40px at 13px 50%,rgba(242,196,109,.30),transparent 70%),linear-gradient(135deg,#2c3d6b,#0e1528);
  box-shadow:0 3px 7px -3px rgba(10,16,32,.45),0 1px 2px rgba(10,16,32,.25),inset 0 1px 0 rgba(255,255,255,.22)}
 .dark::before{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(125,185,238,.35))}
+.install{color:#0b3550;background:linear-gradient(180deg,rgba(236,249,255,.98),rgba(205,236,252,.94));
+ box-shadow:0 3px 7px -3px rgba(16,110,160,.35),0 1px 2px rgba(16,110,160,.15),inset 0 1px 0 #fff}
+.install::before{background:linear-gradient(180deg,rgba(255,255,255,1),rgba(24,188,242,.55))}
+.dl{display:flex;width:21px;height:21px;border-radius:50%;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 35% 30%,#6fd8fb,#18bcf2 60%,#0f9fd0);box-shadow:0 0 9px rgba(24,188,242,.45),inset 0 1px 0 rgba(255,255,255,.5)}
 .logo{display:flex;width:21px;height:21px;align-items:center;justify-content:center}
 .play{display:flex;width:21px;height:21px;border-radius:50%;align-items:center;justify-content:center;
  background:radial-gradient(circle at 35% 30%,#ffe2a6,#f2c46d 60%,#d9a347);box-shadow:0 0 9px rgba(242,196,109,.55),inset 0 1px 0 rgba(255,255,255,.6)}
