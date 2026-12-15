@@ -92,12 +92,13 @@ And also:
 
 ## Installation
 
-The button opens Glasshaus in your Home Assistant, ready to install:
+Each button opens its repository in your Home Assistant, ready to install: first the cards, then the themes.
 
-<p><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img alt="Open Marketplace repository on My Home Assistant" src="https://my.home-assistant.io/badges/hacs_repository.svg"></a></p>
+<p>Cards: <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img align="middle" alt="Open the Glasshaus cards in the Marketplace of My Home Assistant" src="https://my.home-assistant.io/badges/hacs_repository.svg"></a><br>
+Themes: <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus-themes&amp;category=theme"><img align="middle" alt="Open the Glasshaus themes in the Marketplace of My Home Assistant" src="https://my.home-assistant.io/badges/hacs_repository.svg"></a></p>
 
-1. **Cards:** click the button above, pick your Home Assistant, then **Install** **Glasshaus** and reload the page. Or by hand: in *Settings › Marketplace*, **Add from link**: `masiwan-labs/glasshaus` (type **Dashboard**).
-2. **Themes:** [install **Glasshaus Themes**](https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&repository=glasshaus-themes&category=theme) the same way (or **Add from link**: `masiwan-labs/glasshaus-themes`, type **Theme**). No restart, no file to copy.
+1. **Cards:** click the **Cards** button above, pick your Home Assistant, then **Install** **Glasshaus** and reload the page. Or by hand: in *Settings › Marketplace*, **Add from link**: `masiwan-labs/glasshaus` (type **Dashboard**).
+2. **Themes:** click the **Themes** button the same way (or **Add from link**: `masiwan-labs/glasshaus-themes`, type **Theme**). No restart, no file to copy.
 3. Add the **Glasshaus · Setup wizard** card: it creates a complete dashboard from your rooms and devices, without YAML.
 
 The [installation guide](https://github.com/masiwan-labs/glasshaus/blob/main/docs/INSTALLATION.md) covers each step, the example dashboard and updates.
