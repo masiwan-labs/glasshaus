@@ -100,6 +100,9 @@ const THEMES = {
 // The "glass" transparency is reserved for dashboard cards (ha-card-background and --gh-*).
 // Everything HA draws itself (dialogs, dropdown menus, lists, sidebar, editors)
 // relies on card-background-color: it gets an opaque colour to stay readable.
+// '#rrggbb' -> 'r, g, b', to tint Home Assistant's own surfaces with a theme colour
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ');
+
 const haVars = (t) => ({
   'lovelace-background': t.wall,
   'primary-background-color': t.base,
@@ -109,7 +112,6 @@ const haVars = (t) => ({
   'ha-card-border-radius': '28px',
   'ha-card-border-color': t.gc.stroke,
   'ha-card-box-shadow': 'none',
-  'ha-dialog-surface-background': t.surface,
   'primary-text-color': t.gc.text,
   'secondary-text-color': t.gc.muted,
   'primary-color': t.gc.accent,
@@ -124,6 +126,26 @@ const haVars = (t) => ({
   'divider-color': t.divider,
   'state-icon-color': t.gc.text,
   'paper-item-icon-color': t.gc.text,
+  // Home Assistant's own screens (header, tabs, dialogs, settings, fields): the same glass,
+  // without giving up readability (menus and lists keep the opaque card-background-color).
+  'app-header-border-bottom': `1px solid ${t.divider}`,
+  'ha-tab-indicator-color': t.gc.on,
+  'sidebar-selected-text-color': t.gc.text,
+  'sidebar-selected-icon-color': t.gc.on,
+  'ha-dialog-surface-background': t.gc['popup-background'],
+  'ha-dialog-surface-backdrop-filter': 'blur(30px) saturate(160%)',
+  'ha-dialog-border-radius': '28px',
+  'dialog-box-shadow': `0 24px 64px -12px ${t.gc.shadow}`,
+  'mdc-dialog-scrim-color': `rgba(${rgb(t.base)}, ${t.dark ? '.6' : '.45'})`,
+  'ha-dialog-scrim-backdrop-filter': 'blur(6px)',
+  'dialog-backdrop-filter': 'blur(6px)',
+  'ha-card-border-width': '1px',
+  'input-fill-color': `rgba(${rgb(t.gc.text)}, .06)`,
+  'input-disabled-fill-color': `rgba(${rgb(t.gc.text)}, .03)`,
+  'mdc-text-field-fill-color': `rgba(${rgb(t.gc.text)}, .06)`,
+  'input-idle-line-color': t.divider,
+  'input-outlined-idle-border-color': t.divider,
+  'ha-color-surface-default': t.surface,
   ...Object.fromEntries(Object.entries(t.gc).map(([k, v]) => [`gh-${k}`, v])),
 });
 
