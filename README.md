@@ -97,13 +97,8 @@ The button opens Glasshaus in your Home Assistant, ready to install:
 <p><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img alt="Install in Home Assistant" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install.png" width="277"></a></p>
 
 1. **Cards:** click the button above, pick your Home Assistant, then **Install** **Glasshaus** and reload the page. Or by hand: in *Settings › Marketplace*, **Add from link**: `masiwan-labs/glasshaus` (type **Dashboard**).
-2. **Themes:** copy `glasshaus-themes.yaml` (under *Assets* in the [latest release](https://github.com/masiwan-labs/glasshaus/releases/latest)) into `/config/themes/`, and add to `configuration.yaml`:
-   ```yaml
-   frontend:
-     themes: !include_dir_merge_named themes
-   ```
-3. Restart, then pick the theme in *Profile › Theme*.
-4. Add the **Glasshaus · Setup wizard** card: it creates a complete dashboard from your rooms and devices, without YAML.
+2. **Themes:** [install **Glasshaus Themes**](https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&repository=glasshaus-themes&category=theme) the same way (or **Add from link**: `masiwan-labs/glasshaus-themes`, type **Theme**). No restart, no file to copy.
+3. Add the **Glasshaus · Setup wizard** card: it creates a complete dashboard from your rooms and devices, without YAML.
 
 The [installation guide](https://github.com/masiwan-labs/glasshaus/blob/main/docs/INSTALLATION.md) covers each step, the example dashboard and updates.
 

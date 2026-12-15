@@ -12,6 +12,9 @@ import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 /* ------------------------------------------------------------------ */
 /* A card that detects rooms and devices, then builds a complete
    Glasshaus dashboard in four steps, without writing any YAML. */
+/* Opens the Glasshaus Themes page of the Marketplace in the user's Home Assistant (My Home Assistant link) */
+const THEMES_LINK = 'https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&repository=glasshaus-themes&category=theme';
+
 export const WIZARD_THEMES = [
   ['Glasshaus Auto', 'Auto', 'Light by day, dark at night', 'linear-gradient(135deg,#e9eef7 0 50%,#101a2e 50% 100%)'],
   ['Glasshaus Midnight', 'Midnight', 'Dark and deep', 'radial-gradient(circle at 20% 15%,#2c4f86 0,transparent 55%),radial-gradient(circle at 90% 70%,#7a4a2e 0,transparent 50%),#0c1322'],
@@ -42,7 +45,8 @@ export class GlassSetupCard extends GlassBase {
     this._choice = null;
     this._status = null; // null | 'working' | 'conflict' | 'ok' | 'error'
   }
-  needsRedraw(o, n) { return !this._choice || super.needsRedraw(o, n); }
+  /* Also redrawn when the themes change: once Glasshaus Themes is installed, the hint goes away by itself */
+  needsRedraw(o, n) { return !this._choice || o.themes?.themes !== n.themes?.themes || super.needsRedraw(o, n); }
   getCardSize() { return 8; }
 
   _init() {
@@ -124,6 +128,7 @@ export class GlassSetupCard extends GlassBase {
     .sw{width:44px;height:26px;border-radius:999px;background:var(--_btn);border:1px solid var(--_stroke);position:relative;flex:none;transition:background .25s}
     .sw::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--_text);opacity:.8;transition:transform .3s cubic-bezier(.2,.8,.2,1),background .25s}
     .row:not(.off) .sw{background:var(--_accent);border-color:transparent}.row:not(.off) .sw::after{transform:translateX(18px);background:#fff;opacity:1}
+    .hint .link{display:block;margin-top:6px;color:var(--_accent);font-weight:600;text-decoration:none}
     .hint{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;padding:12px 14px;border-radius:18px;border:1px dashed var(--_stroke)}
     .hint ha-icon{--mdc-icon-size:18px;flex:none;margin-top:1px;color:var(--_accent)}
     .themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -237,7 +242,8 @@ export class GlassSetupCard extends GlassBase {
     return html`${this.stepTitle(t('Step {n} of {total}', { n: 2, total: 3 }), t('Pick your style'), '')}
       <div class="themes" role="group" aria-label=${t('Theme')}>${WIZARD_THEMES.map(([id, name, desc, bg]) => html`<button class="th" data-th=${id} aria-pressed=${String(c.theme === id)} @click=${() => { c.theme = id; this.redraw(); }}>
         <div class="sample" style="background:${bg}"></div><b>${name}${id === 'Glasshaus Auto' ? html`<span class="rec">${t('Recommended')}</span>` : ''}</b><span class="m">${t(desc)}</span></button>`)}</div>
-      ${missing ? html`<div class="hint">${icon('mdi:palette-outline')}<span class="m">${t('The Glasshaus themes are not installed yet: the dashboard keeps your current theme until they are (see the guide).')}</span></div>` : ''}
+      ${missing ? html`<div class="hint">${icon('mdi:palette-outline')}<span class="m">${t('The Glasshaus themes are not installed yet: the dashboard keeps your current theme until they are.')}
+        <a class="link" href=${THEMES_LINK} target="_blank" rel="noopener">${t('Install them from the Marketplace')}</a></span></div>` : ''}
       <label class="f">${t('Dashboard name')}<input id="title" .value=${c.title} maxlength="40" autocomplete="off" @input=${typed}></label>
       <div class="url m">${t('Address:')} /<span id="url" .textContent=${live(c.url)}></span></div>
       ${this.acts(this.back(1), html`<button class="btn p" data-go="3" @click=${this.goTo(3)}>${t('Continue')} ${icon('mdi:arrow-right')}</button>`)}`;
