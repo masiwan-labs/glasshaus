@@ -90,6 +90,14 @@ And also:
 </p>
 <p align="center">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-pastel.png" alt="Glasshaus Pastel: soft lavender, dark round buttons" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-aurora.png" alt="Glasshaus Aurora: northern lights, green and violet" width="49%">
+</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-dune.png" alt="Glasshaus Dune: warm sand, late afternoon light" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-graphite.png" alt="Glasshaus Graphite: matte black, almost no colour" width="49%">
+</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-sage.png" alt="Glasshaus Sage: calm plant green" width="49%">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-auto.png" alt="Glasshaus Auto: Frost by day, Midnight at night" width="49%">
 </p>
 

@@ -33,6 +33,7 @@ const QUICK = process.env.QUICK === '1'; // for development: a single theme, no 
 // Checked themes: id, name in HA, device light/dark mode, label
 const THEMES = [
   ['midnight', 'Glasshaus Midnight', 'dark', 'Midnight'], ['frost', 'Glasshaus Frost', 'light', 'Frost'], ['pastel', 'Glasshaus Pastel', 'light', 'Pastel'],
+  ['aurora', 'Glasshaus Aurora', 'dark', 'Aurora'], ['dune', 'Glasshaus Dune', 'light', 'Dune'], ['graphite', 'Glasshaus Graphite', 'dark', 'Graphite'], ['sage', 'Glasshaus Sage', 'light', 'Sage'],
   ['auto-light', 'Glasshaus Auto', 'light', 'Auto (light)'], ['auto-dark', 'Glasshaus Auto', 'dark', 'Auto (dark)'],
   ['ha-light', 'default', 'light', 'HA theme (light)'], ['ha-dark', 'default', 'dark', 'HA theme (dark)'],
 ].slice(0, QUICK ? 1 : undefined);
@@ -199,8 +200,8 @@ try {
   test('"Install version" button', installed === expected, installed === expected ? `${expected} downloaded from the preview` : `found "${installed || 'nothing'}" instead of ${expected}`);
   if (installed !== expected) throw new Error('installation failed, stopping');
   const haThemes = await page.evaluate(() => Object.keys(document.querySelector('home-assistant').hass.themes.themes));
-  const missingItems = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel', 'Glasshaus Auto'].filter((t) => !haThemes.includes(t));
-  test('Glasshaus themes installed and reloaded', !missingItems.length, missingItems.length ? `missing: ${missingItems.join(', ')}` : '4 themes');
+  const missingItems = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel', 'Glasshaus Aurora', 'Glasshaus Dune', 'Glasshaus Graphite', 'Glasshaus Sage', 'Glasshaus Auto'].filter((t) => !haThemes.includes(t));
+  test('Glasshaus themes installed and reloaded', !missingItems.length, missingItems.length ? `missing: ${missingItems.join(', ')}` : '8 themes');
 
   // Rooms, for the wizard and the room cards
   const rooms = { 'Living room': ['light.living_room_rgbww_lights', 'media_player.living_room', 'fan.living_room_fan', 'cover.living_room_window', 'climate.hvac'],

@@ -56,7 +56,8 @@ Quand Glasshaus sera dans le catalogue du Marketplace, l'étape 1 disparaîtra :
 ## 3. Choisir le thème (facultatif)
 
 L'assistant de démarrage (étape 4) applique déjà le thème à chaque page qu'il crée.
-Pour l'utiliser partout sur un appareil : *Profil › Thème* : **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**
+Pour l'utiliser partout sur un appareil : *Profil › Thème* : **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**,
+**Glasshaus Aurora**, **Glasshaus Dune**, **Glasshaus Graphite**, **Glasshaus Sage**
 ou **Glasshaus Auto** (Frost en mode clair, Midnight en mode sombre).
 
 ## 4. Créer le tableau de bord
