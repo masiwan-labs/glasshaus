@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.6.0](https://github.com/masiwan-labs/glasshaus/compare/v0.5.0...v0.6.0) (2026-12-15)
+
+
+### Features
+
+* install the themes from the Marketplace (Glasshaus Themes) ([#83](https://github.com/masiwan-labs/glasshaus/issues/83)) ([bb83c42](https://github.com/masiwan-labs/glasshaus/commit/bb83c42288549c20dc68248233f5c75cc91c5cc9))
+
+
+### Bug fixes
+
+* **readme:** same height for the two "In action" images ([#82](https://github.com/masiwan-labs/glasshaus/issues/82)) ([2b5ea26](https://github.com/masiwan-labs/glasshaus/commit/2b5ea2634428fea3069a40b3b2fa191ee353c2c0))
+
+
+### Performance
+
+* lighter glass, blur only on the floating bar and the details panel ([#79](https://github.com/masiwan-labs/glasshaus/issues/79)) ([6aae3b7](https://github.com/masiwan-labs/glasshaus/commit/6aae3b7a76b3e90842794fb0c2e41222a5d3e60c))
+
+
+### Documentation
+
+* Themes button next to the Cards button in the READMEs ([#85](https://github.com/masiwan-labs/glasshaus/issues/85)) ([822b263](https://github.com/masiwan-labs/glasshaus/commit/822b263c62caa5fa97c99120e8ab8434e0c85180))
+
 ## [0.5.0](https://github.com/masiwan-labs/glasshaus/compare/v0.4.2...v0.5.0) (2026-12-14)
 
 
