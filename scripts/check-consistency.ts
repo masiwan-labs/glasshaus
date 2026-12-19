@@ -39,7 +39,7 @@ const generated = (p) => { try { execFileSync('git', ['check-ignore', '-q', p], 
 
 const tags = new Set(catalog.map((c) => c.tag));
 const { defined } = loadCards();
-const INTERNAL = new Set(['glasshaus-popup', 'glasshaus-card-editor']); // internal elements, not cards
+const INTERNAL = new Set(['glasshaus-popup', 'glasshaus-card-editor', 'glasshaus-panel']); // internal elements and the sidebar panel, not cards
 
 const info = (c) => `${c.folder}/info.ts`;
 

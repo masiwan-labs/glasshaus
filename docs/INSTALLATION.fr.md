@@ -63,11 +63,24 @@ Avant la 0.7, les cards et les thèmes étaient deux téléchargements séparés
    Si vous aviez copié `glasshaus.js` ou `glasshaus-themes.yaml` à la main, les supprimer de `/config/www/` et `/config/themes/`.
    *Réparations* liste ce qui reste ; le message disparaît au redémarrage suivant.
 
+### Le panneau Glasshaus
+
+L'intégration ajoute aussi **Glasshaus** dans la barre latérale :
+
+- **Apparence** : la couleur d'accent, les coins des cards, le flou derrière elles et les animations, avec un aperçu en direct ;
+- **Home Assistant** : le thème pour tout le monde, et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
+- **Tableaux de bord** : l'assistant de démarrage (étape 4) ;
+- **Pour moi** : la langue des cards et les animations, rien que pour vous ;
+- **À propos** : ce qui est installé, et les réglages enregistrés dans un fichier ou relus.
+
+Les réglages de la maison sont ceux d'un administrateur ; Home Assistant les garde (donc dans ses sauvegardes) et ils s'appliquent aussitôt sur tous les appareils.
+
 ## 3. Choisir le thème (facultatif)
 
 L'assistant de démarrage (étape 4) applique déjà le thème à chaque page qu'il crée.
 Pour l'utiliser partout sur un appareil : *Profil › Thème* : **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**
 ou **Glasshaus Auto** (Frost en mode clair, Midnight en mode sombre).
+Pour tous les appareils d'un coup : *Glasshaus › Home Assistant › Thème pour tout le monde* (le choix d'un appareil dans son profil reste prioritaire).
 
 ## 4. Créer le tableau de bord
 

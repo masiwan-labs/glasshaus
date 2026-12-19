@@ -39,6 +39,7 @@ export const entry = (internal = false) => {
     ...cards.map(({ c, name }) => `  [${JSON.stringify(c.tag)}, ${name}, ${JSON.stringify(c.name)}, ${JSON.stringify(c.summary)}${c.preview === false ? ', false' : ''}],`),
     '];',
     'register(CARDS);',
+    "import './panel/panel.ts';",
     internal ? '(globalThis as any).__internal = { EDITORS, LABELS, DEFAULTS, CARDS };' : '',
     '',
   ].join('\n');

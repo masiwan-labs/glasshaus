@@ -240,6 +240,19 @@ try {
   const issueList = (await ws({ type: 'repairs/list_issues' })).issues.filter((i) => i.domain === 'glasshaus').map((i) => i.issue_id);
   test('No Glasshaus repair to make', !issueList.length, issueList.join(', ') || 'none');
 
+  // The Glasshaus panel: in the sidebar, its five tabs, and a house setting saved for every device
+  await page.goto(`${HA}/glasshaus`);
+  const tabs = await page.waitForFunction(() => {
+    const find = (r) => { for (const el of r.querySelectorAll('*')) { if (el.localName === 'glasshaus-panel') return el; if (el.shadowRoot) { const x = find(el.shadowRoot); if (x) return x; } } return null; };
+    return find(document)?.shadowRoot?.querySelectorAll('nav [role=tab]').length;
+  }, null, { timeout: 30000 }).then((h) => h.jsonValue(), () => 0);
+  test('Glasshaus panel in the sidebar', tabs === 5, `${tabs} tabs`);
+  await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: { accent: '#e46fa8', shape: 'square' } });
+  await page.waitForTimeout(800);
+  const applied = await page.evaluate(() => [getComputedStyle(document.documentElement).getPropertyValue('--ghs-accent').trim(), getComputedStyle(document.documentElement).getPropertyValue('--ghs-radius').trim()]);
+  test('A house setting applies at once', applied[0] === '#e46fa8' && applied[1] === '12px', applied.join(', ') || 'nothing applied');
+  await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: null });
+
   // Rooms, for the wizard and the room cards
   const rooms = { 'Living room': ['light.living_room_rgbww_lights', 'media_player.living_room', 'fan.living_room_fan', 'cover.living_room_window', 'climate.hvac'],
     Kitchen: ['light.kitchen_lights', 'media_player.kitchen', 'cover.kitchen_window', 'lock.kitchen_door'], Bedroom: ['light.bed_light', 'media_player.bedroom', 'cover.bedroom_curtains', 'climate.ecobee'] };

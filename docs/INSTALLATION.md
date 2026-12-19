@@ -63,11 +63,24 @@ Before 0.7, the cards and the themes were two separate downloads. The integratio
    If you had copied `glasshaus.js` or `glasshaus-themes.yaml` by hand, delete them from `/config/www/` and `/config/themes/`.
    *Repairs* lists whatever is left; the message goes away at the next restart.
 
+### The Glasshaus panel
+
+Adding the integration also puts **Glasshaus** in the sidebar:
+
+- **Appearance**: the accent colour, the corners of the cards, the blur behind them and the animations, with a live preview;
+- **Home Assistant**: the theme for everyone, and which parts of Home Assistant's own interface take the glass look;
+- **Dashboards**: the setup wizard (step 4);
+- **For me**: the language of the cards and the animations, for you only;
+- **About**: what is installed, and the settings saved to a file or read back.
+
+The house's settings are an administrator's; they are kept by Home Assistant (so in its backups) and apply at once on every device.
+
 ## 3. Pick the theme (optional)
 
 The setup wizard (step 4) already uses the theme on every page it creates.
 To use it everywhere on one device: *Profile › Theme*: **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**
 or **Glasshaus Auto** (Frost in light mode, Midnight in dark mode).
+For every device at once: *Glasshaus › Home Assistant › Theme for everyone* (a device's own choice in its profile still wins).
 
 ## 4. Create the dashboard
 

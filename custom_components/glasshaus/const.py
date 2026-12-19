@@ -26,6 +26,11 @@ THEME_PROBE: Final = "Glasshaus Midnight"
 OLD_PLUGIN_DIR: Final = "www/community/glasshaus"
 OLD_THEME_FILES: Final = ("themes/glasshaus-themes.yaml", "themes/glasshaus.yaml")
 
+# The settings panel (sidebar › Glasshaus), drawn by the cards' module
+PANEL_URL_PATH: Final = "glasshaus"
+PANEL_ELEMENT: Final = "glasshaus-panel"
+PANEL_ICON: Final = "mdi:home-variant-outline"
+
 # Repairs
 ISSUE_RESOURCES_YAML: Final = "resources_yaml"
 ISSUE_THEMES_NOT_LOADED: Final = "themes_not_loaded"
