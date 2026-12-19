@@ -25,3 +25,8 @@ docs/cards/
 .real-ha/
 ha-screenshots/
 ha-report.md
+
+# The integration's built files (npm run build): the cards and the themes copied next to the Python code
+custom_components/glasshaus/frontend/
+custom_components/glasshaus/themes/
+__pycache__/

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glasshaus for Home Assistant</title>
 <meta name="claude:search" content="Showcase site of a Home Assistant card library in a frosted glass style (glassmorphism). You can try a live demo in a phone, switch themes (Midnight, Frost, Pastel), browse the card gallery with its YAML, build a card in a configurator with a live preview, and follow the installation. Night background, translucent glass panels, Manrope typeface.">
-<meta name="description" content="Home Assistant cards in a frosted glass style: elegant, minimal, ready to use. One JavaScript file, three matching themes and a complete dashboard.">
+<meta name="description" content="Home Assistant cards in a frosted glass style: elegant, minimal, ready to use. One download: the cards, three matching themes and a complete dashboard.">
 <meta property="og:title" content="Glasshaus for Home Assistant">
 <meta property="og:description" content="Frosted glass Home Assistant dashboards, elegant and minimal.">
 <meta property="og:image" content="images/preview-themes.png">
@@ -40,15 +40,14 @@
     <div class="hero-text">
       <p class="eyebrow">Cards for Home Assistant · v{{VERSION}}</p>
       <h1>Your home,<br><span class="sheen">behind glass.</span></h1>
-      <p class="intro">Frosted glass cards, elegant and minimal. One JavaScript file,
-        three matching themes and a complete dashboard, ready to paste.</p>
+      <p class="intro">Frosted glass cards, elegant and minimal. One download brings
+        the cards, three matching themes and a complete dashboard, ready to paste.</p>
       <div class="actions">
-        <a class="btn-install cards" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin" target="_blank" rel="noopener"><span class="chip"><i data-i="download"></i></span><span class="txt"><strong>Install the cards</strong><small>Opens Home Assistant</small></span></a>
-        <a class="btn-install themes" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus-themes&amp;category=theme" target="_blank" rel="noopener"><span class="chip"><i data-i="palette"></i></span><span class="txt"><strong>Install the themes</strong><small>Opens Home Assistant</small></span></a>
+        <a class="btn-install cards" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=integration" target="_blank" rel="noopener"><span class="chip"><i data-i="download"></i></span><span class="txt"><strong>Install Glasshaus</strong><small>Opens Home Assistant</small></span></a>
       </div>
       <p class="hero-demo"><a href="demo/index.html">or try the live demo<i data-i="arrow"></i></a></p>
       <ul class="stats">
-        <li><strong>1</strong> JS file</li>
+        <li><strong>1</strong> download</li>
         <li><strong>0</strong> dependencies</li>
         <li><strong>{{NB_CARDS}}</strong> cards</li>
         <li><strong>3</strong> themes</li>
@@ -179,19 +178,19 @@
 
   <section id="installation" class="block">
     <h2>Installed in five minutes.</h2>
-    <p class="lead">One tap opens the Marketplace of your Home Assistant, ready to install. First the cards, then the themes, then the wizard does the rest.</p>
+    <p class="lead">One tap opens the Marketplace of your Home Assistant, ready to download. Add the integration, and the wizard does the rest.</p>
     <ol class="steps">
       <li class="glass-panel reveal install-tile cards">
-        <h3>The cards</h3>
-        <p>{{NB_CARDS}} cards in one file. The Marketplace tells you about each new version.</p>
-        <a class="btn-install cards" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin" target="_blank" rel="noopener"><span class="chip"><i data-i="download"></i></span><span class="txt"><strong>Install the cards</strong><small>Opens Home Assistant</small></span></a>
-        <details class="by-hand"><summary>Install by hand</summary><p><em>Settings › Marketplace</em>, <strong>Add from link</strong>: <code>masiwan-labs/glasshaus</code>, type <strong>Dashboard</strong>.</p></details>
+        <h3>Download Glasshaus</h3>
+        <p>{{NB_CARDS}} cards and the themes, in one download. The Marketplace tells you about each new version.</p>
+        <a class="btn-install cards" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=integration" target="_blank" rel="noopener"><span class="chip"><i data-i="download"></i></span><span class="txt"><strong>Install Glasshaus</strong><small>Opens Home Assistant</small></span></a>
+        <details class="by-hand"><summary>Install by hand</summary><p><em>Settings › Marketplace</em>, <strong>Add from link</strong>: <code>masiwan-labs/glasshaus</code>, type <strong>Integration</strong>. Then restart Home Assistant.</p></details>
       </li>
       <li class="glass-panel reveal install-tile themes">
-        <h3>The themes</h3>
-        <p>Midnight, Frost, Pastel and Auto. Loaded right away, no restart.</p>
-        <a class="btn-install themes" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus-themes&amp;category=theme" target="_blank" rel="noopener"><span class="chip"><i data-i="palette"></i></span><span class="txt"><strong>Install the themes</strong><small>Opens Home Assistant</small></span></a>
-        <details class="by-hand"><summary>Install by hand</summary><p><em>Settings › Marketplace</em>, <strong>Add from link</strong>: <code>masiwan-labs/glasshaus-themes</code>, type <strong>Theme</strong>.</p></details>
+        <h3>Add the integration</h3>
+        <p>Nothing to configure: it adds the cards to your dashboards and installs Midnight, Frost, Pastel and Auto.</p>
+        <a class="btn-install themes" href="https://my.home-assistant.io/redirect/config_flow_start/?domain=glasshaus" target="_blank" rel="noopener"><span class="chip"><i data-i="sparkle"></i></span><span class="txt"><strong>Add the integration</strong><small>Opens Home Assistant</small></span></a>
+        <details class="by-hand"><summary>Add it by hand</summary><p><em>Settings › Devices &amp; services</em>, <strong>Add integration</strong>, search for <strong>Glasshaus</strong>.</p></details>
       </li>
       <li class="glass-panel reveal">
         <h3>Run the wizard</h3>

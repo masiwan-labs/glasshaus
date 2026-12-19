@@ -1,0 +1,56 @@
+"""Glasshaus: frosted-glass cards and themes for Home Assistant, installed in one download.
+
+Once added, the integration serves the cards from its own folder, keeps the dashboard resource
+pointing at them, writes the themes into `themes/glasshaus/` and reloads them. Anything it cannot do
+itself (resources in YAML, a themes folder Home Assistant does not read, an earlier install left
+behind) is reported in Settings › Repairs.
+"""
+
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+
+from . import repairs, resources, themes
+from .files import Build, async_serve, read_build
+
+_LOGGER = logging.getLogger(__name__)
+
+type GlasshausConfigEntry = ConfigEntry[Build]
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: GlasshausConfigEntry) -> bool:
+    """Serve the cards, point the dashboards at them, install the themes."""
+    build = await hass.async_add_executor_job(read_build, Path(__file__).parent)
+    if build is None:
+        _LOGGER.error("The built files are missing: install Glasshaus from a release (HACS), not from the source code")
+        return False
+    entry.runtime_data = build
+
+    await async_serve(hass, build)
+    result = await resources.async_ensure(hass, build.bundle_url)
+    _LOGGER.debug("Dashboard resource %s: %s", build.bundle_url, result)
+    themes_loaded = await themes.async_install(hass, build.themes_source)
+    await repairs.async_check(
+        hass,
+        resources_yaml=result is resources.ResourceResult.YAML,
+        bundle_url=build.bundle_url,
+        themes_loaded=themes_loaded,
+    )
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: GlasshausConfigEntry) -> bool:
+    """Nothing runs in the background: the served files stay until Home Assistant restarts."""
+    return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Glasshaus was deleted: take the resource and the themes away."""
+    removed = await resources.async_remove(hass)
+    _LOGGER.debug("Removed %d dashboard resource(s)", removed)
+    await themes.async_uninstall(hass)
+    repairs.async_clear(hass)

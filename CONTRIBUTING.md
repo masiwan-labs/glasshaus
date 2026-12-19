@@ -41,6 +41,7 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | shared styles, animations | `src/core/styles.ts` |
 | the shared visual editor | `src/core/editor.ts` |
 | the card texts in French | `src/core/i18n-fr.ts` |
+| the Home Assistant integration (installs the cards and the themes, Repairs messages) | `custom_components/glasshaus/` (Python; its texts in `strings.json` and `translations/`) |
 | the info texts in French (README, website) | `scripts/lib/docs-fr.ts` |
 | theme colours | `scripts/build-themes.ts` |
 | the "My home" example dashboard | `dashboard/dashboard.ts` |
@@ -149,7 +150,7 @@ the PR's **Update branch** button brings `main` in; only a real conflict needs f
 
 ## Trying a PR on your own Home Assistant
 
-A button in Home Assistant installs the version of a PR (or of `main`) from its Cloudflare preview, without copying any file.
+A button in Home Assistant downloads the integration of a PR (or of `main`) from its Cloudflare preview, without copying any file.
 
 **Once:**
 
@@ -170,11 +171,15 @@ A button in Home Assistant installs the version of a PR (or of `main`) from its 
      - script.glasshaus_install
      - script.glasshaus_main_version
    ```
-5. Press **Glasshaus · back to main version** (a notification confirms the version).
-6. In *Resources*, replace `/local/glasshaus.js?v=…` with **`/local/glasshaus-loader.js`**.
+5. Press **Glasshaus · back to main version** (a notification confirms the version), then restart Home Assistant.
+6. *Settings › Devices & services › Add integration › Glasshaus*. It sets the dashboard resource and the themes by itself,
+   and replaces a resource from the earlier way of testing (`/local/glasshaus-loader.js`).
+
+If Glasshaus was installed from the Marketplace, remove that download first: the button and the Marketplace would
+overwrite each other's files.
 
 **Trying a PR:** paste the *Preview* address from the Cloudflare comment into **Glasshaus · version address**,
-press **Glasshaus · install version**, then reload the page.
+press **Glasshaus · install version**, restart Home Assistant, then reload the page.
 
 **Back to `main`:** press **Glasshaus · back to main version**.
 
@@ -185,7 +190,7 @@ number worked out from the PR titles, `CHANGELOG.md`, and the number in `package
 (`x-release-please-version` line). The README's release badge reads the latest GitHub release by itself. A ✅ / ❌ comment on it says whether the version is ready.
 
 **Merging the release PR publishes the version**: tag `vx.y.z`, GitHub release, and the files to install attached
-(`glasshaus.js`, `glasshaus-themes.yaml`, `glasshaus-dashboard.yaml`, `entities.txt`, `glasshaus-demo.html`). Only merge it on a ✅.
+(`glasshaus.zip`, `glasshaus.js`, `glasshaus-themes.yaml`, `glasshaus-dashboard.yaml`, `entities.txt`, `glasshaus-demo.html`). Only merge it on a ✅.
 
 ## Documentation
 

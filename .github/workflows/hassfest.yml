@@ -1,0 +1,35 @@
+name: Integration
+
+# Home Assistant's own rules for the integration (custom_components/glasshaus): manifest, translations,
+# config flow… (hassfest, the tool Home Assistant runs on its own integrations), and the Python code itself.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '41 5 * * 1'   # Monday, 6:41 in Paris (winter time): Home Assistant's rules change with its versions
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hassfest:
+    name: Home Assistant rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: home-assistant/actions/hassfest@master
+
+  python:
+    name: Python code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Syntax
+        run: python -m compileall -q custom_components
+      - name: Style and common mistakes (ruff)
+        run: pipx run ruff check custom_components
