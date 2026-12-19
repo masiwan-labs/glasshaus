@@ -2,7 +2,8 @@
 
 Once added, the integration serves the cards from its own folder, keeps the dashboard resource
 pointing at them, writes the themes into `themes/glasshaus/` and reloads them, and adds the Glasshaus
-panel to the sidebar (its settings live in Home Assistant's frontend data). Anything it cannot do
+panel to the sidebar (its settings live in Home Assistant's frontend data) and loads the cards' file on
+every page, so that a Glasshaus theme also restyles Home Assistant's own interface. Anything it cannot do
 itself (resources in YAML, a themes folder Home Assistant does not read, an earlier install left
 behind) is reported in Settings › Repairs.
 """
@@ -15,7 +16,7 @@ from pathlib import Path
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from . import panel, repairs, resources, themes
+from . import panel, repairs, resources, shell, themes
 from .files import Build, async_serve, read_build
 
 _LOGGER = logging.getLogger(__name__)
@@ -33,6 +34,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: GlasshausConfigEntry) ->
 
     await async_serve(hass, build)
     await panel.async_register(hass, build)
+    shell.async_register(hass, build.bundle_url)
     result = await resources.async_ensure(hass, build.bundle_url)
     _LOGGER.debug("Dashboard resource %s: %s", build.bundle_url, result)
     themes_loaded = await themes.async_install(hass, build.themes_source)
@@ -48,6 +50,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: GlasshausConfigEntry) ->
 async def async_unload_entry(hass: HomeAssistant, entry: GlasshausConfigEntry) -> bool:
     """Take the panel away; the served files stay until Home Assistant restarts."""
     panel.async_remove(hass)
+    shell.async_remove(hass)
     return True
 
 

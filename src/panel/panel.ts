@@ -4,6 +4,7 @@ import {
   HOUSE_DEFAULTS, PERSONAL_DEFAULTS, SHELL_PARTS, contrastWith, followSettings, houseSettings, onSettings, parseHouse, parsePersonal,
   personalSettings, previewHouse, saveHouse, savePersonal, type HouseSettings, type PersonalSettings, type ShellPart,
 } from '../core/settings.ts';
+import { shellStatus } from '../shell/shell.ts';
 import { VERSION } from '../version.ts';
 import type { Hass } from '../types.ts';
 /* ------------------------------------------------------------------ */
@@ -30,8 +31,8 @@ const SHELL_LABELS: Record<ShellPart, [string, string]> = {
   dialogs: ['Dialogs', 'Rounded glass windows, a blurred page behind them'],
   menus: ['Menus and lists', 'Rounded menus with soft highlights'],
   fields: ['Fields and buttons', 'Text fields, selects, switches and buttons in the same shape'],
-  settings: ['Settings pages', 'The cards of the Settings pages, in glass'],
-  edit: ['Dashboard edit mode', 'The edit bar and the sections\' frames'],
+  settings: ['Settings pages', 'Glass title bars and underlined tabs on the Settings pages'],
+  edit: ['Dashboard edit mode', 'The edit bar in glass, tinted with the accent'],
 };
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -157,6 +158,8 @@ export class GlasshausPanel extends LitElement {
     const current = this.hass?.themes?.default_theme || 'default';
     const installed = Object.keys(this.hass?.themes?.themes || {});
     const missing = !installed.includes('Glasshaus Midnight');
+    window.Glasshaus?.shell?.refresh?.();
+    const status = shellStatus();
     return html`
       <section class="card">
         <h2>${t('Theme for everyone')}</h2>
@@ -169,7 +172,9 @@ export class GlasshausPanel extends LitElement {
       <section class="card">
         <h2>${t('Home Assistant\'s interface')}</h2>
         <p class="h">${t('With a Glasshaus theme on, these parts of Home Assistant take the glass look. Turn one off to keep Home Assistant\'s own.')}</p>
-        ${SHELL_PARTS.map((p) => this._row(t(SHELL_LABELS[p][0]), t(SHELL_LABELS[p][1]),
+        ${status.active ? nothing : html`<p class="warn">${t('No Glasshaus theme is on for this page: pick one above, or in your profile, to see these.')}</p>`}
+        ${SHELL_PARTS.map((p) => this._row(t(SHELL_LABELS[p][0]), status.parts[p] === 'changed'
+          ? t('Home Assistant changed this part in its last update: it keeps its own look until Glasshaus is updated.') : t(SHELL_LABELS[p][1]),
           this._switch(h.shell[p], (v) => this._setHouse({ shell: { ...h.shell, [p]: v } }), t(SHELL_LABELS[p][0]), locked)))}
       </section>
       ${this._readOnly()}`;

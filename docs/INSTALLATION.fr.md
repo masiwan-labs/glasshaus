@@ -82,6 +82,15 @@ Pour l'utiliser partout sur un appareil : *Profil › Thème* : **Glasshaus Midn
 ou **Glasshaus Auto** (Frost en mode clair, Midnight en mode sombre).
 Pour tous les appareils d'un coup : *Glasshaus › Home Assistant › Thème pour tout le monde* (le choix d'un appareil dans son profil reste prioritaire).
 
+### L'interface de Home Assistant
+
+Quand un thème Glasshaus est le thème de toute la page (dans le profil, ou pour tout le monde), Home Assistant lui-même prend le même style :
+une barre latérale en verre qui flotte, un en-tête sans bandeau avec des onglets soulignés, des dialogues et des menus en verre, des champs et des boutons plus ronds,
+et des barres de titre en verre dans les pages Paramètres. Vos cards ne changent pas, et un thème choisi pour une seule vue d'un tableau de bord ne change que cette vue.
+
+Chaque partie peut être désactivée dans *Glasshaus › Home Assistant*. L'interface de Home Assistant change avec ses mises à jour :
+si une partie n'est plus là où Glasshaus l'attend, elle garde le style de Home Assistant (le panneau l'indique) jusqu'à la mise à jour de Glasshaus.
+
 ## 4. Créer le tableau de bord
 
 ### Avec l'assistant (conseillé)

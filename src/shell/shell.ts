@@ -1,0 +1,260 @@
+import { followSettings, houseSettings, onSettings, SHELL_PARTS, type ShellPart } from '../core/settings.ts';
+import type { Hass } from '../types.ts';
+/* ------------------------------------------------------------------ */
+/* The shell: Home Assistant's own interface in the glass look         */
+/* ------------------------------------------------------------------ */
+/* The integration loads glasshaus.js on every page of Home Assistant (frontend extra module), so this
+   file also runs outside the dashboards. When a Glasshaus theme is on for the whole page (its --gh-glass
+   variable is set on <html>), it restyles Home Assistant's frame: a floating glass sidebar, a header
+   with no bar and underlined tabs, glass dialogs and menus, rounder fields and buttons, the settings
+   pages in the same style. The cards themselves never change.
+
+   How: Home Assistant's components draw in shadow roots, which a theme can't reach. Each rule below
+   is a small style sheet "adopted" by the shadow root of one component (adoptedStyleSheets), plus
+   page-wide variables for what Home Assistant already lets themes set. Nothing of Home Assistant is
+   replaced, and taking a sheet back restores it exactly.
+
+   Safety: every rule names a part of the component it expects (`expect`). If a Home Assistant update
+   renames it, the rule switches itself off for that part and the panel says so, instead of drawing
+   something broken. Each group (sidebar, header…) can be turned off in the panel (house settings). */
+
+interface Rule {
+  part: ShellPart;
+  /** Component whose shadow root takes the sheet */
+  tag: string;
+  /** Selector that must exist in that shadow root once drawn, otherwise the rule stays off */
+  expect: string;
+  css: string;
+}
+
+const ON = 'var(--ghs-accent, var(--gh-on))';
+const ON_TEXT = 'var(--ghs-accent-text, var(--gh-on-text))';
+const GLASS = 'background: var(--gh-popup-background); border: 1px solid var(--gh-stroke); box-shadow: 0 18px 40px -18px var(--gh-shadow), inset 0 1px 0 var(--gh-highlight); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%);';
+const GAP = 'var(--gh-shell-gap, 14px)';
+
+/* Settings and other pages with a title bar (Settings, Developer tools, History, Logbook…) */
+const SUBPAGE = `
+  .toolbar { background: none !important; border: 0 !important; height: auto !important; padding: ${GAP} ${GAP} 0 22px !important; }
+  :host([narrow]) .toolbar { padding-inline: ${GAP} !important; }
+  .toolbar-content { ${GLASS} border-radius: 22px; height: 60px !important; padding: 0 8px !important; box-sizing: border-box; }
+  .main-title { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; color: var(--gh-text) !important; }
+  ha-menu-button, ha-icon-button-arrow-prev, ::slotted([slot="toolbar-icon"]) { color: var(--gh-text) !important; }
+  #tabbar a { color: inherit !important; }
+  .container { height: calc(100% - 60px - ${GAP} - var(--safe-area-inset-top, 0px)) !important; }
+  #tabbar.bottom-bar { background: var(--gh-popup-background) !important; border-top: 1px solid var(--gh-stroke) !important; }`;
+
+export const RULES: Rule[] = [
+  /* Sidebar: a floating glass panel, with the page's background behind it */
+  { part: 'sidebar', tag: 'home-assistant-main', expect: 'ha-drawer', css: `
+    :host { --ha-sidebar-width: calc(80px + var(--safe-area-inset-left, 0px)); }
+    :host([expanded]) { --ha-sidebar-width: calc(276px + var(--safe-area-inset-left, 0px)); }
+    :host([modal]) { --ha-sidebar-width: unset; }
+    partial-panel-resolver::before { background: var(--lovelace-background, var(--primary-background-color)) !important; }` },
+  { part: 'sidebar', tag: 'ha-drawer', expect: '.sidebar-shell, wa-drawer', css: `
+    .sidebar-shell { border: 0 !important; padding: ${GAP} 0 ${GAP} ${GAP}; }
+    :host([type="modal"]) .sidebar-shell, wa-drawer { padding: 0; }
+    wa-drawer::part(dialog) { background: transparent !important; box-shadow: none !important; }` },
+  { part: 'sidebar', tag: 'ha-sidebar', expect: '.menu', css: `
+    :host { border-radius: 28px; ${GLASS} font-family: inherit; }
+    :host([narrow]) { margin: 12px; height: calc(100% - 24px); width: calc(100% - 24px); }
+    .menu { border: 0 !important; background: none !important; height: 72px !important; padding-inline: 8px !important; }
+    .title { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; color: var(--gh-text); }
+    .menu ha-icon-button { color: var(--gh-muted); }
+    ha-list-nav { margin-block: 0 !important; padding-inline: 8px; }
+    ha-list-item-button { border-radius: 14px !important; --ha-row-item-min-height: 44px; margin-inline-start: 0 !important; margin-bottom: 4px !important; }
+    :host([expanded]) ha-list-item-button { width: 100% !important; }
+    :host(:not([expanded])) ha-list-item-button { width: 48px !important; }
+    ha-list-item-button::part(headline) { color: var(--gh-text); }
+    ha-list-item-button .item-text { font-weight: 600 !important; font-size: 14px !important; }
+    ha-icon[slot="start"], ha-svg-icon[slot="start"] { color: var(--gh-muted) !important; --mdc-icon-size: 21px; }
+    ha-list-item-button.selected::before { background: ${ON} !important; opacity: .2 !important; border-radius: 14px !important; }
+    ha-list-item-button.selected::part(headline) { color: var(--gh-text) !important; font-weight: 700; }
+    ha-list-item-button.selected ha-svg-icon[slot="start"], ha-list-item-button.selected ha-icon[slot="start"] { color: var(--gh-text) !important; }
+    .badge { background: ${ON} !important; color: ${ON_TEXT} !important; font-weight: 700 !important; }
+    ha-list-nav.after-spacer { padding-bottom: 8px; }
+    ha-user-badge { --ha-user-badge-size: 32px; }` },
+
+  /* Dashboard header: no bar, the title and underlined tabs on the background; glass once scrolled */
+  { part: 'header', tag: 'hui-root', expect: '.toolbar', css: `
+    .header { background: transparent !important; backdrop-filter: none !important; box-shadow: none !important; padding-top: calc(${GAP} + var(--safe-area-inset-top, 0px)) !important; }
+    :host([scrolled]) .header .toolbar { ${GLASS} }
+    .toolbar { margin-inline: 22px ${GAP}; border-radius: 22px; border: 1px solid transparent !important; height: 60px !important; padding-inline: 12px 8px !important; box-sizing: border-box; transition: background .2s, box-shadow .2s; }
+    .narrow .toolbar { margin-inline: ${GAP} !important; }
+    ha-tab-group { --ha-tab-indicator-color: ${ON} !important; --ha-tab-active-text-color: var(--gh-text) !important; --track-width: 3px; align-self: center !important; height: auto !important; }
+    ha-tab-group-tab { --ha-tab-group-tab-height: 44px !important; height: 44px !important; color: var(--gh-muted); font-size: 15px; font-weight: 700; }
+    ha-tab-group-tab::part(base) { padding-inline: 12px !important; padding-top: 11px !important; }
+    .action-items { gap: 8px; }
+    .action-items ha-icon-button, .action-items ha-dropdown > ha-icon-button { --ha-icon-button-size: 42px; border-radius: 50%; background: var(--gh-chip); border: 1px solid var(--gh-stroke); color: var(--gh-text); }
+    hui-view-container { padding-top: calc(60px + 2 * ${GAP} + var(--safe-area-inset-top, 0px)) !important; }
+    .main-title { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: var(--gh-text); }` },
+
+  /* The new Overview's banner sits under the taller header */
+  { part: 'header', tag: 'ha-panel-home', expect: 'hui-root', css: `
+    .banner { top: calc(60px + 2 * ${GAP} + var(--safe-area-inset-top, 0px)) !important; left: calc(var(--ha-sidebar-width, 0px) + 22px) !important; right: ${GAP} !important; border-radius: 18px; }
+    @media (max-width: 870px) { .banner { left: ${GAP} !important; } }` },
+
+  /* Dashboard edit mode: the bar stays glass, tinted with the accent, so it's clear the page is being edited */
+  { part: 'edit', tag: 'hui-root', expect: '.toolbar', css: `
+    .edit-mode .toolbar { ${GLASS} background: color-mix(in srgb, ${ON} 16%, var(--gh-popup-background)) !important; border-color: color-mix(in srgb, ${ON} 45%, var(--gh-stroke)) !important; }
+    .edit-mode .main-title { font-size: 20px; }
+    .edit-mode ha-button { --ha-button-border-radius: 999px; }` },
+
+  /* Settings pages */
+  { part: 'settings', tag: 'hass-tabs-subpage', expect: '.toolbar', css: SUBPAGE },
+  { part: 'settings', tag: 'hass-subpage', expect: '.toolbar', css: SUBPAGE },
+  /* Pages with a plain top bar (Settings' home, the profile…) */
+  { part: 'settings', tag: 'ha-top-app-bar-fixed', expect: '.top-app-bar', css: `
+    .top-app-bar { background: none !important; box-shadow: none !important; padding: calc(${GAP} + var(--safe-area-inset-top, 0px)) ${GAP} 0 22px !important; }
+    :host([narrow]) .top-app-bar { padding-inline: ${GAP} !important; }
+    .row { ${GLASS} border-radius: 22px; height: 60px !important; padding-inline: 4px 8px !important; }
+    .title { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; line-height: 60px !important; padding-inline-start: 12px !important; color: var(--gh-text); }
+    ::slotted([slot="navigationIcon"]), ::slotted([slot="actionItems"]) { color: var(--gh-text); }
+    .top-app-bar-fixed-adjust { top: calc(60px + ${GAP} + var(--safe-area-inset-top, 0px)) !important; }` },
+  { part: 'settings', tag: 'ha-tab', expect: 'div', css: `
+    :host { color: var(--gh-muted) !important; font-weight: 700; }
+    :host([active]) { color: var(--gh-text) !important; }
+    div { height: 56px !important; }
+    :host(:not([narrow])[active]) div { border-bottom: 3px solid ${ON} !important; }
+    ::slotted([slot="icon"]) { --mdc-icon-size: 20px; color: inherit; }` },
+  { part: 'settings', tag: 'ha-tab-group', expect: '*', css: `
+    .tab-group-top .tabs { border-bottom: 0 !important; } .indicator { border-bottom-width: 3px !important; border-radius: 3px; }` },
+  { part: 'settings', tag: 'ha-config-integrations-dashboard', expect: '.search', css: `
+    .search { border-bottom: 0 !important; height: 68px !important; padding: 0 16px 0 22px !important; }` },
+
+  /* Menus (the ⋮ menus and drop-down lists) */
+  { part: 'menus', tag: 'ha-dropdown', expect: '#menu', css: `
+    :host { --wa-color-surface-raised: var(--gh-popup-background) !important; --wa-color-surface-border: var(--gh-stroke) !important; --wa-border-radius-m: 18px !important; }
+    #menu { backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); box-shadow: 0 18px 40px -18px var(--gh-shadow), inset 0 1px 0 var(--gh-highlight) !important; padding: 6px !important; }` },
+];
+
+/* What Home Assistant already lets a page set: variables on <html>, one class per part */
+const PAGE = `
+html.gh-shell { --ha-font-family-body: Manrope, var(--ha-font-family-fallback, Roboto), sans-serif; --ha-font-family-heading: Manrope, sans-serif; --ha-font-family-longform: Manrope, sans-serif; }
+html.gh-shell-dialogs {
+  --ha-dialog-surface-background: var(--gh-popup-background) !important; --ha-dialog-surface-backdrop-filter: blur(30px) saturate(160%) !important;
+  --ha-dialog-border-radius: 30px !important; --dialog-backdrop-filter: blur(4px) !important; --ha-dialog-scrim-backdrop-filter: blur(4px) !important;
+  --wa-color-overlay-modal: color-mix(in srgb, var(--primary-background-color) 45%, transparent) !important; }
+html.gh-shell-fields {
+  --ha-color-fill-primary-loud-resting: var(--gh-button) !important; --ha-color-fill-primary-loud-hover: color-mix(in srgb, var(--gh-button) 88%, ${ON}) !important; --ha-color-on-primary-loud: var(--gh-button-text) !important;
+  --ha-button-border-radius: 999px !important; --ha-border-radius-pill: 999px !important; --ha-input-search-border-radius: 999px !important; --ha-input-search-height: 44px !important;
+  --wa-form-control-border-radius: 14px !important; --ha-switch-checked-background-color: ${ON} !important; --ha-switch-checked-border-color: ${ON} !important; }
+html.gh-shell-header { --ha-panel-toolbar-background: transparent !important; }`;
+
+/* Components we never look inside: the cards (they already are Glasshaus or the user's), big tables, editors */
+const SKIP = /^(glasshaus-|hui-.*-card$|ha-card$|hui-view$|hui-section$|hui-grid-section$|ha-data-table$|ha-code-editor$|ha-chart-base$)/;
+const TAGS = new Set(RULES.map((r) => r.tag));
+/* Looks (one a second) before deciding a part is gone: pages show a loading state first, sometimes for a while */
+const PATIENCE = 10;
+
+type State = 'on' | 'off' | 'changed';
+export interface ShellStatus {
+  /** A Glasshaus theme is on for the page */
+  active: boolean;
+  /** Each part: on, turned off in the settings, or switched itself off (Home Assistant changed) */
+  parts: Record<ShellPart, State>;
+  /** Components carrying a Glasshaus sheet at the last look */
+  styled: string[];
+  /** Components whose expected part is missing (Home Assistant changed them) */
+  changed: string[];
+}
+
+const sheets = new Map<Rule, CSSStyleSheet>();
+const changed = new Set<Rule>();
+const seen = new Set<Rule>();
+const misses = new WeakMap<Element, Map<Rule, number>>();
+let active = false;
+let styled: string[] = [];
+
+const sheetOf = (r: Rule) => {
+  let s = sheets.get(r);
+  if (!s) { s = new CSSStyleSheet(); s.replaceSync(r.css); sheets.set(r, s); }
+  return s;
+};
+
+/* Every component of interest on the page, through the shadow roots */
+const collect = (root: Document | ShadowRoot, out: Element[] = []) => {
+  for (const el of root.querySelectorAll('*')) {
+    if (TAGS.has(el.localName)) out.push(el);
+    if (el.shadowRoot && !SKIP.test(el.localName)) collect(el.shadowRoot, out);
+  }
+  return out;
+};
+
+/* The rule's part is there? Only judged once the component has drawn. A rule that already fitted once on
+   this page is never declared changed (a component can be in a state without that part, e.g. loading). */
+const fits = (el: Element, sr: ShadowRoot, r: Rule) => {
+  if (!sr.childElementCount) return false;
+  if (sr.querySelector(r.expect)) { seen.add(r); misses.get(el)?.delete(r); return true; }
+  if (seen.has(r)) return false;
+  const m = misses.get(el) ?? new Map<Rule, number>();
+  misses.set(el, m);
+  const n = (m.get(r) ?? 0) + 1;
+  m.set(r, n);
+  if (n >= PATIENCE) {
+    changed.add(r);
+    console.info(`Glasshaus: ${r.tag} changed in this Home Assistant version, its ${r.part} style is off`);
+  }
+  return false;
+};
+
+const wanted = (r: Rule) => active && houseSettings().shell[r.part] && !changed.has(r);
+
+/** Applies or takes back each sheet where it belongs; cheap enough to run every second */
+export const refresh = (): void => {
+  const html = document.documentElement;
+  active = getComputedStyle(html).getPropertyValue('--gh-glass').trim() !== '';
+  const shell = houseSettings().shell;
+  html.classList.toggle('gh-shell', active);
+  for (const p of SHELL_PARTS) html.classList.toggle(`gh-shell-${p}`, active && shell[p]);
+  const now = new Set<string>();
+  for (const el of collect(document)) {
+    const sr = el.shadowRoot;
+    if (!sr) continue;
+    for (const r of RULES) {
+      if (r.tag !== el.localName) continue;
+      const s = sheets.get(r);
+      const has = !!s && sr.adoptedStyleSheets.includes(s);
+      const want = wanted(r) && fits(el, sr, r);
+      if (want && !has) sr.adoptedStyleSheets = [...sr.adoptedStyleSheets, sheetOf(r)];
+      else if (has && !wanted(r)) sr.adoptedStyleSheets = sr.adoptedStyleSheets.filter((x) => x !== s);
+      if (sheets.has(r) && sr.adoptedStyleSheets.includes(sheets.get(r)!)) now.add(el.localName);
+    }
+  }
+  styled = [...now].sort();
+};
+
+/** What the shell is doing, for the panel */
+export const shellStatus = (): ShellStatus => ({
+  active,
+  parts: Object.fromEntries(SHELL_PARTS.map((p) => [p,
+    RULES.some((r) => r.part === p && changed.has(r)) ? 'changed' : houseSettings().shell[p] ? 'on' : 'off'])) as Record<ShellPart, State>,
+  styled,
+  changed: [...changed].map((r) => `${r.tag} (${r.part})`),
+});
+
+/* Starts on Home Assistant's own pages only (not on the demo site, nor in the documentation scripts) */
+const start = () => {
+  const style = document.createElement('style');
+  style.id = 'glasshaus-shell';
+  style.textContent = PAGE;
+  document.head.append(style);
+  let tries = 0;
+  const tick = () => {
+    const app = document.querySelector('home-assistant') as (Element & { hass?: Hass }) | null;
+    if (!app) { if (++tries > 20) clearInterval(timer); return; }
+    followSettings(app.hass);
+    if (document.visibilityState !== 'hidden') refresh();
+  };
+  const timer = setInterval(tick, 1000);
+  for (const ev of ['location-changed', 'popstate', 'settheme']) window.addEventListener(ev, () => setTimeout(tick, 60));
+  onSettings(() => { if (document.querySelector('home-assistant')) refresh(); });
+  tick();
+};
+
+if (typeof globalThis.CSSStyleSheet === 'function' && typeof globalThis.document?.head?.append === 'function'
+  && 'adoptedStyleSheets' in (globalThis.Document?.prototype ?? {})
+  && !(globalThis as { __glasshausShell?: boolean }).__glasshausShell) {
+  (globalThis as { __glasshausShell?: boolean }).__glasshausShell = true;
+  window.Glasshaus = Object.assign(window.Glasshaus || {}, { shell: { refresh, status: shellStatus } });
+  start();
+}

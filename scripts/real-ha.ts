@@ -251,7 +251,34 @@ try {
   await page.waitForTimeout(800);
   const applied = await page.evaluate(() => [getComputedStyle(document.documentElement).getPropertyValue('--ghs-accent').trim(), getComputedStyle(document.documentElement).getPropertyValue('--ghs-radius').trim()]);
   test('A house setting applies at once', applied[0] === '#e46fa8' && applied[1] === '12px', applied.join(', ') || 'nothing applied');
+
+  // Home Assistant's own interface, restyled while a Glasshaus theme is on for the whole page (src/shell/shell.ts)
+  const shell = async (path) => {
+    await page.goto(`${HA}${path}`);
+    await page.waitForFunction(() => window.Glasshaus?.shell, null, { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(2500);
+    return page.evaluate(() => { window.Glasshaus?.shell?.refresh(); return window.Glasshaus?.shell?.status() || { active: false, styled: [] }; });
+  };
+  const everyone = (name) => page.evaluate(async (n) => {
+    const hass = document.querySelector('home-assistant').hass;
+    await hass.callService('frontend', 'set_theme', { name: n, mode: 'light' });
+    await hass.callService('frontend', 'set_theme', { name: n === 'default' ? 'none' : n, mode: 'dark' });
+  }, name);
   await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: null });
+  await everyone('Glasshaus Midnight');
+  let s = await shell('/config/integrations/dashboard');
+  const wantedTags = ['ha-sidebar', 'ha-drawer', 'home-assistant-main', 'hass-tabs-subpage'];
+  test('Home Assistant\'s interface in glass with a Glasshaus theme', s.active && wantedTags.every((x) => s.styled.includes(x)) && Object.values(s.parts).every((v) => v === 'on'),
+    `styled: ${s.styled.join(', ') || 'nothing'}; ${s.changed?.length ? `changed: ${s.changed.join(', ')}; ` : ''}${Object.entries(s.parts || {}).filter(([, v]) => v !== 'on').map(([k, v]) => `${k} ${v}`).join(', ') || 'all parts on'}`);
+  await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: { shell: { sidebar: false } } });
+  await page.waitForTimeout(800);
+  s = await page.evaluate(() => { window.Glasshaus.shell.refresh(); return window.Glasshaus.shell.status(); });
+  test('A part of the interface can be turned off', !s.styled.includes('ha-sidebar') && s.styled.includes('hass-tabs-subpage') && s.parts.sidebar === 'off', `styled: ${s.styled.join(', ')}`);
+  await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: null });
+  await everyone('default');
+  s = await shell('/config/integrations/dashboard');
+  const classes = await page.evaluate(() => document.documentElement.className);
+  test('Home Assistant\'s own interface with its default theme', !s.active && !s.styled.length && !/gh-shell/.test(classes), `styled: ${s.styled.join(', ') || 'nothing'}`);
 
   // Rooms, for the wizard and the room cards
   const rooms = { 'Living room': ['light.living_room_rgbww_lights', 'media_player.living_room', 'fan.living_room_fan', 'cover.living_room_window', 'climate.hvac'],
