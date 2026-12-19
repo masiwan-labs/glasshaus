@@ -2,7 +2,7 @@
 // The Python files are committed; the cards (dist/glasshaus.js) and the themes are copied next to them here,
 // never committed. HACS downloads dist/glasshaus.zip from the release and unpacks it into custom_components/glasshaus/.
 // Run after build-cards.ts and build-themes.ts (npm run build does it in that order).
-import { execFileSync } from 'node:child_process';
+import { zipFolder } from './lib/zip.ts';
 import { cpSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
@@ -25,5 +25,5 @@ cpSync(new URL('themes/glasshaus-themes.yaml', root), new URL('themes/glasshaus-
 
 // The archive holds the integration's files at its root (manifest.json first level), as HACS expects with zip_release.
 rmSync(zip, { force: true });
-execFileSync('zip', ['-q', '-r', '-X', zip, '.', '-x', '*__pycache__*', '*.pyc'], { cwd: integration.pathname, stdio: 'inherit' });
+zipFolder(integration.pathname, zip, (path) => /__pycache__|\.pyc$/.test(path));
 console.log(`dist/glasshaus.zip: integration ${manifest.version} with the cards and the themes`);
