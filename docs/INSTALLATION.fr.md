@@ -120,7 +120,7 @@ Une entité absente affiche « Introuvable » sans rien casser ; supprimez le bl
 Chaque page est une **vue en sections**. En mode modification (crayon) :
 
 - **déplacer** une card : la glisser, même vers une autre section ;
-- **la modifier** : la toucher, l'éditeur visuel Glasshaus s'ouvre ;
+- **la modifier** : la toucher, l'éditeur visuel Glasshaus s'ouvre : les vignettes en haut choisissent une mise en page d'un geste (Tuile, Météo, Média, Navigation, Flux d'énergie, Personnes), les options sont rangées dans des sections repliables et les listes se réordonnent en glissant leur poignée ;
 - **sa largeur** : onglet **Disposition** ;
 - **une section** : poignée en haut à droite ;
 - **le nombre de colonnes** : crayon à côté du nom de la page (une sur téléphone, jusqu'à quatre sur grand écran).
