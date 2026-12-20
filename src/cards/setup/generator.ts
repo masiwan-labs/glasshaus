@@ -181,13 +181,12 @@ export const convertDashboard = (config) => ({
 /* Number of cards in a dashboard (section headings and navigation bar excluded) */
 export const countCards = (config) => config.views.reduce((n, v) => n + (v.sections || []).reduce((m, s) => m + (s.cards || []).filter((c) => c.type !== 'heading').length, 0), 0);
 
-/* Builds the dashboard. choice = { title, url, theme, rooms: [ids in order] } */
+/* Builds the dashboard. choice = { title, url, rooms: [ids in order] }. No theme on the views: the theme is chosen for the whole page (profile, or the Glasshaus panel) */
 export const generateDashboard = (hass, choice) => {
   const { rooms: allOnes, withoutRoom } = detectRooms(hass);
   const index = new Map([...allOnes, withoutRoom].map((p) => [p.id, p]));
   const rooms = (choice.rooms || []).map((id) => index.get(id)).filter((p) => p && deviceCount(p));
   const base = `/${choice.url}`;
-  const theme = choice.theme || 'Glasshaus Auto';
   const statesMap = Object.keys(hass.states);
   const ofDomain = (d) => statesMap.filter((id) => domainOf(id) === d).sort();
   const paths = new Set(['home']);
@@ -197,7 +196,7 @@ export const generateDashboard = (hass, choice) => {
     type: 'custom:glasshaus-nav-card', span: 4, mobile_span: 2,
     items: [{ icon: 'mdi:home', path: `${base}/home`, name: t('Home page') }, ...rooms.map((p) => ({ icon: p.icon, path: `${base}/${p.path}`, name: p.name }))],
   };
-  const view = (path, title, icon, cards) => viewInSections({ title, path, icon, theme }, [...cards, nav]);
+  const view = (path, title, icon, cards) => viewInSections({ title, path, icon }, [...cards, nav]);
   const tile = (entity) => ({ type: 'custom:glasshaus-tile-card', entity });
 
   /* Home view */
