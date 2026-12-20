@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.7.0](https://github.com/masiwan-labs/glasshaus/compare/v0.6.0...v0.7.0) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* install the cards and the themes as one Home Assistant integration ([#89](https://github.com/masiwan-labs/glasshaus/issues/89))
+
+### Features
+
+* Glasshaus settings panel in the sidebar ([#90](https://github.com/masiwan-labs/glasshaus/issues/90)) ([ed0ecb8](https://github.com/masiwan-labs/glasshaus/commit/ed0ecb84d62459334b8025f3301e945c4278689c))
+* install the cards and the themes as one Home Assistant integration ([#89](https://github.com/masiwan-labs/glasshaus/issues/89)) ([68a890a](https://github.com/masiwan-labs/glasshaus/commit/68a890a98441c1d8a0899da9c2f6d8b5dfb53a99))
+* layouts as thumbnails and folding sections in the visual editor ([#92](https://github.com/masiwan-labs/glasshaus/issues/92)) ([cf455a5](https://github.com/masiwan-labs/glasshaus/commit/cf455a56aeed117193e951bfbaf463374c12f302))
+* restyle Home Assistant's own interface with a Glasshaus theme ([#91](https://github.com/masiwan-labs/glasshaus/issues/91)) ([613c7ed](https://github.com/masiwan-labs/glasshaus/commit/613c7eda78cd2f8df13de89f8950c8c1cb494dc5))
+* **wizard:** no theme in the setup wizard, offer the theme for everyone ([#96](https://github.com/masiwan-labs/glasshaus/issues/96)) ([a3c9189](https://github.com/masiwan-labs/glasshaus/commit/a3c9189eb6ce5a6ef200ed0536e2b549a3ad2e64))
+
+
+### Bug fixes
+
+* **themes:** faint scroll bars in Home Assistant, none in the sidebar on touch screens ([#98](https://github.com/masiwan-labs/glasshaus/issues/98)) ([aa6502d](https://github.com/masiwan-labs/glasshaus/commit/aa6502dae05923801bdf90e42eff7c9b854f2f56))
+* **weather:** show the days on a narrow card ([#97](https://github.com/masiwan-labs/glasshaus/issues/97)) ([9258f52](https://github.com/masiwan-labs/glasshaus/commit/9258f52f865714a766c0356a626fdf97249e6b0a))
+
 ## [0.6.0](https://github.com/masiwan-labs/glasshaus/compare/v0.5.0...v0.6.0) (2026-12-15)
 
 
