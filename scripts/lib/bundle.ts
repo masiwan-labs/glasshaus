@@ -40,6 +40,7 @@ export const entry = (internal = false) => {
     '];',
     'register(CARDS);',
     "import './panel/panel.ts';",
+    "import './shell/shell.ts';",
     internal ? '(globalThis as any).__internal = { EDITORS, LABELS, DEFAULTS, CARDS };' : '',
     '',
   ].join('\n');

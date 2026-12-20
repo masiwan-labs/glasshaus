@@ -588,7 +588,9 @@ export const FR: Record<string, string> = {
   "Fields and buttons": "Champs et boutons",
   "Text fields, selects, switches and buttons in the same shape": "Champs de texte, listes, interrupteurs et boutons de la même forme",
   "Settings pages": "Pages Paramètres",
-  "The cards of the Settings pages, in glass": "Les cartes des pages Paramètres, en verre",
+  "Glass title bars and underlined tabs on the Settings pages": "Barres de titre en verre et onglets soulignés dans les pages Paramètres",
   "Dashboard edit mode": "Mode édition des tableaux de bord",
-  "The edit bar and the sections' frames": "La barre d’édition et les cadres des sections",
+  "The edit bar in glass, tinted with the accent": "La barre d’édition en verre, teintée de la couleur d’accent",
+  "No Glasshaus theme is on for this page: pick one above, or in your profile, to see these.": "Aucun thème Glasshaus n’est actif sur cette page : choisissez-en un ci-dessus, ou dans votre profil, pour voir ces changements.",
+  "Home Assistant changed this part in its last update: it keeps its own look until Glasshaus is updated.": "Home Assistant a modifié cette partie dans sa dernière mise à jour : elle garde son propre aspect jusqu’à la mise à jour de Glasshaus.",
 };
