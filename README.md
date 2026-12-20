@@ -39,7 +39,7 @@ The animation starts with a look around the home view and opens the living room 
 4. **In the panel:** fine-tune the brightness, then close it.
 
 Micro-animations stay subtle: a glow on what is on, a spinning fan, animated weather.
-They switch off when the device asks for reduced motion.
+They switch off when the device asks for reduced motion, or in *Glasshaus › Appearance* (for everyone) and *For me*.
 
 ## The cards
 
@@ -92,6 +92,19 @@ And also:
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-auto.png" alt="Glasshaus Auto: Frost by day, Midnight at night" width="49%">
 </p>
 
+Pick one for every device in *Glasshaus › Home Assistant › Theme for everyone*, or for one device in its profile.
+
+## Home Assistant in glass
+
+With a Glasshaus theme on, Home Assistant itself takes the same look: a floating glass sidebar, a header with no band and underlined tabs, glass dialogs and menus, rounder fields and buttons.
+The **Glasshaus** panel, in the sidebar, sets it all for the whole house: accent colour, corners, blur, animations, the theme for everyone, and which parts of Home Assistant take the glass look.
+In *For me*, each person picks their own language and animations.
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel.webp" alt="The Glasshaus panel, Appearance tab: accent colour, corners, blur, animations and a live preview, beside Home Assistant's sidebar in glass" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-interface.webp" alt="The Glasshaus panel, Home Assistant tab: the theme for everyone and a switch for each part of Home Assistant's interface" width="49%">
+</p>
+
 ## Installation
 
 The button opens Glasshaus in the Marketplace of your Home Assistant: one download brings the cards and the themes.
@@ -108,6 +121,7 @@ The [installation guide](https://github.com/masiwan-labs/glasshaus/blob/main/doc
 
 The cards follow Home Assistant's language: **English** by default, **French** when Home Assistant is set to French.
 That covers the cards, their visual editor, the details panel and the setup wizard.
+Each person can also pick the cards' language for themselves in *Glasshaus › For me*.
 Want another language? See [Adding a language](https://github.com/masiwan-labs/glasshaus/blob/main/CONTRIBUTING.md#languages).
 
 ## Demo without Home Assistant

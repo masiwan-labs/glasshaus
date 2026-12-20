@@ -11,7 +11,7 @@ puts the cards in your dashboards' resources and the themes in Home Assistant's 
 
 **The short way.** The button opens Glasshaus in your Home Assistant (*My Home Assistant*; the first time, it asks for your instance address):
 
-<p><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=integration"><img align="absmiddle" alt="Install Glasshaus" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-cards.png" height="46"></a></p>
+<p><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=integration"><img align="absmiddle" alt="Install Glasshaus" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install.png" height="46"></a></p>
 
 1. Press **Install Glasshaus**, then **Download** in Home Assistant, and restart when it asks.
 2. *Settings › Devices & services › Add integration*, search for **Glasshaus**, **Submit**. Nothing to configure.
@@ -61,7 +61,7 @@ Before 0.7, the cards and the themes were two separate downloads. The integratio
 1. Download and add the integration (steps 1 and 2). It replaces the old cards' resource by itself.
 2. In the Marketplace, remove the old **Glasshaus** download of type **Dashboard**, and **Glasshaus Themes**.
    If you had copied `glasshaus.js` or `glasshaus-themes.yaml` by hand, delete them from `/config/www/` and `/config/themes/`.
-   *Repairs* lists whatever is left; the message goes away at the next restart.
+   *Repairs* lists the old Marketplace folder and the old themes file if they are still there; the message goes away at the next restart.
 
 ### The Glasshaus panel
 
@@ -144,7 +144,7 @@ In the mobile app, if nothing changes: *App settings › Troubleshooting › Res
   `images: { sunny: /local/weather/sunny.jpg, sunny-night: /local/weather/night.jpg, rainy: /local/weather/rainy.jpg }`.
 - **Device pictures** on tiles: `image: /local/devices/lamp.png` (PNG with a transparent background).
 - **Home Assistant's own dialog**: "More options" link at the bottom of every details panel.
-- **Blurred cards** (for a photo background): add `gh-card-backdrop: blur(24px) saturate(160%)` to the theme.
+- **Blurred cards** (for a photo background): *Glasshaus › Appearance › Blur behind the cards*.
   By default only the floating bar and the details panel are blurred: the blur is costly on old tablets.
 
 ## 7. Transit times (Île-de-France Mobilités)
