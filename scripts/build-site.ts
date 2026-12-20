@@ -6,7 +6,7 @@
 //   /images/       captures (docs/images/)
 //   /fonts/        the Manrope font (from @fontsource-variable/manrope, no Google Fonts)
 //   /ha/           files downloaded by Home Assistant's "Install version" button (ha/glasshaus.yaml):
-//                  glasshaus.js, glasshaus-themes.yaml, the loader, and version.txt (version + commit)
+//                  glasshaus.zip (the integration), and version.txt (version + commit); glasshaus.js and the themes too
 // The gallery, the card list, the configurator and the card count come from the info files (catalog.js and {{NB_CARDS}}).
 // `npm run site` runs `npm run build` first: nothing built here is committed.
 import { execSync } from 'node:child_process';
@@ -56,7 +56,7 @@ writeFileSync(new URL('fonts/manrope.css', site), `${manropeCss({ latin: MANROPE
 mkdirSync(new URL('ha/', site), { recursive: true });
 cpSync(new URL('dist/glasshaus.js', root), new URL('ha/glasshaus.js', site));
 cpSync(new URL('themes/glasshaus-themes.yaml', root), new URL('ha/glasshaus-themes.yaml', site));
-cpSync(new URL('ha/glasshaus-loader.js', root), new URL('ha/glasshaus-loader.js', site));
+cpSync(new URL('dist/glasshaus.zip', root), new URL('ha/glasshaus.zip', site));
 cpSync(new URL('ha/glasshaus.yaml', root), new URL('ha/glasshaus.yaml', site));
 let commit = process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA || '';
 if (!commit) try { commit = execSync('git rev-parse HEAD', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { /* outside a git repository */ }

@@ -12,8 +12,8 @@ import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 /* ------------------------------------------------------------------ */
 /* A card that detects rooms and devices, then builds a complete
    Glasshaus dashboard in four steps, without writing any YAML. */
-/* Opens the Glasshaus Themes page of the Marketplace in the user's Home Assistant (My Home Assistant link) */
-const THEMES_LINK = 'https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&repository=glasshaus-themes&category=theme';
+/* Adds the Glasshaus integration in the user's Home Assistant (My Home Assistant link): it installs the themes */
+const THEMES_LINK = 'https://my.home-assistant.io/redirect/config_flow_start/?domain=glasshaus';
 
 export const WIZARD_THEMES = [
   ['Glasshaus Auto', 'Auto', 'Light by day, dark at night', 'linear-gradient(135deg,#e9eef7 0 50%,#101a2e 50% 100%)'],
@@ -45,7 +45,7 @@ export class GlassSetupCard extends GlassBase {
     this._choice = null;
     this._status = null; // null | 'working' | 'conflict' | 'ok' | 'error'
   }
-  /* Also redrawn when the themes change: once Glasshaus Themes is installed, the hint goes away by itself */
+  /* Also redrawn when the themes change: once the integration has installed them, the hint goes away by itself */
   needsRedraw(o, n) { return !this._choice || o.themes?.themes !== n.themes?.themes || super.needsRedraw(o, n); }
   getCardSize() { return 8; }
 
@@ -242,8 +242,8 @@ export class GlassSetupCard extends GlassBase {
     return html`${this.stepTitle(t('Step {n} of {total}', { n: 2, total: 3 }), t('Pick your style'), '')}
       <div class="themes" role="group" aria-label=${t('Theme')}>${WIZARD_THEMES.map(([id, name, desc, bg]) => html`<button class="th" data-th=${id} aria-pressed=${String(c.theme === id)} @click=${() => { c.theme = id; this.redraw(); }}>
         <div class="sample" style="background:${bg}"></div><b>${name}${id === 'Glasshaus Auto' ? html`<span class="rec">${t('Recommended')}</span>` : ''}</b><span class="m">${t(desc)}</span></button>`)}</div>
-      ${missing ? html`<div class="hint">${icon('mdi:palette-outline')}<span class="m">${t('The Glasshaus themes are not installed yet: the dashboard keeps your current theme until they are.')}
-        <a class="link" href=${THEMES_LINK} target="_blank" rel="noopener">${t('Install them from the Marketplace')}</a></span></div>` : ''}
+      ${missing ? html`<div class="hint">${icon('mdi:palette-outline')}<span class="m">${t('The Glasshaus themes are not loaded yet: the dashboard keeps your current theme until they are.')}
+        <a class="link" href=${THEMES_LINK} target="_blank" rel="noopener">${t('Add the Glasshaus integration')}</a></span></div>` : ''}
       <label class="f">${t('Dashboard name')}<input id="title" .value=${c.title} maxlength="40" autocomplete="off" @input=${typed}></label>
       <div class="url m">${t('Address:')} /<span id="url" .textContent=${live(c.url)}></span></div>
       ${this.acts(this.back(1), html`<button class="btn p" data-go="3" @click=${this.goTo(3)}>${t('Continue')} ${icon('mdi:arrow-right')}</button>`)}`;

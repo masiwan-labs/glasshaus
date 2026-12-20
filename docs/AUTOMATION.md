@@ -11,6 +11,7 @@ and what to do when it's red. To propose a change step by step, see [CONTRIBUTIN
 | [Build and tests](#build-and-tests) | every PR, every merge, the release PR | at the bottom of the PR, and the summary | yes |
 | [Real Home Assistant](#real-home-assistant) | every PR, every merge | "Real Home Assistant" comment | yes |
 | [HACS rules](#hacs-rules) | every PR, every merge, every Monday (public repository only) | at the bottom of the PR | yes |
+| [Integration](#integration) | every PR, every merge, every Monday | at the bottom of the PR | yes |
 | [Cloudflare preview](#cloudflare-preview) | every push | *Preview URL* comment | yes |
 | [Release](#release) | every merge | "chore(main): release x.y.z" PR and its ✅ / ❌ comment | read it before publishing |
 | [README images](#readme-images) | a merge that changes the rendering or an info file | "chore: update README images" PR (screenshots and gallery) | — |
@@ -23,7 +24,7 @@ and what to do when it's red. To propose a change step by step, see [CONTRIBUTIN
 - **Blocking:** it's a rule, not a lock. We don't merge while a check is red.
 - **Summary:** each workflow writes what it did and its result at the top of its run page (*Actions* tab).
 - **New push on a PR:** the running check is cancelled and started again on the new code (never on `main`).
-- **Running by hand:** *Actions › (the workflow) › Run workflow*: available for *Checks*, *HACS rules*, *README images* and *Home Assistant beta*.
+- **Running by hand:** *Actions › (the workflow) › Run workflow*: available for *Checks*, *HACS rules*, *Integration*, *README images* and *Home Assistant beta*.
 - **Files:** workflows in [.github/workflows](../.github/workflows), shared setup (Node, dependencies, browser) in [.github/actions/setup](../.github/actions/setup/action.yml), long scripts in [.github/scripts](../.github/scripts).
 
 ## On every pull request
@@ -65,8 +66,8 @@ One step per check. They all run, even when one fails, to show every problem at 
 
 | Step | What it checks |
 |---|---|
-| Build | `glasshaus.js`, the themes, the dashboard, the demo and the website build |
-| Syntax, modules and version | the bundle and the website, demo and loader scripts are valid; the bundle carries the right version number; every card text has its French version |
+| Build | `glasshaus.js`, the themes, the integration (`glasshaus.zip`), the dashboard, the demo and the website build |
+| Syntax, modules and version | the bundle and the website and demo scripts are valid; the bundle carries the right version number; every card text has its French version |
 | TypeScript types | `tsc` finds no type error |
 | Docs ↔ code consistency | every card has its info file and editor; examples and configurator only use options that exist; every info text has its French version; screenshots and links are valid; card and view counts are right. Locally: `npm run consistency`. |
 | Demo in Chrome | 7 views × 3 themes × mobile and desktop, without JavaScript errors or empty cards; a details panel, the wizard and every visual editor open |
@@ -97,7 +98,7 @@ The checks run in this Home Assistant (Docker image `stable`, in English):
 
 | Check | Details |
 |---|---|
-| Installation | the version installs with the "Install version" button, like at home |
+| Installation | the "Install version" button downloads the integration; after a restart it is added like a user would: it installs the themes and the dashboard resource, cleans up an older install, and leaves nothing in *Repairs* |
 | Loading | the 4 Glasshaus themes and every card load, without any card in error |
 | Readability | contrast of each text (cards, dialogs, menus, settings, editor) against what is really behind it, in 7 themes (Glasshaus, plus Home Assistant's own light and dark), mobile and PC. Below 1.5: unreadable, the check fails. Below 3: "to watch". |
 | Real actions | tap, slide, +/−, play/pause, long press, navigation: their effect is checked in Home Assistant |
@@ -128,12 +129,24 @@ files to install) at an address of its own.
 **What it's for:** making sure Glasshaus stays installable from Home Assistant's *Marketplace* (built-in HACS).
 
 **What it does:** HACS's official action reads the repository the way the Marketplace would, and checks what it requires
-for a card library: [hacs.json](../hacs.json), a release that contains `glasshaus.js`, the license, the description,
+for an integration: [hacs.json](../hacs.json), a release that contains `glasshaus.zip`, the license, the description,
 the topics and the README images.
 
 - **File:** [.github/workflows/hacs.yml](../.github/workflows/hacs.yml)
 - **When:** every PR, every merge into `main`, and every Monday. Skipped while the repository is private, since HACS only reads public repositories.
 - **When it's red:** the action's message names the rule that isn't met; most are fixed in the repository's *Settings* (description, topics, issues enabled).
+
+### Integration
+
+**What it's for:** making sure Home Assistant accepts the integration ([custom_components/glasshaus](../custom_components/glasshaus)),
+which installs the cards and the themes.
+
+**What it does:** *hassfest*, the tool Home Assistant runs on its own integrations, checks the manifest, the translations
+and the setup screen; then the Python code is compiled and read by *ruff* (style and common mistakes).
+
+- **File:** [.github/workflows/hassfest.yml](../.github/workflows/hassfest.yml)
+- **When:** every PR, every merge into `main`, and every Monday (Home Assistant's rules change with its versions).
+- **When it's red:** the message names the file and the rule; locally, `ruff check custom_components`.
 
 ## After a merge into `main`
 
@@ -158,7 +171,7 @@ Three jobs, in order:
 |---|---|
 | Prepare the version | Release Please creates or updates the "chore(main): release x.y.z" PR: number worked out from the PR titles, `CHANGELOG.md`, number in `package.json` and `src/version.ts` (the README badge reads the latest release by itself) |
 | Check the release PR | GitHub runs no check on a PR created by a workflow: this job starts *Build and tests* on it, which ends with the comment "✅ Version x.y.z checked: ready to publish" or "❌ do not publish", with the screenshots. *Real Home Assistant* doesn't run there: it already ran on `main`, which has the same code. |
-| Attach the files to the release | when the release PR is merged: builds from the release commit and attaches `glasshaus.js`, `glasshaus-themes.yaml`, `glasshaus-dashboard.yaml`, `entities.txt` and `glasshaus-demo.html` |
+| Attach the files to the release | when the release PR is merged: builds from the release commit and attaches `glasshaus.zip` (the integration, what the Marketplace downloads), `glasshaus.js`, `glasshaus-themes.yaml`, `glasshaus-dashboard.yaml`, `entities.txt` and `glasshaus-demo.html` |
 
 ### README images
 

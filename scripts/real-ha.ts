@@ -2,8 +2,10 @@
 // Run: npm run site && npm run real-ha        (Docker must be running; HA_VERSION=beta for the next version)
 //
 //  1. Install: fresh Home Assistant with the ha/glasshaus.yaml package; the "Install version" button
-//     downloads cards and themes from _site/ (served here like a PR's Cloudflare preview).
-//  2. Loading: themes present, /local/glasshaus-loader.js resource, cards loaded.
+//     downloads the integration (glasshaus.zip) from _site/ (served here like a PR's Cloudflare preview),
+//     Home Assistant restarts and the integration is added, as a user would.
+//  2. Loading: the integration installs the themes and the dashboard resource; an older install
+//     (loader resource, themes file) is cleaned up; cards loaded.
 //  3. Test dashboard (every Glasshaus card + a few HA cards): no card in error.
 //  4. Screenshots and readability, in each theme (Glasshaus + HA theme, light and dark), mobile and desktop:
 //     dashboard, a device dialog, menu and settings, editor. An unreadable text makes it fail.
@@ -44,14 +46,14 @@ const OFFSET = (((14 - HOUR.getUTCHours()) % 24) + 24 + 12) % 24 - 12;
 const TIMEZONE = OFFSET ? `Etc/GMT${OFFSET > 0 ? '-' : '+'}${Math.abs(OFFSET)}` : 'Etc/UTC';
 const FORMATS = { mobile: { width: 412, height: 860 }, pc: { width: 1440, height: 900 } };
 
-if (!existsSync(join(SITE, 'ha', 'glasshaus.js'))) { console.error('Run "npm run site" first.'); process.exit(1); }
+if (!existsSync(join(SITE, 'ha', 'glasshaus.zip'))) { console.error('Run "npm run site" first.'); process.exit(1); }
 const docker = (...args) => spawnSync('docker', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const tests = [], issues = [], screenshots = [], readability = [];
 let haVersion = '';
 
 // Local site (like the Cloudflare preview)
-const TYPES = { '.js': 'text/javascript', '.yaml': 'text/yaml', '.txt': 'text/plain', '.html': 'text/html' };
+const TYPES = { '.zip': 'application/zip', '.js': 'text/javascript', '.yaml': 'text/yaml', '.txt': 'text/plain', '.html': 'text/html' };
 const server = createServer((req, res) => {
   const path = join(SITE, decodeURIComponent(req.url.split('?')[0]));
   if (!path.startsWith(SITE) || !existsSync(path)) { res.writeHead(404).end(); return; }
@@ -59,7 +61,7 @@ const server = createServer((req, res) => {
 }).listen(PORT_SITE);
 
 rmSync(WORK, { recursive: true, force: true });
-for (const d of ['packages', 'themes', 'www']) mkdirSync(join(WORK, 'config', d), { recursive: true }); // /local only exists if www/ is there at startup
+for (const d of ['packages', 'themes', 'www', 'custom_components']) mkdirSync(join(WORK, 'config', d), { recursive: true }); // /local only exists if www/ is there at startup
 rmSync(OUTPUT, { recursive: true, force: true });
 mkdirSync(OUTPUT, { recursive: true });
 writeFileSync(join(WORK, 'config', 'configuration.yaml'), `homeassistant:
@@ -126,6 +128,15 @@ const api = async (path: string, options: RequestInit & { headers?: Record<strin
   return r.headers.get('content-type')?.includes('json') ? r.json() : r.text();
 };
 
+// Waits until Home Assistant answers on `path` (a 401 still means it is up)
+async function waitForHA(path: string) {
+  for (let i = 0; i < 150; i++) {
+    await wait(2000);
+    if (await fetch(`${HA}${path}`).then((r) => r.ok || r.status === 401, () => false)) return true;
+  }
+  return false;
+}
+
 // Runs in the page: cards with errors and Glasshaus cards shown
 function countErrorsInPage() {
   const everything = []; const f = (r) => r.querySelectorAll('*').forEach((el) => { everything.push(el); if (el.shadowRoot) f(el.shadowRoot); });
@@ -139,9 +150,7 @@ function countErrorsInPage() {
 try {
   // 1. Startup and first account
   step(`Starting Home Assistant (${IMAGE})`);
-  let ready = false;
-  for (let i = 0; i < 150 && !ready; i++) { await wait(2000); ready = await fetch(`${HA}/api/onboarding`).then((r) => r.ok, () => false); }
-  if (!ready) throw new Error('Home Assistant did not start within 5 minutes');
+  if (!await waitForHA('/api/onboarding')) throw new Error('Home Assistant did not start within 5 minutes');
   const client = `${HA}/`;
   const { auth_code: code } = await api('/api/onboarding/users', { method: 'POST', body: JSON.stringify({ client_id: client, name: 'Alex', username: 'test', password: 'glasshaus-test-1234', language: 'en' }) });
   const tokens = await fetch(`${HA}/auth/token`, { method: 'POST', body: new URLSearchParams({ grant_type: 'authorization_code', code, client_id: client }) }).then((r) => r.json());
@@ -186,21 +195,50 @@ try {
   }));
   await api('/api/services/script/glasshaus_install', { method: 'POST', headers: auth, body: '{}' });
   const message = (await notification()) as string;
-  const aimed = /installed/.test(message) || /glasshaus\.[^ ]*workers\.dev/.test(message);
+  const aimed = /downloaded/.test(message) || /glasshaus\.[^ ]*workers\.dev/.test(message);
   test('Button with an empty or "unknown" field: main version', aimed && !/Invalid address/.test(message), `field "${field}" → ${message || 'no notification'}`);
   await api('/api/services/persistent_notification/dismiss', { method: 'POST', headers: auth, body: JSON.stringify({ notification_id: 'glasshaus' }) });
 
-  // "Install version" button, with the preview's address
+  // An install from before the integration: the tester's loader resource and the themes file must be cleaned up
+  writeFileSync(join(WORK, 'config', 'themes', 'glasshaus-themes.yaml'), readFileSync(join(SITE, 'ha', 'glasshaus-themes.yaml')));
+  await ws({ type: 'lovelace/resources/create', res_type: 'module', url: '/local/glasshaus-loader.js' });
+
+  // "Install version" button, with the preview's address: downloads the integration
   await api('/api/services/input_text/set_value', { method: 'POST', headers: auth, body: JSON.stringify({ entity_id: 'input_text.glasshaus_address', value: `http://localhost:${PORT_SITE}` }) });
+  const downloaded = notification();
   await api('/api/services/script/glasshaus_install', { method: 'POST', headers: auth, body: '{}' });
+  const downloadMessage = (await downloaded) as string;
   const expected = readFileSync(join(SITE, 'ha', 'version.txt'), 'utf8').trim();
-  let installed = '';
-  for (let i = 0; i < 30 && installed !== expected; i++) { await wait(1000); installed = (await fetch(`${HA}/local/glasshaus-version.txt`).then((r) => (r.ok ? r.text() : ''))).trim(); }
-  test('"Install version" button', installed === expected, installed === expected ? `${expected} downloaded from the preview` : `found "${installed || 'nothing'}" instead of ${expected}`);
-  if (installed !== expected) throw new Error('installation failed, stopping');
+  const unpacked = existsSync(join(WORK, 'config', 'custom_components', 'glasshaus', 'manifest.json'));
+  test('"Install version" button downloads the integration', unpacked && downloadMessage.includes(expected),
+    unpacked ? `${expected} unpacked into custom_components/glasshaus` : downloadMessage || 'no notification');
+  if (!unpacked) throw new Error('installation failed, stopping');
+  test('Earlier test files removed by the button', !existsSync(join(WORK, 'config', 'themes', 'glasshaus-themes.yaml')), 'themes/glasshaus-themes.yaml');
+
+  // Restart, as the notification asks, then add the integration (Settings › Devices & services › Add integration)
+  step('Restarting Home Assistant and adding the integration');
+  docker('restart', CONTAINER);
+  if (!await waitForHA('/api/')) throw new Error('Home Assistant did not restart within 5 minutes');
+  for (let i = 0; i < 90; i++) { const c = await api('/api/config', { headers: auth }).catch(() => ({})); if (c.state === 'RUNNING') break; await wait(2000); }
+  await api('/api/states/sun.sun', { method: 'POST', headers: auth, body: JSON.stringify({ state: 'above_horizon', attributes: { friendly_name: 'Sun', elevation: 40, rising: false } }) });
+  const flow = await api('/api/config/config_entries/flow', { method: 'POST', headers: auth, body: JSON.stringify({ handler: 'glasshaus' }) });
+  const added = flow.type === 'form' ? await api(`/api/config/config_entries/flow/${flow.flow_id}`, { method: 'POST', headers: auth, body: '{}' }) : flow;
+  test('Glasshaus integration added', added.type === 'create_entry' && added.result?.state === 'loaded', `${added.type}${added.result ? `, ${added.result.state}` : ''}${added.reason ? `, ${added.reason}` : ''}`);
+  const again = await api('/api/config/config_entries/flow', { method: 'POST', headers: auth, body: JSON.stringify({ handler: 'glasshaus' }) });
+  test('Glasshaus can only be added once', again.type === 'abort', again.reason || again.type);
+
+  await page.goto(`${HA}/config/dashboard`);
+  await page.waitForFunction(() => document.querySelector('home-assistant')?.hass?.themes?.themes, null, { timeout: 60000 });
   const haThemes = await page.evaluate(() => Object.keys(document.querySelector('home-assistant').hass.themes.themes));
   const missingItems = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel', 'Glasshaus Auto'].filter((t) => !haThemes.includes(t));
-  test('Glasshaus themes installed and reloaded', !missingItems.length, missingItems.length ? `missing: ${missingItems.join(', ')}` : '4 themes');
+  test('Glasshaus themes installed by the integration', !missingItems.length && existsSync(join(WORK, 'config', 'themes', 'glasshaus', 'glasshaus.yaml')),
+    missingItems.length ? `missing: ${missingItems.join(', ')}` : '4 themes, in themes/glasshaus/');
+  const resourceList = await ws({ type: 'lovelace/resources' });
+  const ours = resourceList.filter((r) => /glasshaus/.test(r.url));
+  test('One dashboard resource, set by the integration', ours.length === 1 && /^\/glasshaus-files\/[0-9a-f]+\/glasshaus\.js$/.test(ours[0].url),
+    ours.map((r) => r.url).join(', ') || 'none');
+  const issueList = (await ws({ type: 'repairs/list_issues' })).issues.filter((i) => i.domain === 'glasshaus').map((i) => i.issue_id);
+  test('No Glasshaus repair to make', !issueList.length, issueList.join(', ') || 'none');
 
   // Rooms, for the wizard and the room cards
   const rooms = { 'Living room': ['light.living_room_rgbww_lights', 'media_player.living_room', 'fan.living_room_fan', 'cover.living_room_window', 'climate.hvac'],
@@ -221,7 +259,6 @@ try {
 
   // 3. Resource and test dashboard
   step('Loading the cards');
-  await ws({ type: 'lovelace/resources/create', res_type: 'module', url: '/local/glasshaus-loader.js' });
   await ws({ type: 'lovelace/dashboards/create', url_path: DASHBOARD, title: 'Glasshaus', icon: 'mdi:home', show_in_sidebar: true, require_admin: false, mode: 'storage' });
   const cards = [
     { type: 'custom:glasshaus-header-card', title: 'My home', badges: [{ domain: 'lock', icon: 'mdi:lock-open-variant' }] },
@@ -249,7 +286,7 @@ try {
   };
   const loaded = await openDashboard();
   const version = await page.evaluate(() => window.Glasshaus?.VERSION);
-  test('Cards loaded by the loader (resource /local/glasshaus-loader.js)', loaded, loaded ? `glasshaus.js ${version}` : 'glasshaus.js did not load');
+  test('Cards loaded by the integration\'s resource', loaded, loaded ? `glasshaus.js ${version}` : 'glasshaus.js did not load');
   const first = await page.evaluate(countErrorsInPage);
   const expectedGlass = [...new Set(cards.filter((c) => c.type.startsWith('custom:')).map((c) => c.type.slice(7)))];
   const missingCards = expectedGlass.filter((t) => !first.glass.includes(t));
