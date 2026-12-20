@@ -39,7 +39,7 @@ L'animation commence par un tour de l'accueil, puis ouvre le salon depuis sa car
 4. **Dans le panneau** : on règle finement l'intensité, puis on referme.
 
 Les micro-animations restent discrètes : halo sur ce qui est allumé, ventilateur qui tourne, météo animée.
-Elles sont coupées si l'appareil demande de réduire les animations.
+Elles sont coupées si l'appareil demande de réduire les animations, ou dans *Glasshaus › Apparence* (pour tous) et *Pour moi*.
 
 ## Les cards
 
@@ -92,6 +92,19 @@ Et aussi :
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-auto-fr.png" alt="Glasshaus Auto : Frost le jour, Midnight la nuit" width="49%">
 </p>
 
+Choisissez-en un pour tous les appareils dans *Glasshaus › Home Assistant › Thème pour tout le monde*, ou pour un seul appareil dans son profil.
+
+## Home Assistant en verre
+
+Avec un thème Glasshaus, Home Assistant lui-même prend le même style : une barre latérale en verre flottante, un en-tête sans bandeau avec des onglets soulignés, des boîtes de dialogue et des menus en verre, des champs et des boutons plus ronds.
+Le panneau **Glasshaus**, dans la barre latérale, règle tout pour la maison : couleur d'accent, coins, flou, animations, thème pour tout le monde, et les parties de Home Assistant qui passent en verre.
+Dans *Pour moi*, chaque personne choisit sa langue et ses animations.
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-fr.webp" alt="Le panneau Glasshaus, onglet Apparence : couleur d'accent, coins, flou, animations et aperçu en direct, à côté de la barre latérale de Home Assistant en verre" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-interface-fr.webp" alt="Le panneau Glasshaus, onglet Home Assistant : le thème pour tout le monde et un interrupteur pour chaque partie de l'interface de Home Assistant" width="49%">
+</p>
+
 ## Installation
 
 Le bouton ouvre Glasshaus dans le Marketplace de votre Home Assistant : un seul téléchargement apporte les cards et les thèmes.
@@ -108,6 +121,7 @@ Le [guide d'installation](https://github.com/masiwan-labs/glasshaus/blob/main/do
 
 Les cards suivent la langue de Home Assistant : **anglais** par défaut, **français** quand Home Assistant est en français.
 Cela vaut pour les cards, leur éditeur visuel, le panneau de détails et l'assistant de démarrage.
+Chacun peut aussi choisir la langue des cards pour lui-même dans *Glasshaus › Pour moi*.
 Une autre langue ? Voir [ajouter une langue](https://github.com/masiwan-labs/glasshaus/blob/main/CONTRIBUTING.md#languages) (en anglais).
 
 ## Démo sans Home Assistant
