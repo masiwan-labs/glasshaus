@@ -11,7 +11,7 @@ les cards arrivent dans les ressources de vos tableaux de bord et les thèmes da
 
 **Le chemin court.** Le bouton ouvre Glasshaus dans votre Home Assistant (*My Home Assistant* ; la première fois, il demande l'adresse de votre instance) :
 
-<p><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=integration"><img align="absmiddle" alt="Installer Glasshaus" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-cards-fr.png" height="46"></a></p>
+<p><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=integration"><img align="absmiddle" alt="Installer Glasshaus" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-fr.png" height="46"></a></p>
 
 1. Appuyer sur **Installer Glasshaus**, puis **Télécharger** dans Home Assistant, et redémarrer quand il le demande.
 2. *Paramètres › Appareils et services › Ajouter une intégration*, chercher **Glasshaus**, **Valider**. Rien à configurer.
@@ -61,7 +61,7 @@ Avant la 0.7, les cards et les thèmes étaient deux téléchargements séparés
 1. Télécharger et ajouter l'intégration (étapes 1 et 2). Elle remplace d'elle-même l'ancienne ressource des cards.
 2. Dans le Marketplace, supprimer l'ancien téléchargement **Glasshaus** de type **Tableau de bord**, ainsi que **Glasshaus Themes**.
    Si vous aviez copié `glasshaus.js` ou `glasshaus-themes.yaml` à la main, les supprimer de `/config/www/` et `/config/themes/`.
-   *Réparations* liste ce qui reste ; le message disparaît au redémarrage suivant.
+   *Réparations* signale l'ancien dossier du Marketplace et l'ancien fichier de thèmes s'ils sont encore là ; le message disparaît au redémarrage suivant.
 
 ### Le panneau Glasshaus
 
@@ -145,7 +145,7 @@ Sur l'app mobile, si rien ne change : *Paramètres de l'app › Débogage › R�
   `images: { sunny: /local/weather/sunny.jpg, sunny-night: /local/weather/night.jpg, rainy: /local/weather/rainy.jpg }`.
 - **Visuels d'appareils** sur les tuiles : `image: /local/devices/lamp.png` (PNG détouré).
 - **Fenêtre native de Home Assistant** : lien « Plus d'options » en bas de chaque panneau de détails.
-- **Cards floutées** (pour un fond photo) : ajoutez `gh-card-backdrop: blur(24px) saturate(160%)` au thème.
+- **Cards floutées** (pour un fond photo) : *Glasshaus › Apparence › Flou derrière les cards*.
   Par défaut seuls la barre flottante et le panneau de détails sont floutés : le flou est coûteux sur une vieille tablette.
 
 ## 7. Horaires des transports (Île-de-France Mobilités)
