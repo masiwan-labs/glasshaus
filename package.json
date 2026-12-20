@@ -27,10 +27,10 @@
     "esbuild": "^0.28.2",
     "js-yaml": "^5.6.0",
     "lit": "^3.3.3",
-    "marked": "^18.4.1",
+    "marked": "^18.4.2",
     "playwright": "^1.66.0",
-    "typescript": "^7.0.2",
-    "wrangler": "4.173.1"
+    "typescript": "^7.1.2",
+    "wrangler": "4.176.0"
   },
   "engines": {
     "node": ">=22.18"
