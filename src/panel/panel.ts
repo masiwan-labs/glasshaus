@@ -57,15 +57,22 @@ export class GlasshausPanel extends LitElement {
     this._saving = false;
     this._note = '';
   }
+  /* The tab follows the address: the wizard's last screen opens ?tab=interface while the panel is already on screen */
+  _onLocation = () => {
+    if (!location.pathname.startsWith('/glasshaus')) return;
+    const tab = new URLSearchParams(location.search).get('tab') as Tab;
+    if (tab && tab !== this._tab) { this._tab = tab; scrollTo(0, 0); }
+  };
   connectedCallback() {
     super.connectedCallback();
+    window.addEventListener('location-changed', this._onLocation);
     /* Saved on another device, or saved here: the form follows, unless something is being edited */
     this._unfollow = onSettings(() => {
       if (!this._dirtyHouse) this._house = houseSettings();
       if (!this._dirtyPersonal) this._personal = personalSettings();
     });
   }
-  disconnectedCallback() { super.disconnectedCallback(); this._unfollow?.(); previewHouse(null); }
+  disconnectedCallback() { super.disconnectedCallback(); this._unfollow?.(); window.removeEventListener('location-changed', this._onLocation); previewHouse(null); }
   willUpdate() { if (this.hass) followSettings(this.hass); }
 
   get _admin() { return !!this.hass?.user?.is_admin; }

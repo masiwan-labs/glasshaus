@@ -15,7 +15,7 @@ puts the cards in your dashboards' resources and the themes in Home Assistant's 
 
 1. Press **Install Glasshaus**, then **Download** in Home Assistant, and restart when it asks.
 2. *Settings › Devices & services › Add integration*, search for **Glasshaus**, **Submit**. Nothing to configure.
-3. Add the **Glasshaus · Setup wizard** card to any dashboard (step 4 below): it creates your dashboard with the theme you pick.
+3. Add the **Glasshaus · Setup wizard** card to any dashboard (step 4 below): it creates your dashboard, then offers to pick the theme for everyone.
 
 The sections below give the detail of each step, and the manual way if the button doesn't work for you.
 
@@ -75,12 +75,13 @@ Adding the integration also puts **Glasshaus** in the sidebar:
 
 The house's settings are an administrator's; they are kept by Home Assistant (so in its backups) and apply at once on every device.
 
-## 3. Pick the theme (optional)
+## 3. Pick the theme
 
-The setup wizard (step 4) already uses the theme on every page it creates.
-To use it everywhere on one device: *Profile › Theme*: **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**
+For every device at once: *Glasshaus › Home Assistant › Theme for everyone* (the setup wizard offers it on its last screen).
+For one device only: *Profile › Theme* (a device's own choice wins over the one for everyone).
+The themes: **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**
 or **Glasshaus Auto** (Frost in light mode, Midnight in dark mode).
-For every device at once: *Glasshaus › Home Assistant › Theme for everyone* (a device's own choice in its profile still wins).
+Without a Glasshaus theme, the cards keep Home Assistant's colours and stay readable.
 
 ### Home Assistant's own interface
 

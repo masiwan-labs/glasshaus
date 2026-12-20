@@ -391,11 +391,16 @@ try {
   if (!QUICK) {
     step('Visual editor and setup wizard');
     for (const [n, o, d] of await testEditor(page, VIEW, ws, DASHBOARD)) test(n, o, d);
-    await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glasshaus Frost' }));
+    // Home Assistant's theme for everyone: the wizard's last screen offers a Glasshaus one
+    await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'default' }));
     await page.emulateMedia({ colorScheme: 'light' });
     const result = await testAssistant(page, VIEW, ws, () => page.evaluate(countErrorsInPage));
     for (const [n, o, d] of result) test(n, o, d);
-    if (result[0][1]) await photograph('frost', 'Frost', 'mobile', '6-wizard', 'dashboard created by the wizard');
+    if (result.every(([, o]) => o)) {
+      await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glasshaus Frost' }));
+      await page.waitForTimeout(1500);
+      await photograph('frost', 'Frost', 'mobile', '6-wizard', 'dashboard created by the wizard');
+    }
   }
   const unreadableCount = readability.reduce((s, x) => s + x.unreadable, 0);
   test('Readability: no unreadable text', !unreadableCount, unreadableCount ? `${unreadableCount} unreadable texts (circled in red on the screenshots)` : `${readability.reduce((s, x) => s + x.total, 0)} texts measured on ${readability.length} screens`);

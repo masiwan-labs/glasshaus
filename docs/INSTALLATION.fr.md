@@ -15,7 +15,7 @@ les cards arrivent dans les ressources de vos tableaux de bord et les thèmes da
 
 1. Appuyer sur **Installer Glasshaus**, puis **Télécharger** dans Home Assistant, et redémarrer quand il le demande.
 2. *Paramètres › Appareils et services › Ajouter une intégration*, chercher **Glasshaus**, **Valider**. Rien à configurer.
-3. Ajouter la card **Glasshaus · Assistant de démarrage** sur un tableau de bord (étape 4 ci-dessous) : elle crée votre tableau de bord avec le thème choisi.
+3. Ajouter la card **Glasshaus · Assistant de démarrage** sur un tableau de bord (étape 4 ci-dessous) : elle crée votre tableau de bord, puis propose de choisir le thème pour tout le monde.
 
 Les sections suivantes détaillent chaque étape, et la méthode à la main si le bouton ne marche pas chez vous.
 
@@ -75,12 +75,13 @@ L'intégration ajoute aussi **Glasshaus** dans la barre latérale :
 
 Les réglages de la maison sont ceux d'un administrateur ; Home Assistant les garde (donc dans ses sauvegardes) et ils s'appliquent aussitôt sur tous les appareils.
 
-## 3. Choisir le thème (facultatif)
+## 3. Choisir le thème
 
-L'assistant de démarrage (étape 4) applique déjà le thème à chaque page qu'il crée.
-Pour l'utiliser partout sur un appareil : *Profil › Thème* : **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**
+Pour tous les appareils d'un coup : *Glasshaus › Home Assistant › Thème pour tout le monde* (l'assistant de démarrage le propose sur son dernier écran).
+Pour un seul appareil : *Profil › Thème* (le choix d'un appareil passe avant celui pour tout le monde).
+Les thèmes : **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**
 ou **Glasshaus Auto** (Frost en mode clair, Midnight en mode sombre).
-Pour tous les appareils d'un coup : *Glasshaus › Home Assistant › Thème pour tout le monde* (le choix d'un appareil dans son profil reste prioritaire).
+Sans thème Glasshaus, les cartes gardent les couleurs de Home Assistant et restent lisibles.
 
 ### L'interface de Home Assistant
 
