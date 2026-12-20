@@ -5,7 +5,10 @@ export async function testAssistant(page, url, ws, countErrors) {
   const step = (sel) => page.locator(`glasshaus-setup-card ${sel}`).first().click({ timeout: 10000 });
   try {
     const before = (await ws({ type: 'lovelace/dashboards/list' })).map((t) => t.url_path);
-    await page.goto(url);
+    // Home Assistant can still be navigating after the previous test: a goto it interrupts (ERR_ABORTED) is tried again
+    for (let i = 0; ; i++) {
+      try { await page.goto(url); break; } catch (e) { if (i >= 2) throw e; await page.waitForTimeout(1000); }
+    }
     await page.locator('glasshaus-setup-card').first().scrollIntoViewIfNeeded({ timeout: 20000 });
     await step('[data-go="1"]'); await step('[data-go="2"]'); await step('[data-go="3"]');
     await step('[data-create]');
