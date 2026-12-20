@@ -111,7 +111,12 @@ export class GlasshausPanel extends LitElement {
     const h = this._house, locked = !this._admin;
     const accent = h.accent || '';
     const weak = accent && Math.max(contrastWith(accent, '#ffffff'), contrastWith(accent, '#10131c')) < 4.5;
+    /* The preview comes first and stays in view while scrolling: on a phone the choices below would otherwise hide it */
     return html`
+      <section class="card preview" aria-label=${t('Preview')}>
+        <h2>${t('Preview')}</h2>
+        <div class="cards">${this._preview()}</div>
+      </section>
       <section class="card">
         <h2>${t('Accent colour')}</h2>
         <p class="h">${t('Buttons, sliders and highlights of the cards. The theme\'s own colour is the first one.')}</p>
@@ -130,10 +135,6 @@ export class GlasshausPanel extends LitElement {
         ${this._row(t('Corners of the cards'), '', this._choices(h.shape, [['round', t('Round')], ['soft', t('Soft')], ['square', t('Square')]], (v) => this._setHouse({ shape: v }), t('Shape'), locked))}
         ${this._row(t('Blur behind the cards'), t('Prettier on a photo background; heavier for old tablets. The floating bar and the details panel are always blurred.'), this._switch(h.blur, (v) => this._setHouse({ blur: v }), t('Blur behind the cards'), locked))}
         ${this._row(t('Animations'), t('Subtle movements when a state changes. Each person can choose for themselves in "For me".'), this._switch(h.motion === 'on', (v) => this._setHouse({ motion: v ? 'on' : 'off' }), t('Animations'), locked))}
-      </section>
-      <section class="card preview">
-        <h2>${t('Preview')}</h2>
-        <div class="cards">${this._preview()}</div>
       </section>
       ${this._readOnly()}`;
   }
@@ -317,8 +318,11 @@ export class GlasshausPanel extends LitElement {
     .sw.custom input{position:absolute;inset:0;opacity:0;cursor:pointer}
     .warn{margin:12px 0 0;font-size:13px;color:var(--warning-color,#d08a00)}
     .note{margin:0;padding:0 4px;font-size:13px;color:var(--_muted)}
-    .preview .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:12px;
-      padding:16px;border-radius:calc(var(--_r) - 6px);background:var(--lovelace-background,var(--primary-background-color))}
+    .preview{position:sticky;top:8px;z-index:3;padding:14px 16px 16px;box-shadow:0 10px 28px rgba(0,0,0,.18);
+      background:var(--gh-popup-background,var(--card-background-color));backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%)}
+    .preview h2{font-size:13px;font-weight:700;color:var(--_muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px 4px}
+    .preview .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;
+      padding:12px;border-radius:calc(var(--_r) - 6px);background:var(--lovelace-background,var(--primary-background-color))}
     .themes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
     .theme-opt{border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);border-radius:999px;padding:9px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
     .theme-opt[aria-pressed=true]{background:var(--_accent);color:var(--_accentT);border-color:transparent}

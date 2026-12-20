@@ -247,6 +247,20 @@ try {
     return find(document)?.shadowRoot?.querySelectorAll('nav [role=tab]').length;
   }, null, { timeout: 30000 }).then((h) => h.jsonValue(), () => 0);
   test('Glasshaus panel in the sidebar', tabs === 5, `${tabs} tabs`);
+  // The preview of the Look tab follows a choice before it is saved
+  const corners = await page.evaluate(async () => {
+    const find = (r) => { for (const el of r.querySelectorAll('*')) { if (el.localName === 'glasshaus-panel') return el; if (el.shadowRoot) { const x = find(el.shadowRoot); if (x) return x; } } return null; };
+    const panel = find(document).shadowRoot;
+    const radius = () => { const tile = panel.querySelector('.preview glasshaus-tile-card'); const card = tile?.shadowRoot?.querySelector('.card'); return card ? getComputedStyle(card).borderTopLeftRadius : 'no tile'; };
+    const before = radius();
+    const square = [...panel.querySelectorAll('.seg button')].find((b) => /square|carr/i.test(b.textContent));
+    square?.click();
+    await new Promise((r) => setTimeout(r, 600));
+    const after = radius();
+    [...panel.querySelectorAll('.seg button')].find((b) => /round|rond/i.test(b.textContent))?.click();
+    return [before, after];
+  });
+  test('Look tab: the preview follows a choice', corners[0] !== corners[1] && corners[1] === '12px', `corners ${corners.join(' -> ')}`);
   await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: { accent: '#e46fa8', shape: 'square' } });
   await page.waitForTimeout(800);
   const applied = await page.evaluate(() => [getComputedStyle(document.documentElement).getPropertyValue('--ghs-accent').trim(), getComputedStyle(document.documentElement).getPropertyValue('--ghs-radius').trim()]);
