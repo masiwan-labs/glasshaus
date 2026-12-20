@@ -72,7 +72,10 @@ export const RULES: Rule[] = [
     ha-list-item-button.selected ha-svg-icon[slot="start"], ha-list-item-button.selected ha-icon[slot="start"] { color: var(--gh-text) !important; }
     .badge { background: ${ON} !important; color: ${ON_TEXT} !important; font-weight: 700 !important; }
     ha-list-nav.after-spacer { padding-bottom: 8px; }
-    ha-user-badge { --ha-user-badge-size: 32px; }` },
+    ha-user-badge { --ha-user-badge-size: 32px; }
+    /* The list of panels: no scroll bar on a touch screen (the list follows the finger), a faint one with a mouse */
+    ha-list-nav.ha-scrollbar { scrollbar-gutter: auto; }
+    @media (hover: none) { ha-list-nav.ha-scrollbar { scrollbar-width: none; } ha-list-nav.ha-scrollbar::-webkit-scrollbar { display: none; } }` },
 
   /* Dashboard header: no bar, the title and underlined tabs on the background; glass once scrolled */
   { part: 'header', tag: 'hui-root', expect: '.toolbar', css: `
