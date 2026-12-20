@@ -53,7 +53,12 @@
         }
       ],
       "extra-files": [
-        "src/version.ts"
+        "src/version.ts",
+        {
+          "type": "json",
+          "path": "custom_components/glasshaus/manifest.json",
+          "jsonpath": "$.version"
+        }
       ]
     }
   }

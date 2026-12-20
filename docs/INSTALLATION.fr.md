@@ -3,55 +3,65 @@
 [English](INSTALLATION.md) · **Français**
 
 - **Durée :** environ cinq minutes, depuis un Home Assistant neuf
-- **Il faut :** Home Assistant 2026.11 ou plus récent (pour le *Marketplace*) ; rien d'autre
-- **Étapes :** 1 à 4 pour installer ; 5 pour mettre à jour ; 6 et 7 facultatives
+- **Il faut :** Home Assistant 2026.9 ou plus récent, avec le *Marketplace* (intégré depuis 2026.11) ou HACS
+- **Étapes :** 1 et 2 pour installer ; 5 pour mettre à jour ; 6 et 7 facultatives
 
-**Le chemin court.** Chaque bouton ouvre son dépôt dans votre Home Assistant (*My Home Assistant* ; la première fois, il demande l'adresse de votre instance) :
+Glasshaus est **une intégration** : un seul téléchargement apporte les cards et les thèmes. En l'ajoutant,
+les cards arrivent dans les ressources de vos tableaux de bord et les thèmes dans la liste des thèmes, tout seuls.
 
-<p><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img align="absmiddle" alt="Installer les cards" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-cards-fr.png" height="46"></a>
-<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus-themes&amp;category=theme"><img align="absmiddle" alt="Installer les thèmes" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-themes-fr.png" height="46"></a></p>
+**Le chemin court.** Le bouton ouvre Glasshaus dans votre Home Assistant (*My Home Assistant* ; la première fois, il demande l'adresse de votre instance) :
 
-1. Appuyer sur **Installer les cards**, puis **Installer** dans Home Assistant.
-2. Appuyer sur **Installer les thèmes**, puis **Installer**. Pas de redémarrage, pas de fichier à copier.
+<p><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=integration"><img align="absmiddle" alt="Installer Glasshaus" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-cards-fr.png" height="46"></a></p>
+
+1. Appuyer sur **Installer Glasshaus**, puis **Télécharger** dans Home Assistant, et redémarrer quand il le demande.
+2. *Paramètres › Appareils et services › Ajouter une intégration*, chercher **Glasshaus**, **Valider**. Rien à configurer.
 3. Ajouter la card **Glasshaus · Assistant de démarrage** sur un tableau de bord (étape 4 ci-dessous) : elle crée votre tableau de bord avec le thème choisi.
 
-Les sections suivantes détaillent chaque étape, et la méthode à la main si les boutons ne marchent pas chez vous.
+Les sections suivantes détaillent chaque étape, et la méthode à la main si le bouton ne marche pas chez vous.
 
-## 1. Installer les cards
+## 1. Télécharger Glasshaus
 
-### Avec le Marketplace (conseillé)
-
-<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img align="absmiddle" alt="Installer les cards" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-cards-fr.png" height="46"></a>
+### Avec le Marketplace (recommandé)
 
 1. Appuyer sur le bouton ci-dessus, ou *Paramètres › Marketplace*, **Ajouter depuis un lien** (en haut à droite) : saisir `masiwan-labs/glasshaus`, puis **Ajouter**
-   (type **Dashboard** si demandé). La première fois, le Marketplace demande de connecter un compte GitHub.
-2. Sur la page **Glasshaus**, **Installer**, vérifier la version, **Installer** encore, puis recharger la page.
+   (type **Intégration** si demandé). La première fois, le Marketplace demande de connecter un compte GitHub.
+2. Sur la page **Glasshaus**, **Télécharger**, vérifier la version, **Télécharger** à nouveau.
+3. **Redémarrer Home Assistant** (*Paramètres › Système › ⏻ › Redémarrer Home Assistant*) : Home Assistant ne lit une nouvelle intégration qu'au démarrage.
 
-Le Marketplace déclare lui-même la ressource et signale chaque nouvelle version.
-Quand Glasshaus sera dans le catalogue du Marketplace, l'étape 1 disparaîtra : il suffira de chercher **Glasshaus**.
+Le Marketplace signale chaque nouvelle version. Quand Glasshaus sera dans le catalogue du Marketplace, l'étape 1 disparaîtra : il suffira de chercher **Glasshaus**.
 
 ### À la main
 
-1. Copier `glasshaus.js` (*Assets* de la [dernière release](https://github.com/masiwan-labs/glasshaus/releases/latest)) dans `/config/www/` (créer `www` si besoin).
-2. *Paramètres › Tableaux de bord › ⋮ › Ressources › Ajouter une ressource* : URL `/local/glasshaus.js`, type **Module JavaScript**.
-   Le menu *Ressources* n'apparaît qu'avec le **mode avancé** (profil).
+1. Télécharger `glasshaus.zip` (*Assets* de la [dernière release](https://github.com/masiwan-labs/glasshaus/releases/latest)).
+2. Le décompresser dans `/config/custom_components/glasshaus/` (créer les dossiers si besoin) : `manifest.json` doit se trouver directement dans ce dossier.
+3. Redémarrer Home Assistant.
 
-## 2. Installer les thèmes
+## 2. Ajouter l'intégration
 
-### Avec le Marketplace (conseillé)
+<a href="https://my.home-assistant.io/redirect/config_flow_start/?domain=glasshaus"><img align="absmiddle" alt="Ajouter l'intégration Glasshaus" src="https://my.home-assistant.io/badges/config_flow_start.svg"></a>
 
-<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus-themes&amp;category=theme"><img align="absmiddle" alt="Installer les thèmes" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-themes-fr.png" height="46"></a>
+*Paramètres › Appareils et services › Ajouter une intégration › **Glasshaus***, puis **Valider**. Recharger ensuite la page (sur téléphone : tirer vers le bas).
 
-1. Appuyer sur le bouton ci-dessus, ou *Paramètres › Marketplace*, **Ajouter depuis un lien** : saisir `masiwan-labs/glasshaus-themes`, puis **Ajouter** (type **Thème** si demandé).
-2. Sur la page **Glasshaus Themes**, **Installer**. Les thèmes sont chargés aussitôt : pas de redémarrage.
+Elle fait trois choses, et les défait si vous la supprimez :
+
+- elle sert les cards et les ajoute aux **ressources** de vos tableaux de bord (aucune adresse à saisir, et une nouvelle à chaque version : les navigateurs ne gardent jamais une ancienne copie) ;
+- elle écrit les **thèmes** dans `/config/themes/glasshaus/` et les recharge : pas de redémarrage ;
+- elle signale dans *Paramètres › Réparations* ce qu'elle ne peut pas faire toute seule (voir plus bas).
 
 **Rien dans la liste des thèmes ?** `configuration.yaml` doit contenir `frontend:` puis `themes: !include_dir_merge_named themes`
-(Home Assistant écrit ces lignes lors d'une nouvelle installation). Les remettre si elles ont été retirées, puis redémarrer une fois.
+(Home Assistant écrit ces lignes à l'installation). Les remettre si elles ont été retirées, puis redémarrer une fois. *Réparations* le signale aussi.
 
-### À la main
+**Ressources écrites en YAML** (`lovelace: resources:` dans `configuration.yaml`) : l'intégration ne peut pas ajouter la sienne ;
+*Réparations* donne la ligne à ajouter.
 
-1. Copier `glasshaus-themes.yaml` (*Assets* de la même release) dans `/config/themes/` (créer `themes` si besoin).
-2. *Outils de développement › Actions* : `frontend.reload_themes`, **Exécuter l'action**. Pas besoin de redémarrer.
+### Depuis une version précédente (0.6 ou avant)
+
+Avant la 0.7, les cards et les thèmes étaient deux téléchargements séparés. L'intégration remplace les deux ; vos tableaux de bord ne changent pas.
+
+1. Télécharger et ajouter l'intégration (étapes 1 et 2). Elle remplace d'elle-même l'ancienne ressource des cards.
+2. Dans le Marketplace, supprimer l'ancien téléchargement **Glasshaus** de type **Tableau de bord**, ainsi que **Glasshaus Themes**.
+   Si vous aviez copié `glasshaus.js` ou `glasshaus-themes.yaml` à la main, les supprimer de `/config/www/` et `/config/themes/`.
+   *Réparations* liste ce qui reste ; le message disparaît au redémarrage suivant.
 
 ## 3. Choisir le thème (facultatif)
 
@@ -98,11 +108,9 @@ La barre de navigation est dans le pied de page de chaque vue.
 
 ## 5. Mettre à jour
 
-- **Cards, avec le Marketplace :** il propose la mise à jour dans *Paramètres* ; l'accepter, puis recharger la page.
-- **Cards, à la main :** remplacer `/config/www/glasshaus.js`, puis dans *Ressources* changer le numéro en fin d'URL,
-  par exemple `/local/glasshaus.js?v=0.4.0` (il doit changer à chaque fois).
-- **Thèmes, avec le Marketplace :** comme les cards ; ils sont rechargés tout seuls.
-- **Thèmes, à la main :** remplacer `/config/themes/glasshaus-themes.yaml`, puis *Outils de développement › Actions* : `frontend.reload_themes`.
+- **Avec le Marketplace :** il propose la mise à jour dans *Paramètres* ; l'accepter, **redémarrer Home Assistant**, puis recharger la page.
+  Les cards et les thèmes sont mis à jour ensemble.
+- **À la main :** décompresser le nouveau `glasshaus.zip` par-dessus `/config/custom_components/glasshaus/`, puis redémarrer.
 
 Les notes de chaque [release](https://github.com/masiwan-labs/glasshaus/releases) listent les nouveautés.
 Sur l'app mobile, si rien ne change : *Paramètres de l'app › Débogage › Réinitialiser le cache du frontend*.

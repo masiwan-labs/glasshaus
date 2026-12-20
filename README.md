@@ -5,7 +5,7 @@
 # Glasshaus for Home Assistant
 
 **Frosted-glass cards: elegant, minimal, ready to use.**<br>
-One JavaScript file with no dependencies, three matching themes and a complete dashboard.
+One download with no dependencies: the cards, seven matching themes and a complete dashboard.
 
 **English** · [Français](https://github.com/masiwan-labs/glasshaus/blob/main/README.fr.md)
 
@@ -15,8 +15,7 @@ One JavaScript file with no dependencies, three matching themes and a complete d
 ![No dependencies](https://img.shields.io/badge/dependencies-none-success)
 ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Fran%C3%A7ais-7cc4ff)
 
-<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img align="absmiddle" alt="Install the cards" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-cards.png" height="46"></a>
-<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus-themes&amp;category=theme"><img align="absmiddle" alt="Install the themes" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-themes.png" height="46"></a>
+<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=integration"><img align="absmiddle" alt="Install Glasshaus" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install.png" height="46"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev"><img align="absmiddle" alt="Visit the website" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website.png" height="46"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/demo/"><img align="absmiddle" alt="Try the live demo" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo.png" height="46"></a>
 
@@ -103,13 +102,12 @@ And also:
 
 ## Installation
 
-Each button opens its page in the Marketplace of your Home Assistant, ready to install: first the cards, then the themes.
+The button opens Glasshaus in the Marketplace of your Home Assistant: one download brings the cards and the themes.
 
-<p><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin"><img align="absmiddle" alt="Install the cards" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-cards.png" height="46"></a>
-<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus-themes&amp;category=theme"><img align="absmiddle" alt="Install the themes" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-themes.png" height="46"></a></p>
+<p><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=integration"><img align="absmiddle" alt="Install Glasshaus" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install.png" height="46"></a></p>
 
-1. **Cards:** click **Install the cards** above, pick your Home Assistant, then **Install** **Glasshaus** and reload the page. Or by hand: in *Settings › Marketplace*, **Add from link**: `masiwan-labs/glasshaus` (type **Dashboard**).
-2. **Themes:** click **Install the themes** the same way (or **Add from link**: `masiwan-labs/glasshaus-themes`, type **Theme**). No restart, no file to copy.
+1. **Download:** click **Install Glasshaus** above, pick your Home Assistant, then **Download** and restart Home Assistant. Or by hand: in *Settings › Marketplace*, **Add from link**: `masiwan-labs/glasshaus` (type **Integration**).
+2. **Add it:** *Settings › Devices & services › Add integration › **Glasshaus***. Nothing to configure: it adds the cards to your dashboards and installs the themes.
 3. Add the **Glasshaus · Setup wizard** card: it creates a complete dashboard from your rooms and devices, without YAML.
 
 The [installation guide](https://github.com/masiwan-labs/glasshaus/blob/main/docs/INSTALLATION.md) covers each step, the example dashboard and updates.
@@ -122,7 +120,7 @@ Want another language? See [Adding a language](https://github.com/masiwan-labs/g
 
 ## Demo without Home Assistant
 
-- **Online:** [the demo](https://glasshaus.masiwan-labs.workers.dev/demo/): made-up data, three themes, mobile or desktop, everything reacts to touch
+- **Online:** [the demo](https://glasshaus.masiwan-labs.workers.dev/demo/): made-up data, seven themes, mobile or desktop, everything reacts to touch
 - **Setup wizard:** [try it on a made-up home](https://glasshaus.masiwan-labs.workers.dev/demo/?assistant)
 - **Offline:** `glasshaus-demo.html`, attached to every release, opens in any browser
 

@@ -1,0 +1,31 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Glasshaus",
+        "description": "Adds the Glasshaus cards to your dashboards and the Glasshaus themes to Home Assistant. There is nothing to configure."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Glasshaus is already added."
+    }
+  },
+  "issues": {
+    "resources_yaml": {
+      "title": "Add the Glasshaus resource by hand",
+      "description": "Your dashboard resources are written in YAML, so Glasshaus cannot add its own. Add this line under `lovelace: resources:` in `configuration.yaml`, then restart:\n\n`- url: {url}`\n`  type: module`\n\nThe address changes with each version of Glasshaus: update it after each update."
+    },
+    "themes_not_loaded": {
+      "title": "Home Assistant does not read the Glasshaus themes",
+      "description": "Glasshaus wrote its themes in `themes/glasshaus/`, but Home Assistant does not read that folder. Add these lines to `configuration.yaml`, then restart:\n\n`frontend:`\n`  themes: !include_dir_merge_named themes`"
+    },
+    "old_plugin": {
+      "title": "Remove the previous Glasshaus download",
+      "description": "The cards are now installed by the Glasshaus integration. An earlier download of the cards is still in `{folder}`: in HACS, open the Glasshaus entry of type Dashboard and choose Remove. Your dashboards keep working."
+    },
+    "old_theme_file": {
+      "title": "Remove the previous Glasshaus themes",
+      "description": "The themes are now installed by the Glasshaus integration, in `themes/glasshaus/`. An earlier copy is still there ({files}): if it came from HACS, remove the Glasshaus Themes download there; otherwise delete the file. Until then, Home Assistant may show the themes twice or use the older colours."
+    }
+  }
+}

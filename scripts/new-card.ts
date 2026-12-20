@@ -39,7 +39,7 @@ const folderOf = (slug) => `src/cards/${slug}/`;
 
 const build = () => {
   console.log('\nReconstruction (npm run build)…');
-  for (const s of ['build-cards', 'build-themes', 'build-dashboard', 'build-demo']) {
+  for (const s of ['build-cards', 'build-themes', 'build-integration', 'build-dashboard', 'build-demo']) {
     execFileSync(process.execPath, [new URL(`${s}.ts`, import.meta.url).pathname], { stdio: 'inherit', cwd: root });
   }
 };

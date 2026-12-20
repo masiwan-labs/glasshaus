@@ -1,0 +1,31 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Glasshaus",
+        "description": "Ajoute les cards Glasshaus à vos tableaux de bord et les thèmes Glasshaus à Home Assistant. Il n'y a rien à configurer."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Glasshaus est déjà ajouté."
+    }
+  },
+  "issues": {
+    "resources_yaml": {
+      "title": "Ajoutez la ressource Glasshaus à la main",
+      "description": "Vos ressources de tableau de bord sont écrites en YAML : Glasshaus ne peut pas ajouter la sienne. Ajoutez cette ligne sous `lovelace: resources:` dans `configuration.yaml`, puis redémarrez :\n\n`- url: {url}`\n`  type: module`\n\nL'adresse change à chaque version de Glasshaus : mettez-la à jour après chaque mise à jour."
+    },
+    "themes_not_loaded": {
+      "title": "Home Assistant ne lit pas les thèmes Glasshaus",
+      "description": "Glasshaus a écrit ses thèmes dans `themes/glasshaus/`, mais Home Assistant ne lit pas ce dossier. Ajoutez ces lignes à `configuration.yaml`, puis redémarrez :\n\n`frontend:`\n`  themes: !include_dir_merge_named themes`"
+    },
+    "old_plugin": {
+      "title": "Supprimez l'ancien téléchargement de Glasshaus",
+      "description": "Les cards sont maintenant installées par l'intégration Glasshaus. Un ancien téléchargement des cards se trouve encore dans `{folder}` : dans HACS, ouvrez l'entrée Glasshaus de type Tableau de bord et choisissez Supprimer. Vos tableaux de bord continuent de fonctionner."
+    },
+    "old_theme_file": {
+      "title": "Supprimez les anciens thèmes Glasshaus",
+      "description": "Les thèmes sont maintenant installés par l'intégration Glasshaus, dans `themes/glasshaus/`. Une ancienne copie est encore là ({files}) : si elle vient de HACS, supprimez-y le téléchargement Glasshaus Themes ; sinon supprimez le fichier. En attendant, Home Assistant peut afficher les thèmes en double ou garder les anciennes couleurs."
+    }
+  }
+}

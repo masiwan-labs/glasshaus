@@ -1,7 +1,8 @@
-# Glasshaus: install a version in one tap, without copying files.
+# Glasshaus: install a test version of the integration in one tap (contributors and testers).
 # - Test version: paste a PR's "Preview" address (from Cloudflare's or "Real Home Assistant"'s comment).
 # - Main version (the site, up to date with main): leave the field empty, or press "back to main version".
-# The button downloads glasshaus.js, the loader and the themes from the site, then reloads the themes.
+# The button downloads glasshaus.zip from the site and unpacks it into custom_components/glasshaus/,
+# then Home Assistant must restart (a notification says so). The first time, add the integration once.
 # Copy to /homeassistant/packages/glasshaus.yaml: no hyphen in the name, HA would refuse it ("invalid slug").
 # (see CONTRIBUTING.md, "Try a PR on your Home Assistant").
 
@@ -13,15 +14,19 @@ input_text:
 
 shell_command:
   # The address is passed as an argument ($0), never pasted into the commands.
+  # Files of the earlier way of testing (cards in www/, themes in themes/) are removed: the integration replaces them.
   glasshaus_download: >-
     sh -c 'u="${0%/}"; case "$u" in unknown|unavailable|none) u="";; esac; [ -n "$u" ] || u="https://glasshaus.masiwan-labs.workers.dev";
     case "$u" in https://*|http://*) ;; *) echo "Invalid address: $u" >&2; exit 2;; esac;
-    cd /config && mkdir -p www themes &&
-    for f in glasshaus.js:www/glasshaus.js glasshaus-loader.js:www/glasshaus-loader.js
-    glasshaus-themes.yaml:themes/glasshaus-themes.yaml version.txt:www/glasshaus-version.txt;
-    do curl -fsSL --max-time 60 "$u/ha/${f%%:*}" -o "${f#*:}.new" || { echo "Download failed: $u/ha/${f%%:*}" >&2; exit 3; }; done &&
-    for f in www/glasshaus.js www/glasshaus-loader.js themes/glasshaus-themes.yaml www/glasshaus-version.txt;
-    do mv "$f.new" "$f"; done && cat www/glasshaus-version.txt'
+    cd /config && mkdir -p custom_components &&
+    curl -fsSL --max-time 120 "$u/ha/glasshaus.zip" -o glasshaus.zip.new || { echo "Download failed: $u/ha/glasshaus.zip" >&2; rm -f glasshaus.zip.new; exit 3; };
+    curl -fsSL --max-time 30 "$u/ha/version.txt" -o glasshaus-version.new || echo unknown > glasshaus-version.new;
+    rm -rf custom_components/glasshaus.new &&
+    python3 -m zipfile -e glasshaus.zip.new custom_components/glasshaus.new &&
+    [ -f custom_components/glasshaus.new/manifest.json ] || { echo "Not a Glasshaus archive: $u/ha/glasshaus.zip" >&2; exit 4; };
+    rm -rf custom_components/glasshaus && mv custom_components/glasshaus.new custom_components/glasshaus &&
+    rm -f glasshaus.zip.new www/glasshaus.js www/glasshaus-loader.js www/glasshaus-version.txt themes/glasshaus-themes.yaml &&
+    mv glasshaus-version.new custom_components/glasshaus/VERSION.txt && cat custom_components/glasshaus/VERSION.txt'
     "{{ address }}"
 
 script:
@@ -38,17 +43,20 @@ script:
         continue_on_error: true
       - if: "{{ result is defined and result.returncode == 0 }}"
         then:
-          - action: frontend.reload_themes
           - action: persistent_notification.create
             data:
               notification_id: glasshaus
-              title: "Glasshaus installed"
-              message: "Version {{ result.stdout | trim }}. Reload the page (on mobile: pull down) to see it."
+              title: "Glasshaus downloaded"
+              message: >-
+                Version {{ result.stdout | trim }}. Restart Home Assistant to use it
+                (Settings › System › ⏻ › Restart Home Assistant), then reload the page.
+                If Glasshaus is not yet in Settings › Devices & services, add it there after the restart
+                (Add integration › Glasshaus): only needed the first time.
         else:
           - action: persistent_notification.create
             data:
               notification_id: glasshaus
-              title: "Glasshaus: installation failed"
+              title: "Glasshaus: download failed"
               message: "{{ (result.stderr if result is defined else '') or 'Check the address and the Internet connection.' }}"
 
   glasshaus_main_version:

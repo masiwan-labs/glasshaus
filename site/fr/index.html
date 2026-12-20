@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glasshaus pour Home Assistant</title>
 <meta name="claude:search" content="Site de présentation d’une bibliothèque de cards Home Assistant au style verre dépoli (glassmorphism). On y essaie une démo en direct dans un téléphone, on change de thème (Midnight, Frost, Pastel, Aurora, Dune, Graphite, Sage), on parcourt la galerie des cards avec leur YAML et on compose une card dans un configurateur avec aperçu en direct et on suit l’installation. Fond nuit, panneaux de verre translucides, typographie Manrope.">
-<meta name="description" content="Des cards Home Assistant au style verre dépoli : élégantes, minimalistes, prêtes à l’emploi. Un seul fichier JavaScript, trois thèmes assortis et un tableau de bord complet.">
+<meta name="description" content="Des cards Home Assistant au style verre dépoli : élégantes, minimalistes, prêtes à l’emploi. Un seul téléchargement : les cards, sept thèmes assortis et un tableau de bord complet.">
 <meta property="og:title" content="Glasshaus pour Home Assistant">
 <meta property="og:description" content="Des tableaux de bord Home Assistant en verre dépoli, élégants et minimalistes.">
 <meta property="og:image" content="../images/preview-themes.png">
@@ -40,15 +40,14 @@
     <div class="hero-text">
       <p class="eyebrow">Cards pour Home Assistant · v{{VERSION}}</p>
       <h1>Votre maison,<br><span class="sheen">derrière une vitre.</span></h1>
-      <p class="intro">Des cards au style verre dépoli, élégantes et minimalistes. Un seul fichier JavaScript,
-        trois thèmes assortis et un tableau de bord complet, prêt à coller.</p>
+      <p class="intro">Des cards au style verre dépoli, élégantes et minimalistes. Un seul téléchargement apporte
+        les cards, sept thèmes assortis et un tableau de bord complet, prêt à coller.</p>
       <div class="actions">
-        <a class="btn-install cards" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin" target="_blank" rel="noopener"><span class="chip"><i data-i="download"></i></span><span class="txt"><strong>Installer les cards</strong><small>Ouvre Home Assistant</small></span></a>
-        <a class="btn-install themes" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus-themes&amp;category=theme" target="_blank" rel="noopener"><span class="chip"><i data-i="palette"></i></span><span class="txt"><strong>Installer les thèmes</strong><small>Ouvre Home Assistant</small></span></a>
+        <a class="btn-install cards" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=integration" target="_blank" rel="noopener"><span class="chip"><i data-i="download"></i></span><span class="txt"><strong>Installer Glasshaus</strong><small>Ouvre Home Assistant</small></span></a>
       </div>
       <p class="hero-demo"><a href="../demo/index.html?lang=fr">ou essayer la démo en direct<i data-i="arrow"></i></a></p>
       <ul class="stats">
-        <li><strong>1</strong> fichier JS</li>
+        <li><strong>1</strong> téléchargement</li>
         <li><strong>0</strong> dépendance</li>
         <li><strong>{{NB_CARDS}}</strong> cards</li>
         <li><strong>3</strong> thèmes</li>
@@ -188,19 +187,19 @@
 
   <section id="installation" class="block">
     <h2>Installé en cinq minutes.</h2>
-    <p class="lead">Un geste ouvre le Marketplace de votre Home Assistant, prêt à installer. D’abord les cards, puis les thèmes, et l’assistant fait le reste.</p>
+    <p class="lead">Un geste ouvre le Marketplace de votre Home Assistant, prêt à télécharger. Ajoutez l’intégration, et l’assistant fait le reste.</p>
     <ol class="steps">
       <li class="glass-panel reveal install-tile cards">
-        <h3>Les cards</h3>
-        <p>{{NB_CARDS}} cards dans un seul fichier. Le Marketplace vous prévient de chaque nouvelle version.</p>
-        <a class="btn-install cards" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=plugin" target="_blank" rel="noopener"><span class="chip"><i data-i="download"></i></span><span class="txt"><strong>Installer les cards</strong><small>Ouvre Home Assistant</small></span></a>
-        <details class="by-hand"><summary>Installer à la main</summary><p><em>Paramètres › Marketplace</em>, <strong>Ajouter depuis un lien</strong> : <code>masiwan-labs/glasshaus</code>, type <strong>Dashboard</strong>.</p></details>
+        <h3>Télécharger Glasshaus</h3>
+        <p>{{NB_CARDS}} cards et les thèmes, en un seul téléchargement. Le Marketplace vous prévient de chaque nouvelle version.</p>
+        <a class="btn-install cards" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=integration" target="_blank" rel="noopener"><span class="chip"><i data-i="download"></i></span><span class="txt"><strong>Installer Glasshaus</strong><small>Ouvre Home Assistant</small></span></a>
+        <details class="by-hand"><summary>Installer à la main</summary><p><em>Paramètres › Marketplace</em>, <strong>Ajouter depuis un lien</strong> : <code>masiwan-labs/glasshaus</code>, type <strong>Intégration</strong>. Puis redémarrer Home Assistant.</p></details>
       </li>
       <li class="glass-panel reveal install-tile themes">
-        <h3>Les thèmes</h3>
-        <p>Midnight, Frost, Pastel, Aurora, Dune, Graphite, Sage et Auto. Chargés tout de suite, sans redémarrage.</p>
-        <a class="btn-install themes" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus-themes&amp;category=theme" target="_blank" rel="noopener"><span class="chip"><i data-i="palette"></i></span><span class="txt"><strong>Installer les thèmes</strong><small>Ouvre Home Assistant</small></span></a>
-        <details class="by-hand"><summary>Installer à la main</summary><p><em>Paramètres › Marketplace</em>, <strong>Ajouter depuis un lien</strong> : <code>masiwan-labs/glasshaus-themes</code>, type <strong>Thème</strong>.</p></details>
+        <h3>Ajouter l’intégration</h3>
+        <p>Rien à configurer : elle ajoute les cards à vos tableaux de bord et installe les huit thèmes, de Midnight à Sage.</p>
+        <a class="btn-install themes" href="https://my.home-assistant.io/redirect/config_flow_start/?domain=glasshaus" target="_blank" rel="noopener"><span class="chip"><i data-i="sparkle"></i></span><span class="txt"><strong>Ajouter l’intégration</strong><small>Ouvre Home Assistant</small></span></a>
+        <details class="by-hand"><summary>L’ajouter à la main</summary><p><em>Paramètres › Appareils et services</em>, <strong>Ajouter une intégration</strong>, chercher <strong>Glasshaus</strong>.</p></details>
       </li>
       <li class="glass-panel reveal">
         <h3>Lancer l’assistant</h3>
