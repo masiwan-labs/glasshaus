@@ -72,6 +72,8 @@ export class GlassWeatherCard extends GlassBase {
     return `.cq{container-type:inline-size;height:100%}
     .card{min-height:${h}px;height:100%;padding:18px 18px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.25)}
     .art,.img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    /* Shade behind the white text: a light sky (snow, fog) or a tall card, where the sky's light part sits under the text, stays readable */
+    .scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,18,34,.34) 0,rgba(10,18,34,.24) 45%,rgba(10,18,34,0) 80%)}
     .z{position:relative}.loc{font-size:13px;font-weight:600}
     .temp{font-size:${this._config.compact ? 56 : 68}px;font-weight:800;line-height:1;letter-spacing:-2px}
     .cond{font-size:14px;font-weight:600}
@@ -123,7 +125,7 @@ export class GlassWeatherCard extends GlassBase {
         <div class="hrow">${hourly.map((f, i) => html`<div class="h"><span class="t">${i === 0 ? t('Now') : hourText(f.datetime)}</span></div>`)}</div>
       </div>` : '';
     const days = c.show_daily && daily.length ? html`<div class="days ${hours ? '' : 'solo'}">${daily.slice(0, c.days || 3).map((f, i) => html`<div class="d"><span>${i === 0 ? t('Today') : new Date(f.datetime).toLocaleDateString(locale(), { weekday: 'short' })}</span>${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span>${num(f.temperature, 0)}°</span><div class="bar"></div><span>${num(f.templow, 0)}°</span></div>`)}</div>` : '';
-    return html`<div class="cq"><div class="card press" tabindex="0" role="button" ${this.press(c.entity, c.tap_action, c.hold_action, { action: 'more-info' })}>${bg}
+    return html`<div class="cq"><div class="card press" tabindex="0" role="button" ${this.press(c.entity, c.tap_action, c.hold_action, { action: 'more-info' })}>${bg}<div class="scrim"></div>
       <div class="z"><div class="loc">${c.name || a.friendly_name || t('Weather')}</div>
         <div class="temp">${num(a.temperature, 0)}°</div>
         <div class="cond">${weatherText(cond)}${hilo}</div></div>
