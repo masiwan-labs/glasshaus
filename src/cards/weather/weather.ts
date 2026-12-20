@@ -81,9 +81,11 @@ export class GlassWeatherCard extends GlassBase {
     .h{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600}
     .h ha-icon{--mdc-icon-size:20px}.h .t{opacity:.85}
     .curve{width:100%;height:34px;display:block;margin:2px 0}
-    .days{display:flex;gap:16px}.d{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600}
+    .days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(34px,1fr);gap:12px}.days.solo{flex:1}
+    .d{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;min-width:0}
     .d ha-icon{--mdc-icon-size:22px}.bar{width:5px;height:30px;border-radius:3px;background:linear-gradient(var(--_heatI),var(--_coolI));opacity:.9}
-    @container (max-width:520px){.days{display:none}}
+    /* Narrow card (a phone): the days go under the hours, across the whole width, instead of beside them */
+    @container (max-width:520px){.bottom{flex-direction:column;align-items:stretch;gap:14px}.days{gap:4px}}
     .art .cloud{animation:gh-drift 70s ease-in-out infinite alternate}.art .c2{animation-duration:90s;animation-direction:alternate-reverse}
     .art .drop{animation:gh-rain 1.4s linear infinite}.art .flake{animation:gh-snow 9s linear infinite}
     .art .star{animation:gh-twinkle 5s ease-in-out infinite}.art .halo{transform-box:fill-box;transform-origin:center;animation:gh-halo 8s ease-in-out infinite}
@@ -120,7 +122,7 @@ export class GlassWeatherCard extends GlassBase {
         ${curve}
         <div class="hrow">${hourly.map((f, i) => html`<div class="h"><span class="t">${i === 0 ? t('Now') : hourText(f.datetime)}</span></div>`)}</div>
       </div>` : '';
-    const days = c.show_daily && daily.length ? html`<div class="days">${daily.slice(0, c.days || 3).map((f, i) => html`<div class="d"><span>${i === 0 ? t('Today') : new Date(f.datetime).toLocaleDateString(locale(), { weekday: 'short' })}</span>${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span>${num(f.temperature, 0)}°</span><div class="bar"></div><span>${num(f.templow, 0)}°</span></div>`)}</div>` : '';
+    const days = c.show_daily && daily.length ? html`<div class="days ${hours ? '' : 'solo'}">${daily.slice(0, c.days || 3).map((f, i) => html`<div class="d"><span>${i === 0 ? t('Today') : new Date(f.datetime).toLocaleDateString(locale(), { weekday: 'short' })}</span>${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span>${num(f.temperature, 0)}°</span><div class="bar"></div><span>${num(f.templow, 0)}°</span></div>`)}</div>` : '';
     return html`<div class="cq"><div class="card press" tabindex="0" role="button" ${this.press(c.entity, c.tap_action, c.hold_action, { action: 'more-info' })}>${bg}
       <div class="z"><div class="loc">${c.name || a.friendly_name || t('Weather')}</div>
         <div class="temp">${num(a.temperature, 0)}°</div>
