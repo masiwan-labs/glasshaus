@@ -120,7 +120,7 @@ A missing entity shows "Not found" without breaking anything; delete the block f
 Each page is a **sections view**. In edit mode (pencil):
 
 - **move** a card: drag it, even into another section;
-- **edit** it: tap it, the Glasshaus visual editor opens;
+- **edit** it: tap it, the Glasshaus visual editor opens: thumbnails at the top pick a layout in one tap (Tile, Weather, Media, Navigation, Energy flow, People), the options are grouped in sections that fold, and lists are reordered by dragging their handle;
 - **its width**: **Layout** tab;
 - **a section**: handle at the top right;
 - **the number of columns**: pencil next to the page name (one on a phone, up to four on a large screen).

@@ -1,5 +1,5 @@
 import { GlassBase } from '../../core/base.ts';
-import { B, E, G, N, T, X, type EditorDef } from '../../core/editor.ts';
+import { ACTIONS, B, E, G, N, SPAN, T, X, type EditorDef } from '../../core/editor.ts';
 import { html, svg } from 'lit';
 import { icon } from '../../core/utils.ts';
 import { locale, pct, t } from '../../core/i18n.ts';
@@ -87,6 +87,10 @@ export class GlasshausEnergyFlowCard extends GlassBase {
 
   static get editor(): EditorDef {
     return {
+      presets: [
+        { id: 'energy-ring', label: 'With self-sufficiency', config: { show_self_sufficiency: true } },
+        { id: 'energy-flows', label: 'Flows only', config: { show_self_sufficiency: false } },
+      ],
       schema: [T('title'),
         E('solar', 'sensor'),
         G([E('grid', 'sensor'), B('invert_grid')]),
@@ -94,7 +98,8 @@ export class GlasshausEnergyFlowCard extends GlassBase {
         E('home', 'sensor'),
         X('two_sensors', 'Separate sensors (one per direction)', [G([E('grid_import', 'sensor'), E('grid_export', 'sensor')]),
           G([E('battery_discharge', 'sensor'), E('battery_charge', 'sensor')])], 'mdi:swap-horizontal'),
-        X('display', 'Display', [G([N('idle_below', 0, 500, 5, 'W'), B('show_self_sufficiency')])], 'mdi:tune-variant')],
+        X('display', 'Display', [G([N('idle_below', 0, 500, 5, 'W'), B('show_self_sufficiency')])], 'mdi:tune-variant'),
+        X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
       labels: {
         solar: 'Solar power', grid: 'Grid power (+ taken, − sent)', invert_grid: 'Inverted grid sign',
         battery: 'Battery power (+ discharging, − charging)', invert_battery: 'Inverted battery sign', battery_level: 'Battery level (%)',

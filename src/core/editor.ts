@@ -1,6 +1,7 @@
 import { LitElement, html, nothing } from 'lit';
 import { domainOf } from './utils.ts';
 import { language, setLanguage, t } from './i18n.ts';
+import { thumb } from './thumbs.ts';
 import type { CardConfig, Hass, HassArea, HassDevice, HassEntityRegistryEntry } from '../types.ts';
 /* ------------------------------------------------------------------ */
 /* Visual editor                                                       */
@@ -19,7 +20,11 @@ export interface EditorDef {
   toForm?: (config: CardConfig) => CardConfig;
   fromForm?: (valuesList: CardConfig, legacy: CardConfig) => CardConfig;
   labels?: Record<string, string>;
+  /** Layouts offered as thumbnails above the form: a click sets several options at once */
+  presets?: Preset[];
 }
+/** A layout of the card: the options it sets (false or undefined: off / taken away) and its thumbnail (src/core/thumbs.ts) */
+export interface Preset { id: string; label: string; config: CardConfig }
 export const sel = (name: string, selector: Record<string, any>, extra: Record<string, any> = {}): Field => ({ name, selector, ...extra });
 export const E = (name: string, domain?: string | string[], extra: Record<string, any> = {}) => sel(name, { entity: domain ? { domain, ...extra } : { ...extra } });
 export const T = (name: string) => sel(name, { text: {} });
@@ -27,8 +32,8 @@ export const I = (name: string) => sel(name, { icon: {} });
 export const B = (name: string) => sel(name, { boolean: {} });
 export const N = (name: string, min: number, max: number, step = 1, unit?: string) => sel(name, { number: { min, max, step, mode: 'box', unit_of_measurement: unit } });
 export const G = (fields: Field[]): Field => ({ type: 'grid', name: '', schema: fields });
-/* Collapsible section; flatten: its fields stay at the top level of the configuration */
-export const X = (name: string, title: string, schema: Field[], icon?: string): Field => ({ type: 'expandable', name, title, flatten: true, icon, schema });
+/* Collapsible section; flatten: its fields stay at the top level of the configuration. expanded: open at first */
+export const X = (name: string, title: string, schema: Field[], icon?: string, expanded = false): Field => ({ type: 'expandable', name, title, flatten: true, icon, schema, ...(expanded ? { expanded: true } : {}) });
 export const ACTIONS = [G([sel('tap_action', { ui_action: {} }), sel('hold_action', { ui_action: {} })])];
 export const SELECT = (options: unknown[], extra: Record<string, any> = {}) => ({ select: { mode: 'dropdown', options, ...extra } });
 /* Field of a list item (object selector) */
@@ -184,30 +189,53 @@ export const EDITORS: Record<string, EditorDef> = {
         ...ACTION_FIELDS,
       }),
       X('actions', 'Tap action', [sel('tap_action', { ui_action: {} })], 'mdi:gesture-tap'), SPAN],
+    /* "greeting" is the older name of "subtitle": the editor turns it into the new one */
+    toForm: ({ greeting, ...c }) => (greeting && !c.subtitle ? { ...c, subtitle: greeting } : c),
   },
   'glasshaus-weather-card': {
-    schema: [E('entity', 'weather'), G([T('name'), N('height', 150, 600, 10, 'px')]), G([B('show_hourly'), B('show_curve'), B('show_daily'), B('compact')]),
-      G([N('hours', 2, 12), N('days', 1, 7)]),
+    presets: [
+      { id: 'weather-full', label: 'Full', config: { show_hourly: true, show_curve: true, show_daily: true, compact: false } },
+      { id: 'weather-today', label: 'layout|Today', config: { show_hourly: true, show_curve: true, show_daily: false, compact: false } },
+      { id: 'weather-week', label: 'Week', config: { show_hourly: false, show_curve: false, show_daily: true, days: 7, compact: false } },
+      { id: 'weather-compact', label: 'Compact', config: { compact: true } },
+    ],
+    schema: [E('entity', 'weather'),
+      X('forecast', 'Forecast', [G([B('show_hourly'), B('show_curve'), B('show_daily'), B('compact')]), G([N('hours', 2, 12), N('days', 1, 7)])], 'mdi:weather-partly-cloudy', true),
+      X('content', 'Name and size', [G([T('name'), N('height', 150, 600, 10, 'px')])], 'mdi:text-short'),
       { type: 'expandable', name: 'images', title: 'Your own photos per weather (URL, e.g. /local/weather/sunny.jpg)', icon: 'mdi:image-outline', schema: [G(WEATHER_IMAGES.map(T))] },
       X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
     fromForm: (v) => ({ ...v, images: v.images && Object.keys(v.images).filter((k) => v.images[k]).length ? Object.fromEntries(Object.entries(v.images).filter(([, x]) => x)) : undefined }),
   },
-  'glasshaus-media-card': { schema: [E('entity', 'media_player'), G([T('name'), I('icon')]), B('large_art'), X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN] },
+  'glasshaus-media-card': {
+    presets: [
+      { id: 'media-standard', label: 'Standard', config: { large_art: false } },
+      { id: 'media-large', label: 'Large artwork', config: { large_art: true } },
+    ],
+    schema: [E('entity', 'media_player'), X('content', 'Name and icon', [G([T('name'), I('icon')]), B('large_art')], 'mdi:text-short', true), X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
+  },
   'glasshaus-tile-card': {
-    schema: [E('entity'), G([T('name'), I('icon')]), G([T('label'), N('height', 90, 300, 5, 'px')]), T('image'), G([B('slider'), B('controls')]), N('step', 0.1, 2, 0.1, '°C'),
+    presets: [
+      { id: 'tile-standard', label: 'Standard', config: { height: 150, slider: true, controls: true } },
+      { id: 'tile-compact', label: 'Compact', config: { height: 100, slider: true, controls: true } },
+      { id: 'tile-tall', label: 'Tall', config: { height: 220, slider: true, controls: true } },
+      { id: 'tile-button', label: 'Button', config: { height: 110, slider: false, controls: false } },
+    ],
+    schema: [E('entity'),
+      X('content', 'Name and icon', [G([T('name'), I('icon')]), T('label')], 'mdi:text-short', true),
+      X('look', 'Look and controls', [G([N('height', 90, 300, 5, 'px'), N('step', 0.1, 2, 0.1, '°C')]), G([B('slider'), B('controls')]), T('image')], 'mdi:tune-variant'),
       X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
   },
   'glasshaus-room-card': {
-    schema: [sel('area', { area: {} }), G([T('name'), I('icon')]),
-      G([E('temperature', 'sensor', { device_class: 'temperature' }), E('humidity', 'sensor', { device_class: 'humidity' })]),
-      E('active_entity', 'binary_sensor'), T('navigation_path'),
+    schema: [sel('area', { area: {} }),
+      X('content', 'Name, icon and link', [G([T('name'), I('icon')]), T('navigation_path')], 'mdi:text-short', true),
+      X('sensors', 'Sensors and presence', [G([E('temperature', 'sensor', { device_class: 'temperature' }), E('humidity', 'sensor', { device_class: 'humidity' })]),
+        E('active_entity', 'binary_sensor'), sel('info', { entity: { multiple: true } })], 'mdi:thermometer'),
       LIST('buttons', {
         entity: F('Device', { entity: { domain: BUTTON_DOMAINS } }, { required: true }),
         name: F('Name', { text: {} }),
         icon: F('Icon', { icon: {} }),
         ...ACTION_FIELDS,
       }, { label_field: 'entity', description_field: 'name' }),
-      sel('info', { entity: { multiple: true } }),
       X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
     toForm: (c) => ({ ...c, buttons: asObjects(c.buttons), info: [].concat(c.info || []) }),
     fromForm: (v) => ({ ...v, buttons: asCompact(v.buttons) }),
@@ -276,6 +304,10 @@ export const EDITORS: Record<string, EditorDef> = {
     note: 'Pick the first sensor of each line (…_0): the next ones are found automatically, as are the disruption sensor and the stop name when they come from the same device.',
   },
   'glasshaus-nav-card': {
+    presets: [
+      { id: 'nav-floating', label: 'Floating', config: { floating: true } },
+      { id: 'nav-docked', label: 'layout|Docked', config: { floating: false } },
+    ],
     schema: [B('floating'),
       LIST('items', {
         name: F('Name', { text: {} }),
@@ -303,6 +335,7 @@ export const DEFAULTS: Record<string, CardConfig> = {
   'glasshaus-alerts-card': { auto: true, batteries: true, open_minutes: 10, battery_threshold: 20, max: 3 },
   'glasshaus-transport-card': { count: 3 },
   'glasshaus-nav-card': { floating: true },
+  'glasshaus-energy-flow-card': { show_self_sufficiency: true },
   'glasshaus-layout-card': { columns: 4, mobile_columns: 2, gap: 14, breakpoint: 760, max_width: 1240 },
 };
 export const withDefaults = (type: string, c: CardConfig): CardConfig => ({ ...(DEFAULTS[type] || {}), ...c });
@@ -407,8 +440,42 @@ export class GlassCardEditor extends LitElement {
     if (!this._config || !this._hass || this._ready === null) return nothing;
     if (this._ready === false) return html`<p>${t('Visual editor unavailable: use the YAML editor.')}</p>`;
     const def = this._def;
-    return html`${def.note ? html`<p style="margin:0 0 12px;opacity:.7;font-size:13px">${t(def.note)}</p>` : nothing}<ha-form .hass=${this._hass} .schema=${localizeSchema(def.schema)} .data=${this._formData()}
+    return html`${def.presets ? this._presets(def.presets) : nothing}${def.note ? html`<p style="margin:0 0 12px;opacity:.7;font-size:13px">${t(def.note)}</p>` : nothing}<ha-form .hass=${this._hass} .schema=${localizeSchema(def.schema)} .data=${this._formData()}
       .computeLabel=${(s: Field) => s.title || (LABELS[s.name] ? t(LABELS[s.name]) : s.name)} @value-changed=${this._value}></ha-form>${this._stack || nothing}`;
+  }
+  /* Layout picker: one thumbnail per layout; the current one is the layout whose options all match */
+  _presets(presets: Preset[]) {
+    const now = this._formData();
+    const off = (x: unknown) => (x === false || x === undefined || x === null || x === '' ? null : x);
+    const isOn = (p: Preset) => Object.entries(p.config).every(([k, v]) => off(now[k]) === off(v));
+    return html`<style>
+      glasshaus-card-editor .gh-layouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin: 0 0 16px; }
+      glasshaus-card-editor .gh-layout { all: unset; box-sizing: border-box; cursor: pointer; display: grid; justify-items: center; gap: 4px; padding: 8px 6px 6px; border-radius: 14px;
+        border: 1px solid var(--divider-color, rgba(127, 127, 127, .3)); color: var(--secondary-text-color); font: 500 12px/1.2 var(--ha-font-family-body, inherit); text-align: center; }
+      glasshaus-card-editor .gh-layout:hover { border-color: var(--primary-color); }
+      glasshaus-card-editor .gh-layout:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+      glasshaus-card-editor .gh-layout[aria-pressed="true"] { border: 2px solid var(--primary-color); padding: 7px 5px 5px; color: var(--primary-text-color);
+        background: color-mix(in srgb, var(--primary-color) 10%, transparent); }
+      glasshaus-card-editor .gh-layout svg { width: 100%; max-width: 96px; height: auto; color: inherit; }
+      glasshaus-card-editor .gh-layout .c { fill: currentColor; fill-opacity: .1; stroke: currentColor; stroke-opacity: .35; }
+      glasshaus-card-editor .gh-layout .t { fill: currentColor; fill-opacity: .4; }
+      glasshaus-card-editor .gh-layout .a { fill: var(--primary-color); }
+      glasshaus-card-editor .gh-layout .l { fill: none; stroke: var(--primary-color); stroke-width: 2; stroke-linecap: round; }
+      glasshaus-card-editor .gh-layouts-title { margin: 0 0 8px; font: 500 14px/1.3 var(--ha-font-family-body, inherit); color: var(--primary-text-color); }
+    </style>
+    <p class="gh-layouts-title">${t('Layout')}</p>
+    <div class="gh-layouts" role="group" aria-label=${t('Layout')}>${presets.map((p) => html`
+      <button type="button" class="gh-layout" aria-pressed=${String(isOn(p))} @click=${() => this._applyPreset(p)}>${thumb(p.id)}<span>${t(p.label)}</span></button>`)}</div>`;
+  }
+  _applyPreset(p: Preset) {
+    const defaults = DEFAULTS[this.cardType] || {};
+    const next: CardConfig = { ...this._config };
+    for (const [k, v] of Object.entries(p.config)) {
+      /* Off without a default: simply left out of the YAML */
+      if (v === undefined || (v === false && !(k in defaults))) delete next[k]; else next[k] = v;
+    }
+    this._emit(clean(withoutDefaults(this.cardType, next)));
+    this.requestUpdate();
   }
   _formData() {
     const def: Partial<EditorDef> = EDITORS[this.cardType] || {};

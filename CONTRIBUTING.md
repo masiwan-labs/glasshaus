@@ -39,7 +39,7 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | its options | its visual editor (`static get editor`): their documentation is generated from it |
 | a details panel | `src/details/popup.ts` |
 | shared styles, animations | `src/core/styles.ts` |
-| the shared visual editor | `src/core/editor.ts` |
+| the shared visual editor | `src/core/editor.ts` (layouts offered as thumbnails: `presets` of a card's editor, drawings in `src/core/thumbs.ts`) |
 | the card texts in French | `src/core/i18n-fr.ts` |
 | the Glasshaus panel (sidebar) and its settings | `src/panel/panel.ts`, `src/core/settings.ts` |
 | the restyle of Home Assistant's own interface (sidebar, header, dialogs…) | `src/shell/shell.ts` (loaded on every page by `custom_components/glasshaus/shell.py`) |

@@ -31,6 +31,20 @@ function dialogState() {
   };
 }
 
+// Runs in the page: clicks the last layout thumbnail of the editor; returns which thumbnails are pressed afterwards
+async function pickLastLayout() {
+  const editor = (function search(r: ParentNode) {
+    for (const e of r.querySelectorAll('*')) { if (e.localName === 'glasshaus-card-editor') return e; if (e.shadowRoot) { const t = search(e.shadowRoot); if (t) return t; } }
+    return null;
+  })(document);
+  const buttons = editor ? [...editor.querySelectorAll('.gh-layout')] as HTMLElement[] : [];
+  if (buttons.length < 2) return null;
+  const before = buttons.map((b) => b.getAttribute('aria-pressed'));
+  buttons[buttons.length - 1].click();
+  await new Promise((r) => setTimeout(r, 800));
+  return { before, after: [...editor.querySelectorAll('.gh-layout')].map((b) => b.getAttribute('aria-pressed')) };
+}
+
 // Returns [name, ok, detail][]. url: full address of the test view (e.g. http://localhost:8123/glasshaus-test/0).
 export async function testEditor(page, url, ws, urlPath) {
   const results = [];
@@ -41,8 +55,8 @@ export async function testEditor(page, url, ws, urlPath) {
   results.push(['"Add card": search "Glasshaus"', !missingOnes.length, missingOnes.length ? `missing: ${missingOnes.join(', ')}` : `all ${offered.length} Glasshaus cards are offered`]);
 
   const config = await ws({ type: 'lovelace/config', url_path: urlPath });
-  const failures = [];
-  let registered = 0;
+  const failures = [], layoutFailures = [];
+  let registered = 0, layouts = 0;
   for (const name of expectedList.filter((n) => offered.includes(n))) {
     try {
       await openPicker(page, url);
@@ -55,6 +69,13 @@ export async function testEditor(page, url, ws, urlPath) {
       if (e?.alerts.length) pb.push(`message "${e.alerts[0]}"`);
       if (e?.errors) pb.push('preview shows an error');
       if (pb.length) { failures.push(`${name}: ${pb.join(', ')}`); await page.keyboard.press('Escape'); continue; }
+      if (process.env.EDITOR_SHOTS) await page.screenshot({ path: `${process.env.EDITOR_SHOTS}/dialog-${name.replace(/^Glasshaus · /, '').toLowerCase().replace(/\W+/g, '-')}.png` });
+      const l = await page.evaluate(pickLastLayout);
+      if (l) {
+        layouts++;
+        if (l.after.at(-1) !== 'true' || l.after.filter((x) => x === 'true').length !== 1) layoutFailures.push(`${name}: ${l.before.join('/')} → ${l.after.join('/')}`);
+        else if (process.env.EDITOR_SHOTS) await page.screenshot({ path: `${process.env.EDITOR_SHOTS}/dialog-${name.replace(/^Glasshaus · /, '').toLowerCase().replace(/\W+/g, '-')}-layout.png` });
+      }
       const before = (await ws({ type: 'lovelace/config', url_path: urlPath })).views[0].cards.length;
       await page.locator('hui-dialog-edit-card ha-button').filter({ hasText: /^\s*Save\s*$/ }).last().click();
       let after = before;
@@ -65,6 +86,8 @@ export async function testEditor(page, url, ws, urlPath) {
       await page.keyboard.press('Escape').catch(() => {});
     }
   }
+  results.push(['Editor layouts: a thumbnail sets the card\'s layout', layouts > 0 && !layoutFailures.length,
+    layoutFailures.length ? layoutFailures.join(' ; ') : `${layouts} cards with layouts, last layout picked in each`]);
   results.push(['Visual editor of each card: opens, previews, saves', !failures.length, failures.length ? failures.join(' ; ') : `${registered} cards added through the editor`]);
   await ws({ type: 'lovelace/config/save', url_path: urlPath, config }); // puts the test dashboard back as it was
   return results;
