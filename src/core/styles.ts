@@ -15,16 +15,16 @@ export const BASE_CSS = `
   --_on:var(--gh-on,#f2c46d);--_onT:var(--gh-on-text,#2a1d05);--_warm:var(--gh-warm,rgba(242,180,90,.28));
   --_ok:var(--gh-ok,rgba(70,190,130,.22));--_okI:var(--gh-ok-icon,var(--success-color,#43a047));--_heat:var(--gh-heat,rgba(240,110,70,.22));
   --_heatI:var(--gh-heat-icon,var(--state-climate-heat-color,#ff8100));--_cool:var(--gh-cool,rgba(90,160,240,.22));--_coolI:var(--gh-cool-icon,var(--state-climate-cool-color,#2b9af9));
-  --_accent:var(--gh-accent,var(--primary-color,#7cc4ff));--_accentT:var(--gh-accent-text,var(--text-primary-color,#ffffff));--_glow:var(--gh-media-glow,rgba(242,160,90,.35));
-  --_blur:var(--gh-blur,24px);--_r:var(--gh-radius,28px);
+  --_accent:var(--ghs-accent,var(--gh-accent,var(--primary-color,#7cc4ff)));--_accentT:var(--ghs-accent-text,var(--gh-accent-text,var(--text-primary-color,#ffffff)));--_glow:var(--gh-media-glow,rgba(242,160,90,.35));
+  --_blur:var(--gh-blur,24px);--_r:var(--ghs-radius,var(--gh-radius,28px));
   font-family:var(--gh-font,Manrope,'Segoe UI',system-ui,sans-serif);color:var(--_text)}
 *{box-sizing:border-box}
 /* No blur on the cards: on the themes' soft gradient backgrounds it hardly shows, and redrawing it on every frame
    is what makes old tablets stutter. The translucent fill gives the glass look. A theme can bring the blur back
    with gh-card-backdrop: blur(24px) saturate(160%). Surfaces with content passing under them (floating bar,
-   details panel) keep their blur: .frost */
-.card{background:var(--_glass);border:1px solid var(--_stroke);backdrop-filter:var(--gh-card-backdrop,none);
-  -webkit-backdrop-filter:var(--gh-card-backdrop,none);border-radius:var(--_r);
+   details panel) keep their blur: .frost. The Glasshaus panel's settings (--ghs-*, settings.ts) come before the theme's. */
+.card{background:var(--_glass);border:1px solid var(--_stroke);backdrop-filter:var(--ghs-card-backdrop,var(--gh-card-backdrop,none));
+  -webkit-backdrop-filter:var(--ghs-card-backdrop,var(--gh-card-backdrop,none));border-radius:var(--_r);
   box-shadow:inset 0 1px 0 var(--_hl),0 12px 32px var(--_shadow);position:relative;overflow:hidden;color:var(--_text)}
 .card.frost{backdrop-filter:blur(var(--_blur)) saturate(160%);-webkit-backdrop-filter:blur(var(--_blur)) saturate(160%)}
 .m{color:var(--_muted)}

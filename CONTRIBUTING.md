@@ -41,6 +41,7 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | shared styles, animations | `src/core/styles.ts` |
 | the shared visual editor | `src/core/editor.ts` |
 | the card texts in French | `src/core/i18n-fr.ts` |
+| the Glasshaus panel (sidebar) and its settings | `src/panel/panel.ts`, `src/core/settings.ts` |
 | the Home Assistant integration (installs the cards and the themes, Repairs messages) | `custom_components/glasshaus/` (Python; its texts in `strings.json` and `translations/`) |
 | the info texts in French (README, website) | `scripts/lib/docs-fr.ts` |
 | theme colours | `scripts/build-themes.ts` |
