@@ -15,7 +15,7 @@ puts the cards in your dashboards' resources and the themes in Home Assistant's 
 
 1. Press **Install Glasshaus**, then **Download** in Home Assistant, and restart when it asks.
 2. *Settings › Devices & services › Add integration*, search for **Glasshaus**, **Submit**. Nothing to configure.
-3. Add the **Glasshaus · Setup wizard** card to any dashboard (step 4 below): it creates your dashboard with the theme you pick.
+3. Add the **Glasshaus · Setup wizard** card to any dashboard (step 4 below): it creates your dashboard, then offers to pick the theme for everyone.
 
 The sections below give the detail of each step, and the manual way if the button doesn't work for you.
 
@@ -63,12 +63,35 @@ Before 0.7, the cards and the themes were two separate downloads. The integratio
    If you had copied `glasshaus.js` or `glasshaus-themes.yaml` by hand, delete them from `/config/www/` and `/config/themes/`.
    *Repairs* lists whatever is left; the message goes away at the next restart.
 
-## 3. Pick the theme (optional)
+### The Glasshaus panel
 
-The setup wizard (step 4) already uses the theme on every page it creates.
-To use it everywhere on one device: *Profile › Theme*: **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**,
+Adding the integration also puts **Glasshaus** in the sidebar:
+
+- **Appearance**: the accent colour, the corners of the cards, the blur behind them and the animations, with a live preview;
+- **Home Assistant**: the theme for everyone, and which parts of Home Assistant's own interface take the glass look;
+- **Dashboards**: the setup wizard (step 4);
+- **For me**: the language of the cards and the animations, for you only;
+- **About**: what is installed, and the settings saved to a file or read back.
+
+The house's settings are an administrator's; they are kept by Home Assistant (so in its backups) and apply at once on every device.
+
+## 3. Pick the theme
+
+For every device at once: *Glasshaus › Home Assistant › Theme for everyone* (the setup wizard offers it on its last screen).
+For one device only: *Profile › Theme* (a device's own choice wins over the one for everyone).
+The themes: **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**,
 **Glasshaus Aurora**, **Glasshaus Dune**, **Glasshaus Graphite**, **Glasshaus Sage**
 or **Glasshaus Auto** (Frost in light mode, Midnight in dark mode).
+Without a Glasshaus theme, the cards keep Home Assistant's colours and stay readable.
+
+### Home Assistant's own interface
+
+While a Glasshaus theme is the theme of the whole page (in the profile, or for everyone), Home Assistant itself takes the same look:
+a floating glass sidebar, a header with no band and underlined tabs, glass dialogs and menus, rounder fields and buttons,
+and glass title bars on the Settings pages. Your cards don't change, and a theme set on one dashboard view only changes that view.
+
+Each part can be turned off in *Glasshaus › Home Assistant*. Home Assistant's interface changes with its updates:
+if a part is no longer where Glasshaus expects it, that part keeps Home Assistant's own look (the panel says so) until Glasshaus is updated.
 
 ## 4. Create the dashboard
 
@@ -99,7 +122,7 @@ A missing entity shows "Not found" without breaking anything; delete the block f
 Each page is a **sections view**. In edit mode (pencil):
 
 - **move** a card: drag it, even into another section;
-- **edit** it: tap it, the Glasshaus visual editor opens;
+- **edit** it: tap it, the Glasshaus visual editor opens: thumbnails at the top pick a layout in one tap (Tile, Weather, Media, Navigation, Energy flow, People), the options are grouped in sections that fold, and lists are reordered by dragging their handle;
 - **its width**: **Layout** tab;
 - **a section**: handle at the top right;
 - **the number of columns**: pencil next to the page name (one on a phone, up to four on a large screen).

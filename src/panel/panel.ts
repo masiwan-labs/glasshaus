@@ -1,0 +1,346 @@
+import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
+import { t } from '../core/i18n.ts';
+import {
+  HOUSE_DEFAULTS, PERSONAL_DEFAULTS, SHELL_PARTS, contrastWith, followSettings, houseSettings, onSettings, parseHouse, parsePersonal,
+  personalSettings, previewHouse, saveHouse, savePersonal, type HouseSettings, type PersonalSettings, type ShellPart,
+} from '../core/settings.ts';
+import { shellStatus } from '../shell/shell.ts';
+import { VERSION } from '../version.ts';
+import type { Hass } from '../types.ts';
+/* ------------------------------------------------------------------ */
+/* The Glasshaus panel (sidebar › Glasshaus)                            */
+/* ------------------------------------------------------------------ */
+/* Registered by the integration (panel_custom). Five tabs: the house's look, Home Assistant's interface,
+   dashboards (the setup wizard), each person's own preferences, and what is installed.
+   A change shows at once on this page; Save writes it for every device (settings.ts). */
+
+type Tab = 'look' | 'interface' | 'dashboards' | 'personal' | 'about';
+const TABS: [Tab, string, string][] = [
+  ['look', 'Appearance', 'M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8Zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z'],
+  ['interface', 'Home Assistant', 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8h5Z'],
+  ['dashboards', 'Dashboards', 'M13 3v6h8V3h-8Zm0 18h8V11h-8v10ZM3 21h8v-6H3v6Zm0-8h8V3H3v10Z'],
+  ['personal', 'For me', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4Z'],
+  ['about', 'About', 'M11 7h2v2h-2V7Zm0 4h2v6h-2v-6Zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z'],
+];
+/** Accent colours offered (the theme's own comes first) */
+const ACCENTS = ['#7cc4ff', '#2f6fde', '#5b5fa8', '#8e7cf0', '#e46fa8', '#f08a5d', '#f2c46d', '#4fbf8b', '#3aa6a0'];
+const THEMES = ['Glasshaus Auto', 'Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel', 'Glasshaus Aurora', 'Glasshaus Dune', 'Glasshaus Graphite', 'Glasshaus Sage'];
+const SHELL_LABELS: Record<ShellPart, [string, string]> = {
+  sidebar: ['Sidebar', 'A floating glass panel, rounded, with the theme\'s colours'],
+  header: ['Header and tabs', 'No band: the title and the view tabs float over the background'],
+  dialogs: ['Dialogs', 'Rounded glass windows, a blurred page behind them'],
+  menus: ['Menus and lists', 'Rounded menus with soft highlights'],
+  fields: ['Fields and buttons', 'Text fields, selects, switches and buttons in the same shape'],
+  settings: ['Settings pages', 'Glass title bars and underlined tabs on the Settings pages'],
+  edit: ['Dashboard edit mode', 'The edit bar in glass, tinted with the accent'],
+};
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+export class GlasshausPanel extends LitElement {
+  static properties = { hass: { attribute: false }, narrow: { type: Boolean }, _tab: { state: true }, _house: { state: true }, _personal: { state: true }, _saving: { state: true }, _note: { state: true } };
+  declare hass: Hass;
+  declare narrow: boolean;
+  declare _tab: Tab;
+  /** What is shown and edited: starts from what is saved */
+  declare _house: HouseSettings;
+  declare _personal: PersonalSettings;
+  declare _saving: boolean;
+  declare _note: string;
+  declare _unfollow: (() => void) | undefined;
+  declare _wizard: HTMLElement | undefined;
+
+  constructor() {
+    super();
+    this._tab = (new URLSearchParams(location.search).get('tab') as Tab) || 'look';
+    this._house = houseSettings();
+    this._personal = personalSettings();
+    this._saving = false;
+    this._note = '';
+  }
+  /* The tab follows the address: the wizard's last screen opens ?tab=interface while the panel is already on screen */
+  _onLocation = () => {
+    if (!location.pathname.startsWith('/glasshaus')) return;
+    const tab = new URLSearchParams(location.search).get('tab') as Tab;
+    if (tab && tab !== this._tab) { this._tab = tab; scrollTo(0, 0); }
+  };
+  connectedCallback() {
+    super.connectedCallback();
+    window.addEventListener('location-changed', this._onLocation);
+    /* Saved on another device, or saved here: the form follows, unless something is being edited */
+    this._unfollow = onSettings(() => {
+      if (!this._dirtyHouse) this._house = houseSettings();
+      if (!this._dirtyPersonal) this._personal = personalSettings();
+    });
+  }
+  disconnectedCallback() { super.disconnectedCallback(); this._unfollow?.(); window.removeEventListener('location-changed', this._onLocation); previewHouse(null); }
+  willUpdate() { if (this.hass) followSettings(this.hass); }
+
+  get _admin() { return !!this.hass?.user?.is_admin; }
+  get _dirtyHouse() { return !same(this._house, houseSettings()); }
+  get _dirtyPersonal() { return !same(this._personal, personalSettings()); }
+
+  _setHouse(patch: Partial<HouseSettings>) {
+    if (!this._admin) return;
+    this._house = parseHouse({ ...this._house, ...patch });
+    previewHouse(this._house);
+  }
+  _setPersonal(patch: Partial<PersonalSettings>) { this._personal = parsePersonal({ ...this._personal, ...patch }); }
+  async _save() {
+    this._saving = true;
+    try {
+      if (this._dirtyHouse && this._admin) await saveHouse(this.hass, this._house);
+      if (this._dirtyPersonal) await savePersonal(this.hass, this._personal);
+      this._note = t('Saved. Every open page follows.');
+    } catch (e) {
+      this._note = t('Could not save: {error}', { error: (e as Error)?.message || String(e) });
+    }
+    this._saving = false;
+  }
+  _discard() { this._house = houseSettings(); this._personal = personalSettings(); previewHouse(null); this._note = ''; }
+
+  /* ---------- small building blocks ---------- */
+  _switch(on: boolean, change: (v: boolean) => void, label: string, disabled = false) {
+    return html`<button class="switch" role="switch" aria-checked=${String(on)} aria-label=${label} ?disabled=${disabled} @click=${() => change(!on)}><span></span></button>`;
+  }
+  _choices<T extends string>(value: T, options: [T, string][], change: (v: T) => void, label: string, disabled = false) {
+    return html`<div class="seg" role="radiogroup" aria-label=${label}>${options.map(([v, text]) => html`
+      <button role="radio" aria-checked=${String(v === value)} ?disabled=${disabled} @click=${() => change(v)}>${text}</button>`)}</div>`;
+  }
+  _row(title: string, hint: string, control: TemplateResult) {
+    return html`<div class="row"><div class="txt"><div class="t">${title}</div>${hint ? html`<div class="h">${hint}</div>` : nothing}</div>${control}</div>`;
+  }
+  _readOnly() {
+    return this._admin ? nothing : html`<p class="note">${t('Only an administrator can change the house\'s settings.')}</p>`;
+  }
+
+  /* ---------- tabs ---------- */
+  _look() {
+    const h = this._house, locked = !this._admin;
+    const accent = h.accent || '';
+    const weak = accent && Math.max(contrastWith(accent, '#ffffff'), contrastWith(accent, '#10131c')) < 4.5;
+    return html`
+      <section class="card">
+        <h2>${t('Accent colour')}</h2>
+        <p class="h">${t('Buttons, sliders and highlights of the cards. The theme\'s own colour is the first one.')}</p>
+        <div class="swatches" role="radiogroup" aria-label=${t('Accent colour')}>
+          <button class="sw theme" role="radio" aria-checked=${String(!accent)} ?disabled=${locked} @click=${() => this._setHouse({ accent: '' })} title=${t('The theme\'s colour')}><span>A</span></button>
+          ${ACCENTS.map((c) => html`<button class="sw" role="radio" style="background:${c}" aria-checked=${String(accent === c)} aria-label=${c} ?disabled=${locked} @click=${() => this._setHouse({ accent: c })}></button>`)}
+          <label class="sw custom" title=${t('Another colour')}>
+            <input type="color" .value=${accent || '#7cc4ff'} ?disabled=${locked} @input=${(e: Event) => this._setHouse({ accent: (e.target as HTMLInputElement).value })}>
+            <span>+</span>
+          </label>
+        </div>
+        ${weak ? html`<p class="warn">${t('This colour is hard to read on some backgrounds: pick a deeper or a lighter one.')}</p>` : nothing}
+      </section>
+      <section class="card">
+        <h2>${t('Shape')}</h2>
+        ${this._row(t('Corners of the cards'), '', this._choices(h.shape, [['round', t('Round')], ['soft', t('Soft')], ['square', t('Square')]], (v) => this._setHouse({ shape: v }), t('Shape'), locked))}
+        ${this._row(t('Blur behind the cards'), t('Prettier on a photo background; heavier for old tablets. The floating bar and the details panel are always blurred.'), this._switch(h.blur, (v) => this._setHouse({ blur: v }), t('Blur behind the cards'), locked))}
+        ${this._row(t('Animations'), t('Subtle movements when a state changes. Each person can choose for themselves in "For me".'), this._switch(h.motion === 'on', (v) => this._setHouse({ motion: v ? 'on' : 'off' }), t('Animations'), locked))}
+      </section>
+      <section class="card preview">
+        <h2>${t('Preview')}</h2>
+        <div class="cards">${this._preview()}</div>
+      </section>
+      ${this._readOnly()}`;
+  }
+  /** Two real Glasshaus tiles on made-up lights: they take the settings being edited */
+  _preview() {
+    if (!this.hass || !customElements.get('glasshaus-tile-card')) return nothing;
+    const now = new Date().toISOString();
+    const light = (id: string, name: string, on: boolean) => ({ entity_id: id, state: on ? 'on' : 'off', last_changed: now, last_updated: now,
+      attributes: { friendly_name: name, brightness: on ? 170 : 0, supported_color_modes: ['brightness'], color_mode: on ? 'brightness' : null } });
+    const fake = { ...this.hass, states: { 'light.glasshaus_preview_lamp': light('light.glasshaus_preview_lamp', t('Floor lamp'), true), 'light.glasshaus_preview_ceiling': light('light.glasshaus_preview_ceiling', t('Ceiling'), false) },
+      callService: async () => undefined };
+    return ['light.glasshaus_preview_lamp', 'light.glasshaus_preview_ceiling'].map((entity) => {
+      const el = document.createElement('glasshaus-tile-card') as HTMLElement & { setConfig(c: unknown): void; hass: unknown };
+      el.setConfig({ type: 'custom:glasshaus-tile-card', entity });
+      el.hass = fake;
+      return el;
+    });
+  }
+
+  _interface() {
+    const h = this._house, locked = !this._admin;
+    const current = this.hass?.themes?.default_theme || 'default';
+    const installed = Object.keys(this.hass?.themes?.themes || {});
+    const missing = !installed.includes('Glasshaus Midnight');
+    window.Glasshaus?.shell?.refresh?.();
+    const status = shellStatus();
+    return html`
+      <section class="card">
+        <h2>${t('Theme for everyone')}</h2>
+        <p class="h">${t('The theme of every device that hasn\'t picked its own in its profile.')}</p>
+        ${missing ? html`<p class="warn">${t('The Glasshaus themes are not loaded: see Settings › Repairs.')}</p>` : nothing}
+        <div class="themes">${[...THEMES, 'default'].map((name) => html`
+          <button class="theme-opt" aria-pressed=${String(current === name)} ?disabled=${locked || (name !== 'default' && !installed.includes(name))}
+            @click=${() => this._setDefaultTheme(name)}>${name === 'default' ? t('Home Assistant\'s') : name.replace('Glasshaus ', '')}</button>`)}</div>
+      </section>
+      <section class="card">
+        <h2>${t('Home Assistant\'s interface')}</h2>
+        <p class="h">${t('With a Glasshaus theme on, these parts of Home Assistant take the glass look. Turn one off to keep Home Assistant\'s own.')}</p>
+        ${status.active ? nothing : html`<p class="warn">${t('No Glasshaus theme is on for this page: pick one above, or in your profile, to see these.')}</p>`}
+        ${SHELL_PARTS.map((p) => this._row(t(SHELL_LABELS[p][0]), status.parts[p] === 'changed'
+          ? t('Home Assistant changed this part in its last update: it keeps its own look until Glasshaus is updated.') : t(SHELL_LABELS[p][1]),
+          this._switch(h.shell[p], (v) => this._setHouse({ shell: { ...h.shell, [p]: v } }), t(SHELL_LABELS[p][0]), locked)))}
+      </section>
+      ${this._readOnly()}`;
+  }
+  async _setDefaultTheme(name: string) {
+    try {
+      await this.hass.callService('frontend', 'set_theme', { name, mode: 'light' });
+      if (name !== 'default') await this.hass.callService('frontend', 'set_theme', { name, mode: 'dark' });
+      else await this.hass.callService('frontend', 'set_theme', { name: 'none', mode: 'dark' });
+      this._note = t('Theme for everyone: {name}', { name: name === 'default' ? t('Home Assistant\'s') : name });
+    } catch (e) { this._note = t('Could not save: {error}', { error: (e as Error)?.message || String(e) }); }
+  }
+
+  _dashboards() {
+    if (!this._wizard && customElements.get('glasshaus-setup-card')) {
+      const w = document.createElement('glasshaus-setup-card') as HTMLElement & { setConfig(c: unknown): void };
+      w.setConfig({ type: 'custom:glasshaus-setup-card' });
+      this._wizard = w;
+    }
+    if (this._wizard) (this._wizard as any).hass = this.hass;
+    return html`<p class="h lead">${t('Create a complete dashboard from your rooms and devices, or convert an older one.')}</p>${this._wizard || nothing}`;
+  }
+
+  _personalTab() {
+    const p = this._personal;
+    return html`
+      <section class="card">
+        <h2>${t('Your preferences')}</h2>
+        <p class="h">${t('Only for you, on every device you sign in to.')}</p>
+        ${this._row(t('Language of the cards'), t('Automatic follows your Home Assistant profile.'),
+          this._choices(p.language, [['auto', t('Automatic')], ['en', 'English'], ['fr', 'Français']], (v) => this._setPersonal({ language: v }), t('Language of the cards')))}
+        ${this._row(t('Animations'), '', this._choices(p.motion, [['house', t('Like the house')], ['on', t('motion|On')], ['off', t('motion|Off')]], (v) => this._setPersonal({ motion: v }), t('Animations')))}
+        ${this._row(t('Your theme'), t('Each device can keep its own theme, in your profile.'),
+          html`<a class="link" href="/profile/general">${t('Open the profile')}</a>`)}
+      </section>`;
+  }
+
+  _about() {
+    const themes = Object.keys(this.hass?.themes?.themes || {}).filter((n) => n.startsWith('Glasshaus'));
+    const cards = (window.customCards || []).filter((c) => c.type?.startsWith('glasshaus-')).length;
+    return html`
+      <section class="card">
+        <h2>Glasshaus ${VERSION}</h2>
+        ${this._row(t('Cards'), t('{n} cards ready in "Add card"', { n: cards }), html`<span class="ok">✓</span>`)}
+        ${this._row(t('Themes'), themes.length ? themes.join(', ') : t('Not loaded: see Settings › Repairs.'), html`<span class=${themes.length ? 'ok' : 'bad'}>${themes.length ? '✓' : '!'}</span>`)}
+        <div class="links">
+          <a class="link" href="/config/repairs">${t('Repairs')}</a>
+          <a class="link" href="https://github.com/masiwan-labs/glasshaus/blob/main/docs/INSTALLATION.md" target="_blank" rel="noopener">${t('Installation guide')}</a>
+          <a class="link" href="https://github.com/masiwan-labs/glasshaus/releases" target="_blank" rel="noopener">${t('What\'s new')}</a>
+        </div>
+      </section>
+      <section class="card">
+        <h2>${t('Back up the settings')}</h2>
+        <p class="h">${t('They are in Home Assistant\'s backups already. A file lets you take them to another house.')}</p>
+        <div class="links">
+          <button class="btn" @click=${() => this._export()}>${t('Export')}</button>
+          <label class="btn" ?hidden=${!this._admin}>${t('Import')}<input type="file" accept="application/json" hidden @change=${(e: Event) => this._import(e)}></label>
+        </div>
+      </section>`;
+  }
+  _export() {
+    const blob = new Blob([JSON.stringify({ glasshaus: VERSION, house: houseSettings(), personal: personalSettings() }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'glasshaus-settings.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  async _import(e: Event) {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      this._house = parseHouse(data.house ?? HOUSE_DEFAULTS);
+      this._personal = parsePersonal(data.personal ?? PERSONAL_DEFAULTS);
+      previewHouse(this._house);
+      this._note = t('Imported: check, then Save.');
+    } catch { this._note = t('This file is not a Glasshaus settings file.'); }
+  }
+
+  render() {
+    if (!this.hass) return nothing;
+    const dirty = this._dirtyHouse || this._dirtyPersonal;
+    const body = { look: () => this._look(), interface: () => this._interface(), dashboards: () => this._dashboards(), personal: () => this._personalTab(), about: () => this._about() }[this._tab]?.() ?? this._look();
+    return html`
+      <header>
+        <ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>
+        <h1>Glasshaus</h1>
+      </header>
+      <nav role="tablist">${TABS.map(([id, label, path]) => html`
+        <button role="tab" aria-selected=${String(this._tab === id)} @click=${() => { this._tab = id; history.replaceState(null, '', `?tab=${id}`); }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${path}></path></svg><span>${t(label)}</span></button>`)}</nav>
+      <main>${body}</main>
+      ${dirty || this._note ? html`<div class="bar" role="status">
+        <span>${dirty ? t('Changes not saved yet') : this._note}</span>
+        ${dirty ? html`<button class="btn ghost" @click=${() => this._discard()}>${t('Discard')}</button>
+          <button class="btn main" ?disabled=${this._saving} @click=${() => this._save()}>${t('Save')}</button>` : html`<button class="btn ghost" @click=${() => { this._note = ''; }}>${t('Close')}</button>`}
+      </div>` : nothing}`;
+  }
+
+  static styles = css`
+    :host{display:block;min-height:100vh;box-sizing:border-box;padding-bottom:96px;
+      --_text:var(--gh-text,var(--primary-text-color));--_muted:var(--gh-muted,var(--secondary-text-color));
+      --_glass:var(--gh-glass,var(--ha-card-background,var(--card-background-color)));--_stroke:var(--gh-stroke,var(--divider-color));
+      --_accent:var(--ghs-accent,var(--gh-accent,var(--primary-color)));--_accentT:var(--ghs-accent-text,var(--gh-accent-text,var(--text-primary-color,#fff)));
+      --_chip:var(--gh-chip,rgba(127,127,127,.12));--_r:var(--ghs-radius,var(--gh-radius,28px));
+      background:var(--lovelace-background,var(--primary-background-color));background-attachment:fixed;color:var(--_text);
+      font-family:var(--gh-font,Manrope,'Segoe UI',system-ui,sans-serif)}
+    *{box-sizing:border-box}
+    header{display:flex;align-items:center;gap:4px;height:var(--header-height,56px);padding:0 12px}
+    h1{margin:0 0 0 8px;font-size:20px;font-weight:700}
+    nav{display:flex;gap:6px;padding:4px 16px 12px;overflow-x:auto;scrollbar-width:none}
+    nav button{display:flex;align-items:center;gap:8px;border:1px solid var(--_stroke);background:var(--_glass);color:var(--_text);
+      border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+    nav button[aria-selected=true]{background:var(--_accent);color:var(--_accentT);border-color:transparent}
+    nav svg{width:18px;height:18px;fill:currentColor}
+    main{max-width:760px;margin:0 auto;padding:4px 16px;display:grid;gap:16px}
+    .card{background:var(--_glass);border:1px solid var(--_stroke);border-radius:var(--_r);padding:20px 22px}
+    h2{margin:0 0 6px;font-size:16px;font-weight:700}
+    .h{margin:0;font-size:13px;line-height:1.45;color:var(--_muted)}
+    .lead{padding:0 4px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--_stroke)}
+    .row:first-of-type{border-top:0}
+    .row .t{font-size:14.5px;font-weight:600}
+    .row .txt{min-width:0}
+    .switch{flex:none;width:48px;height:28px;border-radius:999px;border:1px solid var(--_stroke);background:var(--_chip);position:relative;cursor:pointer;padding:0}
+    .switch span{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--_muted);transition:transform .2s,background .2s}
+    .switch[aria-checked=true]{background:var(--_accent);border-color:transparent}
+    .switch[aria-checked=true] span{transform:translateX(20px);background:var(--_accentT)}
+    .seg{display:flex;flex:none;padding:3px;border-radius:999px;background:var(--_chip);gap:2px;flex-wrap:wrap}
+    .seg button{border:0;background:none;color:var(--_text);font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;cursor:pointer}
+    .seg button[aria-checked=true]{background:var(--_accent);color:var(--_accentT)}
+    button:disabled,label[disabled]{opacity:.55;cursor:default}
+    .swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .sw{width:38px;height:38px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;position:relative;display:grid;place-items:center;
+      box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+    .sw[aria-checked=true]{outline:2px solid var(--_text);outline-offset:2px}
+    .sw.theme{background:var(--gh-accent,var(--primary-color));color:var(--gh-accent-text,#fff);font-weight:700}
+    .sw.custom{background:conic-gradient(#f66,#fd6,#6f9,#6cf,#a6f,#f66);color:#fff;font-weight:700;font-size:20px;overflow:hidden}
+    .sw.custom input{position:absolute;inset:0;opacity:0;cursor:pointer}
+    .warn{margin:12px 0 0;font-size:13px;color:var(--warning-color,#d08a00)}
+    .note{margin:0;padding:0 4px;font-size:13px;color:var(--_muted)}
+    .preview .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:12px;
+      padding:16px;border-radius:calc(var(--_r) - 6px);background:var(--lovelace-background,var(--primary-background-color))}
+    .themes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    .theme-opt{border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);border-radius:999px;padding:9px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+    .theme-opt[aria-pressed=true]{background:var(--_accent);color:var(--_accentT);border-color:transparent}
+    .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .link{color:var(--_accent);font-weight:600;text-decoration:none;font-size:14px}
+    .ok{color:var(--success-color,#43a047);font-weight:700}.bad{color:var(--error-color,#db4437);font-weight:700}
+    .btn{display:inline-flex;align-items:center;border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);border-radius:999px;padding:9px 18px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+    .btn.main{background:var(--_accent);color:var(--_accentT);border-color:transparent}
+    .btn.ghost{background:none}
+    .bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 20px;
+      border-radius:999px;background:var(--gh-popup-background,var(--card-background-color));border:1px solid var(--_stroke);
+      backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);box-shadow:0 12px 32px rgba(0,0,0,.25);
+      font-size:14px;font-weight:600;max-width:calc(100% - 32px);z-index:5}
+    @media (max-width:600px){.row{flex-wrap:wrap}.bar{left:16px;right:16px;transform:none}}
+    @media (prefers-reduced-motion:reduce){.switch span{transition:none}}
+  `;
+}
+if (!customElements.get('glasshaus-panel')) customElements.define('glasshaus-panel', GlasshausPanel);

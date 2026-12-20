@@ -241,6 +241,46 @@ try {
   const issueList = (await ws({ type: 'repairs/list_issues' })).issues.filter((i) => i.domain === 'glasshaus').map((i) => i.issue_id);
   test('No Glasshaus repair to make', !issueList.length, issueList.join(', ') || 'none');
 
+  // The Glasshaus panel: in the sidebar, its five tabs, and a house setting saved for every device
+  await page.goto(`${HA}/glasshaus`);
+  const tabs = await page.waitForFunction(() => {
+    const find = (r) => { for (const el of r.querySelectorAll('*')) { if (el.localName === 'glasshaus-panel') return el; if (el.shadowRoot) { const x = find(el.shadowRoot); if (x) return x; } } return null; };
+    return find(document)?.shadowRoot?.querySelectorAll('nav [role=tab]').length;
+  }, null, { timeout: 30000 }).then((h) => h.jsonValue(), () => 0);
+  test('Glasshaus panel in the sidebar', tabs === 5, `${tabs} tabs`);
+  await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: { accent: '#e46fa8', shape: 'square' } });
+  await page.waitForTimeout(800);
+  const applied = await page.evaluate(() => [getComputedStyle(document.documentElement).getPropertyValue('--ghs-accent').trim(), getComputedStyle(document.documentElement).getPropertyValue('--ghs-radius').trim()]);
+  test('A house setting applies at once', applied[0] === '#e46fa8' && applied[1] === '12px', applied.join(', ') || 'nothing applied');
+
+  // Home Assistant's own interface, restyled while a Glasshaus theme is on for the whole page (src/shell/shell.ts)
+  const shell = async (path) => {
+    await page.goto(`${HA}${path}`);
+    await page.waitForFunction(() => window.Glasshaus?.shell, null, { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(2500);
+    return page.evaluate(() => { window.Glasshaus?.shell?.refresh(); return window.Glasshaus?.shell?.status() || { active: false, styled: [] }; });
+  };
+  const everyone = (name) => page.evaluate(async (n) => {
+    const hass = document.querySelector('home-assistant').hass;
+    await hass.callService('frontend', 'set_theme', { name: n, mode: 'light' });
+    await hass.callService('frontend', 'set_theme', { name: n === 'default' ? 'none' : n, mode: 'dark' });
+  }, name);
+  await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: null });
+  await everyone('Glasshaus Midnight');
+  let s = await shell('/config/integrations/dashboard');
+  const wantedTags = ['ha-sidebar', 'ha-drawer', 'home-assistant-main', 'hass-tabs-subpage'];
+  test('Home Assistant\'s interface in glass with a Glasshaus theme', s.active && wantedTags.every((x) => s.styled.includes(x)) && Object.values(s.parts).every((v) => v === 'on'),
+    `styled: ${s.styled.join(', ') || 'nothing'}; ${s.changed?.length ? `changed: ${s.changed.join(', ')}; ` : ''}${Object.entries(s.parts || {}).filter(([, v]) => v !== 'on').map(([k, v]) => `${k} ${v}`).join(', ') || 'all parts on'}`);
+  await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: { shell: { sidebar: false } } });
+  await page.waitForTimeout(800);
+  s = await page.evaluate(() => { window.Glasshaus.shell.refresh(); return window.Glasshaus.shell.status(); });
+  test('A part of the interface can be turned off', !s.styled.includes('ha-sidebar') && s.styled.includes('hass-tabs-subpage') && s.parts.sidebar === 'off', `styled: ${s.styled.join(', ')}`);
+  await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: null });
+  await everyone('default');
+  s = await shell('/config/integrations/dashboard');
+  const classes = await page.evaluate(() => document.documentElement.className);
+  test('Home Assistant\'s own interface with its default theme', !s.active && !s.styled.length && !/gh-shell/.test(classes), `styled: ${s.styled.join(', ') || 'nothing'}`);
+
   // Rooms, for the wizard and the room cards
   const rooms = { 'Living room': ['light.living_room_rgbww_lights', 'media_player.living_room', 'fan.living_room_fan', 'cover.living_room_window', 'climate.hvac'],
     Kitchen: ['light.kitchen_lights', 'media_player.kitchen', 'cover.kitchen_window', 'lock.kitchen_door'], Bedroom: ['light.bed_light', 'media_player.bedroom', 'cover.bedroom_curtains', 'climate.ecobee'] };
@@ -352,11 +392,16 @@ try {
   if (!QUICK) {
     step('Visual editor and setup wizard');
     for (const [n, o, d] of await testEditor(page, VIEW, ws, DASHBOARD)) test(n, o, d);
-    await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glasshaus Frost' }));
+    // Home Assistant's theme for everyone: the wizard's last screen offers a Glasshaus one
+    await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'default' }));
     await page.emulateMedia({ colorScheme: 'light' });
     const result = await testAssistant(page, VIEW, ws, () => page.evaluate(countErrorsInPage));
     for (const [n, o, d] of result) test(n, o, d);
-    if (result[0][1]) await photograph('frost', 'Frost', 'mobile', '6-wizard', 'dashboard created by the wizard');
+    if (result.every(([, o]) => o)) {
+      await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glasshaus Frost' }));
+      await page.waitForTimeout(1500);
+      await photograph('frost', 'Frost', 'mobile', '6-wizard', 'dashboard created by the wizard');
+    }
   }
   const unreadableCount = readability.reduce((s, x) => s + x.unreadable, 0);
   test('Readability: no unreadable text', !unreadableCount, unreadableCount ? `${unreadableCount} unreadable texts (circled in red on the screenshots)` : `${readability.reduce((s, x) => s + x.total, 0)} texts measured on ${readability.length} screens`);

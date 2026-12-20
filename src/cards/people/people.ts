@@ -44,6 +44,10 @@ export class GlasshausPeopleCard extends GlassBase {
   /* Visual editor */
   static get editor(): EditorDef {
     return {
+      presets: [
+        { id: 'people-list', label: 'List', config: { compact: false } },
+        { id: 'people-compact', label: 'Side by side', config: { compact: true } },
+      ],
       schema: [T('title'), B('compact'),
         LIST('entities', {
           entity: F('Person', { entity: { domain: 'person' } }, { required: true }),

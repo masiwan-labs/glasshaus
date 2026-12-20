@@ -3,7 +3,7 @@
   "name": "Glasshaus",
   "codeowners": ["@masiwan-labs"],
   "config_flow": true,
-  "dependencies": ["frontend", "http", "lovelace"],
+  "dependencies": ["frontend", "http", "lovelace", "panel_custom"],
   "documentation": "https://github.com/masiwan-labs/glasshaus",
   "integration_type": "service",
   "iot_class": "calculated",

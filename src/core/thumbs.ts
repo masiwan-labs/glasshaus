@@ -1,0 +1,40 @@
+import { html, svg, type SVGTemplateResult } from 'lit';
+/* ------------------------------------------------------------------ */
+/* Layout thumbnails of the visual editor                              */
+/* ------------------------------------------------------------------ */
+/* Small drawings (96 × 60) of each layout a card offers (EditorDef.presets): a glance says what a choice does.
+   Drawn with currentColor only, so they follow Home Assistant's theme, light or dark. */
+
+const card = (x: number, y: number, w: number, h: number, r = 8) => svg`<rect class="c" x=${x} y=${y} width=${w} height=${h} rx=${r}/>`;
+const bar = (x: number, y: number, w: number, h = 4) => svg`<rect class="t" x=${x} y=${y} width=${w} height=${h} rx=${h / 2}/>`;
+const dot = (x: number, y: number, r: number, on = false) => svg`<circle class=${on ? 'a' : 't'} cx=${x} cy=${y} r=${r}/>`;
+const fill = (x: number, y: number, w: number, h: number, r = 3) => svg`<rect class="a" x=${x} y=${y} width=${w} height=${h} rx=${r}/>`;
+const line = (d: string) => svg`<path class="l" d=${d}/>`;
+
+export const THUMBS: Record<string, SVGTemplateResult> = {
+  /* Tile */
+  'tile-standard': svg`${card(22, 6, 52, 48)}${dot(32, 17, 5, true)}${bar(28, 29, 30)}${bar(28, 36, 20, 3)}${fill(28, 45, 28, 4, 2)}${bar(56, 45, 12, 4)}`,
+  'tile-compact': svg`${card(22, 14, 52, 32)}${dot(32, 24, 5, true)}${bar(42, 21, 24)}${bar(42, 27, 16, 3)}${fill(28, 37, 26, 4, 2)}${bar(54, 37, 14, 4)}`,
+  'tile-tall': svg`${card(28, 2, 40, 56)}${dot(38, 13, 5, true)}${bar(34, 36, 26)}${bar(34, 43, 18, 3)}${fill(34, 50, 18, 3, 2)}${bar(52, 50, 10, 3)}`,
+  'tile-button': svg`${card(22, 10, 52, 40)}${dot(48, 23, 7, true)}${bar(36, 36, 24)}${bar(40, 42, 16, 3)}`,
+  /* Weather */
+  'weather-full': svg`${card(14, 2, 68, 56)}${dot(26, 13, 5, true)}${bar(36, 10, 18, 6)}${line('M20 32 C30 24 40 30 48 26 S66 22 76 28')}${bar(20, 40, 56, 3)}${bar(20, 46, 56, 3)}${bar(20, 52, 56, 3)}`,
+  'weather-today': svg`${card(14, 8, 68, 44)}${dot(26, 19, 5, true)}${bar(36, 16, 18, 6)}${line('M20 40 C30 32 40 38 48 34 S66 30 76 36')}`,
+  'weather-week': svg`${card(14, 4, 68, 52)}${dot(26, 15, 5, true)}${bar(36, 12, 18, 6)}${[26, 32, 38, 44, 50].map((y) => svg`${bar(20, y, 14, 3)}${fill(40, y, 36 - (y % 3) * 6, 3, 1.5)}`)}`,
+  'weather-compact': svg`${card(14, 18, 68, 24)}${dot(26, 30, 5, true)}${bar(36, 26, 18, 5)}${bar(36, 33, 12, 3)}${bar(62, 28, 14, 4)}`,
+  /* Media */
+  'media-standard': svg`${card(14, 10, 68, 40)}${fill(20, 16, 18, 18, 4)}${bar(44, 18, 28)}${bar(44, 25, 18, 3)}${dot(36, 42, 3)}${dot(48, 42, 4, true)}${dot(60, 42, 3)}`,
+  'media-large': svg`${card(22, 2, 52, 56)}${fill(28, 8, 40, 30, 5)}${bar(30, 42, 26)}${dot(36, 51, 3)}${dot(48, 51, 4, true)}${dot(60, 51, 3)}`,
+  /* Navigation */
+  'nav-floating': svg`${card(6, 2, 84, 56, 6)}${bar(14, 10, 40)}${bar(14, 18, 60, 3)}${card(20, 42, 56, 11, 5.5)}${dot(30, 47.5, 2.5, true)}${dot(43, 47.5, 2.5)}${dot(56, 47.5, 2.5)}${dot(68, 47.5, 2.5)}`,
+  'nav-docked': svg`${card(6, 2, 84, 56, 6)}${bar(14, 10, 40)}${bar(14, 18, 60, 3)}${svg`<rect class="c" x="6" y="45" width="84" height="13"/>`}${dot(24, 51.5, 2.5, true)}${dot(40, 51.5, 2.5)}${dot(56, 51.5, 2.5)}${dot(72, 51.5, 2.5)}`,
+  /* Energy flow */
+  'energy-ring': svg`${card(14, 2, 68, 56)}${dot(30, 16, 6, true)}${dot(66, 16, 6)}${dot(30, 44, 6)}${dot(66, 44, 6)}${line('M36 16 H60 M30 22 V38 M36 44 H60 M66 22 V38')}${svg`<circle class="l" cx="48" cy="30" r="7"/>`}`,
+  'energy-flows': svg`${card(14, 2, 68, 56)}${dot(30, 16, 6, true)}${dot(66, 16, 6)}${dot(30, 44, 6)}${dot(66, 44, 6)}${line('M36 16 H60 M30 22 V38 M36 44 H60 M66 22 V38')}`,
+  /* People */
+  'people-list': svg`${card(18, 4, 60, 52)}${[16, 30, 44].map((y, i) => svg`${dot(28, y, 4, i === 0)}${bar(36, y - 3, 26)}${bar(36, y + 2, 16, 3)}`)}`,
+  'people-compact': svg`${card(14, 16, 68, 28)}${[28, 43, 58].map((x, i) => svg`${dot(x, 27, 5, i < 2)}${bar(x - 6, 35, 12, 3)}`)}${bar(66, 25, 10, 4)}`,
+};
+
+/** The thumbnail of a layout, framed for the editor's layout picker */
+export const thumb = (id: string) => html`<svg viewBox="0 0 96 60" aria-hidden="true">${THUMBS[id] ?? card(22, 10, 52, 40)}</svg>`;

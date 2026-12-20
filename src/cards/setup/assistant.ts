@@ -1,6 +1,6 @@
 import { needsConversion, countCards, convertDashboard, detectRooms, generateDashboard, deviceCount, roomSummary, slug, dashboardToYaml } from './generator.ts';
 import { GlassBase } from '../../core/base.ts';
-import { G, SELECT, T, sel } from '../../core/editor.ts';
+import { G, T } from '../../core/editor.ts';
 import { html, nothing, type TemplateResult } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import { live } from 'lit/directives/live.js';
@@ -12,20 +12,11 @@ import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 /* ------------------------------------------------------------------ */
 /* A card that detects rooms and devices, then builds a complete
    Glasshaus dashboard in four steps, without writing any YAML. */
-/* Adds the Glasshaus integration in the user's Home Assistant (My Home Assistant link): it installs the themes */
-const THEMES_LINK = 'https://my.home-assistant.io/redirect/config_flow_start/?domain=glasshaus';
-
-export const WIZARD_THEMES = [
-  ['Glasshaus Auto', 'Auto', 'Light by day, dark at night', 'linear-gradient(135deg,#e9eef7 0 50%,#101a2e 50% 100%)'],
-  ['Glasshaus Midnight', 'Midnight', 'Dark and deep', 'radial-gradient(circle at 20% 15%,#2c4f86 0,transparent 55%),radial-gradient(circle at 90% 70%,#7a4a2e 0,transparent 50%),#0c1322'],
-  ['Glasshaus Frost', 'Frost', 'Light and bright', 'radial-gradient(circle at 20% 20%,#ffffff 0,transparent 55%),radial-gradient(circle at 85% 80%,#c9d8ee 0,transparent 55%),#e4ebf5'],
-  ['Glasshaus Pastel', 'Pastel', 'Soft and colourful', 'radial-gradient(circle at 15% 20%,#f8c8dc 0,transparent 55%),radial-gradient(circle at 85% 30%,#c8d8ff 0,transparent 55%),radial-gradient(circle at 50% 95%,#d4f2e2 0,transparent 55%),#f3eef8'],
-  ['Glasshaus Aurora', 'Aurora', 'Northern lights, green and violet', 'radial-gradient(circle at 20% 15%,#1f7a63 0,transparent 55%),radial-gradient(circle at 90% 60%,#5b3a9e 0,transparent 50%),#0a0f1c'],
-  ['Glasshaus Dune', 'Dune', 'Warm sand', 'radial-gradient(circle at 20% 20%,#f6e7cc 0,transparent 55%),radial-gradient(circle at 85% 75%,#e6c39b 0,transparent 55%),#efe4d2'],
-  ['Glasshaus Graphite', 'Graphite', 'Matte black, sober', 'radial-gradient(circle at 20% 15%,#2c2c30 0,transparent 60%),#111112'],
-  ['Glasshaus Sage', 'Sage', 'Calm plant green', 'radial-gradient(circle at 20% 20%,#eef2e6 0,transparent 55%),radial-gradient(circle at 85% 75%,#c3d5bb 0,transparent 55%),#e4eadf'],
-];
-export const STEPS = ['Welcome', 'Rooms', 'Style', 'Summary'];
+/* No theme is picked here: a theme set on a dashboard only reaches its cards, while one set for the whole page
+   (Glasshaus panel › Home Assistant › Theme for everyone, or each profile) also restyles Home Assistant itself.
+   The last screen offers that page to an administrator. */
+const THEME_PAGE = '/glasshaus?tab=interface';
+export const STEPS = ['Welcome', 'Rooms', 'Name', 'Summary'];
 
 export class GlassSetupCard extends GlassBase {
   declare _legacy: any;
@@ -39,8 +30,8 @@ export class GlassSetupCard extends GlassBase {
   /* Visual editor: the values offered when the wizard starts (all optional) */
   static get editor() {
     return {
-      schema: [G([T('title'), T('url_path')]), sel('theme', SELECT(WIZARD_THEMES.map(([value, label]) => ({ value, label }))))],
-      labels: { title: 'Suggested name', url_path: 'Suggested address (e.g. home)', theme: 'Suggested theme' },
+      schema: [G([T('title'), T('url_path')])],
+      labels: { title: 'Suggested name', url_path: 'Suggested address (e.g. home)' },
     };
   }
   constructor() {
@@ -49,8 +40,7 @@ export class GlassSetupCard extends GlassBase {
     this._choice = null;
     this._status = null; // null | 'working' | 'conflict' | 'ok' | 'error'
   }
-  /* Also redrawn when the themes change: once the integration has installed them, the hint goes away by itself */
-  needsRedraw(o, n) { return !this._choice || o.themes?.themes !== n.themes?.themes || super.needsRedraw(o, n); }
+  needsRedraw(o, n) { return !this._choice || super.needsRedraw(o, n); }
   getCardSize() { return 8; }
 
   _init() {
@@ -62,7 +52,6 @@ export class GlassSetupCard extends GlassBase {
     this._choice = {
       title,
       url: this._config.url_path || slug(title),
-      theme: this._config.theme || 'Glasshaus Auto',
       activeOnes: new Set(withRooms.length ? withRooms.map((p) => p.id) : (deviceCount(detected.withoutRoom) ? ['_others'] : [])),
     };
     this._findLegacy();
@@ -132,16 +121,8 @@ export class GlassSetupCard extends GlassBase {
     .sw{width:44px;height:26px;border-radius:999px;background:var(--_btn);border:1px solid var(--_stroke);position:relative;flex:none;transition:background .25s}
     .sw::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--_text);opacity:.8;transition:transform .3s cubic-bezier(.2,.8,.2,1),background .25s}
     .row:not(.off) .sw{background:var(--_accent);border-color:transparent}.row:not(.off) .sw::after{transform:translateX(18px);background:#fff;opacity:1}
-    .hint .link{display:block;margin-top:6px;color:var(--_accent);font-weight:600;text-decoration:none}
     .hint{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;padding:12px 14px;border-radius:18px;border:1px dashed var(--_stroke)}
     .hint ha-icon{--mdc-icon-size:18px;flex:none;margin-top:1px;color:var(--_accent)}
-    .themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    .th{display:flex;flex-direction:column;gap:8px;padding:8px 8px 12px;border-radius:22px;background:var(--_chip);border:1.5px solid transparent;cursor:pointer;font:inherit;color:inherit;text-align:left;transition:border-color .25s,transform .15s}
-    .th[aria-pressed="true"]{border-color:var(--_accent)}.th:active{transform:scale(.98)}.th:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}
-    .sample{height:64px;border-radius:15px;position:relative;overflow:hidden;border:1px solid var(--_stroke)}
-    .sample::after{content:'';position:absolute;left:10px;right:34%;bottom:10px;height:16px;border-radius:8px;background:rgba(255,255,255,.28);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.35)}
-    .th b{font-size:14px;padding:0 4px}.th span{font-size:12px;padding:0 4px;line-height:1.3}
-    .rec{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--_accent);color:var(--_accentT);margin-left:4px;vertical-align:1px}
     label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--_muted)}
     input{font:inherit;font-size:15px;font-weight:600;color:var(--_text);background:var(--_chip);border:1px solid var(--_stroke);border-radius:16px;padding:12px 14px;outline:none;transition:border-color .2s}
     input:focus{border-color:var(--_accent)}
@@ -171,8 +152,8 @@ export class GlassSetupCard extends GlassBase {
     const e = this._step;
     const prog = e ? html`<div class="prog" aria-hidden="true">${STEPS.slice(1).map((_, i) => html`<i class=${i < e ? 'on' : ''}></i>`)}</div>` : '';
     const bodyText = this._status ? this.tStatus() : [this.t0, this.t1, this.t2, this.t3][e].call(this);
-    /* Each step (and each chosen theme) has its own block: it fades in (animation as-in) */
-    return html`<div class="card">${this._status === 'ok' ? '' : prog}${keyed(`${e}|${this._status}|${this._choice.theme}`, html`<div class="step" role="group" aria-label=${this._status ? t('Creation') : t('Step {n} of {total}: {name}', { n: e + 1, total: 4, name: t(STEPS[e]) })}>${bodyText}</div>`)}</div>`;
+    /* Each step has its own block: it fades in (animation as-in) */
+    return html`<div class="card">${this._status === 'ok' ? '' : prog}${keyed(`${e}|${this._status}`, html`<div class="step" role="group" aria-label=${this._status ? t('Creation') : t('Step {n} of {total}: {name}', { n: e + 1, total: 4, name: t(STEPS[e]) })}>${bodyText}</div>`)}</div>`;
   }
   stepTitle(eyebrow: string, h: string, p?: unknown) { return html`<div><div class="eyebrow">${eyebrow}</div><h2>${h}</h2></div>${p ? html`<p class="m">${p}</p>` : ''}`; }
   acts(leftSide: unknown, rightSide: unknown) { return html`<div class="acts">${leftSide || html`<span></span>`}<div class="r">${rightSide}</div></div>`; }
@@ -230,11 +211,9 @@ export class GlassSetupCard extends GlassBase {
       ${this.acts(this.back(0), html`<button class="btn p" data-go="2" ?disabled=${!n} @click=${this.goTo(2)}>${t('Continue')} ${icon('mdi:arrow-right')}</button>`)}`;
   }
 
-  /* 3. Style */
+  /* 3. Name */
   t2() {
     const c = this._choice;
-    const installedOnes = this._hass.themes && this._hass.themes.themes;
-    const missing = installedOnes && !installedOnes[c.theme];
     /* The name is typed without redrawing the card (the caret stays in place): only the address follows */
     const typed = (ev: Event) => {
       const field = ev.currentTarget as HTMLInputElement;
@@ -243,11 +222,7 @@ export class GlassSetupCard extends GlassBase {
       const url = this.shadowRoot.getElementById('url');
       if (url) url.textContent = c.url;
     };
-    return html`${this.stepTitle(t('Step {n} of {total}', { n: 2, total: 3 }), t('Pick your style'), '')}
-      <div class="themes" role="group" aria-label=${t('Theme')}>${WIZARD_THEMES.map(([id, name, desc, bg]) => html`<button class="th" data-th=${id} aria-pressed=${String(c.theme === id)} @click=${() => { c.theme = id; this.redraw(); }}>
-        <div class="sample" style="background:${bg}"></div><b>${name}${id === 'Glasshaus Auto' ? html`<span class="rec">${t('Recommended')}</span>` : ''}</b><span class="m">${t(desc)}</span></button>`)}</div>
-      ${missing ? html`<div class="hint">${icon('mdi:palette-outline')}<span class="m">${t('The Glasshaus themes are not loaded yet: the dashboard keeps your current theme until they are.')}
-        <a class="link" href=${THEMES_LINK} target="_blank" rel="noopener">${t('Add the Glasshaus integration')}</a></span></div>` : ''}
+    return html`${this.stepTitle(t('Step {n} of {total}', { n: 2, total: 3 }), t('Name your dashboard'), t('It shows in the sidebar under this name.'))}
       <label class="f">${t('Dashboard name')}<input id="title" .value=${c.title} maxlength="40" autocomplete="off" @input=${typed}></label>
       <div class="url m">${t('Address:')} /<span id="url" .textContent=${live(c.url)}></span></div>
       ${this.acts(this.back(1), html`<button class="btn p" data-go="3" @click=${this.goTo(3)}>${t('Continue')} ${icon('mdi:arrow-right')}</button>`)}`;
@@ -257,9 +232,8 @@ export class GlassSetupCard extends GlassBase {
   t3() {
     const cfg = this._config2();
     const cardCount = countCards(cfg);
-    const theme = WIZARD_THEMES.find(([id]) => id === this._choice.theme);
     const admin = !this._hass.user || this._hass.user.is_admin !== false;
-    return html`${this.stepTitle(t('Step {n} of {total}', { n: 3, total: 3 }), t('All set'), unsafeHTML(t('The <b>{title}</b> dashboard will have {views} pages and {cards} cards, with the {theme} theme.', { title: esc(this._choice.title), views: cfg.views.length, cards: cardCount, theme: theme ? theme[1] : this._choice.theme })))}
+    return html`${this.stepTitle(t('Step {n} of {total}', { n: 3, total: 3 }), t('All set'), unsafeHTML(t('The <b>{title}</b> dashboard will have {views} pages and {cards} cards.', { title: esc(this._choice.title), views: cfg.views.length, cards: cardCount })))}
       <div class="views">${cfg.views.map((v) => html`<span>${icon(v.icon)}${v.title}</span>`)}</div>
       ${admin ? '' : html`<div class="hint">${icon('mdi:shield-account-outline')}<span class="m">${t('Only an administrator can create a dashboard. You can copy its configuration and pass it on.')}</span></div>`}
       ${this.acts(this.back(2), html`${this.copyButton('YAML')}
@@ -284,7 +258,15 @@ export class GlassSetupCard extends GlassBase {
     }
     return html`<div class="step center"><svg class="check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M21 33l7 7 15-16"/></svg>
       <div><h2>${t('Your dashboard is ready')}</h2></div><p class="m">${t('It also shows in the sidebar, as "{title}".', { title: this._choice.title })}</p>
-      <button class="btn p" data-open @click=${() => navigate(`/${this._choice.url}/home`)}>${t('Open')} ${icon('mdi:arrow-right')}</button></div>`;
+      <button class="btn p" data-open @click=${() => navigate(`/${this._choice.url}/home`)}>${t('Open')} ${icon('mdi:arrow-right')}</button>
+      ${this._themePage() ? html`<p class="m">${t('For the glass look everywhere, cards and Home Assistant alike, pick a Glasshaus theme for everyone.')}</p>
+        <button class="btn" data-theme-page @click=${() => navigate(THEME_PAGE)}>${icon('mdi:palette-outline')}${t('Choose the theme for everyone')}</button>` : ''}</div>`;
+  }
+  /* The theme page is offered to an administrator, when the Glasshaus panel is there (not in the demo) and no Glasshaus theme is on for everyone yet */
+  _themePage() {
+    const h = this._hass;
+    if (window.__glasshausDemo || !h.panels?.glasshaus || (h.user && h.user.is_admin === false)) return false;
+    return !/^Glasshaus /.test(h.themes?.default_theme || '');
   }
 
   async create(replaceIn) {

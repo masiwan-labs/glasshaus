@@ -1,5 +1,6 @@
 import { FR } from './i18n-fr.ts';
 import type { Hass } from '../types.ts';
+import { personalSettings } from './settings.ts';
 /* ------------------------------------------------------------------ */
 /* Languages                                                           */
 /* ------------------------------------------------------------------ */
@@ -28,7 +29,8 @@ let current: Language = guess();
 
 /** Follows the language of the Home Assistant user (called on every new hass) */
 export const setLanguage = (hass: Hass | undefined): void => {
-  const l = pick(hass?.locale?.language || hass?.language);
+  const own = personalSettings().language;
+  const l = own !== 'auto' ? own : pick(hass?.locale?.language || hass?.language);
   if (l) current = l;
 };
 export const language = (): Language => current;

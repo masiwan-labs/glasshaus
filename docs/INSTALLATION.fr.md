@@ -15,7 +15,7 @@ les cards arrivent dans les ressources de vos tableaux de bord et les thèmes da
 
 1. Appuyer sur **Installer Glasshaus**, puis **Télécharger** dans Home Assistant, et redémarrer quand il le demande.
 2. *Paramètres › Appareils et services › Ajouter une intégration*, chercher **Glasshaus**, **Valider**. Rien à configurer.
-3. Ajouter la card **Glasshaus · Assistant de démarrage** sur un tableau de bord (étape 4 ci-dessous) : elle crée votre tableau de bord avec le thème choisi.
+3. Ajouter la card **Glasshaus · Assistant de démarrage** sur un tableau de bord (étape 4 ci-dessous) : elle crée votre tableau de bord, puis propose de choisir le thème pour tout le monde.
 
 Les sections suivantes détaillent chaque étape, et la méthode à la main si le bouton ne marche pas chez vous.
 
@@ -63,12 +63,35 @@ Avant la 0.7, les cards et les thèmes étaient deux téléchargements séparés
    Si vous aviez copié `glasshaus.js` ou `glasshaus-themes.yaml` à la main, les supprimer de `/config/www/` et `/config/themes/`.
    *Réparations* liste ce qui reste ; le message disparaît au redémarrage suivant.
 
-## 3. Choisir le thème (facultatif)
+### Le panneau Glasshaus
 
-L'assistant de démarrage (étape 4) applique déjà le thème à chaque page qu'il crée.
-Pour l'utiliser partout sur un appareil : *Profil › Thème* : **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**,
+L'intégration ajoute aussi **Glasshaus** dans la barre latérale :
+
+- **Apparence** : la couleur d'accent, les coins des cards, le flou derrière elles et les animations, avec un aperçu en direct ;
+- **Home Assistant** : le thème pour tout le monde, et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
+- **Tableaux de bord** : l'assistant de démarrage (étape 4) ;
+- **Pour moi** : la langue des cards et les animations, rien que pour vous ;
+- **À propos** : ce qui est installé, et les réglages enregistrés dans un fichier ou relus.
+
+Les réglages de la maison sont ceux d'un administrateur ; Home Assistant les garde (donc dans ses sauvegardes) et ils s'appliquent aussitôt sur tous les appareils.
+
+## 3. Choisir le thème
+
+Pour tous les appareils d'un coup : *Glasshaus › Home Assistant › Thème pour tout le monde* (l'assistant de démarrage le propose sur son dernier écran).
+Pour un seul appareil : *Profil › Thème* (le choix d'un appareil passe avant celui pour tout le monde).
+Les thèmes : **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**,
 **Glasshaus Aurora**, **Glasshaus Dune**, **Glasshaus Graphite**, **Glasshaus Sage**
 ou **Glasshaus Auto** (Frost en mode clair, Midnight en mode sombre).
+Sans thème Glasshaus, les cartes gardent les couleurs de Home Assistant et restent lisibles.
+
+### L'interface de Home Assistant
+
+Quand un thème Glasshaus est le thème de toute la page (dans le profil, ou pour tout le monde), Home Assistant lui-même prend le même style :
+une barre latérale en verre qui flotte, un en-tête sans bandeau avec des onglets soulignés, des dialogues et des menus en verre, des champs et des boutons plus ronds,
+et des barres de titre en verre dans les pages Paramètres. Vos cards ne changent pas, et un thème choisi pour une seule vue d'un tableau de bord ne change que cette vue.
+
+Chaque partie peut être désactivée dans *Glasshaus › Home Assistant*. L'interface de Home Assistant change avec ses mises à jour :
+si une partie n'est plus là où Glasshaus l'attend, elle garde le style de Home Assistant (le panneau l'indique) jusqu'à la mise à jour de Glasshaus.
 
 ## 4. Créer le tableau de bord
 
@@ -99,7 +122,7 @@ Une entité absente affiche « Introuvable » sans rien casser ; supprimez le bl
 Chaque page est une **vue en sections**. En mode modification (crayon) :
 
 - **déplacer** une card : la glisser, même vers une autre section ;
-- **la modifier** : la toucher, l'éditeur visuel Glasshaus s'ouvre ;
+- **la modifier** : la toucher, l'éditeur visuel Glasshaus s'ouvre : les vignettes en haut choisissent une mise en page d'un geste (Tuile, Météo, Média, Navigation, Flux d'énergie, Personnes), les options sont rangées dans des sections repliables et les listes se réordonnent en glissant leur poignée ;
 - **sa largeur** : onglet **Disposition** ;
 - **une section** : poignée en haut à droite ;
 - **le nombre de colonnes** : crayon à côté du nom de la page (une sur téléphone, jusqu'à quatre sur grand écran).

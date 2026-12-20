@@ -4,6 +4,7 @@ import { domainOf, isActive, runAction } from './utils.ts';
 import { press } from './lit.ts';
 import { BASE_CSS } from './styles.ts';
 import { setLanguage, t } from './i18n.ts';
+import { followSettings, motionOn, onSettings } from './settings.ts';
 
 /* Continuous animations are paused on the cards that are off screen (class off, see styles.ts) */
 let offscreen: IntersectionObserver | undefined;
@@ -36,13 +37,18 @@ export class GlassBase extends LitElement {
   /** Elements that were already spinning (continuous animation) at the last render */
   declare _spinning: WeakSet<Element>;
 
+  /** Stops listening to the Glasshaus panel's settings */
+  declare _unfollow: (() => void) | undefined;
+
   connectedCallback() {
     super.connectedCallback();
+    /* A setting changed in the Glasshaus panel (language, animations): redrawn at once */
+    this._unfollow = onSettings(() => { this.classList.toggle('noanim', !motionOn()); if (this._hass) { setLanguage(this._hass); this.requestUpdate(); } });
     if (!('IntersectionObserver' in window)) return;
     offscreen = offscreen || new IntersectionObserver((entries) => entries.forEach((e) => (e.target as HTMLElement).classList.toggle('off', !e.isIntersecting)));
     offscreen.observe(this);
   }
-  disconnectedCallback() { super.disconnectedCallback(); offscreen?.unobserve(this); }
+  disconnectedCallback() { super.disconnectedCallback(); offscreen?.unobserve(this); this._unfollow?.(); }
   setConfig(config: CardConfig) {
     if (!config) throw new Error(t('Missing configuration'));
     this.validate(config);
@@ -53,6 +59,7 @@ export class GlassBase extends LitElement {
   set hass(hass: Hass) {
     const old = this._hass;
     this._hass = hass;
+    followSettings(hass);
     setLanguage(hass);
     if (!old || this.needsRedraw(old, hass)) this.requestUpdate();
     if (POPUP && POPUP.isOpen) POPUP.hass = hass;
@@ -106,7 +113,7 @@ export class GlassBase extends LitElement {
   protected updated(_changed: PropertyValues) {
     const R = this.shadowRoot!;
     this.bind();
-    if (window.Glasshaus && window.Glasshaus.animations === false) this.classList.add('noanim');
+    this.classList.toggle('noanim', !motionOn() || window.Glasshaus?.animations === false);
     if (!this._entered) {
       this._entered = true;
       this.classList.add('gh-enter');

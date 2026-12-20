@@ -86,7 +86,7 @@ for (const [format, viewport] of FORMATS) {
   const step = (sel) => page.locator(`glasshaus-setup-card ${sel}`).click();
   try {
     await step('[data-go="1"]'); await step('[data-go="2"]');
-    if (screenshots) await page.screenshot({ path: `${screenshots}/${format}-midnight-assistant-style.png`, fullPage: true });
+    if (screenshots) await page.screenshot({ path: `${screenshots}/${format}-midnight-assistant-name.png`, fullPage: true });
     await step('[data-go="3"]'); await step('[data-create]');
     await page.locator('glasshaus-setup-card [data-open]').waitFor({ timeout: 5000 });
     await step('[data-open]');
