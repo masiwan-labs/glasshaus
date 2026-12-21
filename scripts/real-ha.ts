@@ -358,9 +358,6 @@ try {
     [first.errors.length ? `${first.errors.length} with errors: ${first.errors.join('; ')}` : '', missingCards.length ? `not shown: ${missingCards.join(', ')}` : '',
       !first.errors.length && !missingCards.length ? `${first.glass.length} kinds of Glasshaus cards shown` : ''].filter(Boolean).join('; '));
 
-  // The automatic dashboard
-  for (const [n, o, d] of await testAutomatic({ page, ws, ha: HA, output: OUTPUT })) test(n, o, d);
-
   // The panel's dashboard settings: view tabs, density, wall tablet mode
   step('Dashboard settings: tabs, density, wall tablet');
   await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glasshaus Midnight' }));
@@ -420,6 +417,10 @@ try {
   await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glasshaus Midnight' }));
   await openDashboard();
   for (const [n, o, d] of await testActions(page, stateObj)) test(n, o, d);
+
+  // The automatic dashboard
+  step('Automatic dashboard');
+  for (const [n, o, d] of await testAutomatic({ page, ws, ha: HA, output: OUTPUT })) test(n, o, d);
 
   // 6. Editor and wizard
   if (!QUICK) {
