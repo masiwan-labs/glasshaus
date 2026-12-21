@@ -1,7 +1,9 @@
 import { followSettings, houseSettings, onSettings, SHELL_PARTS, tabsMode, type ShellPart, type Tabs } from '../core/settings.ts';
 import type { Hass } from '../types.ts';
 import { addThumb, removeThumb } from './thumb.ts';
+import { showPill } from './pill.ts';
 import { kioskOn, startTablet } from './tablet.ts';
+import { followEnds } from '../core/ongoing.ts';
 /* ------------------------------------------------------------------ */
 /* The shell: Home Assistant's own interface in the glass look         */
 /* ------------------------------------------------------------------ */
@@ -213,6 +215,7 @@ const misses = new WeakMap<Element, Map<Rule, number>>();
 let active = false;
 /** A dashboard is on screen (wall tablet mode hides the header and sidebar there only) */
 let onDashboard = false;
+let dashboard: Element | null = null;
 let styled: string[] = [];
 
 const sheetOf = (r: Rule) => {
@@ -258,7 +261,8 @@ export const refresh = (): void => {
   for (const p of SHELL_PARTS) html.classList.toggle(`gh-shell-${p}`, active && shell[p]);
   const now = new Set<string>();
   const found = collect(document);
-  onDashboard = found.some((el) => el.localName === 'hui-root');
+  dashboard = found.find((el) => el.localName === 'hui-root') || null;
+  onDashboard = !!dashboard;
   for (const el of found) {
     const sr = el.shadowRoot;
     if (!sr) continue;
@@ -300,9 +304,17 @@ const start = () => {
     const app = document.querySelector('home-assistant') as (Element & { hass?: Hass }) | null;
     if (!app) { if (++tries > 20) clearInterval(timer); return; }
     followSettings(app.hass);
-    if (document.visibilityState !== 'hidden') refresh();
+    if (app.hass) followEnds(app.hass);
+    if (document.visibilityState !== 'hidden') { refresh(); showPill(app.hass, dashboard); }
   };
   const timer = setInterval(tick, 1000);
+  /* The pill follows what its buttons do at once, and the header when the window changes size */
+  setInterval(() => {
+    const open = document.querySelector('glasshaus-pill');
+    const app = document.querySelector('home-assistant') as (Element & { hass?: Hass }) | null;
+    if (open && !open.hidden && app?.hass && open.hass !== app.hass) open.hass = app.hass;
+  }, 250);
+  window.addEventListener('resize', () => { const app = document.querySelector('home-assistant') as (Element & { hass?: Hass }) | null; if (dashboard?.isConnected) showPill(app?.hass, dashboard); });
   for (const ev of ['location-changed', 'popstate', 'settheme']) window.addEventListener(ev, () => setTimeout(tick, 60));
   onSettings(() => { if (document.querySelector('home-assistant')) refresh(); });
   tick();

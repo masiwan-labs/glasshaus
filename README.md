@@ -101,6 +101,8 @@ With a Glasshaus theme on, Home Assistant itself takes the same look: a floating
 The **Glasshaus** panel, in the sidebar, sets it all for the whole house: accent colour, corners, blur, density, animations, the theme for everyone, the dashboard tabs as icons or text, and which parts of Home Assistant take the glass look.
 In *For me*, each person picks their own language, animations, density and tabs, and a wall tablet gets a full-screen mode with a clock screen and a darker screen at night.
 
+At the top of the dashboards, a small **live pill** shows what is going on: the washing machine and its time left, a timer, the music, a door left open. A tap opens it with its buttons, a swipe goes to the next thing, and it goes away when nothing is.
+
 <p align="center">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel.webp" alt="The Glasshaus panel, Appearance tab: accent colour, corners, blur, animations and a live preview, beside Home Assistant's sidebar in glass" width="49%">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-interface.webp" alt="The Glasshaus panel, Home Assistant tab: the theme for everyone and a switch for each part of Home Assistant's interface" width="49%">

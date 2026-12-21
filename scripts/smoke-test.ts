@@ -48,6 +48,22 @@ for (const [format, viewport] of FORMATS) {
   }
 
   await page.click('button[data-theme="Glasshaus Midnight"]');
+
+  // Live pill: there with its timer, a swipe goes to the next thing, a tap opens it, Escape closes it
+  const pill = page.locator('glasshaus-pill .pill.show');
+  const row = pill.locator('.row');
+  const first = (await pill.innerText()).split('\n')[0];
+  if (!/Pasta/.test(first)) errors.push(`${format}: the live pill does not start with the timer (${first})`);
+  const at = await row.boundingBox();
+  await page.mouse.move(at.x + 150, at.y + 24); await page.mouse.down(); await page.mouse.move(at.x + 80, at.y + 24, { steps: 5 }); await page.mouse.up();
+  await page.waitForTimeout(350);
+  if ((await pill.innerText()).startsWith(first)) errors.push(`${format}: a swipe on the live pill does not go to the next thing`);
+  if (await pill.locator('.btns').count()) errors.push(`${format}: a swipe opens the live pill`);
+  await row.click();
+  if (!(await pill.locator('.btns button').count())) errors.push(`${format}: the live pill does not open`);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(100);
+  if (await pill.locator('.btns').count()) errors.push(`${format}: Escape does not close the live pill`);
   await page.evaluate(() => {
     window.__glasshausDemo.navigate('/my-home/home');
     const hass = document.querySelector('.view > *').hass;
