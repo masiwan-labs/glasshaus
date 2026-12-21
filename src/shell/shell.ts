@@ -304,7 +304,7 @@ const start = () => {
     const app = document.querySelector('home-assistant') as (Element & { hass?: Hass }) | null;
     if (!app) { if (++tries > 20) clearInterval(timer); return; }
     followSettings(app.hass);
-    if (app.hass) followEnds(app.hass);
+    if (app.hass?.states) followEnds(app.hass);
     if (document.visibilityState !== 'hidden') { refresh(); showPill(app.hass, dashboard); }
   };
   const timer = setInterval(tick, 1000);

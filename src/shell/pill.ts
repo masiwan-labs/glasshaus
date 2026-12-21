@@ -259,7 +259,7 @@ const freeOf = (root: ShadowRoot, bar: DOMRect): [number, number] => {
 /** Shows the pill on the dashboard drawn by this hui-root (null: another page, no pill). Run every second and on each change of page. */
 export const showPill = (hass: Hass | undefined, dashboard: Element | null): void => {
   const root = dashboard?.shadowRoot;
-  const wanted = !!hass && !!root && Object.values(houseSettings().pill).some(Boolean) && !root.querySelector('.edit-mode');
+  const wanted = !!hass?.states && !!root && Object.values(houseSettings().pill).some(Boolean) && !root.querySelector('.edit-mode');
   if (!wanted) { if (pill) { pill.hidden = true; pill.close(); } if (sheet && rule) { sheet.replaceSync(''); rule = ''; } return; }
   if (!pill) { pill = document.createElement('glasshaus-pill'); document.body.append(pill); }
   pill.hidden = false;
