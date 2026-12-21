@@ -58,9 +58,10 @@ Elle fait trois choses, et les défait si vous la supprimez :
 
 Avant la 0.7, les cards et les thèmes étaient deux téléchargements séparés. L'intégration remplace les deux ; vos tableaux de bord ne changent pas.
 
-1. Télécharger et ajouter l'intégration (étapes 1 et 2). Elle remplace d'elle-même l'ancienne ressource des cards.
-2. Dans le Marketplace, supprimer l'ancien téléchargement **Glasshaus** de type **Tableau de bord**, ainsi que **Glasshaus Themes**.
+1. D'abord, dans le Marketplace, supprimer l'ancien téléchargement **Glasshaus** de type **Tableau de bord**, ainsi que **Glasshaus Themes**.
+   C'est le même dépôt : tant que l'ancien est listé, le lien d'installation l'ouvre comme tableau de bord au lieu de l'intégration.
    Si vous aviez copié `glasshaus.js` ou `glasshaus-themes.yaml` à la main, les supprimer de `/config/www/` et `/config/themes/`.
+2. Ensuite, télécharger et ajouter l'intégration (étapes 1 et 2). Elle remplace d'elle-même l'ancienne ressource des cards.
    *Réparations* signale l'ancien dossier du Marketplace et l'ancien fichier de thèmes s'ils sont encore là ; le message disparaît au redémarrage suivant.
 
 ### Le panneau Glasshaus
