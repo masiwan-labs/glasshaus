@@ -212,7 +212,7 @@ export class GlasshausPill extends LitElement {
     return html`<div class=${cls} part="pill" role="group" aria-label=${t('In progress')}><div class="in">
       ${this._row(x!, html`${ring}${n > 1 ? html`<span class="more">+${n - 1}</span>` : ''}`)}
       ${x!.kind === 'appliances' && x!.progress !== undefined ? html`<div class="bar"><i style="width:${Math.max(3, x!.progress * 100)}%"></i></div>` : ''}
-      ${open ? html`<div class="big"><div class="line"><span>${x!.detail}</span><button @click=${() => { this._open = false; openPopup(this.hass!, x!.entity, this.anchor || this); }}>${t('Details')}</button></div>
+      ${open ? html`<div class="big"><div class="line"><span>${x!.detail}</span><button @click=${() => { this._open = false; openPopup(this.hass!, x!.entity, this.anchor || this); }}>${t('pill|Details')}</button></div>
         ${buttons.length ? html`<div class="btns">${buttons}</div>` : ''}
         ${n > 1 ? html`<div class="dots">${this._list.map((o, i) => html`<button class=${i === this._index ? 'on' : ''} aria-label=${o.title} @click=${() => this._go(i > this._index ? 1 : -1, i)}><i></i></button>`)}</div>` : ''}</div>` : ''}
     </div></div>`;
