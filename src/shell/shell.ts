@@ -1,5 +1,6 @@
 import { followSettings, houseSettings, onSettings, SHELL_PARTS, type ShellPart } from '../core/settings.ts';
 import type { Hass } from '../types.ts';
+import { addThumb, removeThumb } from './thumb.ts';
 /* ------------------------------------------------------------------ */
 /* The shell: Home Assistant's own interface in the glass look         */
 /* ------------------------------------------------------------------ */
@@ -25,6 +26,8 @@ interface Rule {
   /** Selector that must exist in that shadow root once drawn, otherwise the rule stays off */
   expect: string;
   css: string;
+  /** A list in that shadow root whose scroll bar Glasshaus draws itself (thumb.ts) */
+  thumb?: string;
 }
 
 const ON = 'var(--ghs-accent, var(--gh-on))';
@@ -73,9 +76,9 @@ export const RULES: Rule[] = [
     .badge { background: ${ON} !important; color: ${ON_TEXT} !important; font-weight: 700 !important; }
     ha-list-nav.after-spacer { padding-bottom: 8px; }
     ha-user-badge { --ha-user-badge-size: 32px; }
-    /* The list of panels: no scroll bar on a touch screen (the list follows the finger), a faint one with a mouse */
-    ha-list-nav.ha-scrollbar { scrollbar-gutter: auto; }
-    @media (hover: none) { ha-list-nav.ha-scrollbar { scrollbar-width: none; } ha-list-nav.ha-scrollbar::-webkit-scrollbar { display: none; } }` },
+    /* The list of panels: the browser's scroll bar is hidden, Glasshaus draws a thin one that shows while scrolling (thumb.ts) */
+    ha-list-nav.ha-scrollbar { scrollbar-gutter: auto; scrollbar-width: none; }
+    ha-list-nav.ha-scrollbar::-webkit-scrollbar { display: none; }`, thumb: 'ha-list-nav.ha-scrollbar' },
 
   /* Dashboard header: no bar, the title and underlined tabs on the background; glass once scrolled */
   { part: 'header', tag: 'hui-root', expect: '.toolbar', css: `
@@ -220,7 +223,12 @@ export const refresh = (): void => {
       const want = wanted(r) && fits(el, sr, r);
       if (want && !has) sr.adoptedStyleSheets = [...sr.adoptedStyleSheets, sheetOf(r)];
       else if (has && !wanted(r)) sr.adoptedStyleSheets = sr.adoptedStyleSheets.filter((x) => x !== s);
-      if (sheets.has(r) && sr.adoptedStyleSheets.includes(sheets.get(r)!)) now.add(el.localName);
+      const on = sheets.has(r) && sr.adoptedStyleSheets.includes(sheets.get(r)!);
+      if (on) now.add(el.localName);
+      if (r.thumb) {
+        const list = on ? sr.querySelector<HTMLElement>(r.thumb) : null;
+        if (list) addThumb(sr, list); else removeThumb(sr);
+      }
     }
   }
   styled = [...now].sort();
