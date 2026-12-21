@@ -67,13 +67,24 @@ Avant la 0.7, les cards et les thèmes étaient deux téléchargements séparés
 
 L'intégration ajoute aussi **Glasshaus** dans la barre latérale :
 
-- **Apparence** : la couleur d'accent, les coins des cards, le flou derrière elles et les animations, avec un aperçu en direct ;
-- **Home Assistant** : le thème pour tout le monde, et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
+- **Apparence** : la couleur d'accent, les coins des cards, le flou derrière elles, la densité (compacte, normale ou aérée) et les animations, avec un aperçu en direct ;
+- **Home Assistant** : le thème pour tout le monde, les onglets des tableaux de bord (comme chaque vue, icônes, texte, ou icône et texte), et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
 - **Tableaux de bord** : l'assistant de démarrage (étape 4) ;
-- **Pour moi** : la langue des cards et les animations, rien que pour vous ;
+- **Pour moi** : la langue des cards, les animations, la densité et les onglets, rien que pour vous ; et *Cet appareil*, le mode tablette murale (ci-dessous) ;
 - **À propos** : ce qui est installé, et les réglages enregistrés dans un fichier ou relus.
 
 Les réglages de la maison sont ceux d'un administrateur ; Home Assistant les garde (donc dans ses sauvegardes) et ils s'appliquent aussitôt sur tous les appareils.
+
+### Tablette murale
+
+Pour un écran fixé au mur : *Glasshaus › Pour moi › Cet appareil › Tablette murale*, sur la tablette elle-même
+(ou ouvrez n'importe quelle page avec `?glasshaus_tablet=on` à la fin de l'adresse, pratique dans un navigateur kiosque ; `?glasshaus_tablet=off` le désactive).
+
+- Les tableaux de bord s'affichent sans l'en-tête ni la barre latérale de Home Assistant ; le panneau Glasshaus et les Paramètres les gardent.
+- Après quelques minutes sans contact, un écran horloge : l'heure, la date et la météo dehors. Le premier appui ne fait que le réveiller.
+- Plus sombre la nuit, entre deux heures que vous choisissez.
+- Retour à la première vue du tableau de bord après quelques minutes.
+- L'écran reste allumé si Home Assistant est ouvert en https ; sinon, réglez-le dans la tablette ou son navigateur kiosque.
 
 ## 3. Choisir le thème
 

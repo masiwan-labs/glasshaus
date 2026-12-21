@@ -21,6 +21,7 @@ import { testActions } from './lib/real-ha/actions.ts';
 import { testAssistant } from './lib/real-ha/assistant.ts';
 import { openPicker, testEditor } from './lib/real-ha/editor.ts';
 import { outline, checkReadability } from './lib/real-ha/readability.ts';
+import { testSettings } from './lib/real-ha/settings.ts';
 
 const ROOT = new URL('../', import.meta.url).pathname;
 const SITE = join(ROOT, '_site');
@@ -355,6 +356,13 @@ try {
   test(`Test dashboard (${cards.length} cards) without card errors`, !first.errors.length && !missingCards.length,
     [first.errors.length ? `${first.errors.length} with errors: ${first.errors.join('; ')}` : '', missingCards.length ? `not shown: ${missingCards.join(', ')}` : '',
       !first.errors.length && !missingCards.length ? `${first.glass.length} kinds of Glasshaus cards shown` : ''].filter(Boolean).join('; '));
+
+  // The panel's dashboard settings: view tabs, density, wall tablet mode
+  step('Dashboard settings: tabs, density, wall tablet');
+  await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glasshaus Midnight' }));
+  await page.emulateMedia({ colorScheme: 'dark' });
+  for (const [n, o, d] of await testSettings(page, ws, HA, OUTPUT)) test(n, o, d);
+  await page.setViewportSize(FORMATS.mobile);
 
   // 4. Screenshots and readability
   const photograph = async (themeId, labelText, format, screen, screenName) => {

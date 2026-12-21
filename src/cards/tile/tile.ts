@@ -15,7 +15,7 @@ export class GlassTileCard extends GlassBase {
   validate(c) { if (!c.entity) throw new Error(t('"{option}" is required', { option: 'entity' })); }
   watched() { return [this._config.entity]; }
   css() {
-    return `.card{height:${this._config.height || 150}px;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
+    return `.card{height:${this._config.height || 150}px;padding:calc(14px * var(--ghs-pad, 1));display:flex;flex-direction:column;justify-content:space-between}
     .z{position:relative}.big{font-size:24px;font-weight:800;margin-top:2px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .big.xl{font-size:30px}.row{display:flex;justify-content:space-between;align-items:flex-start}
     .img{position:absolute;right:8px;bottom:8px;max-width:46%;max-height:62%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}

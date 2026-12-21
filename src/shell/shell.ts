@@ -1,6 +1,7 @@
-import { followSettings, houseSettings, onSettings, SHELL_PARTS, type ShellPart } from '../core/settings.ts';
+import { followSettings, houseSettings, onSettings, SHELL_PARTS, tabsMode, type ShellPart, type Tabs } from '../core/settings.ts';
 import type { Hass } from '../types.ts';
 import { addThumb, removeThumb } from './thumb.ts';
+import { kioskOn, startTablet } from './tablet.ts';
 /* ------------------------------------------------------------------ */
 /* The shell: Home Assistant's own interface in the glass look         */
 /* ------------------------------------------------------------------ */
@@ -28,6 +29,8 @@ interface Rule {
   css: string;
   /** A list in that shadow root whose scroll bar Glasshaus draws itself (thumb.ts) */
   thumb?: string;
+  /** A choice rather than a look: on when this says so, whatever the theme and the part's switch */
+  when?: () => boolean;
 }
 
 const ON = 'var(--ghs-accent, var(--gh-on))';
@@ -97,6 +100,12 @@ export const RULES: Rule[] = [
     /* On a phone, page titles keep the size of the Glasshaus panel's */
     @media (max-width: 870px) { .main-title { font-size: 20px; font-weight: 700; } }` },
 
+  /* The view tabs as icons, text or both (house or personal setting "tabs"), with any theme.
+     Home Assistant draws a tab with an icon as the icon alone (class icon-only), or icon and title when
+     the view asks for it (icon-and-title); the icon carries the view's title. Text comes from that title,
+     so a view without a title keeps its icon, and a view without an icon keeps its title. */
+  ...tabRules(),
+
   /* The new Overview's banner sits under the taller header */
   { part: 'header', tag: 'ha-panel-home', expect: 'hui-root', css: `
     .banner { top: calc(60px + 2 * ${GAP} + var(--safe-area-inset-top, 0px)) !important; left: calc(var(--ha-sidebar-width, 0px) + 22px) !important; right: ${GAP} !important; border-radius: 18px; }
@@ -131,11 +140,40 @@ export const RULES: Rule[] = [
   { part: 'settings', tag: 'ha-config-integrations-dashboard', expect: '.search', css: `
     .search { border-bottom: 0 !important; height: 68px !important; padding: 0 16px 0 22px !important; }` },
 
+  /* Wall tablet mode (tablet.ts), on a dashboard only: no header and no sidebar, the cards use the whole screen */
+  { part: 'header', tag: 'hui-root', expect: '.header', when: () => kioskOn() && onDashboard, css: `
+    .header { display: none !important; }
+    :host hui-view-container { padding-top: var(--safe-area-inset-top, 0px) !important; }` },
+  { part: 'sidebar', tag: 'home-assistant-main', expect: 'ha-drawer', when: () => kioskOn() && onDashboard, css: `
+    :host, :host([expanded]), :host([modal]) { --ha-sidebar-width: 0px !important; }` },
+  { part: 'sidebar', tag: 'ha-drawer', expect: '.sidebar-shell, wa-drawer', when: () => kioskOn() && onDashboard, css: `
+    .sidebar-shell, wa-drawer { display: none !important; }` },
+
   /* Menus (the ⋮ menus and drop-down lists) */
   { part: 'menus', tag: 'ha-dropdown', expect: '#menu', css: `
     :host { --wa-color-surface-raised: var(--gh-popup-background) !important; --wa-color-surface-border: var(--gh-stroke) !important; --wa-border-radius-m: 18px !important; }
     #menu { backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); box-shadow: 0 18px 40px -18px var(--gh-shadow), inset 0 1px 0 var(--gh-highlight) !important; padding: 6px !important; }` },
 ];
+
+function tabRules(): Rule[] {
+  /* The icon of a tab, when it carries a title to show (a sub-view's back icon is left alone) */
+  const ICON = 'ha-icon[title]:not([title=""]):not(.child-view-icon)';
+  const css: Record<Exclude<Tabs, 'auto'>, string> = {
+    icons: `
+      ha-tab-group-tab.icon-and-title { font-size: 0 !important; }
+      ha-tab-group-tab.icon-and-title ha-icon { margin-inline-end: 0 !important; }`,
+    text: `
+      ha-tab-group-tab.icon-and-title ${ICON} { display: none !important; }
+      ha-tab-group-tab.icon-only ${ICON} { --ha-icon-display: none; --mdc-icon-size: 0px; display: inline !important; }
+      ha-tab-group-tab.icon-only ${ICON}::after { content: attr(title); }`,
+    both: `
+      ha-tab-group-tab.icon-only ${ICON} { display: inline-flex !important; align-items: center; gap: var(--ha-space-2, 8px); }
+      ha-tab-group-tab.icon-only ${ICON}::after { content: attr(title); }`,
+  };
+  return (Object.keys(css) as (keyof typeof css)[]).map((mode) => ({
+    part: 'header' as const, tag: 'hui-root', expect: 'ha-tab-group', css: css[mode], when: () => tabsMode() === mode,
+  }));
+}
 
 /* What Home Assistant already lets a page set: variables on <html>, one class per part */
 const PAGE = `
@@ -173,6 +211,8 @@ const changed = new Set<Rule>();
 const seen = new Set<Rule>();
 const misses = new WeakMap<Element, Map<Rule, number>>();
 let active = false;
+/** A dashboard is on screen (wall tablet mode hides the header and sidebar there only) */
+let onDashboard = false;
 let styled: string[] = [];
 
 const sheetOf = (r: Rule) => {
@@ -207,7 +247,7 @@ const fits = (el: Element, sr: ShadowRoot, r: Rule) => {
   return false;
 };
 
-const wanted = (r: Rule) => active && houseSettings().shell[r.part] && !changed.has(r);
+const wanted = (r: Rule) => (r.when ? r.when() : active && houseSettings().shell[r.part]) && !changed.has(r);
 
 /** Applies or takes back each sheet where it belongs; cheap enough to run every second */
 export const refresh = (): void => {
@@ -217,7 +257,9 @@ export const refresh = (): void => {
   html.classList.toggle('gh-shell', active);
   for (const p of SHELL_PARTS) html.classList.toggle(`gh-shell-${p}`, active && shell[p]);
   const now = new Set<string>();
-  for (const el of collect(document)) {
+  const found = collect(document);
+  onDashboard = found.some((el) => el.localName === 'hui-root');
+  for (const el of found) {
     const sr = el.shadowRoot;
     if (!sr) continue;
     for (const r of RULES) {
@@ -264,6 +306,7 @@ const start = () => {
   for (const ev of ['location-changed', 'popstate', 'settheme']) window.addEventListener(ev, () => setTimeout(tick, 60));
   onSettings(() => { if (document.querySelector('home-assistant')) refresh(); });
   tick();
+  startTablet();
 };
 
 if (typeof globalThis.CSSStyleSheet === 'function' && typeof globalThis.document?.head?.append === 'function'
