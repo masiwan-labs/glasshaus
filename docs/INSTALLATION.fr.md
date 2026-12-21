@@ -68,7 +68,7 @@ Avant la 0.7, les cards et les thèmes étaient deux téléchargements séparés
 L'intégration ajoute aussi **Glasshaus** dans la barre latérale :
 
 - **Apparence** : la couleur d'accent, les coins des cards, le flou derrière elles, la densité (compacte, normale ou aérée) et les animations, avec un aperçu en direct ;
-- **Home Assistant** : le thème pour tout le monde, les onglets des tableaux de bord (comme chaque vue, icônes, texte, ou icône et texte), ce que montre la pilule « en cours » (ci-dessous), et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
+- **Home Assistant** : le thème pour tout le monde, les onglets des tableaux de bord (comme chaque vue, icônes, texte, ou icône et texte), ce que montre la pilule « en cours » et ce qui est notifié (ci-dessous), et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
 - **Tableaux de bord** : l'assistant de démarrage (étape 4) ;
 - **Pour moi** : la langue des cards, les animations, la densité et les onglets, rien que pour vous ; et *Cet appareil*, le mode tablette murale (ci-dessous) ;
 - **À propos** : ce qui est installé, et les réglages enregistrés dans un fichier ou relus.
@@ -86,6 +86,28 @@ Une petite capsule en verre en haut des tableaux de bord montre ce qui se passe 
 
 *+2* veut dire que deux autres choses sont en cours : un glissement les montre, un appui l'ouvre. Elle se place dans l'en-tête s'il y a de la place, juste en dessous sinon, et n'est pas là quand il ne se passe rien.
 Choisissez ce qu'elle montre dans *Glasshaus › Home Assistant › Pilule « en cours »* ; éteignez tout pour l'enlever. Une entité masquée dans Home Assistant n'y apparaît jamais.
+
+### Les notifications en verre
+
+Un message glisse en haut de toutes les pages Home Assistant ouvertes, même par-dessus l'horloge de la tablette murale :
+
+- tout seul : une machine ou un minuteur qui se termine, la sonnette, une fuite, de la fumée ou du gaz (à choisir dans *Glasshaus › Home Assistant › Notifications en verre*) ;
+- depuis vos automatisations, avec l'action **Afficher une notification en verre** :
+
+```yaml
+action: glasshaus.notify
+data:
+  title: Poubelles
+  message: À sortir ce soir
+  icon: mdi:trash-can-outline
+  level: info            # info, success, warning ou critical (reste jusqu'à ce que quelqu'un la touche)
+  duration: 20           # secondes ; 0 : jusqu'à ce que quelqu'un la touche
+  entity_id: calendar.bins   # ses détails s'ouvrent quand on touche la notification
+  tag: bins              # une notification avec la même étiquette prend sa place
+```
+
+`glasshaus.dismiss` les enlève de tous les écrans (un `tag`, ou toutes). Seules les pages ouvertes à ce moment-là affichent une notification ; pour un téléphone dans une poche, utilisez l'application mobile de Home Assistant.
+Pour les éteindre sur un seul écran : *Glasshaus › Pour moi › Cet appareil*.
 
 ### Tablette murale
 

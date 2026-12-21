@@ -27,5 +27,61 @@
       "title": "Supprimez les anciens thèmes Glasshaus",
       "description": "Les thèmes sont maintenant installés par l'intégration Glasshaus, dans `themes/glasshaus/`. Une ancienne copie est encore là ({files}) : si elle vient de HACS, supprimez-y le téléchargement Glasshaus Themes ; sinon supprimez le fichier. En attendant, Home Assistant peut afficher les thèmes en double ou garder les anciennes couleurs."
     }
+  },
+  "services": {
+    "notify": {
+      "name": "Afficher une notification en verre",
+      "description": "Affiche un message en haut de toutes les pages Home Assistant ouvertes, tablettes murales comprises.",
+      "fields": {
+        "message": {
+          "name": "Message",
+          "description": "Le texte de la notification."
+        },
+        "title": {
+          "name": "Titre",
+          "description": "Un titre court, en gras."
+        },
+        "level": {
+          "name": "Niveau",
+          "description": "Sa couleur, et le temps qu'elle reste : une notification critique reste jusqu'à ce que quelqu'un la touche."
+        },
+        "icon": {
+          "name": "Icône",
+          "description": "L'icône à gauche. Sans elle, celle du niveau."
+        },
+        "duration": {
+          "name": "Durée",
+          "description": "Secondes à l'écran. 0 : jusqu'à ce que quelqu'un la touche."
+        },
+        "entity_id": {
+          "name": "Entité",
+          "description": "Toucher la notification ouvre les détails de cette entité."
+        },
+        "tag": {
+          "name": "Étiquette",
+          "description": "Une notification avec la même étiquette prend la place de celle à l'écran."
+        }
+      }
+    },
+    "dismiss": {
+      "name": "Enlever les notifications en verre",
+      "description": "Enlève les notifications de tous les écrans.",
+      "fields": {
+        "tag": {
+          "name": "Étiquette",
+          "description": "Seulement la notification avec cette étiquette. Sans elle, toutes."
+        }
+      }
+    }
+  },
+  "selector": {
+    "level": {
+      "options": {
+        "info": "Information",
+        "success": "Succès",
+        "warning": "Avertissement",
+        "critical": "Critique"
+      }
+    }
   }
 }

@@ -49,6 +49,18 @@ for (const [format, viewport] of FORMATS) {
 
   await page.click('button[data-theme="Glasshaus Midnight"]');
 
+  // Glass notification: the doorbell shows one, a drag to the side removes it
+  await page.click('#doorbell');
+  const bell = page.locator('glasshaus-toasts .toast:not(.leaving)');
+  await page.waitForTimeout(600);
+  if (!/Front door/.test((await bell.allInnerTexts()).join())) errors.push(`${format}: the doorbell shows no notification`);
+  else {
+    const b = await bell.first().boundingBox();
+    await page.mouse.move(b.x + 100, b.y + 30); await page.mouse.down(); await page.mouse.move(b.x + 220, b.y + 30, { steps: 5 }); await page.mouse.up();
+    await page.waitForTimeout(400);
+    if (await bell.count()) errors.push(`${format}: a swipe does not remove the notification`);
+  }
+
   // Live pill: there with its timer, a swipe goes to the next thing, a tap opens it, Escape closes it
   const pill = page.locator('glasshaus-pill .pill.show');
   const row = pill.locator('.row');

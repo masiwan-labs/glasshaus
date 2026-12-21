@@ -1,7 +1,7 @@
 import { css, html, LitElement, nothing, svg, unsafeCSS } from 'lit';
 import { isWaiting, followReminders, onReminders, remindersAvailable, setReminder } from '../core/reminders.ts';
 import { setLanguage, t } from '../core/i18n.ts';
-import { followEnds, onEnded, ongoing, type Ended, type Ongoing, type OngoingAction } from '../core/ongoing.ts';
+import { followEnds, onEnded, ongoing, type Ended, type Ongoing, type OngoingAction, type OngoingKind } from '../core/ongoing.ts';
 import { houseSettings, motionOn, onSettings } from '../core/settings.ts';
 import { BASE_CSS } from '../core/styles.ts';
 import { icon } from '../core/utils.ts';
@@ -255,6 +255,9 @@ const freeOf = (root: ShadowRoot, bar: DOMRect): [number, number] => {
   if (actions?.width) right = Math.min(right, actions.left);
   return [left + GAP, right - GAP];
 };
+
+/** The pill is on screen and shows this kind of thing (the notifications then leave it to say that it has ended) */
+export const onPill = (kind: OngoingKind): boolean => !!pill && !pill.hidden && houseSettings().pill[kind] && !document.getElementById('glasshaus-saver');
 
 /** Shows the pill on the dashboard drawn by this hui-root (null: another page, no pill). Run every second and on each change of page. */
 export const showPill = (hass: Hass | undefined, dashboard: Element | null): void => {

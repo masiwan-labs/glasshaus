@@ -68,7 +68,7 @@ Before 0.7, the cards and the themes were two separate downloads. The integratio
 Adding the integration also puts **Glasshaus** in the sidebar:
 
 - **Appearance**: the accent colour, the corners of the cards, the blur behind them, the density (compact, normal or airy) and the animations, with a live preview;
-- **Home Assistant**: the theme for everyone, the dashboard tabs (like each view, icons, text, or icon and text), what the live pill shows (below), and which parts of Home Assistant's own interface take the glass look;
+- **Home Assistant**: the theme for everyone, the dashboard tabs (like each view, icons, text, or icon and text), what the live pill shows and what is notified (below), and which parts of Home Assistant's own interface take the glass look;
 - **Dashboards**: the setup wizard (step 4);
 - **For me**: the language of the cards, the animations, the density and the tabs, for you only; and *This device*, the wall tablet mode (below);
 - **About**: what is installed, and the settings saved to a file or read back.
@@ -86,6 +86,28 @@ A small glass capsule at the top of the dashboards shows what is going on in the
 
 *+2* means two more things are going on: swipe to see them, tap to open. It sits in the header when there is room, just below it otherwise, and is not there when nothing is going on.
 Choose what it shows in *Glasshaus › Home Assistant › Live pill*; turn everything off to remove it. An entity hidden in Home Assistant never shows.
+
+### Glass notifications
+
+A message slides in at the top of every open Home Assistant page, over the wall tablet's clock too:
+
+- by itself: a machine or a timer that ends, the doorbell, a leak, smoke or gas (choose in *Glasshaus › Home Assistant › Glass notifications*);
+- from your automations, with the action **Show a glass notification**:
+
+```yaml
+action: glasshaus.notify
+data:
+  title: Bins
+  message: They go out tonight
+  icon: mdi:trash-can-outline
+  level: info            # info, success, warning or critical (stays until someone touches it)
+  duration: 20           # seconds; 0: until someone touches it
+  entity_id: calendar.bins   # its details open when the notification is touched
+  tag: bins              # a notification with the same tag takes its place
+```
+
+`glasshaus.dismiss` removes them from every screen (one `tag`, or all of them). Only the pages open at that moment show a notification; for a phone in a pocket, use Home Assistant's mobile app.
+To turn them off on one screen: *Glasshaus › For me › This device*.
 
 ### Wall tablet
 

@@ -1,0 +1,49 @@
+# Names and descriptions: strings.json
+notify:
+  fields:
+    message:
+      required: true
+      example: "The bins go out tonight"
+      selector:
+        text:
+          multiline: true
+    title:
+      example: "Bins"
+      selector:
+        text:
+    level:
+      default: info
+      selector:
+        select:
+          translation_key: level
+          options:
+            - info
+            - success
+            - warning
+            - critical
+    icon:
+      example: "mdi:trash-can-outline"
+      selector:
+        icon:
+    duration:
+      example: 10
+      selector:
+        number:
+          min: 0
+          max: 3600
+          unit_of_measurement: s
+          mode: box
+    entity_id:
+      example: "sensor.washing_machine"
+      selector:
+        entity:
+    tag:
+      example: "bins"
+      selector:
+        text:
+dismiss:
+  fields:
+    tag:
+      example: "bins"
+      selector:
+        text:

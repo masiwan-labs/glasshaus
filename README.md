@@ -103,6 +103,8 @@ In *For me*, each person picks their own language, animations, density and tabs,
 
 At the top of the dashboards, a small **live pill** shows what is going on: the washing machine and its time left, a timer, the music, a door left open. A tap opens it with its buttons, a swipe goes to the next thing, and it goes away when nothing is.
 
+**Glass notifications** slide in at the top of every open screen, wall tablets included: a machine has finished, someone rings, a leak. Your automations can show their own with the action `glasshaus.notify`.
+
 <p align="center">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel.webp" alt="The Glasshaus panel, Appearance tab: accent colour, corners, blur, animations and a live preview, beside Home Assistant's sidebar in glass" width="49%">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-interface.webp" alt="The Glasshaus panel, Home Assistant tab: the theme for everyone and a switch for each part of Home Assistant's interface" width="49%">

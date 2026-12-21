@@ -1,11 +1,12 @@
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { t } from '../core/i18n.ts';
 import {
-  HOUSE_DEFAULTS, PERSONAL_DEFAULTS, SHELL_PARTS, PILL_PARTS, type PillPart, contrastWith, followSettings, houseSettings, onSettings, parseHouse, parsePersonal,
+  HOUSE_DEFAULTS, PERSONAL_DEFAULTS, SHELL_PARTS, PILL_PARTS, NOTIFY_PARTS, type NotifyPart, type PillPart, contrastWith, followSettings, houseSettings, onSettings, parseHouse, parsePersonal,
   personalSettings, previewHouse, saveHouse, savePersonal, deviceSettings, saveDevice, SCREENSAVER_MINUTES, HOME_MINUTES,
   type Density, type DeviceSettings, type HouseSettings, type PersonalSettings, type ShellPart, type Tabs,
 } from '../core/settings.ts';
 import { shellStatus } from '../shell/shell.ts';
+import { toast } from '../shell/toasts.ts';
 import { VERSION } from '../version.ts';
 import type { Hass } from '../types.ts';
 /* ------------------------------------------------------------------ */
@@ -40,6 +41,12 @@ const PILL_LABELS: Record<PillPart, [string, string]> = {
   timers: ['Timers', 'The countdown, with one more minute, pause and stop'],
   media: ['Music and video', 'What is playing, with its buttons'],
   alerts: ['Doors and alerts', 'A door or a garage left open for 5 minutes, a leak, smoke, a jammed lock'],
+};
+const NOTIFY_LABELS: Record<NotifyPart, [string, string]> = {
+  appliances: ['A machine has finished', 'Washing machine, dryer, dishwasher'],
+  timers: ['A timer has ended', 'Home Assistant\'s timers'],
+  doorbell: ['Someone rings the doorbell', 'A doorbell connected to Home Assistant'],
+  alerts: ['Leak, smoke, gas', 'Stays on screen until someone touches it'],
 };
 /** How the dashboard's view tabs show (house and personal setting "tabs", applied by shell.ts) */
 const TAB_LABELS = (): [Tabs, string][] => [['auto', t('tabs|Like each view')], ['icons', t('tabs|Icons')], ['text', t('tabs|Text')], ['both', t('tabs|Icon and text')]];
@@ -204,6 +211,12 @@ export class GlasshausPanel extends LitElement {
         ${PILL_PARTS.map((p) => this._row(t(PILL_LABELS[p][0]), t(PILL_LABELS[p][1]), this._switch(h.pill[p], (v) => this._setHouse({ pill: { ...h.pill, [p]: v } }), t(PILL_LABELS[p][0]), locked)))}
       </section>
       <section class="card">
+        <h2>${t('Glass notifications')}</h2>
+        <p class="h">${t('A message slides in at the top of every open screen, wall tablets included. Your automations can show their own with the action "Show a glass notification" (glasshaus.notify).')}</p>
+        ${NOTIFY_PARTS.map((p) => this._row(t(NOTIFY_LABELS[p][0]), t(NOTIFY_LABELS[p][1]), this._switch(h.notify[p], (v) => this._setHouse({ notify: { ...h.notify, [p]: v } }), t(NOTIFY_LABELS[p][0]), locked)))}
+        <div class="links"><button class="btn" @click=${() => this._tryToast()}>${t('Try it on this screen')}</button></div>
+      </section>
+      <section class="card">
         <h2>${t('Home Assistant\'s interface')}</h2>
         <p class="h">${t('With a Glasshaus theme on, these parts of Home Assistant take the glass look. Turn one off to keep Home Assistant\'s own.')}</p>
         ${status.active ? nothing : html`<p class="warn">${t('No Glasshaus theme is on for this page: pick one above, or in your profile, to see these.')}</p>`}
@@ -212,6 +225,10 @@ export class GlasshausPanel extends LitElement {
           this._switch(h.shell[p], (v) => this._setHouse({ shell: { ...h.shell, [p]: v } }), t(SHELL_LABELS[p][0]), locked)))}
       </section>
       ${this._readOnly()}`;
+  }
+  _tryToast() {
+    if (!deviceSettings().toasts) { this._note = t('Notifications are off on this device: see "For me".'); return; }
+    toast({ id: 'try', title: t('Washing machine'), message: t('It can be emptied'), icon: 'mdi:washing-machine', level: 'success' });
   }
   async _setDefaultTheme(name: string) {
     try {
@@ -258,6 +275,8 @@ export class GlasshausPanel extends LitElement {
       <section class="card">
         <h2>${t('This device')}</h2>
         <p class="h">${t('Only for this screen, saved at once. On a kiosk browser, the address ?glasshaus_tablet=on turns it on and ?glasshaus_tablet=off turns it off.')}</p>
+        ${this._row(t('Glass notifications'), t('Messages at the top of this screen: machine finished, doorbell, leak, your automations.'),
+          this._switch(d.toasts, (v) => this._setDevice({ toasts: v }), t('Glass notifications')))}
         ${this._row(t('Wall tablet'), t('For a screen that stays on the wall: full-screen dashboards, a clock when nobody uses it, a darker screen at night.'),
           this._switch(d.tablet, (v) => this._setDevice({ tablet: v }), t('Wall tablet')))}
         ${d.tablet ? html`

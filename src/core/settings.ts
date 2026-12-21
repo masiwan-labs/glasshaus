@@ -31,12 +31,16 @@ export interface HouseSettings {
   density: Density;
   /** What the live pill at the top of the dashboards shows (see shell/pill.ts); nothing: no pill */
   pill: Record<PillPart, boolean>;
+  /** What a glass notification announces by itself on every screen (see shell/toasts.ts); automations add theirs */
+  notify: Record<NotifyPart, boolean>;
   /** Parts of Home Assistant's own interface restyled when a Glasshaus theme is on (see shell.ts) */
   shell: Record<ShellPart, boolean>;
 }
 export type ShellPart = 'sidebar' | 'header' | 'dialogs' | 'menus' | 'fields' | 'settings' | 'edit';
 export const SHELL_PARTS: ShellPart[] = ['sidebar', 'header', 'dialogs', 'menus', 'fields', 'settings', 'edit'];
 export type PillPart = 'appliances' | 'timers' | 'media' | 'alerts';
+export type NotifyPart = 'appliances' | 'timers' | 'doorbell' | 'alerts';
+export const NOTIFY_PARTS: NotifyPart[] = ['appliances', 'timers', 'doorbell', 'alerts'];
 export const PILL_PARTS: PillPart[] = ['appliances', 'timers', 'media', 'alerts'];
 export interface PersonalSettings {
   /** 'auto' follows Home Assistant's language */
@@ -61,15 +65,18 @@ export interface DeviceSettings {
   nightTo: string;
   /** Minutes without a touch before going back to the dashboard's first view (0: never) */
   home: number;
+  /** Glass notifications on this screen */
+  toasts: boolean;
 }
 
 export const HOUSE_DEFAULTS: HouseSettings = {
   accent: '', shape: 'round', blur: false, motion: 'on', tabs: 'auto', density: 'normal',
   pill: { appliances: true, timers: true, media: true, alerts: true },
+  notify: { appliances: true, timers: true, doorbell: true, alerts: true },
   shell: { sidebar: true, header: true, dialogs: true, menus: true, fields: true, settings: true, edit: true },
 };
 export const PERSONAL_DEFAULTS: PersonalSettings = { language: 'auto', motion: 'house', tabs: 'house', density: 'house' };
-export const DEVICE_DEFAULTS: DeviceSettings = { tablet: false, kiosk: true, screensaver: 5, night: true, nightFrom: '22:00', nightTo: '07:00', home: 2 };
+export const DEVICE_DEFAULTS: DeviceSettings = { tablet: false, kiosk: true, screensaver: 5, night: true, nightFrom: '22:00', nightTo: '07:00', home: 2, toasts: true };
 export const SCREENSAVER_MINUTES = [0, 1, 2, 5, 10, 30];
 export const HOME_MINUTES = [0, 1, 2, 5, 10];
 /** Gaps of Home Assistant's sections view and inner padding of the cards, per density ('normal' keeps Home Assistant's) */
@@ -91,6 +98,7 @@ export const parseHouse = (raw: unknown): HouseSettings => {
   const r = isObject(raw) ? raw : {};
   const shell = isObject(r.shell) ? r.shell : {};
   const pill = isObject(r.pill) ? r.pill : {};
+  const notify = isObject(r.notify) ? r.notify : {};
   return {
     accent: typeof r.accent === 'string' && /^#[0-9a-f]{6}$/i.test(r.accent) ? r.accent.toLowerCase() : '',
     shape: oneOf(r.shape, ['round', 'soft', 'square'] as const, HOUSE_DEFAULTS.shape),
@@ -99,6 +107,7 @@ export const parseHouse = (raw: unknown): HouseSettings => {
     tabs: oneOf(r.tabs, TAB_MODES, HOUSE_DEFAULTS.tabs),
     density: oneOf(r.density, DENSITIES, HOUSE_DEFAULTS.density),
     pill: Object.fromEntries(PILL_PARTS.map((p) => [p, pill[p] !== false])) as Record<PillPart, boolean>,
+    notify: Object.fromEntries(NOTIFY_PARTS.map((p) => [p, notify[p] !== false])) as Record<NotifyPart, boolean>,
     shell: Object.fromEntries(SHELL_PARTS.map((p) => [p, shell[p] !== false])) as Record<ShellPart, boolean>,
   };
 };
@@ -123,6 +132,7 @@ export const parseDevice = (raw: unknown): DeviceSettings => {
     nightFrom: typeof r.nightFrom === 'string' && TIME.test(r.nightFrom) ? r.nightFrom : d.nightFrom,
     nightTo: typeof r.nightTo === 'string' && TIME.test(r.nightTo) ? r.nightTo : d.nightTo,
     home: HOME_MINUTES.includes(r.home as number) ? (r.home as number) : d.home,
+    toasts: r.toasts !== false,
   };
 };
 

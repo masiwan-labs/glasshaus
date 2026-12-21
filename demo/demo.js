@@ -72,6 +72,7 @@
   add('switch.car_charger', 'on', { friendly_name: 'Car charger' });
   add('sensor.dishwasher', 'Washing · 42 min', { friendly_name: 'Dishwasher' });
   add('sensor.oven', 'Off', { friendly_name: 'Oven' });
+  add('event.front_door_bell', new Date(Date.now() - 7200e3).toISOString(), { friendly_name: 'Front door', device_class: 'doorbell', event_type: 'ring' });
   add('timer.pasta', 'active', { friendly_name: 'Pasta timer', duration: '0:09:00', finishes_at: new Date(Date.now() + 272e3).toISOString(), remaining: '0:09:00' });
   add('sensor.washing_machine', 'Done', { friendly_name: 'Washing machine' });
   add('sensor.dryer', 'Drying · 25 min', { friendly_name: 'Dryer' });
@@ -345,6 +346,7 @@
     if (!bar || params.has('card') || !customElements.get('glasshaus-pill')) { if (pill) { pill.remove(); pill = null; view.style.borderTop = ''; } return; }
     if (!pill) { pill = document.createElement('glasshaus-pill'); document.body.append(pill); }
     const r = view.getBoundingClientRect();
+    window.Glasshaus.toasts?.follow(H, () => !!pill);
     pill.hass = H; pill.anchor = document.body;
     pill.place({ top: document.body.dataset.bar === 'hidden' ? 36 : bar.getBoundingClientRect().bottom + 8, centre: r.left + r.width / 2, narrow: r.width < 600 });
     view.style.borderTop = `${pill.busy ? 72 : 0}px solid transparent`;
@@ -465,6 +467,7 @@
   document.getElementById('window').addEventListener('change', (e) => { set('binary_sensor.bedroom_window', { state: e.target.checked ? 'on' : 'off' }); push(); });
   document.getElementById('night').addEventListener('change', (e) => { set('sun.sun', { state: e.target.checked ? 'below_horizon' : 'above_horizon' }); push(); });
 
+  document.getElementById('doorbell').addEventListener('click', () => { set('event.front_door_bell', { state: new Date().toISOString() }); push(); });
   document.getElementById('traffic').addEventListener('change', (e) => { traffic(e.target.checked); push(); });
   setInterval(() => { transports(); push(); }, 15e3);
   setInterval(() => {
