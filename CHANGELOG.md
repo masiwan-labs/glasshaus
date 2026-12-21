@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.1](https://github.com/masiwan-labs/glasshaus/compare/v0.7.0...v0.7.1) (2026-12-21)
+
+
+### Bug fixes
+
+* **shell:** a thin sidebar scroll bar that shows while scrolling ([#104](https://github.com/masiwan-labs/glasshaus/issues/104)) ([05f2b95](https://github.com/masiwan-labs/glasshaus/commit/05f2b95b2942b6e5434828c790796e6db38686ec))
+* **shell:** page titles at the Glasshaus panel's size on a phone ([#105](https://github.com/masiwan-labs/glasshaus/issues/105)) ([25ac322](https://github.com/masiwan-labs/glasshaus/commit/25ac3225c2aeb918d36c116610ac5b431c6e2885))
+
+
+### Documentation
+
+* fix wizard steps, Real Home Assistant checks and PR testing steps ([#103](https://github.com/masiwan-labs/glasshaus/issues/103)) ([3cc32d6](https://github.com/masiwan-labs/glasshaus/commit/3cc32d6178fe05b59e5263728a0d7842894e099f))
+
 ## [0.7.0](https://github.com/masiwan-labs/glasshaus/compare/v0.6.0...v0.7.0) (2026-12-20)
 
 
