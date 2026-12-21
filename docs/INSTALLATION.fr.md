@@ -69,11 +69,12 @@ L'intégration ajoute aussi **Glasshaus** dans la barre latérale :
 
 - **Apparence** : la couleur d'accent, les coins des cards, le flou derrière elles, la densité (compacte, normale ou aérée) et les animations, avec un aperçu en direct ;
 - **Home Assistant** : le thème pour tout le monde, les onglets des tableaux de bord (comme chaque vue, icônes, texte, ou icône et texte), et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
-- **Tableaux de bord** : le tableau de bord automatique et l'assistant de démarrage (étape 4) ;
+- **Tableaux de bord** : l'assistant de démarrage (étape 4) ;
 - **Pour moi** : la langue des cards, les animations, la densité et les onglets, rien que pour vous ; et *Cet appareil*, le mode tablette murale (ci-dessous) ;
 - **À propos** : ce qui est installé, et les réglages enregistrés dans un fichier ou relus.
 
 Les réglages de la maison sont ceux d'un administrateur ; Home Assistant les garde (donc dans ses sauvegardes) et ils s'appliquent aussitôt sur tous les appareils.
+L'onglet *Tableaux de bord* crée aussi le tableau de bord automatique (étape 4).
 
 ### Tablette murale
 

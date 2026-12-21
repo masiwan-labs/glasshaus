@@ -69,11 +69,12 @@ Adding the integration also puts **Glasshaus** in the sidebar:
 
 - **Appearance**: the accent colour, the corners of the cards, the blur behind them, the density (compact, normal or airy) and the animations, with a live preview;
 - **Home Assistant**: the theme for everyone, the dashboard tabs (like each view, icons, text, or icon and text), and which parts of Home Assistant's own interface take the glass look;
-- **Dashboards**: the automatic dashboard and the setup wizard (step 4);
+- **Dashboards**: the setup wizard (step 4);
 - **For me**: the language of the cards, the animations, the density and the tabs, for you only; and *This device*, the wall tablet mode (below);
 - **About**: what is installed, and the settings saved to a file or read back.
 
 The house's settings are an administrator's; they are kept by Home Assistant (so in its backups) and apply at once on every device.
+The *Dashboards* tab also creates the automatic dashboard (step 4).
 
 ### Wall tablet
 

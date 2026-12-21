@@ -1,3 +1,4 @@
+import { navigate } from '../core/utils.ts';
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { t } from '../core/i18n.ts';
 import {
@@ -6,7 +7,6 @@ import {
   type Density, type DeviceSettings, type HouseSettings, type PersonalSettings, type ShellPart, type Tabs,
 } from '../core/settings.ts';
 import { shellStatus } from '../shell/shell.ts';
-import { navigate } from '../core/utils.ts';
 import { VERSION } from '../version.ts';
 import type { Hass } from '../types.ts';
 /* ------------------------------------------------------------------ */
