@@ -18,6 +18,7 @@ import { createServer } from 'node:http';
 import { extname, join, relative } from 'node:path';
 import { chromium } from 'playwright';
 import { testActions } from './lib/real-ha/actions.ts';
+import { testCalendar } from './lib/real-ha/calendar.ts';
 import { testAssistant } from './lib/real-ha/assistant.ts';
 import { openPicker, testEditor } from './lib/real-ha/editor.ts';
 import { outline, checkReadability } from './lib/real-ha/readability.ts';
@@ -408,6 +409,10 @@ try {
     }
   }
   test('No card with errors, in every theme and format', !errorsByTheme.length, errorsByTheme.join('; ') || `${THEMES.length} themes × 2 formats`);
+
+  // Calendar and tasks: a local calendar and a local list, for real
+  step('Calendar and tasks');
+  for (const [n, o, d] of await testCalendar({ page, ws, ha: HA, output: OUTPUT })) test(n, o, d);
 
   // 5. Real actions (Midnight, mobile)
   step('Real actions');

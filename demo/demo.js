@@ -214,14 +214,45 @@
     });
   };
 
+  /* Calendars: a few events around today, the bins every week. To-do lists: ticked and completed like the real ones */
+  const calendarEvents = (id) => {
+    const day = (n) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+    const date = (n) => { const d = day(n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const at = (n, h, m = 0) => { const d = day(n); d.setHours(h, m); return d.toISOString(); };
+    const timed = (n, h, m, minutes, summary, more = {}) => ({ summary, start: { dateTime: at(n, h, m) }, end: { dateTime: new Date(+new Date(at(n, h, m)) + minutes * 60e3).toISOString() }, ...more });
+    const whole = (n, days, summary, more = {}) => ({ summary, start: { date: date(n) }, end: { date: date(n + days) }, ...more });
+    if (id === 'calendar.family') {
+      return [timed(0, 18, 30, 60, 'Swimming lesson', { location: 'City pool, 12 River Street', description: 'Towel, goggles and a snack.' }), timed(1, 20, 0, 150, 'Dinner with Sam and Jordan', { location: 'At home' }),
+        timed(4, 9, 15, 30, 'Dentist', { location: 'Dr Martin' }), whole(6, 3, 'Weekend by the sea'), timed(12, 14, 0, 120, 'Birthday party'), timed(-3, 10, 0, 60, 'Haircut'), timed(17, 19, 0, 120, 'Concert')];
+    }
+    if (id === 'calendar.work') return [timed(2, 10, 0, 60, 'Project review'), timed(2, 14, 0, 45, 'Call with the agency'), timed(5, 9, 0, 480, 'Training day'), timed(9, 11, 0, 60, 'Team meeting'), timed(16, 10, 0, 60, 'Project review')];
+    return [-13, -6, 1, 8, 15, 22].map((n, i) => whole(n, 1, i % 2 ? 'Paper and glass' : 'Recycling'));
+  };
+  const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const todoItem = (summary, more = {}) => ({ uid: `item-${summary.toLowerCase().replace(/\W+/g, '-')}`, summary, status: 'needs_action', ...more });
+  const TODO = {
+    'todo.shopping_list': [todoItem('Milk'), todoItem('Bread'), todoItem('Tomatoes'), todoItem('Coffee', { status: 'completed' })],
+    'todo.home': [todoItem('Water the plants', { due: inDays(0) }), todoItem('Replace the hallway bulb', { due: inDays(2) })],
+  };
+  const todoSubs = new Set();
+
   const hass = () => ({
     states: { ...S },
     user: { name: 'Alex', is_admin: true },
     language: params.get('lang') || 'en', // ?lang=fr: the cards in French
     themes: { darkMode: document.body.dataset.dark === '1', themes: window.GLASSHAUS_THEMES ? { ...window.GLASSHAUS_THEMES, 'Glasshaus Auto': {} } : {} },
     areas, floors, devices, entities,
-    callService(domain, service, data = {}) {
+    callService(domain, service, data = {}, target = {}) {
       const id = data.entity_id;
+      if (domain === 'todo') {
+        const list = target.entity_id || id; const items = TODO[list] || (TODO[list] = []);
+        if (service === 'add_item') items.push(todoItem(data.item));
+        if (service === 'update_item') items.forEach((x) => { if (x.uid === data.item || x.summary === data.item) x.status = data.status; });
+        if (S[list]) set(list, { state: String(items.filter((x) => x.status === 'needs_action').length) });
+        todoSubs.forEach((f) => f());
+        push();
+        return Promise.resolve();
+      }
       const st = S[id];
       const d = id ? id.split('.')[0] : domain;
       const a = st ? st.attributes : {};
@@ -285,6 +316,12 @@
       push();
       return Promise.resolve();
     },
+    callApi(method, path) {
+      const m = path.match(/^calendars\/(calendar\.\w+)\?start=([^&]+)&end=([^&]+)/);
+      if (!m) return Promise.resolve([]);
+      const [from, to] = [m[2], m[3]].map((x) => new Date(decodeURIComponent(x)).getTime());
+      return Promise.resolve(calendarEvents(m[1]).filter((e) => new Date(e.end.dateTime || `${e.end.date}T00:00`) > from && new Date(e.start.dateTime || `${e.start.date}T00:00`) < to));
+    },
     callWS(msg) {
       if (msg.type === 'history/history_during_period') {
         const id = msg.entity_ids[0];
@@ -310,6 +347,11 @@
     },
     connection: {
       subscribeMessage(cb, msg) {
+        if (msg.type === 'todo/item/subscribe') {
+          const sub = () => cb({ items: (TODO[msg.entity_id] || []).map((x) => ({ ...x })) });
+          todoSubs.add(sub); setTimeout(sub, 0);
+          return Promise.resolve(() => todoSubs.delete(sub));
+        }
         const sub = () => cb({ type: msg.forecast_type, forecast: forecast(msg.forecast_type) });
         fcSubs.add(sub); setTimeout(sub, 0);
         return Promise.resolve(() => fcSubs.delete(sub));
