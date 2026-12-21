@@ -623,7 +623,7 @@ export const FR: Record<string, string> = {
   "Time's up": "C'est l'heure",
   "{name} finished": "{name} : c'est fini",
   "It can be emptied": "Vous pouvez la vider",
-  "Details": "Détails",
+  "pill|Details": "Détails",
   "In progress": "En cours",
   "Live pill": "Pilule « en cours »",
   "A small glass capsule at the top of the dashboards that shows what is going on, and goes away when nothing is. A tap opens it, a swipe goes to the next thing. Turn everything off to remove it.": "Une petite capsule en verre en haut des tableaux de bord montre ce qui se passe, et disparaît quand il ne se passe rien. Un appui l'ouvre, un glissement passe à la chose suivante. Éteignez tout pour l'enlever.",
