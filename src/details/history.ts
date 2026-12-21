@@ -12,7 +12,7 @@ export const fetchHistory = async (hass: Hass | undefined, entityId: string, hou
     type: 'history/history_during_period', start_time: start.toISOString(), end_time: end.toISOString(),
     entity_ids: [entityId], minimal_response: true, no_attributes: true,
   });
-  return (res[entityId] || []).map((p) => ({ t: p.readVal ? p.readVal * 1000 : new Date(p.last_updated || p.last_changed).getTime(), s: p.s ?? p.state }));
+  return (res[entityId] || []).map((p) => ({ t: p.lu ? p.lu * 1000 : new Date(p.last_updated || p.last_changed).getTime(), s: p.s ?? p.state }));
 };
 export const bucket = (pts: Point[], hours: number, n: number): (number | null)[] => {
   const end = Date.now(); const start = end - hours * 3600e3; const step = (hours * 3600e3) / n;

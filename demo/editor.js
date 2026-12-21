@@ -83,7 +83,7 @@
     callWS: (msg) => {
       if (msg.type === 'history/history_during_period') {
         const id = msg.entity_ids[0]; const base = Number(S[id] && S[id].state) || 10;
-        return Promise.resolve({ [id]: Array.from({ length: 48 }, (_, i) => ({ s: String(Math.max(0, base * (0.6 + 0.4 * Math.sin(i / 4) + Math.random() * 0.2))), readVal: (now - (48 - i) * 30 * 60e3) / 1000 })) });
+        return Promise.resolve({ [id]: Array.from({ length: 48 }, (_, i) => ({ s: String(Math.max(0, base * (0.6 + 0.4 * Math.sin(i / 4) + Math.random() * 0.2))), lu: (now - (48 - i) * 30 * 60e3) / 1000 })) });
       }
       return Promise.resolve({});
     },

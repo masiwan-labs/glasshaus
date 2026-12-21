@@ -17,6 +17,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { createServer } from 'node:http';
 import { extname, join, relative } from 'node:path';
 import { chromium } from 'playwright';
+import { testHistory } from './lib/real-ha/history.ts';
 import { testActions } from './lib/real-ha/actions.ts';
 import { testAssistant } from './lib/real-ha/assistant.ts';
 import { openPicker, testEditor } from './lib/real-ha/editor.ts';
@@ -356,6 +357,11 @@ try {
   test(`Test dashboard (${cards.length} cards) without card errors`, !first.errors.length && !missingCards.length,
     [first.errors.length ? `${first.errors.length} with errors: ${first.errors.join('; ')}` : '', missingCards.length ? `not shown: ${missingCards.join(', ')}` : '',
       !first.errors.length && !missingCards.length ? `${first.glass.length} kinds of Glasshaus cards shown` : ''].filter(Boolean).join('; '));
+
+  // The graph card with a real history
+  step('History');
+  const setHistory = (id, state, attributes = {}) => api(`/api/states/${id}`, { method: 'POST', headers: auth, body: JSON.stringify({ state: String(state), attributes }) });
+  for (const [n, o, d] of await testHistory({ page, ws, ha: HA, setState: setHistory })) test(n, o, d);
 
   // The panel's dashboard settings: view tabs, density, wall tablet mode
   step('Dashboard settings: tabs, density, wall tablet');
