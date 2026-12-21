@@ -38,6 +38,7 @@ const SUBPAGE = `
   :host([narrow]) .toolbar { padding-inline: ${GAP} !important; }
   .toolbar-content { ${GLASS} border-radius: 22px; height: 60px !important; padding: 0 8px !important; box-sizing: border-box; }
   .main-title { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; color: var(--gh-text) !important; }
+  @media (max-width: 870px) { .main-title { font-size: 20px; font-weight: 700; } }
   ha-menu-button, ha-icon-button-arrow-prev, ::slotted([slot="toolbar-icon"]) { color: var(--gh-text) !important; }
   #tabbar a { color: inherit !important; }
   .container { height: calc(100% - 60px - ${GAP} - var(--safe-area-inset-top, 0px)) !important; }
@@ -89,7 +90,9 @@ export const RULES: Rule[] = [
     .action-items { gap: 8px; }
     .action-items ha-icon-button, .action-items ha-dropdown > ha-icon-button { --ha-icon-button-size: 42px; border-radius: 50%; background: var(--gh-chip); border: 1px solid var(--gh-stroke); color: var(--gh-text); }
     hui-view-container { padding-top: calc(60px + 2 * ${GAP} + var(--safe-area-inset-top, 0px)) !important; }
-    .main-title { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: var(--gh-text); }` },
+    .main-title { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; color: var(--gh-text); }
+    /* On a phone, page titles keep the size of the Glasshaus panel's */
+    @media (max-width: 870px) { .main-title { font-size: 20px; font-weight: 700; } }` },
 
   /* The new Overview's banner sits under the taller header */
   { part: 'header', tag: 'ha-panel-home', expect: 'hui-root', css: `
@@ -111,6 +114,7 @@ export const RULES: Rule[] = [
     :host([narrow]) .top-app-bar { padding-inline: ${GAP} !important; }
     .row { ${GLASS} border-radius: 22px; height: 60px !important; padding-inline: 4px 8px !important; }
     .title { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; line-height: 60px !important; padding-inline-start: 12px !important; color: var(--gh-text); }
+    :host([narrow]) .title { font-size: 20px; font-weight: 700; }
     ::slotted([slot="navigationIcon"]), ::slotted([slot="actionItems"]) { color: var(--gh-text); }
     .top-app-bar-fixed-adjust { top: calc(60px + ${GAP} + var(--safe-area-inset-top, 0px)) !important; }` },
   { part: 'settings', tag: 'ha-tab', expect: 'div', css: `
