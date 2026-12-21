@@ -77,6 +77,7 @@ Touchez une card pour voir sa page : exemple YAML, toutes les options et configu
 Et aussi :
 
 - **Éditeur visuel :** *Ajouter une carte › Glasshaus · …* règle toutes les options, listes comprises, propose des mises en page en vignettes, et pré-remplit ce qu'il peut : choisir la pièce d'une card Pièce remplit ses capteurs et ses boutons
+- **Du verre éclairé par vos lampes :** une card Pièce prend la vraie couleur des lumières allumées dans la pièce, d'autant plus fort qu'elles éclairent
 - **Réorganiser :** les tableaux de bord créés par l'assistant sont des vues en sections de Home Assistant : on glisse une card pour la déplacer, l'onglet *Disposition* règle sa largeur
 - **Actions :** `tap_action` et `hold_action` acceptent les actions de Home Assistant : `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`
 - **Tableau de bord d'exemple :** `glasshaus-dashboard.yaml`, joint à chaque [release](https://github.com/masiwan-labs/glasshaus/releases/latest) : 7 vues prêtes à brancher sur vos appareils

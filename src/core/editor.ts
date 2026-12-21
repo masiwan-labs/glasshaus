@@ -51,6 +51,7 @@ export const LABELS: Record<string, string> = {
   show_curve: 'Temperature curve', compact: 'Compact version', large_art: 'Large artwork',
   area: 'Home Assistant area (fills in the rest)', temperature: 'Temperature sensor', humidity: 'Humidity sensor',
   active_entity: 'Entity that tints the card (presence…)', navigation_path: 'Room view (e.g. /home/living-room)', buttons: 'Quick buttons',
+  light_glow: 'The glass takes the colour of the lights that are on', lights: 'Lights to follow (the buttons\' and the area\'s if empty)',
   info: 'Extra info', secondary_entity: 'Secondary entity', secondary_name: 'Secondary name', bars: 'Number of bars',
   graph_height: 'Graph height (px)', chips: 'Chips', scroll: 'Horizontal scrolling', badges: 'Badges',
   auto: 'Automatic detection', open_minutes: 'Open alert after (min)', battery_threshold: 'Low battery threshold (%)',
@@ -230,6 +231,7 @@ export const EDITORS: Record<string, EditorDef> = {
       X('content', 'Name, icon and link', [G([T('name'), I('icon')]), T('navigation_path')], 'mdi:text-short', true),
       X('sensors', 'Sensors and presence', [G([E('temperature', 'sensor', { device_class: 'temperature' }), E('humidity', 'sensor', { device_class: 'humidity' })]),
         E('active_entity', 'binary_sensor'), sel('info', { entity: { multiple: true } })], 'mdi:thermometer'),
+      X('glow', 'Light on the glass', [B('light_glow'), sel('lights', { entity: { domain: 'light', multiple: true } })], 'mdi:lightbulb-on-outline'),
       LIST('buttons', {
         entity: F('Device', { entity: { domain: BUTTON_DOMAINS } }, { required: true }),
         name: F('Name', { text: {} }),
@@ -331,6 +333,7 @@ export const EDITORS: Record<string, EditorDef> = {
 export const DEFAULTS: Record<string, CardConfig> = {
   'glasshaus-weather-card': { show_hourly: true, show_curve: true, hours: 6, days: 3 },
   'glasshaus-tile-card': { slider: true, controls: true, height: 150 },
+  'glasshaus-room-card': { light_glow: true },
   'glasshaus-graph-card': { hours: 24, bars: 24 },
   'glasshaus-alerts-card': { auto: true, batteries: true, open_minutes: 10, battery_threshold: 20, max: 3 },
   'glasshaus-transport-card': { count: 3 },
