@@ -1,5 +1,6 @@
 // The Calendar and tasks card in a real Home Assistant: a local calendar and a local to-do list, read, ticked and
 // added to for real. Each test returns [name, ok, detail]; a screenshot goes to the output folder.
+import { realClockPage } from './clock.ts';
 import { join } from 'node:path';
 
 export async function testCalendar({ page: main, ws, ha, output }) {
@@ -26,7 +27,7 @@ export async function testCalendar({ page: main, ws, ha, output }) {
   await ws({ type: 'lovelace/dashboards/create', url_path: url, title: 'Calendar', show_in_sidebar: false, require_admin: false, mode: 'storage' });
   await ws({ type: 'lovelace/config/save', url_path: url, config: { views: [{ title: 'Home', path: 'home', cards: [{ type: 'custom:glasshaus-calendar-card', calendars: ['calendar.household'], lists: ['todo.groceries'] }] }] } });
   // Its own page, on the real clock (the other checks run on a frozen one)
-  const page = await main.context().newPage();
+  const page = await realClockPage(main);
   await page.setViewportSize({ width: 412, height: 860 });
   await page.goto(`${ha}/${url}/home`);
   const card = page.locator('glasshaus-calendar-card .card');
@@ -46,7 +47,7 @@ export async function testCalendar({ page: main, ws, ha, output }) {
     const list = await items();
     return [list.includes('Milk completed') && list.includes('Coffee needs_action') && !/Milk/.test(s) && /Coffee/.test(s), `${list.join(', ')}; card: ${s.slice(s.indexOf('Groceries'))}`];
   });
-  await page.close();
+  await page.context().close();
   await ws({ type: 'lovelace/dashboards/list' }).then((l) => l.find((d) => d.url_path === url)).then((d) => d && ws({ type: 'lovelace/dashboards/delete', dashboard_id: d.id }));
   for (const domain of ['local_calendar', 'local_todo']) {
     const [entry] = await ws({ type: 'config_entries/get', domain });
