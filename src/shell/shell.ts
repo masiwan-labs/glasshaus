@@ -306,7 +306,7 @@ const start = () => {
     if (!app) { if (++tries > 20) clearInterval(timer); return; }
     followSettings(app.hass);
     followToasts(app.hass, onPill);
-    if (app.hass) followEnds(app.hass);
+    if (app.hass?.states) followEnds(app.hass);
     if (document.visibilityState !== 'hidden') { refresh(); showPill(app.hass, dashboard); }
   };
   const timer = setInterval(tick, 1000);

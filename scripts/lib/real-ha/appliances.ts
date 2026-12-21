@@ -1,5 +1,6 @@
 // Appliances in a real Home Assistant: found by themselves, followed on a simple smart plug, and "Notify me when it's
 // done" kept and sent by the integration. Each test returns [name, ok, detail]; a screenshot goes to the output folder.
+import { realClockPage } from './clock.ts';
 import { join } from 'node:path';
 
 export interface RealHA { page: any; ws: (message: Record<string, any>) => Promise<any>; ha: string; output: string; setState: (id: string, state: string | number, attributes?: Record<string, any>) => Promise<unknown> }
@@ -10,7 +11,7 @@ export async function testAppliances({ page: main, ws, ha, output, setState }: R
   const trial = async (name, fn) => { try { const [ok, detail] = await fn(); results.push([name, ok, detail]); } catch (e) { results.push([name, false, e.message.split('\n')[0]]); } };
   const url = 'glasshaus-appliances';
   // Its own page, on the real clock (the other checks run on a frozen one)
-  const page = await main.context().newPage();
+  const page = await realClockPage(main);
   await page.setViewportSize({ width: 412, height: 860 });
   await setState('sensor.washing_machine_power', 1850, POWER);
   await setState('sensor.dishwasher_operation_state', 'run', { friendly_name: 'Dishwasher operation state', device_class: 'enum' });
@@ -49,7 +50,7 @@ export async function testAppliances({ page: main, ws, ha, output, setState }: R
     const list = (await notifications()).filter((n) => /Washing machine/.test(n));
     return [list.length === 1, list.join(', ') || 'no notification'];
   });
-  await page.close();
+  await page.context().close();
   await ws({ type: 'lovelace/dashboards/list' }).then((l) => l.find((d) => d.url_path === url)).then((d) => d && ws({ type: 'lovelace/dashboards/delete', dashboard_id: d.id }));
   for (const id of ['sensor.washing_machine_power', 'sensor.dishwasher_operation_state', 'sensor.dishwasher_program_finish_time']) await setState(id, 'unavailable', { friendly_name: 'Removed' }).catch(() => {});
   return results;

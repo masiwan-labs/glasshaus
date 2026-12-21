@@ -211,7 +211,7 @@ const subscribe = (hass: Hass) => {
 let listening = false;
 /** Follows the house; run every second and on each change of state. onPill: is this kind of thing on the pill, on this page? */
 export const followToasts = (hass: Hass | undefined, onPill: (kind: OngoingKind) => boolean = () => false): void => {
-  if (!hass) return;
+  if (!hass?.states) return; // Home Assistant is still connecting
   last = hass;
   saidByPill = onPill;
   if (host) host.hass = hass;

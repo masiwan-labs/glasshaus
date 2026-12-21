@@ -1,5 +1,6 @@
 // The live pill in a real Home Assistant: in the header when there is room, below it with room kept above the cards when
 // there isn't, its buttons, the tick when a timer ends, a door left open. Each test returns [name, ok, detail].
+import { realClockPage } from './clock.ts';
 import { join } from 'node:path';
 import type { RealHA } from './appliances.ts';
 
@@ -8,7 +9,7 @@ export async function testPill({ page: main, ws, ha, output, setState }: RealHA)
   const trial = async (name, fn) => { try { const [ok, detail] = await fn(); results.push([name, ok, detail]); } catch (e) { results.push([name, false, e.message.split('\n')[0]]); } };
   const url = 'glasshaus-pill';
   // Its own page, on the real clock (the other checks run on a frozen one)
-  const page = await main.context().newPage();
+  const page = await realClockPage(main);
   const house = (value) => ws({ type: 'frontend/set_system_data', key: 'glasshaus', value });
   await house({ pill: { media: false, appliances: false } }); // the demo integration's players and other checks' machines stay out
   const timer = await ws({ type: 'timer/create', name: 'Pasta', duration: '00:05:00' });
@@ -84,7 +85,7 @@ export async function testPill({ page: main, ws, ha, output, setState }: RealHA)
     const s = await until((x) => x === '');
     return [s === '', s || 'no pill'];
   });
-  await page.close();
+  await page.context().close();
   await setState('binary_sensor.sink_leak', 'off', { friendly_name: 'Under the sink', device_class: 'moisture' });
   await ws({ type: 'timer/delete', timer_id: timer.id });
   await ws({ type: 'lovelace/dashboards/list' }).then((l) => l.find((d) => d.url_path === url)).then((d) => d && ws({ type: 'lovelace/dashboards/delete', dashboard_id: d.id }));
