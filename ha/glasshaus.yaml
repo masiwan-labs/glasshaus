@@ -4,7 +4,7 @@
 # The button downloads glasshaus.zip from the site and unpacks it into custom_components/glasshaus/,
 # then Home Assistant must restart (a notification says so). The first time, add the integration once.
 # Copy to /homeassistant/packages/glasshaus.yaml: no hyphen in the name, HA would refuse it ("invalid slug").
-# (see CONTRIBUTING.md, "Try a PR on your Home Assistant").
+# (see CONTRIBUTING.md, "Trying a PR on your own Home Assistant").
 
 input_text:
   glasshaus_address:

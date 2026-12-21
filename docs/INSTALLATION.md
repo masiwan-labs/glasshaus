@@ -97,7 +97,7 @@ if a part is no longer where Glasshaus expects it, that part keeps Home Assistan
 ### With the wizard (recommended)
 
 1. On any dashboard: *⋮ › Edit › Add card › **Glasshaus · Setup wizard***, then save.
-2. Pick the rooms and the style, then **Create**.
+2. Pick the rooms, name the dashboard, then **Create**.
 
 It uses your areas and devices (*Settings › Areas*) to create a home page and one page per room, with the navigation bar.
 You need to be an administrator; otherwise the **YAML** button copies the configuration to paste by hand. Remove the card afterwards.

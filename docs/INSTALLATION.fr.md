@@ -97,7 +97,7 @@ si une partie n'est plus là où Glasshaus l'attend, elle garde le style de Home
 ### Avec l'assistant (conseillé)
 
 1. Sur n'importe quel tableau de bord : *⋮ › Modifier › Ajouter une carte › **Glasshaus · Assistant de démarrage***, enregistrer.
-2. Choisir les pièces, le style, puis **Créer**.
+2. Choisir les pièces, nommer le tableau de bord, puis **Créer**.
 
 Il utilise vos pièces et appareils (*Paramètres › Zones et pièces*) pour créer un accueil et une page par pièce, avec la barre de navigation.
 Il faut être administrateur ; sinon, le bouton **YAML** copie la configuration à coller à la main. Retirez la card ensuite.
