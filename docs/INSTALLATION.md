@@ -69,7 +69,7 @@ Adding the integration also puts **Glasshaus** in the sidebar:
 
 - **Appearance**: the accent colour, the corners of the cards, the blur behind them, the density (compact, normal or airy) and the animations, with a live preview;
 - **Home Assistant**: the theme for everyone, the dashboard tabs (like each view, icons, text, or icon and text), and which parts of Home Assistant's own interface take the glass look;
-- **Dashboards**: the setup wizard (step 4);
+- **Dashboards**: the automatic dashboard and the setup wizard (step 4);
 - **For me**: the language of the cards, the animations, the density and the tabs, for you only; and *This device*, the wall tablet mode (below);
 - **About**: what is installed, and the settings saved to a file or read back.
 
@@ -105,7 +105,28 @@ if a part is no longer where Glasshaus expects it, that part keeps Home Assistan
 
 ## 4. Create the dashboard
 
-### With the wizard (recommended)
+Two ways: a dashboard that builds itself and always follows your house, or one the wizard writes once and that you then arrange card by card.
+
+### Automatic
+
+*Glasshaus › Dashboards › Automatic dashboard › **Create it***. It has a home page, Rooms, Lights, Climate, Energy (from Home Assistant's energy dashboard when it is set up), and one page per room.
+
+- It is built again each time it opens: a new device appears by itself, in the room you gave it; a removed one leaves.
+- Its options (title, pages, rooms and entities to leave out) are behind the pencil, at the top right of the dashboard.
+- Home Assistant can turn it into an ordinary dashboard (*Take control*) if one day you want to place each card yourself; it then stops following the house.
+- By hand, in any empty dashboard's YAML editor, it is one line under `strategy`:
+
+```yaml
+strategy:
+  type: custom:glasshaus
+  # optional
+  title: My home
+  pages: [rooms, lights, climate, energy]
+  hidden_areas: [garage]
+  hidden_entities: [light.test_lamp]
+```
+
+### With the wizard
 
 1. On any dashboard: *⋮ › Edit › Add card › **Glasshaus · Setup wizard***, then save.
 2. Pick the rooms, name the dashboard, then **Create**.

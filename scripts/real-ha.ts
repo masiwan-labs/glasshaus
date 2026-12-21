@@ -21,6 +21,7 @@ import { testActions } from './lib/real-ha/actions.ts';
 import { testAssistant } from './lib/real-ha/assistant.ts';
 import { openPicker, testEditor } from './lib/real-ha/editor.ts';
 import { outline, checkReadability } from './lib/real-ha/readability.ts';
+import { testAutomatic } from './lib/real-ha/automatic.ts';
 import { testSettings } from './lib/real-ha/settings.ts';
 
 const ROOT = new URL('../', import.meta.url).pathname;
@@ -362,6 +363,7 @@ try {
   await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glasshaus Midnight' }));
   await page.emulateMedia({ colorScheme: 'dark' });
   for (const [n, o, d] of await testSettings(page, ws, HA, OUTPUT)) test(n, o, d);
+  for (const [n, o, d] of await testAutomatic({ page, ws, ha: HA, output: OUTPUT })) test(n, o, d);
   await page.setViewportSize(FORMATS.mobile);
 
   // 4. Screenshots and readability

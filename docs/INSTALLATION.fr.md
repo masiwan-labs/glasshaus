@@ -69,7 +69,7 @@ L'intégration ajoute aussi **Glasshaus** dans la barre latérale :
 
 - **Apparence** : la couleur d'accent, les coins des cards, le flou derrière elles, la densité (compacte, normale ou aérée) et les animations, avec un aperçu en direct ;
 - **Home Assistant** : le thème pour tout le monde, les onglets des tableaux de bord (comme chaque vue, icônes, texte, ou icône et texte), et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
-- **Tableaux de bord** : l'assistant de démarrage (étape 4) ;
+- **Tableaux de bord** : le tableau de bord automatique et l'assistant de démarrage (étape 4) ;
 - **Pour moi** : la langue des cards, les animations, la densité et les onglets, rien que pour vous ; et *Cet appareil*, le mode tablette murale (ci-dessous) ;
 - **À propos** : ce qui est installé, et les réglages enregistrés dans un fichier ou relus.
 
@@ -105,7 +105,28 @@ si une partie n'est plus là où Glasshaus l'attend, elle garde le style de Home
 
 ## 4. Créer le tableau de bord
 
-### Avec l'assistant (conseillé)
+Deux façons : un tableau de bord qui se construit tout seul et suit toujours votre maison, ou un tableau de bord écrit une fois par l'assistant, que vous arrangez ensuite card par card.
+
+### Automatique
+
+*Glasshaus › Tableaux de bord › Tableau de bord automatique › **Le créer***. Il a un accueil, Pièces, Lumières, Climat, Énergie (d'après le tableau de bord énergie de Home Assistant s'il est réglé), et une page par pièce.
+
+- Il est reconstruit à chaque ouverture : un nouvel appareil apparaît tout seul, dans la pièce que vous lui avez donnée ; un appareil enlevé disparaît.
+- Ses options (titre, pages, pièces et entités à laisser de côté) sont derrière le crayon, en haut à droite du tableau de bord.
+- Home Assistant peut en faire un tableau de bord ordinaire (*Prendre le contrôle*) si un jour vous voulez placer chaque card vous-même ; il ne suit alors plus la maison.
+- À la main, dans l'éditeur YAML d'un tableau de bord vide, c'est une ligne sous `strategy` :
+
+```yaml
+strategy:
+  type: custom:glasshaus
+  # facultatif
+  title: Ma maison
+  pages: [rooms, lights, climate, energy]
+  hidden_areas: [garage]
+  hidden_entities: [light.lampe_de_test]
+```
+
+### Avec l'assistant
 
 1. Sur n'importe quel tableau de bord : *⋮ › Modifier › Ajouter une carte › **Glasshaus · Assistant de démarrage***, enregistrer.
 2. Choisir les pièces, nommer le tableau de bord, puis **Créer**.
