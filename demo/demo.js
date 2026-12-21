@@ -235,6 +235,15 @@
     'todo.home': [todoItem('Water the plants', { due: inDays(0) }), todoItem('Replace the hallway bulb', { due: inDays(2) })],
   };
   const todoSubs = new Set();
+  const withLists = (connection) => ({
+    ...connection,
+    subscribeMessage(cb, msg) {
+      if (msg.type !== 'todo/item/subscribe') return connection.subscribeMessage(cb, msg);
+      const sub = () => cb({ items: (TODO[msg.entity_id] || []).map((x) => ({ ...x })) });
+      todoSubs.add(sub); setTimeout(sub, 0);
+      return Promise.resolve(() => todoSubs.delete(sub));
+    },
+  });
 
   const hass = () => ({
     states: { ...S },
@@ -345,18 +354,13 @@
       }
       return Promise.resolve({});
     },
-    connection: {
+    connection: withLists({
       subscribeMessage(cb, msg) {
-        if (msg.type === 'todo/item/subscribe') {
-          const sub = () => cb({ items: (TODO[msg.entity_id] || []).map((x) => ({ ...x })) });
-          todoSubs.add(sub); setTimeout(sub, 0);
-          return Promise.resolve(() => todoSubs.delete(sub));
-        }
         const sub = () => cb({ type: msg.forecast_type, forecast: forecast(msg.forecast_type) });
         fcSubs.add(sub); setTimeout(sub, 0);
         return Promise.resolve(() => fcSubs.delete(sub));
       },
-    },
+    }),
   });
 
   /* Fake entities specific to some cards ("demo" field of their info file), added by scripts/build-demo.ts */
