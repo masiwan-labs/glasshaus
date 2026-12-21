@@ -1,5 +1,6 @@
 import type { CardConfig, Hass, HassEntityRegistryEntry } from '../../types.ts';
 import { domainOf } from '../../core/domain.ts';
+import { findAppliances } from '../../core/appliances.ts';
 import { locale, plural, t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* Setup wizard: room detection and dashboard generation               */
@@ -226,6 +227,7 @@ export const generateDashboard = (hass, choice) => {
     if (p.motionList) roomCard.active_entity = p.motionList;
     home.push(roomCard);
   });
+  if (findAppliances(hass).length) home.push({ type: 'custom:glasshaus-appliances-card', span: 2 });
   const powerEnt = statesMap.find((id) => domainOf(id) === 'sensor' && hass.states[id].attributes.device_class === 'power');
   if (powerEnt) home.push({ type: 'custom:glasshaus-graph-card', entity: powerEnt, name: t('Energy'), icon: 'mdi:flash', span: 2 });
 

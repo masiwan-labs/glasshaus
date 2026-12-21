@@ -69,7 +69,7 @@ One step per check. They all run, even when one fails, to show every problem at 
 | Build | `glasshaus.js`, the themes, the integration (`glasshaus.zip`), the dashboard, the demo and the website build |
 | Syntax, modules and version | the bundle and the website and demo scripts are valid; the bundle carries the right version number; every card text has its French version |
 | TypeScript types | `tsc` finds no type error |
-| Docs ↔ code consistency | every card has its info file and editor; examples and configurator only use options that exist; every info text has its French version; screenshots and links are valid; card and view counts are right. Locally: `npm run consistency`. |
+| Docs ↔ code consistency | every card has its info file and editor; examples and configurator only use options that exist; every info text has its French version; screenshots and links are valid; card and view counts are right; the words that say what an appliance is doing are the same in the cards and in the integration. Locally: `npm run consistency`. |
 | Demo in Chrome | 7 views × 3 themes × mobile and desktop, without JavaScript errors or empty cards; a details panel, the wizard and every visual editor open |
 | Each card on its own | its default configuration and the cases of `src/cards/<card>/test.ts`, in the 3 themes |
 | "new-card" command | tried on a copy of the project |

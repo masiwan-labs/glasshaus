@@ -3,7 +3,8 @@
 Once added, the integration serves the cards from its own folder, keeps the dashboard resource
 pointing at them, writes the themes into `themes/glasshaus/` and reloads them, and adds the Glasshaus
 panel to the sidebar (its settings live in Home Assistant's frontend data) and loads the cards' file on
-every page, so that a Glasshaus theme also restyles Home Assistant's own interface. Anything it cannot do
+every page, so that a Glasshaus theme also restyles Home Assistant's own interface. It also keeps the
+"Notify me when it's done" reminders asked from the cards. Anything it cannot do
 itself (resources in YAML, a themes folder Home Assistant does not read, an earlier install left
 behind) is reported in Settings › Repairs.
 """
@@ -16,7 +17,7 @@ from pathlib import Path
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from . import panel, repairs, resources, shell, themes
+from . import panel, reminders, repairs, resources, shell, themes
 from .files import Build, async_serve, read_build
 
 _LOGGER = logging.getLogger(__name__)
@@ -35,6 +36,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: GlasshausConfigEntry) ->
     await async_serve(hass, build)
     await panel.async_register(hass, build)
     shell.async_register(hass, build.bundle_url)
+    await reminders.async_setup(hass)
     result = await resources.async_ensure(hass, build.bundle_url)
     _LOGGER.debug("Dashboard resource %s: %s", build.bundle_url, result)
     themes_loaded = await themes.async_install(hass, build.themes_source)
@@ -51,6 +53,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: GlasshausConfigEntry) -
     """Take the panel away; the served files stay until Home Assistant restarts."""
     panel.async_remove(hass)
     shell.async_remove(hass)
+    reminders.async_unload(hass)
     return True
 
 
@@ -59,4 +62,5 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     removed = await resources.async_remove(hass)
     _LOGGER.debug("Removed %d dashboard resource(s)", removed)
     await themes.async_uninstall(hass)
+    await reminders.async_forget(hass)
     repairs.async_clear(hass)

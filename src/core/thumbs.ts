@@ -31,6 +31,9 @@ export const THUMBS: Record<string, SVGTemplateResult> = {
   /* Energy flow */
   'energy-ring': svg`${card(14, 2, 68, 56)}${dot(30, 16, 6, true)}${dot(66, 16, 6)}${dot(30, 44, 6)}${dot(66, 44, 6)}${line('M36 16 H60 M30 22 V38 M36 44 H60 M66 22 V38')}${svg`<circle class="l" cx="48" cy="30" r="7"/>`}`,
   'energy-flows': svg`${card(14, 2, 68, 56)}${dot(30, 16, 6, true)}${dot(66, 16, 6)}${dot(30, 44, 6)}${dot(66, 44, 6)}${line('M36 16 H60 M30 22 V38 M36 44 H60 M66 22 V38')}`,
+  /* Appliances */
+  'appliances-list': svg`${card(14, 4, 68, 52)}${[17, 41].map((y, i) => svg`${dot(26, y, 6, i === 0)}${bar(38, y - 6, 26)}${bar(38, y, 18, 3)}${fill(38, y + 5, i ? 12 : 24, 3, 1.5)}`)}`,
+  'appliances-compact': svg`${[10, 50].map((x, i) => svg`${card(x, 8, 36, 44)}${dot(x + 18, 21, 7, i === 0)}${bar(x + 8, 34, 20)}${fill(x + 6, 43, i ? 10 : 18, 3, 1.5)}`)}`,
   /* People */
   'people-list': svg`${card(18, 4, 60, 52)}${[16, 30, 44].map((y, i) => svg`${dot(28, y, 4, i === 0)}${bar(36, y - 3, 26)}${bar(36, y + 2, 16, 3)}`)}`,
   'people-compact': svg`${card(14, 16, 68, 28)}${[28, 43, 58].map((x, i) => svg`${dot(x, 27, 5, i < 2)}${bar(x - 6, 35, 12, 3)}`)}${bar(66, 25, 10, 4)}`,

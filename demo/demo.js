@@ -187,6 +187,8 @@
     return conds.map((c, i) => ({ datetime: new Date(now + i * 86400e3).toISOString(), condition: c, temperature: base + 2 + (i % 3), templow: base - 4 + (i % 2) }));
   };
   const fcSubs = new Set();
+  const reminders = new Set(); // "Notify me when it's done", asked from the appliances
+  const reminderSubs = new Set();
 
   const history = (id, start, end) => {
     const st = S[id];
@@ -290,6 +292,12 @@
         const id = msg.entity_ids[0];
         return Promise.resolve({ [id]: S[id] ? history(id, new Date(msg.start_time).getTime(), new Date(msg.end_time).getTime()) : [] });
       }
+      if (msg.type === 'glasshaus/reminders/set') {
+        reminders[msg.on ? 'add' : 'delete'](msg.entity_id);
+        reminderSubs.forEach((cb) => cb({ entities: [...reminders] }));
+        toast(msg.on ? `You will be notified: "${msg.message}"` : 'Reminder removed');
+        return Promise.resolve(null);
+      }
       if (msg.type === 'lovelace/dashboards/list') return Promise.resolve(dashboards);
       if (msg.type === 'lovelace/config') {
         return msg.url_path === 'old-home' ? Promise.resolve(window.GLASSHAUS_LEGACY_DASHBOARD) : Promise.reject({ code: 'config_not_found', message: 'No configuration' });
@@ -310,6 +318,8 @@
     },
     connection: {
       subscribeMessage(cb, msg) {
+        if (msg.type === 'glasshaus/reminders/subscribe') { reminderSubs.add(cb); setTimeout(() => cb({ entities: [...reminders] }), 0); return Promise.resolve(() => reminderSubs.delete(cb)); }
+        if (msg.type !== 'weather/subscribe_forecast') return Promise.reject(new Error('unknown_command'));
         const sub = () => cb({ type: msg.forecast_type, forecast: forecast(msg.forecast_type) });
         fcSubs.add(sub); setTimeout(sub, 0);
         return Promise.resolve(() => fcSubs.delete(sub));
