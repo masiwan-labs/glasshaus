@@ -183,7 +183,7 @@ overwrite each other's files.
 **Trying a PR:** paste the *Preview* address from the Cloudflare comment into **Glasshaus · version address**,
 press **Glasshaus · install version**, restart Home Assistant, then reload the page.
 
-**Back to `main`:** press **Glasshaus · back to main version**.
+**Back to `main`:** press **Glasshaus · back to main version**, restart Home Assistant, then reload the page.
 
 ## Versions
 
