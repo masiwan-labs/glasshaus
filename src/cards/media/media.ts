@@ -12,7 +12,7 @@ export class GlassMediaCard extends GlassBase {
   validate(c) { if (!c.entity) throw new Error(t('"{option}" is required', { option: 'entity (media_player.xxx)' })); }
   watched() { return [this._config.entity]; }
   css() {
-    return `.card{padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;height:100%}
+    return `.card{padding:calc(16px * var(--ghs-pad, 1));display:flex;flex-direction:column;justify-content:space-between;gap:16px;height:100%}
     .glow{position:absolute;right:-30px;top:-30px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,var(--_glow),transparent 70%);pointer-events:none}
     .top{display:flex;gap:12px;align-items:center;position:relative}.top .ic{border-radius:14px;width:48px;height:48px}
     .t{flex:1;min-width:0}.title{font-size:20px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

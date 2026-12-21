@@ -2,7 +2,8 @@ import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { t } from '../core/i18n.ts';
 import {
   HOUSE_DEFAULTS, PERSONAL_DEFAULTS, SHELL_PARTS, contrastWith, followSettings, houseSettings, onSettings, parseHouse, parsePersonal,
-  personalSettings, previewHouse, saveHouse, savePersonal, type HouseSettings, type PersonalSettings, type ShellPart,
+  personalSettings, previewHouse, saveHouse, savePersonal, deviceSettings, saveDevice, SCREENSAVER_MINUTES, HOME_MINUTES,
+  type Density, type DeviceSettings, type HouseSettings, type PersonalSettings, type ShellPart, type Tabs,
 } from '../core/settings.ts';
 import { shellStatus } from '../shell/shell.ts';
 import { VERSION } from '../version.ts';
@@ -34,10 +35,14 @@ const SHELL_LABELS: Record<ShellPart, [string, string]> = {
   settings: ['Settings pages', 'Glass title bars and underlined tabs on the Settings pages'],
   edit: ['Dashboard edit mode', 'The edit bar in glass, tinted with the accent'],
 };
+/** How the dashboard's view tabs show (house and personal setting "tabs", applied by shell.ts) */
+const TAB_LABELS = (): [Tabs, string][] => [['auto', t('tabs|Like each view')], ['icons', t('tabs|Icons')], ['text', t('tabs|Text')], ['both', t('tabs|Icon and text')]];
+const DENSITY_LABELS = (): [Density, string][] => [['compact', t('density|Compact')], ['normal', t('density|Normal')], ['airy', t('density|Airy')]];
+const minutesLabel = (n: number) => (n ? t('{n} min', { n }) : t('Never'));
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 export class GlasshausPanel extends LitElement {
-  static properties = { hass: { attribute: false }, narrow: { type: Boolean }, _tab: { state: true }, _house: { state: true }, _personal: { state: true }, _saving: { state: true }, _note: { state: true } };
+  static properties = { hass: { attribute: false }, narrow: { type: Boolean }, _tab: { state: true }, _device: { state: true }, _house: { state: true }, _personal: { state: true }, _saving: { state: true }, _note: { state: true } };
   declare hass: Hass;
   declare narrow: boolean;
   declare _tab: Tab;
@@ -48,12 +53,15 @@ export class GlasshausPanel extends LitElement {
   declare _note: string;
   declare _unfollow: (() => void) | undefined;
   declare _wizard: HTMLElement | undefined;
+  /** This device's settings: saved at once, in this browser */
+  declare _device: DeviceSettings;
 
   constructor() {
     super();
     this._tab = (new URLSearchParams(location.search).get('tab') as Tab) || 'look';
     this._house = houseSettings();
     this._personal = personalSettings();
+    this._device = deviceSettings();
     this._saving = false;
     this._note = '';
   }
@@ -70,6 +78,7 @@ export class GlasshausPanel extends LitElement {
     this._unfollow = onSettings(() => {
       if (!this._dirtyHouse) this._house = houseSettings();
       if (!this._dirtyPersonal) this._personal = personalSettings();
+      this._device = deviceSettings();
     });
   }
   disconnectedCallback() { super.disconnectedCallback(); this._unfollow?.(); window.removeEventListener('location-changed', this._onLocation); previewHouse(null); }
@@ -136,6 +145,8 @@ export class GlasshausPanel extends LitElement {
         <h2>${t('Shape')}</h2>
         ${this._row(t('Corners of the cards'), '', this._choices(h.shape, [['round', t('Round')], ['soft', t('Soft')], ['square', t('Square')]], (v) => this._setHouse({ shape: v }), t('Shape'), locked))}
         ${this._row(t('Blur behind the cards'), t('Prettier on a photo background; heavier for old tablets. The floating bar and the details panel are always blurred.'), this._switch(h.blur, (v) => this._setHouse({ blur: v }), t('Blur behind the cards'), locked))}
+        ${this._row(t('Density'), t('Space between the cards and inside them. Compact shows more on a small screen; airy is calmer on a big one.'),
+          this._choices(h.density, DENSITY_LABELS(), (v) => this._setHouse({ density: v }), t('Density'), locked))}
         ${this._row(t('Animations'), t('Subtle movements when a state changes. Each person can choose for themselves in "For me".'), this._switch(h.motion === 'on', (v) => this._setHouse({ motion: v ? 'on' : 'off' }), t('Animations'), locked))}
       </section>
       <section class="card preview">
@@ -177,6 +188,11 @@ export class GlasshausPanel extends LitElement {
             @click=${() => this._setDefaultTheme(name)}>${name === 'default' ? t('Home Assistant\'s') : name.replace('Glasshaus ', '')}</button>`)}</div>
       </section>
       <section class="card">
+        <h2>${t('Dashboard tabs')}</h2>
+        <p class="h">${t('The views at the top of the dashboards (Home, Living room, Lights…). "Like each view" keeps what each view says in its settings. Works with every theme; each person can choose for themselves in "For me".')}</p>
+        ${this._row(t('Show the tabs as'), '', this._choices(h.tabs, TAB_LABELS(), (v) => this._setHouse({ tabs: v }), t('Show the tabs as'), locked))}
+      </section>
+      <section class="card">
         <h2>${t('Home Assistant\'s interface')}</h2>
         <p class="h">${t('With a Glasshaus theme on, these parts of Home Assistant take the glass look. Turn one off to keep Home Assistant\'s own.')}</p>
         ${status.active ? nothing : html`<p class="warn">${t('No Glasshaus theme is on for this page: pick one above, or in your profile, to see these.')}</p>`}
@@ -214,8 +230,36 @@ export class GlasshausPanel extends LitElement {
         ${this._row(t('Language of the cards'), t('Automatic follows your Home Assistant profile.'),
           this._choices(p.language, [['auto', t('Automatic')], ['en', 'English'], ['fr', 'Français']], (v) => this._setPersonal({ language: v }), t('Language of the cards')))}
         ${this._row(t('Animations'), '', this._choices(p.motion, [['house', t('Like the house')], ['on', t('motion|On')], ['off', t('motion|Off')]], (v) => this._setPersonal({ motion: v }), t('Animations')))}
+        ${this._row(t('Density'), '', this._choices(p.density, [['house', t('Like the house')], ...DENSITY_LABELS()], (v) => this._setPersonal({ density: v }), t('Density')))}
+        ${this._row(t('Dashboard tabs'), '', this._choices(p.tabs, [['house', t('Like the house')], ...TAB_LABELS()], (v) => this._setPersonal({ tabs: v }), t('Dashboard tabs')))}
         ${this._row(t('Your theme'), t('Each device can keep its own theme, in your profile.'),
           html`<a class="link" href="/profile/general">${t('Open the profile')}</a>`)}
+      </section>
+      ${this._deviceCard()}`;
+  }
+  _setDevice(patch: Partial<DeviceSettings>) { saveDevice({ ...this._device, ...patch }); this._device = deviceSettings(); }
+  /** Wall tablet mode: this screen only, saved at once (tablet.ts) */
+  _deviceCard() {
+    const d = this._device;
+    const time = (value: string, change: (v: string) => void, label: string) => html`<input class="time" type="time" .value=${value} aria-label=${label}
+      @change=${(e: Event) => change((e.target as HTMLInputElement).value)}>`;
+    return html`
+      <section class="card">
+        <h2>${t('This device')}</h2>
+        <p class="h">${t('Only for this screen, saved at once. On a kiosk browser, the address ?glasshaus_tablet=on turns it on and ?glasshaus_tablet=off turns it off.')}</p>
+        ${this._row(t('Wall tablet'), t('For a screen that stays on the wall: full-screen dashboards, a clock when nobody uses it, a darker screen at night.'),
+          this._switch(d.tablet, (v) => this._setDevice({ tablet: v }), t('Wall tablet')))}
+        ${d.tablet ? html`
+          ${this._row(t('Hide the header and the sidebar'), t('On the dashboards only. The Glasshaus panel and the settings keep them.'),
+            this._switch(d.kiosk, (v) => this._setDevice({ kiosk: v }), t('Hide the header and the sidebar')))}
+          ${this._row(t('Clock screen after'), t('The time, the date and the weather outside. A touch brings the dashboard back.'),
+            this._choices(String(d.screensaver), SCREENSAVER_MINUTES.map((n) => [String(n), minutesLabel(n)] as [string, string]), (v) => this._setDevice({ screensaver: Number(v) }), t('Clock screen after')))}
+          ${this._row(t('Back to the first view after'), '',
+            this._choices(String(d.home), HOME_MINUTES.map((n) => [String(n), minutesLabel(n)] as [string, string]), (v) => this._setDevice({ home: Number(v) }), t('Back to the first view after')))}
+          ${this._row(t('Darker at night'), '', html`<div class="night">
+            ${d.night ? html`${time(d.nightFrom, (v) => this._setDevice({ nightFrom: v }), t('From'))}<span>–</span>${time(d.nightTo, (v) => this._setDevice({ nightTo: v }), t('To'))}` : nothing}
+            ${this._switch(d.night, (v) => this._setDevice({ night: v }), t('Darker at night'))}</div>`)}
+          <p class="h">${t('The screen stays awake where the browser allows it (Home Assistant opened over https). Otherwise, set it in the tablet or in its kiosk browser.')}</p>` : nothing}
       </section>`;
   }
 
@@ -326,6 +370,8 @@ export class GlasshausPanel extends LitElement {
     .note{margin:0;padding:0 4px;font-size:13px;color:var(--_muted)}
     .preview .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:12px;
       padding:16px;border-radius:calc(var(--_r) - 6px);background:var(--lovelace-background,var(--primary-background-color))}
+    .night{display:flex;align-items:center;gap:8px;flex:none}
+    .time{border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);border-radius:12px;padding:6px 8px;font:inherit;font-size:13.5px}
     .themes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
     .theme-opt{border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);border-radius:999px;padding:9px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
     .theme-opt[aria-pressed=true]{background:var(--_accent);color:var(--_accentT);border-color:transparent}
