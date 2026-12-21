@@ -97,8 +97,8 @@ Pick one for every device in *Glasshaus › Home Assistant › Theme for everyon
 ## Home Assistant in glass
 
 With a Glasshaus theme on, Home Assistant itself takes the same look: a floating glass sidebar, a header with no band and underlined tabs, glass dialogs and menus, rounder fields and buttons.
-The **Glasshaus** panel, in the sidebar, sets it all for the whole house: accent colour, corners, blur, animations, the theme for everyone, and which parts of Home Assistant take the glass look.
-In *For me*, each person picks their own language and animations.
+The **Glasshaus** panel, in the sidebar, sets it all for the whole house: accent colour, corners, blur, density, animations, the theme for everyone, the dashboard tabs as icons or text, and which parts of Home Assistant take the glass look.
+In *For me*, each person picks their own language, animations, density and tabs, and a wall tablet gets a full-screen mode with a clock screen and a darker screen at night.
 
 <p align="center">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel.webp" alt="The Glasshaus panel, Appearance tab: accent colour, corners, blur, animations and a live preview, beside Home Assistant's sidebar in glass" width="49%">

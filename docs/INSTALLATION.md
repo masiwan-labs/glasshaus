@@ -67,13 +67,24 @@ Before 0.7, the cards and the themes were two separate downloads. The integratio
 
 Adding the integration also puts **Glasshaus** in the sidebar:
 
-- **Appearance**: the accent colour, the corners of the cards, the blur behind them and the animations, with a live preview;
-- **Home Assistant**: the theme for everyone, and which parts of Home Assistant's own interface take the glass look;
+- **Appearance**: the accent colour, the corners of the cards, the blur behind them, the density (compact, normal or airy) and the animations, with a live preview;
+- **Home Assistant**: the theme for everyone, the dashboard tabs (like each view, icons, text, or icon and text), and which parts of Home Assistant's own interface take the glass look;
 - **Dashboards**: the setup wizard (step 4);
-- **For me**: the language of the cards and the animations, for you only;
+- **For me**: the language of the cards, the animations, the density and the tabs, for you only; and *This device*, the wall tablet mode (below);
 - **About**: what is installed, and the settings saved to a file or read back.
 
 The house's settings are an administrator's; they are kept by Home Assistant (so in its backups) and apply at once on every device.
+
+### Wall tablet
+
+For a screen that stays on the wall: *Glasshaus › For me › This device › Wall tablet*, on the tablet itself
+(or open any page with `?glasshaus_tablet=on` at the end of the address, handy in a kiosk browser; `?glasshaus_tablet=off` turns it off).
+
+- The dashboards show without Home Assistant's header and sidebar; the Glasshaus panel and Settings keep them.
+- After a few minutes without a touch, a clock screen: time, date and the weather outside. The first touch only wakes it up.
+- Darker at night, between two times you choose.
+- Back to the dashboard's first view after a few minutes.
+- The screen stays awake if Home Assistant is opened over https; otherwise, set it in the tablet or its kiosk browser.
 
 ## 3. Pick the theme
 

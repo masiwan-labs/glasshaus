@@ -101,6 +101,7 @@ The checks run in this Home Assistant (Docker image `stable`, in English):
 | Installation | the "Install version" button downloads the integration; after a restart it is added like a user would: it installs the themes and the dashboard resource, cleans up an older install, and leaves nothing in *Repairs* |
 | Loading | the 4 Glasshaus themes and every card load, without any card in error |
 | Panel and interface | the Glasshaus panel shows in the sidebar with its 5 tabs and a house setting applies at once; with a Glasshaus theme for everyone, Home Assistant's own interface takes the glass look, a part can be turned off, and nothing changes with the default theme |
+| Dashboard settings | view tabs in each mode (like each view, icons, text, both) and a person's choice over the house's; the three densities (gaps and card padding); wall tablet: no header or sidebar on a dashboard but kept in Settings, clock screen whose waking touch does nothing else, `?glasshaus_tablet=off` |
 | Readability | contrast of each text (cards, dialogs, menus, settings, editor) against what is really behind it, in 7 themes (Glasshaus, plus Home Assistant's own light and dark), mobile and PC. Below 1.5: unreadable, the check fails. Below 3: "to watch". |
 | Real actions | tap, slide, +/−, play/pause, long press, navigation: their effect is checked in Home Assistant |
 | Editor and wizard | every card found by searching "Glasshaus" in "Add card", each visual editor opened and saved, the setup wizard run to the end |
