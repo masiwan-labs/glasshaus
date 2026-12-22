@@ -105,11 +105,15 @@ Dans *Pour moi*, chaque personne choisit sa langue, ses animations, sa densité 
 
 En haut des tableaux de bord, une petite **pilule « en cours »** montre ce qui se passe : le lave-linge et son temps restant, un minuteur, la musique, une porte restée ouverte. Un appui l'ouvre avec ses boutons, un glissement passe à la suite, et elle disparaît quand il ne se passe rien.
 
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/pill-fr.webp" alt="La pilule « en cours » en haut d'un tableau de bord, ouverte sur le lave-vaisselle : encore 42 minutes, une barre de progression et un bouton pour être prévenu à la fin" width="99%"></p>
+
 Des **notifications en verre** glissent en haut de tous les écrans ouverts, tablettes murales comprises : une machine a fini, quelqu'un sonne, une fuite. Vos automatisations peuvent afficher les leurs avec l'action `glasshaus.notify`.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-fr.webp" alt="Le panneau Glasshaus, onglet Apparence : couleur d'accent, coins, flou, animations et aperçu en direct, à côté de la barre latérale de Home Assistant en verre" width="49%">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-interface-fr.webp" alt="Le panneau Glasshaus, onglet Home Assistant : le thème pour tout le monde et un interrupteur pour chaque partie de l'interface de Home Assistant" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-fr.webp" alt="Le panneau Glasshaus, onglet Apparence : couleur d'accent, coins, flou, densité, animations et aperçu en direct, à côté de la barre latérale de Home Assistant en verre" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-interface-fr.webp" alt="Le panneau Glasshaus, onglet Home Assistant : le thème pour tout le monde, les onglets des tableaux de bord et ce que montre la pilule « en cours »" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/automatic-fr.webp" alt="La page Pièces du tableau de bord automatique : une card par pièce, rangées par étage, chacune avec ses lumières et ses appareils" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/tablet-fr.webp" alt="L'écran horloge d'une tablette murale : l'heure, la date et la météo dehors" width="49%">
 </p>
 
 ## Installation
