@@ -149,6 +149,7 @@ Two ways: a dashboard that builds itself and always follows your house, or one t
 *Glasshaus › Dashboards › Automatic dashboard › **Create it***. It has a home page, Rooms, Lights, Climate, Energy (from Home Assistant's energy dashboard when it is set up), and one page per room.
 
 - It is built again each time it opens: a new device appears by itself, in the room you gave it; a removed one leaves.
+- With several thermostats, the Climate page puts them on the Home heating card: one mode for the whole house (comfort, eco, away), everything off in one tap.
 - Its options (title, pages, rooms and entities to leave out) are behind the pencil, at the top right of the dashboard.
 - Home Assistant can turn it into an ordinary dashboard (*Take control*) if one day you want to place each card yourself; it then stops following the house.
 - By hand, in any empty dashboard's YAML editor, it is one line under `strategy`:

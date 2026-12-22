@@ -339,6 +339,7 @@ export const DEFAULTS: Record<string, CardConfig> = {
   'glasshaus-transport-card': { count: 3 },
   'glasshaus-nav-card': { floating: true },
   'glasshaus-calendar-card': { view: 'list', content: 'all', days: 7, max_events: 6, max_items: 6, bin_day: true, add_items: true },
+  'glasshaus-heating-card': { all_off: true },
   'glasshaus-energy-flow-card': { show_self_sufficiency: true },
   'glasshaus-appliances-card': { notify: true },
   'glasshaus-layout-card': { columns: 4, mobile_columns: 2, gap: 14, breakpoint: 760, max_width: 1240 },
