@@ -417,16 +417,17 @@ export class GlasshausPanel extends LitElement {
     h2{margin:0 0 6px;font-size:16px;font-weight:700}
     .h{margin:0;font-size:13px;line-height:1.45;color:var(--_muted)}
     .lead{padding:0 4px}
-    .row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--_stroke)}
+    .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;padding:14px 0;border-top:1px solid var(--_stroke)}
     .row:first-of-type{border-top:0}
     .row .t{font-size:14.5px;font-weight:600}
-    .row .txt{min-width:0}
+    /* The text gives way first; a control that still doesn't fit goes under it */
+    .row .txt{flex:1 1 160px;min-width:0}
     .switch{flex:none;width:48px;height:28px;border-radius:999px;border:1px solid var(--_stroke);background:var(--_chip);position:relative;cursor:pointer;padding:0}
     .switch span{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--_muted);transition:transform .2s,background .2s}
     .switch[aria-checked=true]{background:var(--_accent);border-color:transparent}
     .switch[aria-checked=true] span{transform:translateX(20px);background:var(--_accentT)}
-    .seg{display:flex;flex:none;padding:3px;border-radius:999px;background:var(--_chip);gap:2px;flex-wrap:wrap}
-    .seg button{border:0;background:none;color:var(--_text);font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;cursor:pointer}
+    .seg{display:flex;flex:0 1 auto;max-width:100%;padding:3px;border-radius:20px;background:var(--_chip);gap:2px;flex-wrap:wrap}
+    .seg button{flex:1 1 auto;border:0;background:none;color:var(--_text);font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:17px;cursor:pointer}
     .seg button[aria-checked=true]{background:var(--_accent);color:var(--_accentT)}
     button:disabled,label[disabled]{opacity:.55;cursor:default}
     .swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
@@ -457,7 +458,9 @@ export class GlasshausPanel extends LitElement {
       border-radius:999px;background:var(--gh-popup-background,var(--card-background-color));border:1px solid var(--_stroke);
       backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);box-shadow:0 12px 32px rgba(0,0,0,.25);
       font-size:14px;font-weight:600;max-width:calc(100% - 32px);z-index:5}
-    @media (max-width:600px){.row{flex-wrap:wrap}.bar{left:16px;right:16px;transform:none}}
+    @media (max-width:600px){.bar{left:16px;right:16px;transform:none}.seg button{padding:7px 9px}
+      /* Four choices: two rows of two, never three and one alone */
+      .seg:has(>:nth-child(4):last-child){display:grid;grid-template-columns:1fr 1fr}}
     @media (prefers-reduced-motion:reduce){.switch span{transition:none}}
   `;
 }
