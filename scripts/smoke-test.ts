@@ -10,7 +10,7 @@ const screenshots = process.env.SCREENSHOTS;
 if (screenshots) mkdirSync(screenshots, { recursive: true });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const errors = [];
-const THEMES = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel'];
+const THEMES = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel', 'Glasshaus Aurora', 'Glasshaus Dune', 'Glasshaus Graphite', 'Glasshaus Sage'];
 const FORMATS: [string, { width: number; height: number }][] = [['mobile', { width: 390, height: 844 }], ['desktop', { width: 1440, height: 900 }]];
 let viewsTested = 0;
 let cardCount = 0;

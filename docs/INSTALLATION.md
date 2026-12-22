@@ -127,7 +127,8 @@ For a screen that stays on the wall: *Glasshaus › For me › This device › W
 
 For every device at once: *Glasshaus › Home Assistant › Theme for everyone* (the setup wizard offers it on its last screen).
 For one device only: *Profile › Theme* (a device's own choice wins over the one for everyone).
-The themes: **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**
+The themes: **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**,
+**Glasshaus Aurora**, **Glasshaus Dune**, **Glasshaus Graphite**, **Glasshaus Sage**
 or **Glasshaus Auto** (Frost in light mode, Midnight in dark mode).
 Without a Glasshaus theme, the cards keep Home Assistant's colours and stay readable.
 

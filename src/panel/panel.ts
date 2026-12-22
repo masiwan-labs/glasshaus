@@ -27,7 +27,7 @@ const TABS: [Tab, string, string][] = [
 ];
 /** Accent colours offered (the theme's own comes first) */
 const ACCENTS = ['#7cc4ff', '#2f6fde', '#5b5fa8', '#8e7cf0', '#e46fa8', '#f08a5d', '#f2c46d', '#4fbf8b', '#3aa6a0'];
-const THEMES = ['Glasshaus Auto', 'Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel'];
+const THEMES = ['Glasshaus Auto', 'Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel', 'Glasshaus Aurora', 'Glasshaus Dune', 'Glasshaus Graphite', 'Glasshaus Sage'];
 const SHELL_LABELS: Record<ShellPart, [string, string]> = {
   sidebar: ['Sidebar', 'A floating glass panel, rounded, with the theme\'s colours'],
   header: ['Header and tabs', 'No band: the title and the view tabs float over the background'],

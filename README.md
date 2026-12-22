@@ -5,7 +5,7 @@
 # Glasshaus for Home Assistant
 
 **Frosted-glass cards: elegant, minimal, ready to use.**<br>
-One download with no dependencies: the cards, three matching themes and a complete dashboard.
+One download with no dependencies: the cards, seven matching themes and a complete dashboard.
 
 **English** · [Français](https://github.com/masiwan-labs/glasshaus/blob/main/README.fr.md)
 
@@ -93,6 +93,14 @@ And also:
 </p>
 <p align="center">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-pastel.png" alt="Glasshaus Pastel: soft lavender, dark round buttons" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-aurora.png" alt="Glasshaus Aurora: northern lights, green and violet" width="49%">
+</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-dune.png" alt="Glasshaus Dune: warm sand, late afternoon light" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-graphite.png" alt="Glasshaus Graphite: matte black, almost no colour" width="49%">
+</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-sage.png" alt="Glasshaus Sage: calm plant green" width="49%">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-auto.png" alt="Glasshaus Auto: Frost by day, Midnight at night" width="49%">
 </p>
 
@@ -139,7 +147,7 @@ Want another language? See [Adding a language](https://github.com/masiwan-labs/g
 
 ## Demo without Home Assistant
 
-- **Online:** [the demo](https://glasshaus.masiwan-labs.workers.dev/demo/): made-up data, three themes, mobile or desktop, everything reacts to touch
+- **Online:** [the demo](https://glasshaus.masiwan-labs.workers.dev/demo/): made-up data, seven themes, mobile or desktop, everything reacts to touch
 - **Setup wizard:** [try it on a made-up home](https://glasshaus.masiwan-labs.workers.dev/demo/?assistant)
 - **Offline:** `glasshaus-demo.html`, attached to every release, opens in any browser
 

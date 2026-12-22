@@ -5,7 +5,7 @@
 # Glasshaus pour Home Assistant
 
 **Des cards au style « verre dépoli » : élégantes, minimalistes, prêtes à l'emploi.**<br>
-Un seul téléchargement, sans dépendance : les cards, trois thèmes assortis et un tableau de bord complet.
+Un seul téléchargement, sans dépendance : les cards, sept thèmes assortis et un tableau de bord complet.
 
 [English](https://github.com/masiwan-labs/glasshaus/blob/main/README.md) · **Français**
 
@@ -93,6 +93,14 @@ Et aussi :
 </p>
 <p align="center">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-pastel-fr.png" alt="Glasshaus Pastel : lavande douce, boutons ronds sombres" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-aurora-fr.png" alt="Glasshaus Aurora : aurore boréale, vert et violet" width="49%">
+</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-dune-fr.png" alt="Glasshaus Dune : sable chaud, lumière de fin de journée" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-graphite-fr.png" alt="Glasshaus Graphite : noir mat, presque sans couleur" width="49%">
+</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-sage-fr.png" alt="Glasshaus Sage : vert végétal apaisé" width="49%">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-auto-fr.png" alt="Glasshaus Auto : Frost le jour, Midnight la nuit" width="49%">
 </p>
 
@@ -139,7 +147,7 @@ Une autre langue ? Voir [ajouter une langue](https://github.com/masiwan-labs/gla
 
 ## Démo sans Home Assistant
 
-- **En ligne :** [la démo](https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr) : fausses données, trois thèmes, mobile ou desktop, tout réagit au toucher
+- **En ligne :** [la démo](https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr) : fausses données, sept thèmes, mobile ou desktop, tout réagit au toucher
 - **Assistant de démarrage :** [à essayer sur une maison fictive](https://glasshaus.masiwan-labs.workers.dev/demo/?assistant&lang=fr)
 - **Hors ligne :** `glasshaus-demo.html`, joint à chaque release, à ouvrir dans un navigateur
 

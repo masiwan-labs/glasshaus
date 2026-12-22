@@ -43,6 +43,7 @@ const QUICK = process.env.QUICK === '1'; // for development: a single theme, no 
 // Checked themes: id, name in HA, device light/dark mode, label
 const THEMES = [
   ['midnight', 'Glasshaus Midnight', 'dark', 'Midnight'], ['frost', 'Glasshaus Frost', 'light', 'Frost'], ['pastel', 'Glasshaus Pastel', 'light', 'Pastel'],
+  ['aurora', 'Glasshaus Aurora', 'dark', 'Aurora'], ['dune', 'Glasshaus Dune', 'light', 'Dune'], ['graphite', 'Glasshaus Graphite', 'dark', 'Graphite'], ['sage', 'Glasshaus Sage', 'light', 'Sage'],
   ['auto-light', 'Glasshaus Auto', 'light', 'Auto (light)'], ['auto-dark', 'Glasshaus Auto', 'dark', 'Auto (dark)'],
   ['ha-light', 'default', 'light', 'HA theme (light)'], ['ha-dark', 'default', 'dark', 'HA theme (dark)'],
 ].slice(0, QUICK ? 1 : undefined);
@@ -238,9 +239,9 @@ try {
   await page.goto(`${HA}/config/dashboard`);
   await page.waitForFunction(() => document.querySelector('home-assistant')?.hass?.themes?.themes, null, { timeout: 60000 });
   const haThemes = await page.evaluate(() => Object.keys(document.querySelector('home-assistant').hass.themes.themes));
-  const missingItems = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel', 'Glasshaus Auto'].filter((t) => !haThemes.includes(t));
+  const missingItems = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel', 'Glasshaus Aurora', 'Glasshaus Dune', 'Glasshaus Graphite', 'Glasshaus Sage', 'Glasshaus Auto'].filter((t) => !haThemes.includes(t));
   test('Glasshaus themes installed by the integration', !missingItems.length && existsSync(join(WORK, 'config', 'themes', 'glasshaus', 'glasshaus.yaml')),
-    missingItems.length ? `missing: ${missingItems.join(', ')}` : '4 themes, in themes/glasshaus/');
+    missingItems.length ? `missing: ${missingItems.join(', ')}` : '8 themes, in themes/glasshaus/');
   const resourceList = await ws({ type: 'lovelace/resources' });
   const ours = resourceList.filter((r) => /glasshaus/.test(r.url));
   test('One dashboard resource, set by the integration', ours.length === 1 && /^\/glasshaus-files\/[0-9a-f]+\/glasshaus\.js$/.test(ours[0].url),

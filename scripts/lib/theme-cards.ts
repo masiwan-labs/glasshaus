@@ -1,4 +1,4 @@
-// README theme cards (Midnight, Frost, Pastel, Auto; English and French): each theme's own background and glass,
+// README theme cards (Midnight, Frost, Pastel, Aurora, Dune, Graphite, Sage, Auto; English and French): each theme's own background and glass,
 // with a sample room card, its name and its mood. Colours come from themes/glasshaus-themes.yaml (npm run build first).
 // Drawn at 3×: the READMEs show them two by two (width 49%).
 import type { Browser } from 'playwright';
@@ -7,12 +7,14 @@ import * as yaml from 'js-yaml';
 import { manropeStyle } from './font.ts';
 
 type Vars = Record<string, string>;
-type Texts = { room: string; state: string; on: string; moods: Record<'midnight' | 'frost' | 'pastel' | 'auto', string> };
+const IDS = ['midnight', 'frost', 'pastel', 'aurora', 'dune', 'graphite', 'sage', 'auto'] as const;
+type Id = (typeof IDS)[number];
+type Texts = { room: string; state: string; on: string; moods: Record<Id, string> };
 const TEXTS: Record<'en' | 'fr', Texts> = {
-  en: { room: 'Living room', state: '2 lights on · 21.5°', on: 'On', moods: { midnight: 'Dark glass over a blue and amber night', frost: 'Bright, white frosted glass', pastel: 'Soft lavender, dark round buttons', auto: 'Frost by day, Midnight at night' } },
-  fr: { room: 'Salon', state: '2 lumières · 21,5°', on: 'Allumé', moods: { midnight: 'Verre sombre sur une nuit bleue et ambre', frost: 'Verre blanc dépoli, lumineux', pastel: 'Lavande douce, boutons ronds sombres', auto: 'Frost le jour, Midnight la nuit' } },
+  en: { room: 'Living room', state: '2 lights on · 21.5°', on: 'On', moods: { midnight: 'Dark glass over a blue and amber night', frost: 'Bright, white frosted glass', pastel: 'Soft lavender, dark round buttons', aurora: 'Northern lights, green and violet', dune: 'Warm sand, late afternoon light', graphite: 'Matte black, almost no colour', sage: 'Calm plant green', auto: 'Frost by day, Midnight at night' } },
+  fr: { room: 'Salon', state: '2 lumières · 21,5°', on: 'Allumé', moods: { midnight: 'Verre sombre sur une nuit bleue et ambre', frost: 'Verre blanc dépoli, lumineux', pastel: 'Lavande douce, boutons ronds sombres', aurora: 'Aurore boréale, vert et violet', dune: 'Sable chaud, lumière de fin de journée', graphite: 'Noir mat, presque sans couleur', sage: 'Vert végétal apaisé', auto: 'Frost le jour, Midnight la nuit' } },
 };
-export const THEME_CARDS = ['midnight', 'frost', 'pastel', 'auto'].flatMap((id) => [
+export const THEME_CARDS = IDS.flatMap((id) => [
   { id, lang: 'en' as const, file: `theme-${id}.png` }, { id, lang: 'fr' as const, file: `theme-${id}-fr.png` }]);
 
 const lamp = (c: string) => `<svg viewBox="0 0 24 24" width="17" height="17"><path fill="${c}" d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2Zm-3 18a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-1H9v1Z"/></svg>`;
@@ -25,7 +27,7 @@ const sample = (v: Vars, t: Texts) => `<div class="glass" style="background:${v[
 
 export async function renderThemeCards(browser: Browser, themesFile: URL, folder: URL) {
   const themes = yaml.load(readFileSync(themesFile, 'utf8')) as Record<string, Vars>;
-  const v = { midnight: themes['Glasshaus Midnight'], frost: themes['Glasshaus Frost'], pastel: themes['Glasshaus Pastel'] };
+  const v = Object.fromEntries(IDS.filter((id) => id !== 'auto').map((id) => [id, themes[`Glasshaus ${id[0].toUpperCase()}${id.slice(1)}`]])) as Record<Exclude<Id, 'auto'>, Vars>;
   const page = await browser.newPage({ viewport: { width: 500, height: 300 }, deviceScaleFactor: 3 });
   for (const c of THEME_CARDS) {
     const t = TEXTS[c.lang];
@@ -35,10 +37,10 @@ export async function renderThemeCards(browser: Browser, themesFile: URL, folder
       inner = `<div class="half" style="background:${v.frost['lovelace-background']}">${sample(v.frost, t)}</div>
         <div class="half dark" style="background:${v.midnight['lovelace-background']}">${sample(v.midnight, t)}</div>`;
     } else {
-      inner = `<div class="full">${sample(v[c.id as 'midnight'], t)}</div>`;
+      inner = `<div class="full">${sample(v[c.id as Exclude<Id, 'auto'>], t)}</div>`;
     }
-    const base = c.id === 'auto' ? v.frost : v[c.id as 'midnight'];
-    const textColor = c.id === 'midnight' ? '#f4f6fb' : '#1b2233';
+    const base = c.id === 'auto' ? v.frost : v[c.id as Exclude<Id, 'auto'>];
+    const textColor = base['gh-text'];
     await page.setContent(`<!doctype html><html><head>${manropeStyle()}<style>
 body{margin:0;background:transparent;font-family:Manrope,'Segoe UI',system-ui,sans-serif}
 #c{position:relative;width:400px;height:230px;border-radius:24px;overflow:hidden;background:${base['lovelace-background']};
@@ -57,7 +59,7 @@ body{margin:0;background:transparent;font-family:Manrope,'Segoe UI',system-ui,sa
 .cap b{display:block;font-size:19px;font-weight:800;letter-spacing:-.2px}
 .cap span{display:block;font-size:12.5px;font-weight:600;opacity:.72;margin-top:1px}
 ${c.id === 'auto' ? `.cap{color:#1b2233;text-shadow:0 0 12px rgba(255,255,255,.8)}` : ''}
-</style></head><body><div id="c">${inner}<div class="cap"><b>Glasshaus ${name}</b><span>${t.moods[c.id as 'auto']}</span></div></div></body></html>`);
+</style></head><body><div id="c">${inner}<div class="cap"><b>Glasshaus ${name}</b><span>${t.moods[c.id]}</span></div></div></body></html>`);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(150);
     await page.locator('#c').screenshot({ path: new URL(c.file, folder).pathname, omitBackground: true });

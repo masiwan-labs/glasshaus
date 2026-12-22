@@ -17,7 +17,7 @@ if (screenshots) mkdirSync(screenshots, { recursive: true });
 const cases = {};
 for (const c of catalog) if (c.test) cases[c.tag] = (await import(new URL(c.test, root).href)).default;
 
-const THEMES = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel'];
+const THEMES = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel', 'Glasshaus Aurora', 'Glasshaus Dune', 'Glasshaus Graphite', 'Glasshaus Sage'];
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const page = await browser.newPage({ viewport: { width: 430, height: 900 } });
 const jsErrors = [];

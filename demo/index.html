@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glasshaus – demo</title>
 <link rel="icon" href="../docs/brand/logo.svg" type="image/svg+xml">
-<meta name="claude:search" content="Interactive demo of a frosted-glass (glassmorphism) Home Assistant card library. Switch between three themes (Midnight, Frost, Pastel) and a mobile or desktop layout, and tap the cards to turn on lights, lock a door or set the thermostat, with made-up data.">
+<meta name="claude:search" content="Interactive demo of a frosted-glass (glassmorphism) Home Assistant card library. Switch between seven themes (Midnight, Frost, Pastel, Aurora, Dune, Graphite, Sage) and a mobile or desktop layout, and tap the cards to turn on lights, lock a door or set the thermostat, with made-up data.">
 <style>
 html{background:var(--primary-background-color,#0c1322)}
 body{margin:0;min-height:100vh;background:var(--lovelace-background);background-attachment:fixed;font-family:Manrope,'Segoe UI',system-ui,sans-serif;color:var(--primary-text-color)}
@@ -64,6 +64,10 @@ body[data-single] .view{padding:20px 16px}
     <button type="button" data-theme="Glasshaus Midnight" aria-pressed="true">Midnight</button>
     <button type="button" data-theme="Glasshaus Frost" aria-pressed="false">Frost</button>
     <button type="button" data-theme="Glasshaus Pastel" aria-pressed="false">Pastel</button>
+    <button type="button" data-theme="Glasshaus Aurora" aria-pressed="false">Aurora</button>
+    <button type="button" data-theme="Glasshaus Dune" aria-pressed="false">Dune</button>
+    <button type="button" data-theme="Glasshaus Graphite" aria-pressed="false">Graphite</button>
+    <button type="button" data-theme="Glasshaus Sage" aria-pressed="false">Sage</button>
   </div>
   <div class="grp" role="group" aria-label="Layout">
     <button type="button" data-layout="mobile" aria-pressed="true">Mobile</button>

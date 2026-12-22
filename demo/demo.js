@@ -1,6 +1,6 @@
 // Demo outside Home Assistant: fake "hass", fake entities, complete dashboard (dashboard/dashboard.ts).
 (() => {
-  // Embedding in the showcase site: ?embed hides the toolbar, ?theme=Frost (or Midnight, Pastel) picks the theme.
+  // Embedding in the showcase site: ?embed hides the toolbar, ?theme=Frost (or Midnight, Pastel, Aurora, Dune, Graphite, Sage) picks the theme.
   const params = new URLSearchParams(location.search);
   const embed = params.has('embed');
   const now = Date.now();
