@@ -117,6 +117,18 @@ export const DOCS_FR: Record<string, string> = {
   "Grid power": "Puissance réseau",
   "Battery power": "Puissance batterie",
   "Home consumption": "Consommation de la maison",
+  // calendar card
+  "Upcoming events, bin day and to-do lists":
+    "Événements à venir, jour des poubelles et listes de tâches",
+  "Upcoming events as a list, a week or a month, bin day, and to-do lists you tick with a tap":
+    "Les événements à venir en liste, semaine ou mois, le jour des poubelles, et des listes de tâches à cocher d'un toucher",
+  "What is coming up, bin day, and lists you tick with a tap.":
+    "Ce qui arrive, le jour des poubelles, et des listes à cocher d'un toucher.",
+  "The month, with a dot per calendar.":
+    "Le mois, avec un point par calendrier.",
+  "Without `calendars` or `lists`, the card shows every calendar and every to-do list of Home Assistant.\n`content: calendar` or `content: tasks` keeps only one of the two.\n\n**Events:** `view: list` shows the next ones (`days`, `max_events`), `week` and `month` show the days with a dot per calendar: tap a day to see its events.\nTap an event for its place and its notes. Give a calendar its own `color` if you like.\n\n**Bin day** is announced the day before and on the day. Events such as \"Recycling\" or \"Poubelle jaune\" are recognised by their words;\n`bins: true` marks a whole calendar as bin collections, and `bin_day: false` turns the announcement off.\n\n**To-do lists:** a tap ticks an item, the last line adds one (`add_items: false` hides it). Ticked items leave the list; `show_done: true` keeps them.\nIt works with every list of Home Assistant: the shopping list, local lists, Todoist, Google Tasks…":
+    "Sans `calendars` ni `lists`, la card affiche tous les calendriers et toutes les listes de tâches de Home Assistant.\n`content: calendar` ou `content: tasks` ne garde que l'un des deux.\n\n**Événements :** `view: list` montre les prochains (`days`, `max_events`), `week` et `month` montrent les jours avec un point par calendrier : touchez un jour pour voir ses événements.\nTouchez un événement pour son lieu et ses notes. Donnez à un calendrier sa propre couleur avec `color` si vous voulez.\n\n**Le jour des poubelles** est annoncé la veille et le jour même. Les événements comme « Recycling » ou « Poubelle jaune » sont reconnus à leurs mots ;\n`bins: true` marque tout un calendrier comme celui des poubelles, et `bin_day: false` coupe l'annonce.\n\n**Listes de tâches :** un toucher coche un élément, la dernière ligne en ajoute un (`add_items: false` la masque). Les éléments cochés quittent la liste ; `show_done: true` les garde.\nÇa marche avec toutes les listes de Home Assistant : la liste de courses, les listes locales, Todoist, Google Tasks…",
+
   // people card
   "Who is home: presence, zone, time since arriving and phone battery": "Qui est à la maison : présence, zone, depuis quand et batterie du téléphone",
   "Who is home: zone, time there and phone battery": "Qui est à la maison : zone, depuis quand et batterie du téléphone",

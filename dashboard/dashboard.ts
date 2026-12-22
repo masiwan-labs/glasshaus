@@ -100,6 +100,7 @@ export default {
       { type: 'custom:glasshaus-appliances-card', span: 2 },
       graph('sensor.kitchen_temperature', { name: 'Temperature', icon: 'mdi:thermometer', secondary_entity: 'sensor.kitchen_humidity', secondary_name: 'Humidity' }),
       { type: 'custom:glasshaus-media-card', entity: 'media_player.kitchen_radio', span: 2 },
+      { type: 'custom:glasshaus-calendar-card', span: 2, calendars: ['calendar.family', { entity: 'calendar.bins', bins: true }], lists: ['todo.shopping_list'], max_events: 4 },
     ]),
 
     view('bedroom', 'Bedroom', 'mdi:bed-outline', [
