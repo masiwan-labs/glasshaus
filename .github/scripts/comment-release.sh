@@ -18,7 +18,7 @@ version=$(node -p "require('./package.json').version")
   if [ -f "docs/releases/$version.md" ]; then
     echo "📝 Release notes: [docs/releases/$version.md](https://github.com/$REPO/blob/$BRANCH/docs/releases/$version.md)"
   else
-    echo "📝 No \`docs/releases/$version.md\`: the release will show the automatic list of PR titles."
+    echo "📝 No \`docs/releases/$version.md\`: normal, the illustrated notes come in a PR opened after the publication. Until it is merged, the release shows the list of PR titles."
   fi
   echo
   [ -f report.md ] && cat report.md

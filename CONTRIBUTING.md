@@ -201,14 +201,15 @@ number worked out from the PR titles, `CHANGELOG.md`, and the number in `package
 **Merging the release PR publishes the version**: tag `vx.y.z`, GitHub release, and the files to install attached
 (`glasshaus.zip`, `glasshaus.js`, `glasshaus-themes.yaml`, `glasshaus-dashboard.yaml`, `entities.txt`, `glasshaus-demo.html`). Only merge it on a ✅.
 
-**Release notes:** before merging the release PR, write `docs/releases/x.y.z.md` (the number is in the release PR's title) in a `chore:` PR of its own.
-It replaces the automatic list on the GitHub release; without it, the list stays. `CHANGELOG.md` is always automatic. Follow [0.8.0](docs/releases/0.8.0.md):
+**Release notes:** the release first goes out with the automatic list of PR titles. Its publication starts a Claude scheduled task (set up outside this repository),
+which writes `docs/releases/x.y.z.md` and opens a `chore:` PR to read. Merging that PR replaces the list on the GitHub release. By hand, the steps are the same. `CHANGELOG.md` is always automatic. Follow [0.8.0](docs/releases/0.8.0.md):
 
 - one or two sentences on what the version brings, then **On upgrade**: what to do, and what changes without being asked;
 - one section per new feature: an image, what it does for the person using it, where to set it or turn it off, a link to the guide, the PR number;
 - **Also in this release** for the fixes. A version with only fixes needs no image.
 
-Images and links are relative (`../images/…`), so they show on GitHub; they are pinned to the version's tag when it is published.
+Images and links are relative (`../images/…`), so they show on GitHub; they are pinned to the version's tag.
+Only use images that are already in that tag: one added after the publication would be broken on the release.
 Correcting the file later corrects the published release too.
 
 ## Documentation
