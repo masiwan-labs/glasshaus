@@ -1,7 +1,7 @@
 import { since } from '../../details/history.ts';
 import { GlassBase } from '../../core/base.ts';
 import { html, type PropertyValues } from 'lit';
-import { ageOf, houseAlerts, SEV } from '../../core/alerts.ts';
+import { addBanner, ageOf, houseAlerts, removeBanner, SEV } from '../../core/alerts.ts';
 import { stopEvents } from '../../core/lit.ts';
 import { defaultIcon, icon, runAction, stateLabel } from '../../core/utils.ts';
 import { plural, t } from '../../core/i18n.ts';
@@ -16,8 +16,10 @@ export class GlassAlertsCard extends GlassBase {
   declare _tick: any;
   static getStubConfig() { return { auto: true }; }
   constructor() { super(); this._open = false; }
-  connectedCallback() { super.connectedCallback(); this._tick = setInterval(() => this.redraw(), 60e3); }
-  disconnectedCallback() { super.disconnectedCallback(); clearInterval(this._tick); }
+  connectedCallback() { super.connectedCallback(); addBanner(this); this._tick = setInterval(() => this.redraw(), 60e3); }
+  disconnectedCallback() { super.disconnectedCallback(); removeBanner(this); clearInterval(this._tick); }
+  /** This card looks after the alerts of this entity: all of them, or only its own rules (auto: false) */
+  tells(id: string): boolean { return !!this._config && (this._config.auto !== false || !!this._list?.some((x) => x.id === id)); }
   needsRedraw(o, n) { return o.states !== n.states; }
   alerts() {
     const c = this._config; const h = this._hass; const out = [];

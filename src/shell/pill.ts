@@ -1,5 +1,6 @@
 import { css, html, LitElement, nothing, svg, unsafeCSS } from 'lit';
 import { isWaiting, followReminders, onReminders, remindersAvailable, setReminder } from '../core/reminders.ts';
+import { onBanners, toldByBanner } from '../core/alerts.ts';
 import { setLanguage, t } from '../core/i18n.ts';
 import { followEnds, onEnded, ongoing, type Ended, type Ongoing, type OngoingAction, type OngoingKind } from '../core/ongoing.ts';
 import { houseSettings, motionOn, onSettings } from '../core/settings.ts';
@@ -14,7 +15,8 @@ import type { Hass } from '../types.ts';
    washing machine, the music (core/ongoing.ts). Not there when nothing is. A tap opens it with its buttons, a swipe
    goes to the next thing, and something that ends shows a green tick for a moment.
    It sits in the header when there is room between the tabs and the buttons, otherwise just below it: the dashboard
-   then starts a little lower, so nothing is ever covered. The panel chooses what it shows (house settings). */
+   then starts a little lower, so nothing is ever covered. The panel chooses what it shows (house settings).
+   One thing is said in one place: an alert stays out of it while an Alerts card of the page or a notification tells it. */
 
 const PILL_ROW = 50, PILL_BAR = 14;
 const ENDED_FOR = 8000;
@@ -29,6 +31,9 @@ const putAside = (key: string, until: number) => {
   const all = { ...Object.fromEntries(Object.entries(aside()).filter(([, v]) => v > now)), [key]: until };
   try { localStorage.setItem(STORE, JSON.stringify(all)); } catch { /* private mode */ }
 };
+
+/** A notification about this entity is on screen (toasts.ts) */
+let onToast: (id: string) => boolean = () => false;
 
 export interface PillPlace { top: number; centre: number; narrow: boolean }
 
@@ -103,7 +108,7 @@ export class GlasshausPill extends LitElement {
   constructor() { super(); this._open = false; this._ended = null; this._tick = 0; }
   connectedCallback() {
     super.connectedCallback();
-    this._off = [onEnded((e) => this.ended(e)), onReminders(() => this._tick++), onSettings(() => this._tick++)];
+    this._off = [onEnded((e) => this.ended(e)), onReminders(() => this._tick++), onSettings(() => this._tick++), onBanners(() => this._tick++)];
     document.addEventListener('pointerdown', this._outside, true);
     document.addEventListener('keydown', this._key);
     const beat = setInterval(() => { if (!this.hidden && this._list.some((x) => x.kind === 'timers')) this._tick++; }, 1000);
@@ -145,7 +150,8 @@ export class GlasshausPill extends LitElement {
     followReminders(h);
     followEnds(h);
     const away = aside(), now = Date.now();
-    this._list = ongoing(h, houseSettings().pill, () => this._tick++).filter((x) => !(away[x.key] > now));
+    this._list = ongoing(h, houseSettings().pill, () => this._tick++)
+      .filter((x) => !(away[x.key] > now) && !(x.kind === 'alerts' && (toldByBanner(x.entity) || onToast(x.entity))));
     /* Something more important has come: it takes the front again */
     const first = this._list[0]?.key || '';
     if (first !== this._first) { this._first = first; if (!this._open) this._chosen = ''; }
@@ -264,6 +270,9 @@ const freeOf = (root: ShadowRoot, bar: DOMRect): [number, number] => {
 
 /** The pill is on screen and shows this kind of thing (the notifications then leave it to say that it has ended) */
 export const onPill = (kind: OngoingKind): boolean => !!pill && !pill.hidden && houseSettings().pill[kind] && !document.getElementById('glasshaus-saver');
+
+/** Looks again at what the notifications say */
+export const followNotifications = (told: (id: string) => boolean): void => { onToast = told; if (pill) pill._tick++; };
 
 /** Shows the pill on the dashboard drawn by this hui-root (null: another page, no pill). Run every second and on each change of page. */
 export const showPill = (hass: Hass | undefined, dashboard: Element | null): void => {

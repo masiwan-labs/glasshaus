@@ -1,5 +1,5 @@
 // The live pill in a real Home Assistant: in the header when there is room, below it with room kept above the cards when
-// there isn't, its buttons, the tick when a timer ends, a door left open. Each test returns [name, ok, detail].
+// there isn't, its buttons, the tick when a timer ends, a leak told in one place at a time. Each test returns [name, ok, detail].
 import { realClockPage } from './clock.ts';
 import { join } from 'node:path';
 import type { RealHA } from './appliances.ts';
@@ -17,7 +17,7 @@ export async function testPill({ page: main, ws, ha, output, setState }: RealHA)
   await ws({ type: 'lovelace/dashboards/create', url_path: url, title: 'Pill', show_in_sidebar: false, require_admin: false, mode: 'storage' });
   const cards = [{ type: 'custom:glasshaus-tile-card', entity: 'light.ceiling_lights' }, { type: 'custom:glasshaus-tile-card', entity: 'light.kitchen_lights' }];
   const view = (title) => ({ title, path: title.toLowerCase(), type: 'sections', sections: [{ type: 'grid', cards }] });
-  await ws({ type: 'lovelace/config/save', url_path: url, config: { views: [view('Home'), view('Lights')] } });
+  await ws({ type: 'lovelace/config/save', url_path: url, config: { views: [view('Home'), view('Lights'), { ...view('Banner'), sections: [{ type: 'grid', cards: [{ type: 'custom:glasshaus-alerts-card' }, ...cards] }] }] } });
   const service = (name, data = {}) => page.evaluate(([s, d]) => (document.querySelector('home-assistant') as any).hass.callService('timer', s, d), [name, { entity_id: id, ...data }]);
   const pill = page.locator('glasshaus-pill .pill.show');
   const text = async () => (await pill.count()) ? (await pill.innerText()).replace(/\s+/g, ' ') : '';
@@ -85,15 +85,33 @@ export async function testPill({ page: main, ws, ha, output, setState }: RealHA)
     const after = await until((x) => x === '', 50);
     return [ok === 1 && after === '', `${done}, then ${after || 'gone'}`];
   });
-  await trial('Live pill: a leak first, "Remind me in 10 min" puts it aside', async () => {
+  await trial('Live pill: a leak after its notification, "Remind me in 10 min" puts it aside', async () => {
     await service('start', { duration: 300 });
     await setState('binary_sensor.sink_leak', 'on', { friendly_name: 'Under the sink', device_class: 'moisture' });
+    const toast = page.locator('glasshaus-toasts .toast.critical:not(.leaving)');
+    await toast.waitFor({ timeout: 8000 });
+    await page.waitForTimeout(1500);
+    const during = await text(); // the notification says it: the pill keeps to the timer
+    await shoot('leak');
+    await toast.locator('.x').click();
     const s = await until((x) => /leak/i.test(x));
     const warm = await page.locator('glasshaus-pill .pill.warm').count();
     await pill.locator('.row').click();
     await pill.locator('.btns button', { hasText: 'Remind me in 10 min' }).click();
     const then = await until((x) => /Pasta/.test(x));
-    return [/leak/i.test(s) && /\+\d/.test(s) && warm === 1 && /Pasta/.test(then), `${s}, then ${then}`];
+    return [/Pasta/.test(during) && !/leak|\+\d/i.test(during) && /leak/i.test(s) && /\+\d/.test(s) && warm === 1 && /Pasta/.test(then), `with the notification: ${during}; closed: ${s}; then ${then}`];
+  });
+  await trial('Live pill: no alert on a page with an Alerts card, back on the others', async () => {
+    await page.evaluate(() => localStorage.removeItem('glasshaus:pill'));
+    const go = (path) => page.evaluate((p) => { history.pushState(null, '', p); window.dispatchEvent(new CustomEvent('location-changed')); }, `/${url}/${path}`);
+    await go('banner');
+    await page.locator('glasshaus-alerts-card .al.critical').waitFor({ timeout: 10000 });
+    await page.waitForTimeout(1500);
+    const banner = await text();
+    await shoot('banner');
+    await go('lights');
+    const other = await until((x) => /leak/i.test(x));
+    return [/Pasta/.test(banner) && !/leak|\+\d/i.test(banner) && /leak/i.test(other), `with the card: ${banner}; without: ${other}`];
   });
   await trial('Live pill: turned off in the panel\'s settings', async () => {
     await house({ pill: { media: false, appliances: false, timers: false, alerts: false } });

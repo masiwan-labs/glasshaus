@@ -714,7 +714,7 @@ export const FR: Record<string, string> = {
   "Music and video": "Musique et vidéo",
   "What is playing, with its buttons": "Ce qui est en lecture, avec ses boutons",
   "Doors and alerts": "Portes et alertes",
-  "A door or a garage left open for 5 minutes, a leak, smoke, a jammed lock": "Une porte ou un garage ouvert depuis 5 minutes, une fuite, de la fumée, une serrure bloquée",
+  "A door or a garage left open for 5 minutes, a leak, smoke, a jammed lock. Not on the pages with an Alerts card, which shows them": "Une porte ou un garage ouvert depuis 5 minutes, une fuite, de la fumée, une serrure bloquée. Pas sur les pages avec une card Alertes, qui les montre déjà",
   "tabs|Like each view": "Comme chaque vue",
   "tabs|Icons": "Icônes",
   "tabs|Text": "Texte",
