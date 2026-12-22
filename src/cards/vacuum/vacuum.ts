@@ -180,7 +180,7 @@ export class GlasshausVacuumCard extends GlassBase {
     .map{display:block;width:100%;margin-top:12px;padding:10px;border:0;border-radius:18px;background:var(--_chip);cursor:pointer;font:inherit;animation:gh-in .4s cubic-bezier(.2,.8,.2,1)}
     .map img{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:10px}
     .map:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}.map.none{color:var(--_muted);font-size:12px;cursor:default;box-sizing:border-box}
-    .rb.open{background:var(--_text);color:var(--gh-popup-background,var(--primary-background-color,#111))}
+    .rb.open{background:var(--_accent);color:var(--_accentT);border-color:transparent}
     .ctl{display:flex;gap:10px;margin-top:14px}
     .go{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:999px;border:1px solid transparent;
       background:var(--_accent);color:var(--_accentT);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:transform .15s,opacity .25s}

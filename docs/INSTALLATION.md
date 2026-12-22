@@ -152,6 +152,7 @@ Two ways: a dashboard that builds itself and always follows your house, or one t
 
 - It is built again each time it opens: a new device appears by itself, in the room you gave it; a removed one leaves.
 - With several thermostats, the Climate page puts them on the Home heating card: one mode for the whole house (comfort, eco, away), everything off in one tap.
+- A robot vacuum gets its own card on the home page. To clean one room at a time, link the rooms of its map to your areas: open the robot in Home Assistant, then its settings.
 - Its options (title, pages, rooms and entities to leave out) are behind the pencil, at the top right of the dashboard.
 - Home Assistant can turn it into an ordinary dashboard (*Take control*) if one day you want to place each card yourself; it then stops following the house.
 - By hand, in any empty dashboard's YAML editor, it is one line under `strategy`:
