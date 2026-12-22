@@ -223,7 +223,7 @@ export const EDITORS: Record<string, EditorDef> = {
     ],
     schema: [E('entity'),
       X('content', 'Name and icon', [G([T('name'), I('icon')]), T('label')], 'mdi:text-short', true),
-      X('look', 'Look and controls', [G([N('height', 90, 300, 5, 'px'), N('step', 0.1, 2, 0.1, '°C')]), G([B('slider'), B('controls')]), T('image')], 'mdi:tune-variant'),
+      X('look', 'Look and controls', [G([N('height', 90, 300, 5, 'px'), N('step', 0.1, 2, 0.1, '°C')]), G([B('slider'), B('controls')]), B('light_glow'), T('image')], 'mdi:tune-variant'),
       X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
   },
   'glasshaus-room-card': {
@@ -332,7 +332,7 @@ export const EDITORS: Record<string, EditorDef> = {
    but removed from the YAML as long as they are not changed. */
 export const DEFAULTS: Record<string, CardConfig> = {
   'glasshaus-weather-card': { show_hourly: true, show_curve: true, hours: 6, days: 3 },
-  'glasshaus-tile-card': { slider: true, controls: true, height: 150 },
+  'glasshaus-tile-card': { slider: true, controls: true, light_glow: true, height: 150 },
   'glasshaus-room-card': { light_glow: true },
   'glasshaus-graph-card': { hours: 24, bars: 24 },
   'glasshaus-alerts-card': { auto: true, batteries: true, open_minutes: 10, battery_threshold: 20, max: 3 },

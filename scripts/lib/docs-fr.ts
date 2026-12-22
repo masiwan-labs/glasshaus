@@ -81,7 +81,7 @@ export const DOCS_FR: Record<string, string> = {
   "Height (px)": "Hauteur (px)",
   "Slide to adjust": "Glisser pour régler",
   "+ / − buttons": "Boutons + / −",
-  "Tile for a light, lock, thermostat, shutter, outlet, sensor…": "Tuile pour lumière, serrure, thermostat, volet, prise, capteur…",
+  "Tile for a light, lock, thermostat, shutter, outlet, sensor… A light that is on lights up its tile with its own colour (`light_glow: false` turns it off).": "Tuile pour lumière, serrure, thermostat, volet, prise, capteur… Une lampe allumée illumine sa tuile avec sa propre couleur (`light_glow: false` désactive cet effet).",
   "Tile · light": "Tuile · lumière",
   "Light, lock, shutter, outlet, sensor: tap it, slide it.": "Lumière, serrure, volet, prise, capteur : on touche, on glisse.",
   "Tile · thermostat": "Tuile · thermostat",
