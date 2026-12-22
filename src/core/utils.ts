@@ -226,3 +226,11 @@ export const countMatching = (hass: Hass, def: { domain?: string; state?: string
   const ids = def.entities ? def.entities : Object.keys(hass.states).filter((id) => domainOf(id) === dom);
   return { ids, n: ids.filter((id) => hass.states[id] && wanted.includes(hass.states[id].state)).length };
 };
+
+/** A length of time: "42 min", "1 h 05" */
+export const durationText = (minutes: number): string => {
+  const m = Math.max(0, Math.round(minutes));
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`;
+};
+/** Time of day: "15:20" */
+export const clockText = (at: number | Date): string => new Date(at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });

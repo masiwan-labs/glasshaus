@@ -339,6 +339,7 @@ export const DEFAULTS: Record<string, CardConfig> = {
   'glasshaus-transport-card': { count: 3 },
   'glasshaus-nav-card': { floating: true },
   'glasshaus-energy-flow-card': { show_self_sufficiency: true },
+  'glasshaus-appliances-card': { notify: true },
   'glasshaus-layout-card': { columns: 4, mobile_columns: 2, gap: 14, breakpoint: 760, max_width: 1240 },
 };
 export const withDefaults = (type: string, c: CardConfig): CardConfig => ({ ...(DEFAULTS[type] || {}), ...c });

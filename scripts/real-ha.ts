@@ -21,6 +21,7 @@ import { testActions } from './lib/real-ha/actions.ts';
 import { testAssistant } from './lib/real-ha/assistant.ts';
 import { openPicker, testEditor } from './lib/real-ha/editor.ts';
 import { outline, checkReadability } from './lib/real-ha/readability.ts';
+import { testAppliances } from './lib/real-ha/appliances.ts';
 import { testSettings } from './lib/real-ha/settings.ts';
 
 const ROOT = new URL('../', import.meta.url).pathname;
@@ -363,6 +364,11 @@ try {
   await page.emulateMedia({ colorScheme: 'dark' });
   for (const [n, o, d] of await testSettings(page, ws, HA, OUTPUT)) test(n, o, d);
   await page.setViewportSize(FORMATS.mobile);
+
+  // Appliances: found by themselves, on a smart plug, and their reminders
+  step('Appliances and reminders');
+  const setState = (id, state, attributes = {}) => api(`/api/states/${id}`, { method: 'POST', headers: auth, body: JSON.stringify({ state: String(state), attributes }) });
+  for (const [n, o, d] of await testAppliances({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
 
   // 4. Screenshots and readability
   const photograph = async (themeId, labelText, format, screen, screenName) => {
