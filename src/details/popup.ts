@@ -6,6 +6,7 @@ import { hourText, locale, pct, plural, t } from '../core/i18n.ts';
 import type { Hass, HassEntity } from '../types.ts';
 import type { Point } from './history.ts';
 import { slider } from '../core/lit.ts';
+import { vacuumBattery } from '../core/vacuum.ts';
 import { BASE_CSS } from '../core/styles.ts';
 /* ------------------------------------------------------------------ */
 /* Glass details panel (replaces the "more-info" dialog)              */
@@ -285,9 +286,11 @@ export class GlassPopup extends LitElement {
         return html`<button class=${this.orb(locked ? 'ok' : 'heat')} data-act="toggle" aria-label=${locked ? t('Unlock') : t('Lock it')} @click=${toggle}>${icon(locked ? 'mdi:lock' : 'mdi:lock-open-variant')}</button>
           <div class="center"><div style="font-size:24px;font-weight:800">${stateLabel(this._hass, st)}</div><div class="sub m">${locked ? t('Tap to unlock') : t('Tap to lock')}</div></div>`;
       }
-      case 'vacuum':
-        return html`<button class=${this.orb(on ? 'on' : '')} data-act="toggle" @click=${toggle}>${icon('mdi:robot-vacuum')}</button><div class="center sub m">${stateLabel(this._hass, st)}${a.battery_level != null ? ` · ${t('battery {value}', { value: pct(a.battery_level) })}` : ''}</div>
+      case 'vacuum': {
+        const battery = vacuumBattery(this._hass, st.entity_id);
+        return html`<button class=${this.orb(on ? 'on' : '')} data-act="toggle" @click=${toggle}>${icon('mdi:robot-vacuum')}</button><div class="center sub m">${stateLabel(this._hass, st)}${battery !== undefined ? ` · ${t('battery {value}', { value: pct(Math.round(battery)) })}` : ''}</div>
           <div class="ctl"><button class="rb" data-svc="start" aria-label=${t('Start')} @click=${svc('start')}>${icon('mdi:play')}</button><button class="rb" data-svc="pause" aria-label=${t('Pause')} @click=${svc('pause')}>${icon('mdi:pause')}</button><button class="rb" data-svc="return_to_base" aria-label=${t('Return to dock')} @click=${svc('return_to_base')}>${icon('mdi:home-import-outline')}</button></div>`;
+      }
       case 'scene': case 'script': case 'button': case 'input_button':
         return html`<button class=${this.orb('')} data-act="toggle" aria-label=${t('Run')} @click=${toggle}>${icon(defaultIcon(st))}</button><div class="center sub m">${t('Tap to run')}</div>`;
       case 'sensor': {

@@ -39,6 +39,9 @@ export const THUMBS: Record<string, SVGTemplateResult> = {
   /* Appliances */
   'appliances-list': svg`${card(14, 4, 68, 52)}${[17, 41].map((y, i) => svg`${dot(26, y, 6, i === 0)}${bar(38, y - 6, 26)}${bar(38, y, 18, 3)}${fill(38, y + 5, i ? 12 : 24, 3, 1.5)}`)}`,
   'appliances-compact': svg`${[10, 50].map((x, i) => svg`${card(x, 8, 36, 44)}${dot(x + 18, 21, 7, i === 0)}${bar(x + 8, 34, 20)}${fill(x + 6, 43, i ? 10 : 18, 3, 1.5)}`)}`,
+  /* Robot vacuum */
+  'vacuum-full': svg`${card(18, 2, 60, 56)}${dot(30, 14, 6, true)}${bar(42, 9, 24)}${bar(42, 16, 16, 3)}${fill(24, 25, 48, 8, 4)}${[24, 41, 58].map((x) => bar(x, 39, 14, 14))}`,
+  'vacuum-compact': svg`${card(14, 12, 68, 36)}${dot(26, 23, 5, true)}${bar(36, 19, 20)}${bar(36, 25, 14, 3)}${dot(72, 23, 5, true)}${[20, 40, 60].map((x) => bar(x, 36, 16, 6))}`,
   /* People */
   'people-list': svg`${card(18, 4, 60, 52)}${[16, 30, 44].map((y, i) => svg`${dot(28, y, 4, i === 0)}${bar(36, y - 3, 26)}${bar(36, y + 2, 16, 3)}`)}`,
   'people-compact': svg`${card(14, 16, 68, 28)}${[28, 43, 58].map((x, i) => svg`${dot(x, 27, 5, i < 2)}${bar(x - 6, 35, 12, 3)}`)}${bar(66, 25, 10, 4)}`,

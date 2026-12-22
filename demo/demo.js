@@ -78,7 +78,8 @@
   add('sensor.dryer', 'Drying · 25 min', { friendly_name: 'Dryer' });
   sensor('sensor.hot_water', 58, '°C', 'temperature', 'Hot water tank');
   add('sensor.mailbox', 'Mail received', { friendly_name: 'Mailbox' }, 140);
-  add('vacuum.robot', 'docked', { friendly_name: 'Robot vacuum', battery_level: 100 });
+  add('vacuum.robot', 'docked', { friendly_name: 'Robot vacuum', supported_features: 29244 });
+  sensor('sensor.robot_battery', 86, '%', 'battery', 'Robot vacuum battery');
   sensor('sensor.living_room_motion_battery', 12, '%', 'battery', 'Living room motion sensor');
   sensor('sensor.bedroom_handle_battery', 64, '%', 'battery', 'Bedroom window sensor');
 
@@ -154,9 +155,9 @@
     const entities = {};
     Object.keys(S).forEach((id) => {
       const t = ROOM_OF.find(([re]) => re.test(id));
-      const device_id = `dev_${id.replace('.', '_')}`;
-      devices[device_id] = { id: device_id, area_id: t ? t[1] : null, name: S[id].attributes.friendly_name };
-      entities[id] = { entity_id: id, device_id, area_id: null, hidden: false, entity_category: /(motion|handle)_battery/.test(id) ? 'diagnostic' : null };
+      const device_id = id === 'sensor.robot_battery' ? 'dev_vacuum_robot' : `dev_${id.replace('.', '_')}`; // the robot and its battery: one device
+      devices[device_id] = devices[device_id] || { id: device_id, area_id: t ? t[1] : null, name: S[id].attributes.friendly_name };
+      entities[id] = { entity_id: id, device_id, area_id: null, hidden: false, entity_category: /(motion|handle|robot)_battery/.test(id) ? 'diagnostic' : null };
     });
     return entities;
   };
@@ -328,7 +329,8 @@
         if (service === 'pause') set(id, { state: 'paused', attributes: { remaining: text(left) } });
         if (service === 'start') set(id, { state: 'active', attributes: { ...(data.duration ? { duration: text(data.duration) } : {}), finishes_at: new Date(Date.now() + (data.duration || left) * 1000).toISOString() } });
       } else if (domain === 'vacuum') {
-        set(id, { state: service === 'start' ? 'cleaning' : service === 'pause' ? 'paused' : 'returning' });
+        if (service === 'locate') toast(`"${a.friendly_name}" is ringing`);
+        else set(id, { state: service === 'start' || service === 'clean_area' ? 'cleaning' : service === 'pause' ? 'paused' : 'returning' });
         if (service === 'return_to_base') setTimeout(() => { set(id, { state: 'docked' }); push(); }, 2500);
       } else if (domain === 'scene' || domain === 'script') toast(`"${st ? st.attributes.friendly_name : id}" started`);
       else toast(`Service ${domain}.${service}`);
@@ -345,6 +347,11 @@
       if (msg.type === 'history/history_during_period') {
         const id = msg.entity_ids[0];
         return Promise.resolve({ [id]: S[id] ? history(id, new Date(msg.start_time).getTime(), new Date(msg.end_time).getTime()) : [] });
+      }
+      /* The rooms of the robot vacuum, linked to areas */
+      if (msg.type === 'config/entity_registry/get') {
+        const area_mapping = Object.fromEntries(['living_room', 'kitchen', 'entrance', 'bedroom', 'bathroom', 'office'].map((x, i) => [x, [String(16 + i)]]));
+        return Promise.resolve({ entity_id: msg.entity_id, options: msg.entity_id === 'vacuum.robot' ? { vacuum: { area_mapping } } : {} });
       }
       if (msg.type === 'glasshaus/reminders/set') {
         reminders[msg.on ? 'add' : 'delete'](msg.entity_id);

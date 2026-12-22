@@ -28,6 +28,7 @@ import { testAppliances } from './lib/real-ha/appliances.ts';
 import { testNotifications } from './lib/real-ha/notifications.ts';
 import { testPill } from './lib/real-ha/pill.ts';
 import { testSettings } from './lib/real-ha/settings.ts';
+import { testVacuum } from './lib/real-ha/vacuum.ts';
 
 const ROOT = new URL('../', import.meta.url).pathname;
 const SITE = join(ROOT, '_site');
@@ -379,6 +380,7 @@ try {
   step('Appliances and reminders');
   const setState = (id, state, attributes = {}) => api(`/api/states/${id}`, { method: 'POST', headers: auth, body: JSON.stringify({ state: String(state), attributes }) });
   for (const [n, o, d] of await testAppliances({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
+  for (const [n, o, d] of await testVacuum({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
   for (const [n, o, d] of await testPill({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
   for (const [n, o, d] of await testNotifications({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
 
