@@ -2,7 +2,7 @@
 // from a single source. Run: node scripts/build-themes.ts
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 
-const THEMES = {
+const SINGLE = {
   'Glasshaus Midnight': {
     dark: true,
     wall: 'radial-gradient(circle at 15% 8%, #2c4f86 0, transparent 45%), radial-gradient(circle at 95% 42%, #7a4a2e 0, transparent 40%), radial-gradient(circle at 10% 80%, #1d5a5a 0, transparent 45%), #0c1322',
@@ -97,6 +97,60 @@ const THEMES = {
   },
 };
 
+
+/* The two colour series. Each theme has a light and a dark look: Home Assistant shows the one matching the device's
+   mode (or the one picked in the profile). Every look only gives its own colours, the glass itself is shared. */
+const glow = ([a, b, c], base) => `radial-gradient(circle at 14% 8%, ${a} 0, transparent 46%), radial-gradient(circle at 92% 44%, ${b} 0, transparent 44%), radial-gradient(circle at 16% 90%, ${c} 0, transparent 46%), ${base}`;
+const rgba = (hex, a) => `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(',')},${a})`;
+const light = (c) => ({
+  dark: false, wall: glow(c.glows, c.base), base: c.base, surface: c.surface, divider: rgba(c.text, '.12'), header: rgba(c.base, '.88'),
+  gc: {
+    glass: 'rgba(255,255,255,.52)', stroke: 'rgba(255,255,255,.78)', highlight: 'rgba(255,255,255,.9)', shadow: rgba(c.text, '.12'),
+    text: c.text, muted: c.muted, chip: 'rgba(255,255,255,.7)', button: c.text, 'button-text': c.surface,
+    on: c.on, 'on-text': c.onText, warm: rgba(c.on, '.28'), ok: 'rgba(60,150,95,.18)', 'ok-icon': '#1d6b3f',
+    heat: 'rgba(225,95,55,.18)', 'heat-icon': '#a83c17', cool: 'rgba(60,115,200,.16)', 'cool-icon': '#2a579c',
+    accent: c.accent, 'accent-text': '#ffffff', 'media-glow': rgba(c.on, '.36'), 'art-tint': 'rgba(255,255,255,.04)', 'popup-background': rgba(c.surface, '.86'),
+  },
+});
+const dark = (c) => ({
+  dark: true, wall: glow(c.glows, c.base), base: c.base, surface: c.surface, divider: 'rgba(255,255,255,.12)', header: rgba(c.base, '.86'),
+  gc: {
+    glass: 'rgba(255,255,255,.07)', stroke: 'rgba(255,255,255,.14)', highlight: 'rgba(255,255,255,.18)', shadow: 'rgba(0,0,0,.35)',
+    text: c.text, muted: rgba(c.text, '.82'), chip: 'rgba(255,255,255,.12)', button: 'rgba(255,255,255,.11)', 'button-text': c.text,
+    on: c.on, 'on-text': c.onText, warm: rgba(c.on, '.24'), ok: 'rgba(70,190,130,.28)', 'ok-icon': '#8ce8b2',
+    heat: 'rgba(240,110,70,.28)', 'heat-icon': '#ffb199', cool: 'rgba(100,160,245,.26)', 'cool-icon': '#a6cfff',
+    accent: c.accent, 'accent-text': c.base, 'media-glow': rgba(c.on, '.32'), 'art-tint': rgba(c.base, '.18'), 'popup-background': rgba(c.surface, '.82'),
+  },
+});
+const DOUBLE = {
+  // Pastels: soft and powdery
+  'Glasshaus Blossom': {
+    light: light({ base: '#f7e3e8', glows: ['#fdeef0', '#f3c6d3', '#f6dccf'], surface: '#fdf6f8', text: '#3b2530', muted: '#6e5361', on: '#f2a7bb', onText: '#3f1322', accent: '#a03f62' }),
+    dark: dark({ base: '#241a20', glows: ['#5c3f4e', '#4b3a58', '#574038'], surface: '#30242b', text: '#faeef2', on: '#f5b8c8', onText: '#3b1523', accent: '#f2a9bf' }),
+  },
+  'Glasshaus Sky': {
+    light: light({ base: '#dfeaf7', glows: ['#f1f7fd', '#b9d6f2', '#d5dcf6'], surface: '#f5f9fd', text: '#1f2f42', muted: '#4c5f75', on: '#93c5f0', onText: '#0b2740', accent: '#2f659b' }),
+    dark: dark({ base: '#18202b', glows: ['#38536f', '#41456c', '#30575f'], surface: '#232d3a', text: '#eef4fb', on: '#a9d3f7', onText: '#0e2740', accent: '#9ccaf2' }),
+  },
+  'Glasshaus Mint': {
+    light: light({ base: '#dcf1ea', glows: ['#f0faf6', '#b0e2d3', '#cfe9ee'], surface: '#f3fbf8', text: '#17332c', muted: '#456259', on: '#86d9be', onText: '#06301f', accent: '#1f7159' }),
+    dark: dark({ base: '#16211e', glows: ['#2f5a4e', '#2f5060', '#46583c'], surface: '#202e2a', text: '#ebf7f3', on: '#a4e6d0', onText: '#07301f', accent: '#97dfc6' }),
+  },
+  // Vivid: full colour behind the glass
+  'Glasshaus Coral': {
+    light: light({ base: '#ffc4ad', glows: ['#ffd98f', '#ff8fa8', '#ff9f7d'], surface: '#fff4ef', text: '#3d1512', muted: '#6b3630', on: '#ff6f52', onText: '#360a03', accent: '#b8293f' }),
+    dark: dark({ base: '#260c17', glows: ['#9c302f', '#7f1d57', '#7a3a12'], surface: '#3a1622', text: '#fff1ee', on: '#ff8f70', onText: '#380c04', accent: '#ff9c93' }),
+  },
+  'Glasshaus Electric': {
+    light: light({ base: '#bccbff', glows: ['#8fdcff', '#c9a0ff', '#8ea9ff'], surface: '#f3f5ff', text: '#141a4a', muted: '#383f78', on: '#5b7cff', onText: '#02061f', accent: '#3b34d1' }),
+    dark: dark({ base: '#0c0d30', glows: ['#263dbb', '#6722b0', '#0a5682'], surface: '#191b4a', text: '#f0f2ff', on: '#7fe3ff', onText: '#04243a', accent: '#a9b5ff' }),
+  },
+  'Glasshaus Citrus': {
+    light: light({ base: '#e9f09c', glows: ['#ffe45e', '#b4e45a', '#ffcf6b'], surface: '#fbfdea', text: '#28300a', muted: '#4c5620', on: '#ffc21f', onText: '#332300', accent: '#4d6a00' }),
+    dark: dark({ base: '#101c0c', glows: ['#48610d', '#73560a', '#0b563e'], surface: '#1d2c17', text: '#f7fbe8', on: '#d9f04f', onText: '#222c00', accent: '#cbe85a' }),
+  },
+};
+
 // The "glass" transparency is reserved for dashboard cards (ha-card-background and --gh-*).
 // Everything HA draws itself (dialogs, dropdown menus, lists, sidebar, editors)
 // relies on card-background-color: it gets an opaque colour to stay readable.
@@ -137,14 +191,20 @@ const block = (vars, indent) => Object.entries(vars).map(([k, v]) => `${indent}$
 // The variables stay at the top level so the theme also works when it is picked for a single view.
 const mode = (t) => (t.dark ? 'dark' : 'light');
 let yaml = `# Glasshaus themes for Home Assistant\n# File generated by scripts/build-themes.ts (attached to every release).\n\n`;
-for (const [name, t] of Object.entries(THEMES)) {
+for (const [name, t] of Object.entries(SINGLE)) {
   yaml += `${name}:\n${block(haVars(t), '  ')}\n  modes:\n    ${mode(t)}:\n      primary-background-color: ${q(t.base)}\n\n`;
 }
-yaml += `# Automatic switch: Frost by day, Midnight by night (following the device's light/dark mode)\nGlasshaus Auto:\n  modes:\n    light:\n${block(haVars(THEMES['Glasshaus Frost']), '      ')}\n    dark:\n${block(haVars(THEMES['Glasshaus Midnight']), '      ')}\n`;
+const twoModes = (name, t) => `${name}:\n  modes:\n    light:\n${block(haVars(t.light), '      ')}\n    dark:\n${block(haVars(t.dark), '      ')}\n`;
+yaml += `# Two looks each, following the device's light/dark mode\n`;
+for (const [name, t] of Object.entries(DOUBLE)) yaml += `${twoModes(name, t)}\n`;
+yaml += `# Automatic switch: Frost by day, Midnight by night (following the device's light/dark mode)\n${twoModes('Glasshaus Auto', { light: SINGLE['Glasshaus Frost'], dark: SINGLE['Glasshaus Midnight'] })}`;
 mkdirSync(new URL('../themes/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../themes/glasshaus-themes.yaml', import.meta.url), yaml);
 
-const demo = Object.fromEntries(Object.entries(THEMES).map(([n, t]) => [n, haVars(t)]));
+// For the demo, the dark look of a theme with two looks is named "Glasshaus Sky (dark)"
+const looks = [...Object.entries(SINGLE), ...Object.entries(DOUBLE).flatMap(([n, t]) => [[n, t.light], [`${n} (dark)`, t.dark]])] as [string, any][];
+const demo = Object.fromEntries(looks.map(([n, t]) => [n, haVars(t)]));
+const darkOnes = looks.filter(([, t]) => t.dark).map(([n]) => n);
 const demoDir = new URL('../demo/', import.meta.url);
-if (existsSync(demoDir)) writeFileSync(new URL('themes.js', demoDir), `// Generated by scripts/build-themes.ts\nwindow.GLASSHAUS_THEMES = ${JSON.stringify(demo, null, 2)};\n`);
-console.log('Themes generated:', Object.keys(THEMES).join(', '));
+if (existsSync(demoDir)) writeFileSync(new URL('themes.js', demoDir), `// Generated by scripts/build-themes.ts\nwindow.GLASSHAUS_THEMES = ${JSON.stringify(demo, null, 2)};\nwindow.GLASSHAUS_DARK = ${JSON.stringify(darkOnes)};\n`);
+console.log('Themes generated:', [...Object.keys(SINGLE), ...Object.keys(DOUBLE), 'Glasshaus Auto'].join(', '));

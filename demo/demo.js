@@ -1,6 +1,6 @@
 // Demo outside Home Assistant: fake "hass", fake entities, complete dashboard (dashboard/dashboard.ts).
 (() => {
-  // Embedding in the showcase site: ?embed hides the toolbar, ?theme=Frost (or Midnight, Pastel, Aurora, Dune, Graphite, Sage) picks the theme.
+  // Embedding in the showcase site: ?embed hides the toolbar, ?theme=Frost (or Midnight, Pastel, Aurora, Dune, Graphite, Sage, Blossom, Sky, Mint, Coral, Electric, Citrus) picks the theme; ?theme=Sky (dark) its dark look.
   const params = new URLSearchParams(location.search);
   const embed = params.has('embed');
   const now = Date.now();
@@ -490,12 +490,21 @@
     follow(el) { el.hass = H; renderedEls.push(el); },
   };
 
-  const applyTheme = (name) => {
-    const vars = window.GLASSHAUS_THEMES[name];
+  // Themes with two looks (Blossom, Coral…): the Light / Dark buttons choose which one, "Glasshaus Sky (dark)" being the dark one
+  let darkLook = false;
+  const applyTheme = (asked) => {
+    if (asked.endsWith(' (dark)')) darkLook = true;
+    const name = asked.replace(' (dark)', '');
+    const twoLooks = !!window.GLASSHAUS_THEMES[`${name} (dark)`];
+    const look = twoLooks && darkLook ? `${name} (dark)` : name;
+    const vars = window.GLASSHAUS_THEMES[look];
     const root = document.documentElement;
     Object.entries(vars).forEach(([k, v]) => root.style.setProperty(`--${k}`, v));
-    document.body.dataset.dark = name === 'Glasshaus Midnight' ? '1' : '0';
+    document.body.dataset.dark = window.GLASSHAUS_DARK.includes(look) ? '1' : '0';
     document.querySelectorAll('[data-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === name)));
+    const looks = document.getElementById('looks');
+    if (looks) looks.hidden = !twoLooks;
+    document.querySelectorAll('[data-look]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.look === 'dark') === darkLook)));
     push();
   };
 
@@ -504,6 +513,10 @@
   syncAssistant();
   document.addEventListener('hass-more-info', (e) => toast('Home Assistant’s advanced dialog would open here'));
   document.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', () => applyTheme(b.dataset.theme)));
+  document.querySelectorAll('[data-look]').forEach((b) => b.addEventListener('click', () => {
+    darkLook = b.dataset.look === 'dark';
+    applyTheme(document.querySelector('[data-theme][aria-pressed="true"]').dataset.theme);
+  }));
   document.querySelectorAll('[data-layout]').forEach((b) => b.addEventListener('click', () => {
     document.body.dataset.layout = b.dataset.layout;
     document.querySelectorAll('[data-layout]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
@@ -551,7 +564,7 @@
   window.addEventListener('message', (e) => {
     const name = e.data && e.data.glasshausTheme;
     if (e.source !== window.parent) return;
-    if (window.GLASSHAUS_THEMES[name]) applyTheme(name);
+    if (window.GLASSHAUS_THEMES[name]) { darkLook = false; applyTheme(name); }
     if (e.data && e.data.glasshausCard) { single = e.data.glasshausCard; document.body.dataset.single = '1'; render(); }
   });
   // The site configurator receives the list of fake entities

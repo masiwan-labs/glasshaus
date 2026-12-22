@@ -28,6 +28,9 @@ const TABS: [Tab, string, string][] = [
 /** Accent colours offered (the theme's own comes first) */
 const ACCENTS = ['#7cc4ff', '#2f6fde', '#5b5fa8', '#8e7cf0', '#e46fa8', '#f08a5d', '#f2c46d', '#4fbf8b', '#3aa6a0'];
 const THEMES = ['Glasshaus Auto', 'Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel', 'Glasshaus Aurora', 'Glasshaus Dune', 'Glasshaus Graphite', 'Glasshaus Sage'];
+/** The two colour series: each theme has a light and a dark look, following the device */
+const PASTELS = ['Glasshaus Blossom', 'Glasshaus Sky', 'Glasshaus Mint'];
+const VIVID = ['Glasshaus Coral', 'Glasshaus Electric', 'Glasshaus Citrus'];
 const SHELL_LABELS: Record<ShellPart, [string, string]> = {
   sidebar: ['Sidebar', 'A floating glass panel, rounded, with the theme\'s colours'],
   header: ['Header and tabs', 'No band: the title and the view tabs float over the background'],
@@ -194,14 +197,17 @@ export class GlasshausPanel extends LitElement {
     const missing = !installed.includes('Glasshaus Midnight');
     window.Glasshaus?.shell?.refresh?.();
     const status = shellStatus();
+    const options = (names: string[]) => html`<div class="themes">${names.map((name) => html`
+          <button class="theme-opt" aria-pressed=${String(current === name)} ?disabled=${locked || (name !== 'default' && !installed.includes(name))}
+            @click=${() => this._setDefaultTheme(name)}>${name === 'default' ? t('Home Assistant\'s') : name.replace('Glasshaus ', '')}</button>`)}</div>`;
     return html`
       <section class="card">
         <h2>${t('Theme for everyone')}</h2>
         <p class="h">${t('The theme of every device that hasn\'t picked its own in its profile.')}</p>
         ${missing ? html`<p class="warn">${t('The Glasshaus themes are not loaded: see Settings › Repairs.')}</p>` : nothing}
-        <div class="themes">${[...THEMES, 'default'].map((name) => html`
-          <button class="theme-opt" aria-pressed=${String(current === name)} ?disabled=${locked || (name !== 'default' && !installed.includes(name))}
-            @click=${() => this._setDefaultTheme(name)}>${name === 'default' ? t('Home Assistant\'s') : name.replace('Glasshaus ', '')}</button>`)}</div>
+        ${options([...THEMES, 'default'])}
+        <p class="series">${t('Pastels, light or dark like the device')}</p>${options(PASTELS)}
+        <p class="series">${t('Vivid colours, light or dark like the device')}</p>${options(VIVID)}
       </section>
       <section class="card">
         <h2>${t('Dashboard tabs')}</h2>
@@ -442,6 +448,7 @@ export class GlasshausPanel extends LitElement {
     .night{display:flex;align-items:center;gap:8px;flex:none}
     .time{border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);border-radius:12px;padding:6px 8px;font:inherit;font-size:13.5px}
     .themes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    .series{margin:18px 0 -4px;font-size:13px;font-weight:600;color:var(--_muted)}
     .theme-opt{border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);border-radius:999px;padding:9px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
     .theme-opt[aria-pressed=true]{background:var(--_accent);color:var(--_accentT);border-color:transparent}
     .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}

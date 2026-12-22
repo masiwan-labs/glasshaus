@@ -597,6 +597,8 @@ export const FR: Record<string, string> = {
   "Floor lamp": "Lampadaire",
   "Ceiling": "Plafonnier",
   "Theme for everyone": "Thème pour tout le monde",
+  "Pastels, light or dark like the device": "Pastels, clairs ou sombres comme l’appareil",
+  "Vivid colours, light or dark like the device": "Couleurs vives, claires ou sombres comme l’appareil",
   "The theme of every device that hasn't picked its own in its profile.": "Le thème de chaque appareil qui n’en a pas choisi un dans son profil.",
   "The Glasshaus themes are not loaded: see Settings › Repairs.": "Les thèmes Glasshaus ne sont pas chargés : voir Paramètres › Réparations.",
   "Home Assistant's": "Celui de Home Assistant",

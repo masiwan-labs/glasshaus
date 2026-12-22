@@ -10,7 +10,9 @@ const screenshots = process.env.SCREENSHOTS;
 if (screenshots) mkdirSync(screenshots, { recursive: true });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const errors = [];
-const THEMES = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel', 'Glasshaus Aurora', 'Glasshaus Dune', 'Glasshaus Graphite', 'Glasshaus Sage'];
+const THEMES = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel', 'Glasshaus Aurora', 'Glasshaus Dune', 'Glasshaus Graphite', 'Glasshaus Sage',
+  // The two series, light then dark
+  ...['Glasshaus Blossom', 'Glasshaus Sky', 'Glasshaus Mint', 'Glasshaus Coral', 'Glasshaus Electric', 'Glasshaus Citrus'].flatMap((n) => [n, `${n} (dark)`])];
 const FORMATS: [string, { width: number; height: number }][] = [['mobile', { width: 390, height: 844 }], ['desktop', { width: 1440, height: 900 }]];
 let viewsTested = 0;
 let cardCount = 0;
@@ -26,7 +28,8 @@ for (const [format, viewport] of FORMATS) {
   viewList = await page.evaluate(() => window.GLASSHAUS_DASHBOARD.views.map((v) => v.path));
 
   for (const theme of THEMES) {
-    await page.click(`button[data-theme="${theme}"]`);
+    await page.click(`button[data-theme="${theme.replace(' (dark)', '')}"]`);
+    if (await page.isVisible('#looks')) await page.click(`button[data-look="${theme.endsWith('(dark)') ? 'dark' : 'light'}"]`);
     for (const view of viewList) {
       await page.evaluate((p) => window.__glasshausDemo.navigate(`/my-home/${p}`), view);
       await page.waitForTimeout(250);
@@ -42,7 +45,7 @@ for (const [format, viewport] of FORMATS) {
       if (stateObj.notRendered.length) errors.push(`${format}, ${theme}, view "${view}": cards not rendered (${[...new Set(stateObj.notRendered)].join(', ')})`);
       if (screenshots) {
         await page.waitForTimeout(900); // end of the entrance animations
-        await page.screenshot({ path: `${screenshots}/${format}-${theme.split(' ')[1].toLowerCase()}-${view}.png`, fullPage: true });
+        await page.screenshot({ path: `${screenshots}/${format}-${theme.replace('Glasshaus ', '').replace(/[ ()]+/g, '-').replace(/-$/, '').toLowerCase()}-${view}.png`, fullPage: true });
       }
     }
   }
