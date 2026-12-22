@@ -47,6 +47,8 @@ export class GlasshausPill extends LitElement {
   /** Kept while it fades out */
   private _shown: Ongoing | null = null;
   private _narrow = false;
+  /** A cover that could not be loaded: the icon instead */
+  private _badImage = '';
   private _swipe: { x: number; id: number; done: boolean } | null = null;
   private _off: (() => void)[] = [];
   private _timers: ReturnType<typeof setTimeout>[] = [];
@@ -55,7 +57,8 @@ export class GlasshausPill extends LitElement {
 
   static styles = [unsafeCSS(BASE_CSS), css`
     :host{position:fixed;z-index:5;left:0;top:0;width:0;height:0;display:block;transition:top .3s ease}
-    :host([hidden]){display:none}
+    :host([hidden]){display:block;visibility:hidden;transition:none}
+    :host([hidden]) .pill{opacity:0!important;pointer-events:none!important}
     .pill{position:absolute;left:0;top:0;width:var(--w,300px);height:var(--h,50px);box-sizing:border-box;display:block;overflow:hidden;border-radius:26px;color:var(--_text);
       background:var(--gh-popup-background,var(--card-background-color,rgba(18,24,40,.9)));border:1px solid var(--_stroke);box-shadow:0 10px 30px var(--_shadow),inset 0 1px 0 var(--_hl);
       backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
@@ -187,9 +190,10 @@ export class GlasshausPill extends LitElement {
     const label = on ? t('You will be told') : a.label;
     return html`<button class=${on ? 'on' : a.main ? 'main' : ''} aria-label=${label} aria-pressed=${remind ? String(on) : nothing} @click=${() => this._act(x, a)}>${a.icon ? icon(a.icon) : label}</button>`;
   }
-  private _row(o: { icon: string; image?: string; title: string; text: string }, extra: unknown) {
+  private _row(x: { icon: string; image?: string; title: string; text: string }, extra: unknown) {
+    const o = x.image && x.image === this._badImage ? { ...x, image: undefined } : x;
     return html`<button class="row" aria-expanded=${String(this._open)} @pointerdown=${this._down} @pointermove=${this._move} @click=${this._tap} @keydown=${this._arrows}>
-      <span class="lead${o.image ? ' pic' : ''}">${o.image ? html`<img src=${o.image} alt="" draggable="false">` : icon(o.icon)}</span>
+      <span class="lead${o.image ? ' pic' : ''}">${o.image ? html`<img src=${o.image} alt="" draggable="false" @error=${() => { this._badImage = o.image!; this._tick++; }}>` : icon(o.icon)}</span>
       <span class="tx"><b>${o.title}</b><span>${o.text}</span></span>${extra}</button>`;
   }
 
@@ -237,6 +241,8 @@ if (globalThis.customElements && !customElements.get('glasshaus-pill')) customEl
 let pill: GlasshausPill | null = null;
 let sheet: CSSStyleSheet | null = null;
 let rule = '';
+/** Last place worked out while the pill was not shown */
+let settled = '';
 const GAP = 12;
 
 /* Free part of the header, between the title or the tabs and the buttons */
@@ -259,15 +265,16 @@ const freeOf = (root: ShadowRoot, bar: DOMRect): [number, number] => {
 /** Shows the pill on the dashboard drawn by this hui-root (null: another page, no pill). Run every second and on each change of page. */
 export const showPill = (hass: Hass | undefined, dashboard: Element | null): void => {
   const root = dashboard?.shadowRoot;
-  const wanted = !!hass?.states && !!root && Object.values(houseSettings().pill).some(Boolean) && !root.querySelector('.edit-mode');
-  if (!wanted) { if (pill) { pill.hidden = true; pill.close(); } if (sheet && rule) { sheet.replaceSync(''); rule = ''; } return; }
-  if (!pill) { pill = document.createElement('glasshaus-pill'); document.body.append(pill); }
-  pill.hidden = false;
+  /* The page is still being drawn: its header isn't there yet, though it isn't hidden (wall tablet) */
+  const bar = root?.querySelector('.toolbar')?.getBoundingClientRect();
+  const drawn = !!bar?.height || (!!bar && getComputedStyle(root!.querySelector('.header') || root!.querySelector('.toolbar')!).display === 'none');
+  const wanted = drawn && !!hass?.states && !!root && Object.values(houseSettings().pill).some(Boolean) && !root.querySelector('.edit-mode');
+  if (!wanted) { if (pill) { pill.hidden = true; pill.close(); } settled = ''; if (sheet && rule) { sheet.replaceSync(''); rule = ''; } return; }
+  if (!pill) { pill = document.createElement('glasshaus-pill'); pill.hidden = true; document.body.append(pill); }
   pill.hass = hass;
   pill.anchor = dashboard as HTMLElement;
   const view = root!.querySelector('hui-view-container');
   const area = (view || dashboard!).getBoundingClientRect();
-  const bar = root!.querySelector('.toolbar')?.getBoundingClientRect();
   const narrow = area.width < 600, w = GlasshausPill.width(narrow);
   let top = 10, centre = area.left + area.width / 2, inHeader = false;
   if (bar?.height) {
@@ -276,6 +283,12 @@ export const showPill = (hass: Hass | undefined, dashboard: Element | null): voi
     else top = bar.bottom + 6;
   }
   pill.place({ top, centre, narrow });
+  /* A page that opens moves its header a few times (title, tabs, glass look): shown once the place is the same twice */
+  if (pill.hidden) {
+    const place = `${Math.round(top)}|${Math.round(centre)}`;
+    if (place === settled) pill.hidden = false;
+    else { settled = place; setTimeout(() => { if (dashboard!.isConnected && pill?.hidden) showPill(hass, dashboard); }, 250); }
+  }
   /* Room above the cards: on the view, not on its background (which must still start at the top) */
   const start = view ? parseFloat(getComputedStyle(view).paddingTop) || 0 : 0;
   const space = inHeader ? 0 : Math.max(0, Math.round(top + PILL_ROW + PILL_BAR - start));

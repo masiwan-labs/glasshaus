@@ -51,6 +51,21 @@ export async function testPill({ page: main, ws, ha, output, setState }: RealHA)
     await shoot('phone');
     return [b.pill.top >= b.bar.bottom && b.card.top >= b.pill.bottom, `header ends at ${Math.round(b.bar.bottom)}, pill ${Math.round(b.pill.top)}-${Math.round(b.pill.bottom)}, cards from ${Math.round(b.card.top)}`];
   });
+  await trial('Live pill: never over the header while a page opens', async () => {
+    let over = 0, looks = 0;
+    await page.reload({ waitUntil: 'commit' });
+    for (let i = 0; i < 60; i++) {
+      const r = await page.evaluate(() => {
+        const find = (x, name) => { for (const el of x.querySelectorAll('*')) { if (el.localName === name) return el; if (el.shadowRoot) { const y = find(el.shadowRoot, name); if (y) return y; } } return null; };
+        const p = find(document, 'glasshaus-pill'), q = p && !p.hidden && p.shadowRoot.querySelector('.pill.show')?.getBoundingClientRect();
+        const bar = find(document, 'hui-root')?.shadowRoot?.querySelector('.toolbar')?.getBoundingClientRect();
+        return q && bar?.height ? q.top < bar.bottom : null;
+      }).catch(() => null);
+      if (r !== null) { looks++; if (r) over++; if (looks > 15) break; }
+      await page.waitForTimeout(100);
+    }
+    return [looks > 0 && !over, `${over} of ${looks} looks over the header`];
+  });
   await trial('Live pill: a tap opens it, +1 min and Pause act', async () => {
     await pill.locator('.row').click();
     await page.waitForTimeout(600);
