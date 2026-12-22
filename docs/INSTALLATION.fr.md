@@ -74,6 +74,7 @@ L'intégration ajoute aussi **Glasshaus** dans la barre latérale :
 - **À propos** : ce qui est installé, et les réglages enregistrés dans un fichier ou relus.
 
 Les réglages de la maison sont ceux d'un administrateur ; Home Assistant les garde (donc dans ses sauvegardes) et ils s'appliquent aussitôt sur tous les appareils.
+L'onglet *Tableaux de bord* crée aussi le tableau de bord automatique (étape 4).
 
 ### Tablette murale
 
@@ -105,7 +106,28 @@ si une partie n'est plus là où Glasshaus l'attend, elle garde le style de Home
 
 ## 4. Créer le tableau de bord
 
-### Avec l'assistant (conseillé)
+Deux façons : un tableau de bord qui se construit tout seul et suit toujours votre maison, ou un tableau de bord écrit une fois par l'assistant, que vous arrangez ensuite card par card.
+
+### Automatique
+
+*Glasshaus › Tableaux de bord › Tableau de bord automatique › **Le créer***. Il a un accueil, Pièces, Lumières, Climat, Énergie (d'après le tableau de bord énergie de Home Assistant s'il est réglé), et une page par pièce.
+
+- Il est reconstruit à chaque ouverture : un nouvel appareil apparaît tout seul, dans la pièce que vous lui avez donnée ; un appareil enlevé disparaît.
+- Ses options (titre, pages, pièces et entités à laisser de côté) sont derrière le crayon, en haut à droite du tableau de bord.
+- Home Assistant peut en faire un tableau de bord ordinaire (*Prendre le contrôle*) si un jour vous voulez placer chaque card vous-même ; il ne suit alors plus la maison.
+- À la main, dans l'éditeur YAML d'un tableau de bord vide, c'est une ligne sous `strategy` :
+
+```yaml
+strategy:
+  type: custom:glasshaus
+  # facultatif
+  title: Ma maison
+  pages: [rooms, lights, climate, energy]
+  hidden_areas: [garage]
+  hidden_entities: [light.lampe_de_test]
+```
+
+### Avec l'assistant
 
 1. Sur n'importe quel tableau de bord : *⋮ › Modifier › Ajouter une carte › **Glasshaus · Assistant de démarrage***, enregistrer.
 2. Choisir les pièces, nommer le tableau de bord, puis **Créer**.

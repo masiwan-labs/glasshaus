@@ -22,6 +22,7 @@ import { testActions } from './lib/real-ha/actions.ts';
 import { testCalendar } from './lib/real-ha/calendar.ts';
 import { testAssistant } from './lib/real-ha/assistant.ts';
 import { openPicker, testEditor } from './lib/real-ha/editor.ts';
+import { testAutomatic } from './lib/real-ha/automatic.ts';
 import { outline, checkReadability } from './lib/real-ha/readability.ts';
 import { testAppliances } from './lib/real-ha/appliances.ts';
 import { testSettings } from './lib/real-ha/settings.ts';
@@ -433,6 +434,10 @@ try {
   await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glasshaus Midnight' }));
   await openDashboard();
   for (const [n, o, d] of await testActions(page, stateObj)) test(n, o, d);
+
+  // The automatic dashboard
+  step('Automatic dashboard');
+  for (const [n, o, d] of await testAutomatic({ page, ws, ha: HA, output: OUTPUT })) test(n, o, d);
 
   // 6. Editor and wizard
   if (!QUICK) {
