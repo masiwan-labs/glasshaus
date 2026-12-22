@@ -88,6 +88,8 @@ A small glass capsule at the top of the dashboards shows what is going on in the
 *+2* means two more things are going on: swipe to see them, tap to open. It sits in the header when there is room, just below it otherwise, and is not there when nothing is going on.
 Choose what it shows in *Glasshaus › Home Assistant › Live pill*; turn everything off to remove it. An entity hidden in Home Assistant never shows.
 
+An alert is told in one place at a time: the pill leaves it to the page's Alerts card when there is one, and to the notification of a leak or smoke while it is on screen.
+
 ### Glass notifications
 
 A message slides in at the top of every open Home Assistant page, over the wall tablet's clock too:

@@ -88,6 +88,8 @@ Une petite capsule en verre en haut des tableaux de bord montre ce qui se passe 
 *+2* veut dire que deux autres choses sont en cours : un glissement les montre, un appui l'ouvre. Elle se place dans l'en-tête s'il y a de la place, juste en dessous sinon, et n'est pas là quand il ne se passe rien.
 Choisissez ce qu'elle montre dans *Glasshaus › Home Assistant › Pilule « en cours »* ; éteignez tout pour l'enlever. Une entité masquée dans Home Assistant n'y apparaît jamais.
 
+Une alerte ne s'affiche qu'à un seul endroit à la fois : la pilule la laisse à la card Alertes de la page s'il y en a une, et à la notification d'une fuite ou de fumée tant qu'elle est à l'écran.
+
 ### Les notifications en verre
 
 Un message glisse en haut de toutes les pages Home Assistant ouvertes, même par-dessus l'horloge de la tablette murale :

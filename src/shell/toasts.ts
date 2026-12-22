@@ -88,6 +88,7 @@ export class GlasshausToasts extends LitElement {
       list.splice(i > 0 ? i : list.length - 1, 1);
     }
     this._list = list;
+    changed();
     /* Last opened, on top of the dialog that may be open */
     if (typeof this.showPopover === 'function') { this.popover = 'manual'; try { this.hidePopover(); } catch { /* not open */ } try { this.showPopover(); } catch { /* not in the page yet */ } }
   }
@@ -97,6 +98,7 @@ export class GlasshausToasts extends LitElement {
     if (!leaving.length) return;
     leaving.forEach((x) => { x.leaving = true; });
     this.requestUpdate();
+    changed();
     setTimeout(() => {
       this._list = this._list.filter((x) => !leaving.includes(x));
       if (!this._list.length) try { this.hidePopover?.(); } catch { /* already closed */ }
@@ -150,6 +152,9 @@ if (globalThis.customElements && !customElements.get('glasshaus-toasts')) custom
 /* What is notified                                                     */
 /* ------------------------------------------------------------------ */
 let host: GlasshausToasts | null = null;
+/** Called when a notification comes or goes */
+let changed: () => void = () => {};
+export const onToasts = (fn: () => void): void => { changed = fn; };
 let last: Hass | undefined;
 let connection: unknown;
 /** The pill already says it on this page: no need for both */
@@ -162,6 +167,9 @@ export const toast = (x: Toast): void => {
   host.hass = last;
   host.show(x);
 };
+
+/** A notification about this entity is on screen */
+export const onToast = (id: string): boolean => !!host?.has(id);
 
 const DOORBELL = /\b(door ?bell|sonnette|turklingel|deurbel|timbre)\b/;
 /** A doorbell: an event entity of that class, or a binary sensor or event named so */

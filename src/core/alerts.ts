@@ -27,6 +27,17 @@ const name = (st: HassEntity): string => st.attributes.friendly_name || st.entit
 /** Minutes since the entity took its state */
 export const ageOf = (st: HassEntity): number => (Date.now() - new Date(st.last_changed).getTime()) / 60e3;
 
+/** Alerts cards on the page: what they tell isn't said again by the live pill */
+interface AlertsBanner { isConnected: boolean; tells(id: string): boolean }
+const banners = new Set<AlertsBanner>();
+const bannerListeners = new Set<() => void>();
+/** Called when an Alerts card comes or goes */
+export const onBanners = (fn: () => void): (() => void) => { bannerListeners.add(fn); return () => bannerListeners.delete(fn); };
+export const addBanner = (card: AlertsBanner): void => { banners.add(card); bannerListeners.forEach((fn) => fn()); };
+/* A moment later: a page that is redrawn takes its cards out and puts them back */
+export const removeBanner = (card: AlertsBanner): void => { banners.delete(card); setTimeout(() => bannerListeners.forEach((fn) => fn()), 400); };
+export const toldByBanner = (id: string): boolean => [...banners].some((c) => c.isConnected && c.tells(id));
+
 export const houseAlerts = (h: Hass, c: AlertOptions = {}): HouseAlert[] => {
   const out: HouseAlert[] = [];
   const excl = new Set(c.exclude || []);

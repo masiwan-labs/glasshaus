@@ -41,7 +41,7 @@ const PILL_LABELS: Record<PillPart, [string, string]> = {
   appliances: ['Appliances', 'Washing machine, dryer, dishwasher: the time left, and a tick when it is done'],
   timers: ['Timers', 'The countdown, with one more minute, pause and stop'],
   media: ['Music and video', 'What is playing, with its buttons'],
-  alerts: ['Doors and alerts', 'A door or a garage left open for 5 minutes, a leak, smoke, a jammed lock'],
+  alerts: ['Doors and alerts', 'A door or a garage left open for 5 minutes, a leak, smoke, a jammed lock. Not on the pages with an Alerts card, which shows them'],
 };
 const NOTIFY_LABELS: Record<NotifyPart, [string, string]> = {
   appliances: ['A machine has finished', 'Washing machine, dryer, dishwasher'],

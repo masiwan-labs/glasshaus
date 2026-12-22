@@ -1,8 +1,8 @@
 import { followSettings, houseSettings, onSettings, SHELL_PARTS, tabsMode, type ShellPart, type Tabs } from '../core/settings.ts';
 import type { Hass } from '../types.ts';
 import { addThumb, removeThumb } from './thumb.ts';
-import { onPill, showPill } from './pill.ts';
-import { followToasts, toast } from './toasts.ts';
+import { followNotifications, onPill, showPill } from './pill.ts';
+import { followToasts, onToast, onToasts, toast } from './toasts.ts';
 import { kioskOn, startTablet } from './tablet.ts';
 import { followEnds } from '../core/ongoing.ts';
 /* ------------------------------------------------------------------ */
@@ -309,12 +309,13 @@ const start = () => {
     if (app.hass?.states) followEnds(app.hass);
     if (document.visibilityState !== 'hidden') { refresh(); showPill(app.hass, dashboard); }
   };
+  onToasts(() => followNotifications(onToast));
   const timer = setInterval(tick, 1000);
   /* The pill follows what its buttons do at once, and the header when the window changes size */
   setInterval(() => {
     const open = document.querySelector('glasshaus-pill');
     const app = document.querySelector('home-assistant') as (Element & { hass?: Hass }) | null;
-    if (open && !open.hidden && app?.hass && open.hass !== app.hass) open.hass = app.hass;
+    if (open && !open.hidden && app?.hass && open.hass !== app.hass) { followToasts(app.hass, onPill); open.hass = app.hass; }
   }, 250);
   window.addEventListener('resize', () => { const app = document.querySelector('home-assistant') as (Element & { hass?: Hass }) | null; if (dashboard?.isConnected) showPill(app?.hass, dashboard); });
   for (const ev of ['location-changed', 'popstate', 'settheme']) window.addEventListener(ev, () => setTimeout(tick, 60));
