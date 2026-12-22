@@ -1,4 +1,4 @@
-// Tests each card on its own, in the demo, in the 3 themes:
+// Tests each card on its own, in the demo, in one theme:
 // - every registered card renders with its default configuration (getStubConfig);
 // - the cases of src/cards/<name>/test.ts render (or are rejected) as expected.
 // Options: CHROME_PATH (browser), SCREENSHOTS (screenshot folder for the cases), REPORT (Markdown summary, appended),
@@ -6,7 +6,6 @@
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import catalog from '../src/catalog.ts';
-import { THEMES as THEME_LIST } from '../src/core/theme-list.ts';
 
 const root = new URL('../', import.meta.url);
 const demo = new URL('demo/glasshaus-demo.html', root).href;
@@ -18,7 +17,8 @@ if (screenshots) mkdirSync(screenshots, { recursive: true });
 const cases = {};
 for (const c of catalog) if (c.test) cases[c.tag] = (await import(new URL(c.test, root).href)).default;
 
-const THEMES = THEME_LIST.flatMap(([name]) => ['light', 'dark'].map((look) => ({ name, look })));
+// Themes only change colours: one look is enough here (every look goes through smoke-test.ts and real-ha.ts)
+const THEMES = [{ name: 'Glasshaus Midnight', look: 'dark' }];
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const page = await browser.newPage({ viewport: { width: 430, height: 900 } });
 const jsErrors = [];
@@ -91,7 +91,7 @@ if (process.env.REPORT) {
   appendFileSync(process.env.REPORT, [
     `### ${errors.length ? '❌' : '✅'} Each card on its own`,
     '',
-    `- ${cards.length} cards with their default configuration, plus ${caseCount} cases from \`src/cards/*/test.ts\`, in ${THEMES.length} looks (${THEME_LIST.length} themes, light and dark) = **${renders} renders**`,
+    `- ${cards.length} cards with their default configuration, plus ${caseCount} cases from \`src/cards/*/test.ts\`, in Midnight dark = **${renders} renders**`,
     `- Errors: **${errors.length}**`,
     ...errors.map((e) => `  - ${e}`),
     '',
