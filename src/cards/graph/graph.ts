@@ -22,11 +22,12 @@ export class GlassGraphCard extends GlassBase {
     const n = this._config.bars || 24;
     const end = new Date(); const start = new Date(end.getTime() - hours * 3600e3);
     try {
+      /* Compressed history: s = state, lu = last updated (seconds) */
       const res = await this._hass.callWS({
         type: 'history/history_during_period', start_time: start.toISOString(), end_time: end.toISOString(),
         entity_ids: [this._config.entity], minimal_response: true, no_attributes: true,
       });
-      const pts = (res[this._config.entity] || []).map((p) => ({ t: (p.readVal || p.last_updated) * (p.readVal ? 1000 : 1), v: Number(p.s ?? p.state) })).filter((p) => Number.isFinite(p.v));
+      const pts = (res[this._config.entity] || []).map((p) => ({ t: p.lu * 1000, v: Number(p.s ?? p.state) })).filter((p) => Number.isFinite(p.v));
       const step = (hours * 3600e3) / n;
       const out = []; let last = pts.length ? pts[0].v : 0; let j = 0;
       for (let i = 0; i < n; i++) {
