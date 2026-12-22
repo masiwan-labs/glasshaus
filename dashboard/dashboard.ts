@@ -153,6 +153,7 @@ export default {
         battery_level: 'sensor.home_battery', home: 'sensor.power' },
       graph('sensor.power', { name: 'Consumption', icon: 'mdi:home-lightning-bolt-outline', secondary_entity: 'sensor.energy_today', secondary_name: 'Today', graph_height: 90 }),
       graph('sensor.solar_power', { name: 'Solar production', icon: 'mdi:solar-power-variant', secondary_entity: 'sensor.solar_today', secondary_name: 'Today', graph_height: 90 }),
+      { type: 'custom:glasshaus-heating-card', span: 2, row_span: 2 },
       tile('sensor.home_battery', { icon: 'mdi:home-battery-outline', label: 'Battery' }),
       tile('sensor.pv_power', { label: 'Solar' }),
       tile('sensor.car_battery', { icon: 'mdi:ev-station', label: 'Car' }),

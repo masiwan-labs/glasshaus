@@ -47,6 +47,7 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | the wall tablet mode | `src/shell/tablet.ts` |
 | the automatic dashboard | `src/strategy/automatic.ts` (its pages), `src/strategy/strategy.ts` (its options) |
 | how appliances are found and followed | `src/core/appliances.ts`; the "Notify me when it's done" reminders: `custom_components/glasshaus/reminders.py` |
+| which thermostats the Home heating card shows, and what comfort, eco and away mean for each | `src/core/heating.ts` |
 | the Home Assistant integration (installs the cards and the themes, Repairs messages) | `custom_components/glasshaus/` (Python; its texts in `strings.json` and `translations/`) |
 | the info texts in French (README, website) | `scripts/lib/docs-fr.ts` |
 | the glass notifications | `src/shell/toasts.ts` (how they look, what is notified), `custom_components/glasshaus/notifications.py` (the `glasshaus.notify` action) |

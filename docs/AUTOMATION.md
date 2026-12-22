@@ -104,6 +104,7 @@ The checks run in this Home Assistant (Docker image `stable`, in English):
 | History | the Graph card draws the recorded history of a sensor |
 | Dashboard settings | view tabs in each mode (like each view, icons, text, both) and a person's choice over the house's; the three densities (gaps and card padding); wall tablet: no header or sidebar on a dashboard but kept in Settings, clock screen whose waking touch does nothing else, `?glasshaus_tablet=off` |
 | Appliances and reminders | a washing machine on a smart plug and a connected dishwasher found by themselves; "Notify me when it's done" sent once, for both |
+| Heating | one tap puts every thermostat in eco (by its preset, or by its temperature), except the air conditioner that is cooling; + changes one room; everything off, then back on as it was |
 | Live pill | not there when nothing is going on; in the header when there is room, below it on a phone, nothing covered; its buttons act on a timer; a green tick when the timer ends; a leak comes first and can be put aside; turned off in the panel |
 | Readability | contrast of each text (cards, dialogs, menus, settings, editor) against what is really behind it, in 7 themes (Glasshaus, plus Home Assistant's own light and dark), mobile and PC. Below 1.5: unreadable, the check fails. Below 3: "to watch". |
 | Calendar and tasks | events, bin day and a to-do list from Home Assistant's own local calendar and list; an item ticked, another added |
