@@ -21,10 +21,10 @@ for (const size of [32, 180, 512]) {
   await page.close();
 }
 
-/* 2. Social preview (1280×640): name, tagline and the home view on a phone in the three themes */
+/* 2. Social preview (1280×640): name, tagline and the home view on a phone in three looks */
 const shots: string[] = [];
-for (const theme of ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel']) {
-  const { page, context } = await openDemo(browser, { width: 390, height: 820 }, { theme });
+for (const [theme, look] of [['Glasshaus Midnight', 'dark'], ['Glasshaus Midnight', 'light'], ['Glasshaus Pastel', 'light']]) {
+  const { page, context } = await openDemo(browser, { width: 390, height: 820 }, { theme, look });
   await page.evaluate(() => (window as any).__glasshausDemo.navigate('/my-home/home'));
   await page.waitForTimeout(700);
   shots.push(`data:image/png;base64,${(await page.screenshot()).toString('base64')}`);
@@ -49,7 +49,7 @@ h1{margin:0;font-size:68px;font-weight:700;letter-spacing:-1.5px;line-height:1}
 <div class="text"><div class="title">${logo}<h1>Glasshaus</h1></div><p class="ha">for Home Assistant</p>
 <p class="tag">Frosted-glass cards and themes.<br>Elegant, minimal, ready to use.</p>
 <p class="sub">English &amp; French · install from the Marketplace</p>
-<div class="pills"><span class="pill">Midnight</span><span class="pill">Frost</span><span class="pill">Pastel</span></div></div>
+<div class="pills"><span class="pill">12 themes</span><span class="pill">Light and dark</span></div></div>
 ${phone(shots[2], 'left:950px;top:110px;transform:rotate(6deg)')}
 ${phone(shots[0], 'left:600px;top:110px;transform:rotate(-6deg)')}
 ${phone(shots[1], 'left:775px;top:60px;z-index:2')}

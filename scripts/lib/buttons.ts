@@ -12,11 +12,6 @@ export const BUTTONS = [
   { file: 'button-demo-fr.png', label: 'Essayer la démo', kind: 'dark' },
   { file: 'button-install.png', label: 'Install Glasshaus', kind: 'install' },
   { file: 'button-install-fr.png', label: 'Installer Glasshaus', kind: 'install' },
-  // Before 0.7 (cards and themes downloaded apart): still shown by the glasshaus-themes README until it is archived
-  { file: 'button-install-cards.png', label: 'Install the cards', kind: 'install' },
-  { file: 'button-install-themes.png', label: 'Install the themes', kind: 'install' },
-  { file: 'button-install-cards-fr.png', label: 'Installer les cards', kind: 'install' },
-  { file: 'button-install-themes-fr.png', label: 'Installer les thèmes', kind: 'install' },
 ] as const;
 
 export async function renderButtons(browser: Browser, logo: string, folder: URL) {

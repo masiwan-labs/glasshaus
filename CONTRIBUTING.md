@@ -47,6 +47,7 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | the wall tablet mode | `src/shell/tablet.ts` |
 | the automatic dashboard | `src/strategy/automatic.ts` (its pages), `src/strategy/strategy.ts` (its options) |
 | how appliances are found and followed | `src/core/appliances.ts`; the "Notify me when it's done" reminders: `custom_components/glasshaus/reminders.py` |
+| which thermostats the Home heating card shows, and what comfort, eco and away mean for each | `src/core/heating.ts` |
 | the Home Assistant integration (installs the cards and the themes, Repairs messages) | `custom_components/glasshaus/` (Python; its texts in `strings.json` and `translations/`) |
 | the info texts in French (README, website) | `scripts/lib/docs-fr.ts` |
 | the glass notifications | `src/shell/toasts.ts` (how they look, what is notified), `custom_components/glasshaus/notifications.py` (the `glasshaus.notify` action) |
@@ -219,7 +220,7 @@ the READMEs (English and French), `docs/INSTALLATION.md` and its French version,
 
 - **Minimal and elegant above all**: when in doubt, take it out.
 - **Subtle animations**, on a state change, never a showy loop; switched off by `prefers-reduced-motion`.
-- **All three themes**: check Midnight, Frost and Pastel; `--gh-*` variables, never a hard-coded colour.
+- **All the themes**: check every theme in its light and dark looks (`src/core/theme-list.ts`); `--gh-*` variables, never a hard-coded colour.
 - **Mobile first**: readable and usable with a finger.
 - **Every text translated**: English in the code, French in the dictionaries.
 - **Nothing extra to install**: `glasshaus.js` stays one standalone file.

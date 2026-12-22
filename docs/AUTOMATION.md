@@ -70,8 +70,8 @@ One step per check. They all run, even when one fails, to show every problem at 
 | Syntax, modules and version | the bundle and the website and demo scripts are valid; the bundle carries the right version number; every card text has its French version |
 | TypeScript types | `tsc` finds no type error |
 | Docs ↔ code consistency | every card has its info file and editor; examples and configurator only use options that exist; every info text has its French version; screenshots and links are valid; card and view counts are right; the words that say what an appliance is doing are the same in the cards and in the integration. Locally: `npm run consistency`. |
-| Demo in Chrome | 7 views × 3 themes × mobile and desktop, without JavaScript errors or empty cards; a details panel, the wizard and every visual editor open |
-| Each card on its own | its default configuration and the cases of `src/cards/<card>/test.ts`, in the 3 themes |
+| Demo in Chrome | every view on mobile and desktop in Midnight dark, without JavaScript errors or empty cards; a quick check of every other theme, light and dark (its colours are applied, the home view renders); a details panel, the wizard and every visual editor open |
+| Each card on its own | its default configuration and the cases of `src/cards/<card>/test.ts`, in Midnight dark |
 | "new-card" command | tried on a copy of the project |
 
 ### Real Home Assistant
@@ -104,6 +104,7 @@ The checks run in this Home Assistant (Docker image `stable`, in English):
 | History | the Graph card draws the recorded history of a sensor |
 | Dashboard settings | view tabs in each mode (like each view, icons, text, both) and a person's choice over the house's; the three densities (gaps and card padding); wall tablet: no header or sidebar on a dashboard but kept in Settings, clock screen whose waking touch does nothing else, `?glasshaus_tablet=off` |
 | Appliances and reminders | a washing machine on a smart plug and a connected dishwasher found by themselves; "Notify me when it's done" sent once, for both |
+| Heating | one tap puts every thermostat in eco (by its preset, or by its temperature), except the air conditioner that is cooling; + changes one room; everything off, then back on as it was |
 | Robot vacuum | rooms linked to areas in the robot's settings show up by themselves; a tap cleans one, and several can be cleaned together |
 | Live pill | not there when nothing is going on; in the header when there is room, below it on a phone, nothing covered; its buttons act on a timer; a green tick when the timer ends; a leak comes first and can be put aside; turned off in the panel |
 | Readability | contrast of each text (cards, dialogs, menus, settings, editor) against what is really behind it, in 7 themes (Glasshaus, plus Home Assistant's own light and dark), mobile and PC. Below 1.5: unreadable, the check fails. Below 3: "to watch". |

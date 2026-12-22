@@ -24,10 +24,12 @@ import { testAssistant } from './lib/real-ha/assistant.ts';
 import { openPicker, testEditor } from './lib/real-ha/editor.ts';
 import { testAutomatic } from './lib/real-ha/automatic.ts';
 import { outline, checkReadability } from './lib/real-ha/readability.ts';
+import { testHeating } from './lib/real-ha/heating.ts';
 import { testAppliances } from './lib/real-ha/appliances.ts';
 import { testNotifications } from './lib/real-ha/notifications.ts';
 import { testPill } from './lib/real-ha/pill.ts';
 import { testSettings } from './lib/real-ha/settings.ts';
+import { THEMES as THEME_LIST } from '../src/core/theme-list.ts';
 import { testVacuum } from './lib/real-ha/vacuum.ts';
 
 const ROOT = new URL('../', import.meta.url).pathname;
@@ -42,10 +44,14 @@ const QUICK = process.env.QUICK === '1'; // for development: a single theme, no 
 
 // Checked themes: id, name in HA, device light/dark mode, label
 const THEMES = [
-  ['midnight', 'Glasshaus Midnight', 'dark', 'Midnight'], ['frost', 'Glasshaus Frost', 'light', 'Frost'], ['pastel', 'Glasshaus Pastel', 'light', 'Pastel'],
-  ['auto-light', 'Glasshaus Auto', 'light', 'Auto (light)'], ['auto-dark', 'Glasshaus Auto', 'dark', 'Auto (dark)'],
+  ...THEME_LIST.flatMap(([name]) => ['dark', 'light'].map((m) => {
+    const short = name.replace('Glasshaus ', '');
+    return [`${short.toLowerCase()}-${m}`, name, m, `${short} (${m})`];
+  })),
   ['ha-light', 'default', 'light', 'HA theme (light)'], ['ha-dark', 'default', 'dark', 'HA theme (dark)'],
 ].slice(0, QUICK ? 1 : undefined);
+// Every screen, on mobile and desktop, for these; the dashboard and a dialog on mobile for the others
+const FULL = ['Glasshaus Midnight', 'default'];
 // Frozen time, so that two checks of the same code give the same screenshots (the before/after then only shows
 // real changes): the browser lives 2 days after startup, on the hour, in a time zone where it is
 // always 2 pm. Ages ("2 d ago"), greeting, departure times and weather scene no longer move.
@@ -238,9 +244,9 @@ try {
   await page.goto(`${HA}/config/dashboard`);
   await page.waitForFunction(() => document.querySelector('home-assistant')?.hass?.themes?.themes, null, { timeout: 60000 });
   const haThemes = await page.evaluate(() => Object.keys(document.querySelector('home-assistant').hass.themes.themes));
-  const missingItems = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel', 'Glasshaus Auto'].filter((t) => !haThemes.includes(t));
+  const missingItems = THEME_LIST.map(([n]) => n).filter((t) => !haThemes.includes(t));
   test('Glasshaus themes installed by the integration', !missingItems.length && existsSync(join(WORK, 'config', 'themes', 'glasshaus', 'glasshaus.yaml')),
-    missingItems.length ? `missing: ${missingItems.join(', ')}` : '4 themes, in themes/glasshaus/');
+    missingItems.length ? `missing: ${missingItems.join(', ')}` : `${THEME_LIST.length} themes, in themes/glasshaus/`);
   const resourceList = await ws({ type: 'lovelace/resources' });
   const ours = resourceList.filter((r) => /glasshaus/.test(r.url));
   test('One dashboard resource, set by the integration', ours.length === 1 && /^\/glasshaus-files\/[0-9a-f]+\/glasshaus\.js$/.test(ours[0].url),
@@ -384,6 +390,10 @@ try {
   for (const [n, o, d] of await testPill({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
   for (const [n, o, d] of await testNotifications({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
 
+  // Heating: a mode for every thermostat, then everything off and back on
+  step('Heating of the house');
+  for (const [n, o, d] of await testHeating({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
+
   // 4. Screenshots and readability
   const photograph = async (themeId, labelText, format, screen, screenName) => {
     const l = await checkReadability(page);
@@ -400,7 +410,9 @@ try {
     step(`Screenshots and readability: ${labelText}`);
     await page.emulateMedia({ colorScheme: schema as 'light' | 'dark' });
     await page.evaluate((name) => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name }), name);
+    const full = FULL.includes(name);
     for (const [format, size] of Object.entries(FORMATS)) {
+      if (!full && format !== 'mobile') continue;
       await page.setViewportSize(size);
       await openDashboard();
       const { errors } = await page.evaluate(countErrorsInPage);
@@ -413,7 +425,7 @@ try {
       await openInfo('climate.hvac'); await page.waitForTimeout(1500);
       await photograph(themeId, labelText, format, '3-dialog', 'device dialog');
       await page.keyboard.press('Escape');
-      if (format === 'mobile') {
+      if (full && format === 'mobile') {
         await page.goto(`${HA}/config/entities`); await page.waitForTimeout(2500);
         await page.locator('ha-dropdown ha-icon-button, ha-button-menu ha-icon-button, ha-md-button-menu ha-icon-button').last().click({ timeout: 4000 }).catch(() => {});
         await page.waitForTimeout(900);
@@ -427,7 +439,7 @@ try {
       }
     }
   }
-  test('No card with errors, in every theme and format', !errorsByTheme.length, errorsByTheme.join('; ') || `${THEMES.length} themes × 2 formats`);
+  test('No card with errors, in every theme and format', !errorsByTheme.length, errorsByTheme.join('; ') || `${THEMES.length} looks, ${THEME_LIST.length} themes`);
 
   // Calendar and tasks: a local calendar and a local list, for real
   step('Calendar and tasks');
@@ -455,9 +467,9 @@ try {
     const result = await testAssistant(page, VIEW, ws, () => page.evaluate(countErrorsInPage));
     for (const [n, o, d] of result) test(n, o, d);
     if (result.every(([, o]) => o)) {
-      await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glasshaus Frost' }));
+      await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glasshaus Midnight' }));
       await page.waitForTimeout(1500);
-      await photograph('frost', 'Frost', 'mobile', '6-wizard', 'dashboard created by the wizard');
+      await photograph('midnight-light', 'Midnight (light)', 'mobile', '6-wizard', 'dashboard created by the wizard');
     }
   }
   const unreadableCount = readability.reduce((s, x) => s + x.unreadable, 0);

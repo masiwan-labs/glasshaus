@@ -1,4 +1,4 @@
-// Tests each card on its own, in the demo, in the 3 themes:
+// Tests each card on its own, in the demo, in one theme:
 // - every registered card renders with its default configuration (getStubConfig);
 // - the cases of src/cards/<name>/test.ts render (or are rejected) as expected.
 // Options: CHROME_PATH (browser), SCREENSHOTS (screenshot folder for the cases), REPORT (Markdown summary, appended),
@@ -17,7 +17,8 @@ if (screenshots) mkdirSync(screenshots, { recursive: true });
 const cases = {};
 for (const c of catalog) if (c.test) cases[c.tag] = (await import(new URL(c.test, root).href)).default;
 
-const THEMES = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel'];
+// Themes only change colours: one look is enough here (every look goes through smoke-test.ts and real-ha.ts)
+const THEMES = [{ name: 'Glasshaus Midnight', look: 'dark' }];
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const page = await browser.newPage({ viewport: { width: 430, height: 900 } });
 const jsErrors = [];
@@ -56,8 +57,9 @@ let renders = 0;
 let caseCount = 0;
 
 for (const theme of THEMES) {
-  await page.click(`button[data-theme="${theme}"]`);
-  const short = theme.split(' ')[1].toLowerCase();
+  await page.click(`button[data-theme="${theme.name}"]`);
+  await page.click(`button[data-look="${theme.look}"]`);
+  const short = `${theme.name.replace('Glasshaus ', '').toLowerCase()}-${theme.look}`;
   for (const type of cards) {
     const trials = [{ name: 'default configuration', fallback: true }, ...(cases[type] || [])];
     for (const t of trials) {
@@ -89,7 +91,7 @@ if (process.env.REPORT) {
   appendFileSync(process.env.REPORT, [
     `### ${errors.length ? '❌' : '✅'} Each card on its own`,
     '',
-    `- ${cards.length} cards with their default configuration, plus ${caseCount} cases from \`src/cards/*/test.ts\`, in ${THEMES.length} themes = **${renders} renders**`,
+    `- ${cards.length} cards with their default configuration, plus ${caseCount} cases from \`src/cards/*/test.ts\`, in Midnight dark = **${renders} renders**`,
     `- Errors: **${errors.length}**`,
     ...errors.map((e) => `  - ${e}`),
     '',

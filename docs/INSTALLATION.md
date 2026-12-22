@@ -127,8 +127,10 @@ For a screen that stays on the wall: *Glasshaus › For me › This device › W
 
 For every device at once: *Glasshaus › Home Assistant › Theme for everyone* (the setup wizard offers it on its last screen).
 For one device only: *Profile › Theme* (a device's own choice wins over the one for everyone).
-The themes: **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**
-or **Glasshaus Auto** (Frost in light mode, Midnight in dark mode).
+The themes: **Glasshaus Midnight**, **Glasshaus Graphite**, **Glasshaus Aurora**, **Glasshaus Dune**,
+**Glasshaus Sage**, **Glasshaus Pastel**, **Glasshaus Blossom**, **Glasshaus Sky**,
+**Glasshaus Mint**, **Glasshaus Coral**, **Glasshaus Electric**, **Glasshaus Citrus**.
+Each has a light and a dark look and follows the device. To always keep one of them on a device, choose *Light* or *Dark* under the theme in its profile.
 Without a Glasshaus theme, the cards keep Home Assistant's colours and stay readable.
 
 ### Home Assistant's own interface
@@ -149,6 +151,7 @@ Two ways: a dashboard that builds itself and always follows your house, or one t
 *Glasshaus › Dashboards › Automatic dashboard › **Create it***. It has a home page, Rooms, Lights, Climate, Energy (from Home Assistant's energy dashboard when it is set up), and one page per room.
 
 - It is built again each time it opens: a new device appears by itself, in the room you gave it; a removed one leaves.
+- With several thermostats, the Climate page puts them on the Home heating card: one mode for the whole house (comfort, eco, away), everything off in one tap.
 - Its options (title, pages, rooms and entities to leave out) are behind the pencil, at the top right of the dashboard.
 - Home Assistant can turn it into an ordinary dashboard (*Take control*) if one day you want to place each card yourself; it then stops following the house.
 - By hand, in any empty dashboard's YAML editor, it is one line under `strategy`:
@@ -212,6 +215,8 @@ In the mobile app, if nothing changes: *App settings › Troubleshooting › Res
 - **Your own weather pictures**: photos in `/config/www/weather/`, then in the weather card
   `images: { sunny: /local/weather/sunny.jpg, sunny-night: /local/weather/night.jpg, rainy: /local/weather/rainy.jpg }`.
 - **Device pictures** on tiles: `image: /local/devices/lamp.png` (PNG with a transparent background).
+- **Animated gauges**: put a humidity, battery or solar power sensor in a *Tile* card, its level shows on the glass by itself.
+  In the visual editor, *Gauge (sensors)* picks another one or none, and sets the value of a full gauge: for solar panels, their peak power in watts (`gauge_max: 6000`).
 - **Home Assistant's own dialog**: "More options" link at the bottom of every details panel.
 - **Blurred cards** (for a photo background): *Glasshaus › Appearance › Blur behind the cards*.
   By default only the floating bar, the live pill and the details panel are blurred: the blur is costly on old tablets.

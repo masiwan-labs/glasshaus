@@ -1,16 +1,21 @@
-// Demo test in a real browser: every view, in every theme, on mobile and desktop,
-// renders without error, and a details panel opens.
+// Demo test in a real browser: every view, on mobile and desktop, renders without error, and a details panel opens.
+// Every theme is then checked quickly.
 // Options: CHROME_PATH=/usr/bin/google-chrome (browser), SCREENSHOTS=screenshots (screenshot folder),
 // REPORT=report.md (Markdown summary of the tests).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { THEMES as THEME_LIST } from '../src/core/theme-list.ts';
 
 const demo = new URL('../demo/glasshaus-demo.html', import.meta.url).href;
 const screenshots = process.env.SCREENSHOTS;
 if (screenshots) mkdirSync(screenshots, { recursive: true });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const errors = [];
-const THEMES = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel'];
+// Themes only change colours: one look goes through every view. The others get a quick check, their variables and the
+// home view on mobile (the "Real Home Assistant" test measures readability in every look).
+const FULL = { name: 'Glasshaus Midnight', look: 'dark' };
+const isFull = (t) => t.name === FULL.name && t.look === FULL.look;
+const THEMES = [FULL, ...THEME_LIST.flatMap(([name]) => ['dark', 'light'].map((look) => ({ name, look }))).filter((t) => !isFull(t))];
 const FORMATS: [string, { width: number; height: number }][] = [['mobile', { width: 390, height: 844 }], ['desktop', { width: 1440, height: 900 }]];
 let viewsTested = 0;
 let cardCount = 0;
@@ -26,8 +31,16 @@ for (const [format, viewport] of FORMATS) {
   viewList = await page.evaluate(() => window.GLASSHAUS_DASHBOARD.views.map((v) => v.path));
 
   for (const theme of THEMES) {
-    await page.click(`button[data-theme="${theme}"]`);
-    for (const view of viewList) {
+    const full = isFull(theme);
+    if (!full && format !== 'mobile') continue;
+    await page.click(`button[data-theme="${theme.name}"]`);
+    await page.click(`button[data-look="${theme.look}"]`);
+    const wrong = await page.evaluate(({ name, look }) => {
+      const root = document.documentElement.style, all = (window as any).GLASSHAUS_THEMES;
+      return Object.keys(all['Glasshaus Midnight'].dark).filter((k) => !all[name][look][k] || root.getPropertyValue(`--${k}`).trim() !== String(all[name][look][k]).trim());
+    }, theme);
+    if (wrong.length) errors.push(`${theme.name} ${theme.look}: variables missing or not applied (${wrong.join(', ')})`);
+    for (const view of full ? viewList : viewList.slice(0, 1)) {
       await page.evaluate((p) => window.__glasshausDemo.navigate(`/my-home/${p}`), view);
       await page.waitForTimeout(250);
       const stateObj = await page.evaluate(() => {
@@ -38,16 +51,17 @@ for (const [format, viewport] of FORMATS) {
       });
       viewsTested += 1;
       if (theme === THEMES[0]) cardCount += stateObj.total;
-      if (!stateObj.total) errors.push(`${format}, ${theme}, view "${view}": empty`);
-      if (stateObj.notRendered.length) errors.push(`${format}, ${theme}, view "${view}": cards not rendered (${[...new Set(stateObj.notRendered)].join(', ')})`);
-      if (screenshots) {
+      if (!stateObj.total) errors.push(`${format}, ${theme.name} ${theme.look}, view "${view}": empty`);
+      if (stateObj.notRendered.length) errors.push(`${format}, ${theme.name} ${theme.look}, view "${view}": cards not rendered (${[...new Set(stateObj.notRendered)].join(', ')})`);
+      if (screenshots && full) {
         await page.waitForTimeout(900); // end of the entrance animations
-        await page.screenshot({ path: `${screenshots}/${format}-${theme.split(' ')[1].toLowerCase()}-${view}.png`, fullPage: true });
+        await page.screenshot({ path: `${screenshots}/${format}-${`${theme.name.replace('Glasshaus ', '').toLowerCase()}-${theme.look}`}-${view}.png`, fullPage: true });
       }
     }
   }
 
   await page.click('button[data-theme="Glasshaus Midnight"]');
+  await page.click('button[data-look="dark"]');
 
   // Glass notification: the doorbell shows one, a drag to the side removes it
   await page.click('#doorbell');
@@ -181,7 +195,7 @@ if (process.env.REPORT) {
   writeFileSync(process.env.REPORT, [
     `### ${ok ? '✅' : '❌'} Demo test in a browser`,
     '',
-    `- ${viewList.length} views × ${THEMES.length} themes × ${FORMATS.length} formats (mobile, desktop) = **${viewsTested} renders** (${cardCount} cards in total per format and theme)`,
+    `- ${viewList.length} views × ${FORMATS.length} formats (mobile, desktop) in Midnight dark, plus a quick check of the ${THEMES.length - 1} other looks = **${viewsTested} renders** (${cardCount} cards in total)`,
     `- Details panel of a light: ${errors.some((e) => e.includes('details panel')) ? 'does not open' : 'opens'} on mobile and desktop`,
     `- Setup wizard (rooms, style, creation, generated dashboard): ${errors.some((e) => e.includes('wizard')) ? 'failing' : 'OK'} on mobile and desktop`,
     `- Visual editor: **${editors} forms** opened, Room card auto-fill checked`,
@@ -191,4 +205,4 @@ if (process.env.REPORT) {
   ].join('\n'));
 }
 if (errors.length) { errors.forEach((e) => console.error(`✗ ${e}`)); process.exit(1); }
-console.log(`✓ Demo: ${viewsTested} renders (views × themes × formats) without error, details panel and wizard OK, ${editors} visual editors OK`);
+console.log(`✓ Demo: ${viewsTested} renders (every view in Midnight dark, ${THEMES.length - 1} other looks checked quickly) without error, details panel and wizard OK, ${editors} visual editors OK`);

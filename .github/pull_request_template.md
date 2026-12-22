@@ -10,7 +10,7 @@
 
 - [ ] Title `type: description` (`feat:`, `fix:`, `docs:`…)
 - [ ] `npm test` passes
-- [ ] Look checked in the three themes, on mobile and a large screen
+- [ ] Look checked in the themes, on mobile and a large screen
 - [ ] New or changed texts translated (`src/core/i18n-fr.ts`, `scripts/lib/docs-fr.ts`)
 - [ ] If a behaviour changes: card info, READMEs, website, `docs/INSTALLATION.md` and `CONTRIBUTING.md` reread
 

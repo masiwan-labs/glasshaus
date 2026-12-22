@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glasshaus – demo</title>
 <link rel="icon" href="../docs/brand/logo.svg" type="image/svg+xml">
-<meta name="claude:search" content="Interactive demo of a frosted-glass (glassmorphism) Home Assistant card library. Switch between three themes (Midnight, Frost, Pastel) and a mobile or desktop layout, and tap the cards to turn on lights, lock a door or set the thermostat, with made-up data.">
+<meta name="claude:search" content="Interactive demo of a frosted-glass (glassmorphism) Home Assistant card library. Switch between twelve themes (Midnight, Graphite, Aurora, Dune, Sage, Pastel, Blossom, Sky, Mint, Coral, Electric, Citrus), each light and dark, and a mobile or desktop layout, and tap the cards to turn on lights, lock a door or set the thermostat, with made-up data.">
 <style>
 html{background:var(--primary-background-color,#0c1322)}
 body{margin:0;min-height:100vh;background:var(--lovelace-background);background-attachment:fixed;font-family:Manrope,'Segoe UI',system-ui,sans-serif;color:var(--primary-text-color)}
 .bar{position:sticky;top:0;z-index:10;display:flex;transition:margin-top .35s cubic-bezier(.2,.8,.2,1),opacity .25s;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;padding:12px 16px;background:rgba(10,14,24,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#f4f6fb;font-size:13px}
 .bar strong{display:flex;align-items:center;gap:8px;font-size:14px;letter-spacing:.2px}
-.grp{display:flex;gap:4px;align-items:center;background:rgba(255,255,255,.08);border-radius:999px;padding:4px}
+.grp{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;align-items:center;background:rgba(255,255,255,.08);border-radius:22px;padding:4px}
 .grp button{font:inherit;font-weight:600;color:inherit;background:none;border:0;border-radius:999px;padding:8px 14px;min-height:36px;cursor:pointer}
 .grp button[aria-pressed="true"]{background:#f4f6fb;color:#0c1322}
 .bar select,.bar label{font:inherit;color:inherit}
@@ -27,7 +27,7 @@ body{margin:0;min-height:100vh;background:var(--lovelace-background);background-
 .bar :focus-visible{outline:2px solid #7cc4ff;outline-offset:2px}
 /* Hide / show the toolbar: a small glass button, top right, that stays when the bar is gone */
 .bar{padding-right:60px;padding-left:60px}
-@media (max-width:640px){.bar{padding-left:16px}}
+@media (max-width:640px){.bar{padding-left:16px}#themes{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%;box-sizing:border-box;scrollbar-width:none}}
 body[data-bar="hidden"] .bar{margin-top:calc(-1 * var(--bar-h,64px));opacity:0;pointer-events:none}
 #bar-toggle{position:fixed;top:14px;right:14px;z-index:11;display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.08);color:#f4f6fb;cursor:pointer;transition:background .2s,box-shadow .2s,opacity .2s}
 #bar-toggle:hover{background:rgba(255,255,255,.16)}
@@ -60,10 +60,23 @@ body[data-single] .view{padding:20px 16px}
 <script>if (/[?&]card/.test(location.search)) document.body.dataset.single = "1";</script>
 <div class="bar" id="demo-bar">
   <strong><img src="../docs/brand/logo.svg" alt="" width="22" height="22">Glasshaus · demo</strong>
-  <div class="grp" role="group" aria-label="Theme">
+  <div class="grp" id="themes" role="group" aria-label="Theme">
     <button type="button" data-theme="Glasshaus Midnight" aria-pressed="true">Midnight</button>
-    <button type="button" data-theme="Glasshaus Frost" aria-pressed="false">Frost</button>
+    <button type="button" data-theme="Glasshaus Graphite" aria-pressed="false">Graphite</button>
+    <button type="button" data-theme="Glasshaus Aurora" aria-pressed="false">Aurora</button>
+    <button type="button" data-theme="Glasshaus Dune" aria-pressed="false">Dune</button>
+    <button type="button" data-theme="Glasshaus Sage" aria-pressed="false">Sage</button>
     <button type="button" data-theme="Glasshaus Pastel" aria-pressed="false">Pastel</button>
+    <button type="button" data-theme="Glasshaus Blossom" aria-pressed="false">Blossom</button>
+    <button type="button" data-theme="Glasshaus Sky" aria-pressed="false">Sky</button>
+    <button type="button" data-theme="Glasshaus Mint" aria-pressed="false">Mint</button>
+    <button type="button" data-theme="Glasshaus Coral" aria-pressed="false">Coral</button>
+    <button type="button" data-theme="Glasshaus Electric" aria-pressed="false">Electric</button>
+    <button type="button" data-theme="Glasshaus Citrus" aria-pressed="false">Citrus</button>
+  </div>
+  <div class="grp" role="group" aria-label="Light or dark look">
+    <button type="button" data-look="light" aria-pressed="false">Light</button>
+    <button type="button" data-look="dark" aria-pressed="true">Dark</button>
   </div>
   <div class="grp" role="group" aria-label="Layout">
     <button type="button" data-layout="mobile" aria-pressed="true">Mobile</button>

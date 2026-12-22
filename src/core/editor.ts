@@ -46,6 +46,7 @@ export const SPAN = X('grid', 'Place in the Glasshaus grid', [G([N('span', 1, 6)
 export const LABELS: Record<string, string> = {
   entity: 'Entity', name: 'Name', icon: 'Icon', title: 'Title', subtitle: 'Subtitle (replaces the greeting)', home_path: 'Icon link',
   greeting: 'Fixed greeting', label: 'Label above the name', image: 'Device image (URL)', height: 'Height (px)', slider: 'Drag to adjust',
+  gauge: 'Animated gauge', gauge_max: 'Value of a full gauge (100, or 3000 W for the sun)',
   controls: '+ / − buttons', step: 'Setpoint step (°C)',
   show_hourly: 'Hourly forecast', show_daily: 'Daily forecast', days: 'Number of days', hours: 'Number of hours',
   show_curve: 'Temperature curve', compact: 'Compact version', large_art: 'Large artwork',
@@ -85,6 +86,7 @@ export const DOMAIN_OPTS = opts([['light', 'Lights on'], ['person', 'People at h
   ['binary_sensor', 'Active sensors'], ['vacuum', 'Vacuums running']]);
 export const SEV_OPTS = opts([['critical', 'Critical (red)'], ['warning', 'Warning (orange)'], ['info', 'Information (blue)']]);
 export const BADGE_COLOR_OPTS = opts([['warn', 'Orange (alert)'], ['ok', 'Green']]);
+export const GAUGE_OPTS = opts([['auto', 'Automatic'], ['water', 'gauge|Water'], ['battery', 'gauge|Battery'], ['sun', 'gauge|Sun'], ['none', 'gauge|None']]);
 export const WEATHER_IMAGES = ['sunny', 'sunny-night', 'partlycloudy', 'partlycloudy-night', 'cloudy', 'rainy', 'pouring', 'snowy', 'fog', 'lightning', 'windy', 'default'];
 export const BUTTON_DOMAINS = ['light', 'fan', 'media_player', 'cover', 'switch', 'lock', 'climate', 'vacuum', 'input_boolean', 'scene', 'script'];
 
@@ -225,6 +227,7 @@ export const EDITORS: Record<string, EditorDef> = {
     schema: [E('entity'),
       X('content', 'Name and icon', [G([T('name'), I('icon')]), T('label')], 'mdi:text-short', true),
       X('look', 'Look and controls', [G([N('height', 90, 300, 5, 'px'), N('step', 0.1, 2, 0.1, '°C')]), G([B('slider'), B('controls')]), B('light_glow'), T('image')], 'mdi:tune-variant'),
+      X('gauges', 'Gauge (sensors)', [G([sel('gauge', SELECT(GAUGE_OPTS)), N('gauge_max', 1, 100000, 1)])], 'mdi:gauge'),
       X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
   },
   'glasshaus-room-card': {
@@ -333,13 +336,14 @@ export const EDITORS: Record<string, EditorDef> = {
    but removed from the YAML as long as they are not changed. */
 export const DEFAULTS: Record<string, CardConfig> = {
   'glasshaus-weather-card': { show_hourly: true, show_curve: true, hours: 6, days: 3 },
-  'glasshaus-tile-card': { slider: true, controls: true, light_glow: true, height: 150 },
+  'glasshaus-tile-card': { slider: true, controls: true, light_glow: true, height: 150, gauge: 'auto' },
   'glasshaus-room-card': { light_glow: true },
   'glasshaus-graph-card': { hours: 24, bars: 24 },
   'glasshaus-alerts-card': { auto: true, batteries: true, open_minutes: 10, battery_threshold: 20, max: 3 },
   'glasshaus-transport-card': { count: 3 },
   'glasshaus-nav-card': { floating: true },
   'glasshaus-calendar-card': { view: 'list', content: 'all', days: 7, max_events: 6, max_items: 6, bin_day: true, add_items: true },
+  'glasshaus-heating-card': { all_off: true },
   'glasshaus-energy-flow-card': { show_self_sufficiency: true },
   'glasshaus-appliances-card': { notify: true },
   'glasshaus-vacuum-card': { show_rooms: true },

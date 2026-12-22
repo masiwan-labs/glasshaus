@@ -1,6 +1,7 @@
 import type { CardConfig, Hass } from '../types.ts';
 import { deviceCount, detectRooms, generateDashboard, title as heading } from '../cards/setup/generator.ts';
 import { domainOf } from '../core/domain.ts';
+import { findThermostats } from '../core/heating.ts';
 import { t } from '../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* The automatic dashboard: its views, from the house                   */
@@ -69,9 +70,12 @@ export const automaticDashboard = (whole: Hass, options: AutomaticOptions = {}, 
     lights: () => byRoom((p) => p.lights),
     climate: () => {
       const temps = rooms.filter((p) => p.temperature);
-      const comfort = byRoom((p) => [...p.climateList, ...p.ventilation]);
+      /* Several thermostats: together on the Heating card, instead of a tile each */
+      const all = findThermostats(hass); const together = new Set(all.length > 1 ? all : []);
+      const comfort = byRoom((p) => [...p.climateList.filter((id) => !together.has(id)), ...p.ventilation]);
       const shutters = rooms.flatMap((p) => p.covers);
       return [
+        ...(together.size ? [{ type: 'grid' as const, cards: [{ type: 'custom:glasshaus-heating-card', thermostats: all }] }] : []),
         ...comfort,
         ...(temps.length ? [{ type: 'grid' as const, cards: [heading(t('Temperatures')), ...temps.map((p) => tile(p.temperature, { name: p.name }))] }] : []),
         ...(shutters.length ? [{ type: 'grid' as const, cards: [heading(t('Shutters')), ...shutters.map((id) => tile(id))] }] : []),

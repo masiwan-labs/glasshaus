@@ -5,16 +5,20 @@ import { stopEvents } from '../../core/lit.ts';
 import { domainOf, domainText, hvacActionText, stateText, entIcon, icon, isActive, num, stateLabel } from '../../core/utils.ts';
 import { pct, t } from '../../core/i18n.ts';
 import { lightVars } from '../../core/light-color.ts';
+import { GAUGE_CSS, chargerOf, drawGauge, gaugeIcon, gaugeOf, sunSpeed, type Gauge } from './gauge.ts';
 /* ------------------------------------------------------------------ */
 /* 5. Tile (light, lock, thermostat, cover, sensor…)                  */
 /* ------------------------------------------------------------------ */
 export class GlassTileCard extends GlassBase {
   declare _drag: any;
   declare _pending: any;
+  /** Gauge drawn at the last render (humidity, battery, sun) */
+  declare _gauge: Gauge | null;
   static get columnCount() { return 6; }
   static getStubConfig(hass) { return { entity: Object.keys(hass.states).find((id) => id.startsWith('light.')) || 'light.living_room' }; }
   validate(c) { if (!c.entity) throw new Error(t('"{option}" is required', { option: 'entity' })); }
-  watched() { return [this._config.entity]; }
+  watched() { return [this._config.entity, chargerOf(this._hass, this._config.entity)].filter(Boolean) as string[]; }
+  bind() { requestAnimationFrame(() => sunSpeed(this.shadowRoot!, this._gauge)); }
   css() {
     return `.card{height:${this._config.height || 150}px;padding:calc(14px * var(--ghs-pad, 1));display:flex;flex-direction:column;justify-content:space-between}
     .z{position:relative}.big{font-size:24px;font-weight:800;margin-top:2px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -24,7 +28,7 @@ export class GlassTileCard extends GlassBase {
     .lamp{position:absolute;inset:0;background:var(--_warm);pointer-events:none;opacity:.45}.lamp~.z .lbl{color:var(--_text)}
     .card.sl{touch-action:pan-y}.card.sliding .fill{transition:none}
     .hint{position:absolute;left:14px;right:14px;bottom:8px;height:3px;border-radius:2px;background:var(--_chip);opacity:0;transition:opacity .2s}
-    .card.sliding .hint{opacity:1}`;
+    .card.sliding .hint{opacity:1}${GAUGE_CSS}`;
   }
   look(st) {
     const d = domainOf(st.entity_id);
@@ -95,6 +99,8 @@ export class GlassTileCard extends GlassBase {
     if (d === 'light' && st.state === 'on' && a.brightness == null) big = t('light|On');
     /* A light that is on lights up its tile with its own colour */
     const lamp = d === 'light' && st.state === 'on' && c.light_glow !== false ? lightVars(st) : '';
+    /* A sensor with a level (humidity, battery, solar power) draws it on the glass */
+    const gauge = this._gauge = gaugeOf(this._hass, st, c);
     const sl = this.slideInfo(st);
     const showFill = (sl && !sl.vol) || (lk.fill != null && lk.bg);
     const fw = sl && !sl.vol ? sl.v : lk.fill != null && lk.bg ? lk.fill : 0;
@@ -103,9 +109,9 @@ export class GlassTileCard extends GlassBase {
     return html`<div class="card press ${sl ? 'sl' : ''}" tabindex="0" role="button" style=${lamp} aria-label=${c.name || a.friendly_name}
       ${this.press(c.entity, c.tap_action, c.hold_action)} @pointerdown=${sl ? (e: PointerEvent) => this.dragStart(e, sl) : null}
       @pointermove=${sl ? (e: PointerEvent) => this.drag(e, sl) : null} @pointerup=${sl ? () => this.dragFinish(sl) : null} @pointercancel=${sl ? () => this.dragFinish(sl) : null}
-      >${lamp ? html`<div class="lamp"></div>` : ''}${fill}${sl ? html`<div class="hint"><div class="fill" style="border-radius:2px;background:var(--_text)"></div></div>` : ''}
+      >${lamp ? html`<div class="lamp"></div>` : ''}${gauge ? drawGauge(gauge) : ''}${fill}${sl ? html`<div class="hint"><div class="fill" style="border-radius:2px;background:var(--_text)"></div></div>` : ''}
       ${c.image ? html`<img class="img" src=${c.image} alt="">` : ''}
-      <div class="z row"><div class="ic ${lk.ic || ''}${this.anim(c.entity)}">${entIcon(st, c.icon)}</div>${extra}</div>
+      <div class="z row"><div class="ic ${gauge ? gaugeIcon(gauge) : lk.ic || ''}${this.anim(c.entity)}">${entIcon(st, c.icon || (gauge?.kind === 'sun' && !a.icon ? 'mdi:solar-power-variant' : undefined))}</div>${extra}</div>
       <div class="z"><div class="lbl m">${label}</div><div class="name">${c.name || a.friendly_name || c.entity}</div>
       <div class="big ${xl ? 'xl' : ''}" .textContent=${live(big)}></div></div></div>`;
   }

@@ -5,7 +5,7 @@
 # Glasshaus for Home Assistant
 
 **Frosted-glass cards: elegant, minimal, ready to use.**<br>
-One download with no dependencies: the cards, three matching themes and a complete dashboard.
+One download with no dependencies: the cards, twelve matching themes and a complete dashboard.
 
 **English** · [Français](https://github.com/masiwan-labs/glasshaus/blob/main/README.fr.md)
 
@@ -19,7 +19,7 @@ One download with no dependencies: the cards, three matching themes and a comple
 <a href="https://glasshaus.masiwan-labs.workers.dev"><img align="absmiddle" alt="Visit the website" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website.png" height="46"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/demo/"><img align="absmiddle" alt="Try the live demo" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo.png" height="46"></a>
 
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="The home view on a computer and the living room and energy views on two phones, in the Midnight, Frost and Pastel themes" width="100%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="The home view on a computer and the living room and energy views on two phones, in the Midnight and Pastel themes" width="100%">
 
 </div>
 
@@ -38,7 +38,7 @@ The animation starts with a look around the home view and opens the living room 
    `hold_action: { action: native-more-info }` opens Home Assistant's own dialog instead.
 4. **In the panel:** fine-tune the brightness, then close it.
 
-Micro-animations stay subtle: a glow on what is on, a spinning fan, animated weather.
+Micro-animations stay subtle: a glow on what is on, a spinning fan, animated weather, humidity that ripples like water, a sun that turns with the solar production.
 They switch off when the device asks for reduced motion, or in *Glasshaus › Appearance* (for everyone) and *For me*.
 
 ## The cards
@@ -81,19 +81,38 @@ And also:
 
 - **Visual editor:** *Add card › Glasshaus · …* sets every option, lists included, offers layouts as thumbnails, and fills in what it can: picking the area of a Room card fills in its sensors and buttons
 - **Glass lit by your lights:** a Room card takes the real colour of the lights that are on in the room, as strongly as they are bright; a light's tile takes its own colour too
+- **Animated gauges:** the tile of a humidity, battery or solar power sensor shows its level on the glass: water, a battery that fills up, a sun
 - **Rearranging:** the dashboards made by the wizard are Home Assistant sections views: drag a card to move it, the *Layout* tab sets its width
 - **Actions:** `tap_action` and `hold_action` accept Home Assistant's actions: `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`
 - **Example dashboard:** `glasshaus-dashboard.yaml`, attached to every [release](https://github.com/masiwan-labs/glasshaus/releases/latest): 7 views ready to connect to your devices
 
 ## Themes
 
+Twelve palettes, each with a light and a dark look that follows the device's mode.
+
 <p align="center">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-midnight.png" alt="Glasshaus Midnight: dark glass over a blue and amber night" width="49%">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-frost.png" alt="Glasshaus Frost: bright, white frosted glass" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-midnight.png" alt="Glasshaus Midnight: blue and amber: bright day, deep night" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-graphite.png" alt="Glasshaus Graphite: black, white and nothing else" width="49%">
 </p>
 <p align="center">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-pastel.png" alt="Glasshaus Pastel: soft lavender, dark round buttons" width="49%">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-auto.png" alt="Glasshaus Auto: Frost by day, Midnight at night" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-aurora.png" alt="Glasshaus Aurora: northern lights, green and violet" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-dune.png" alt="Glasshaus Dune: warm sand, late afternoon light" width="49%">
+</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-sage.png" alt="Glasshaus Sage: calm plant green" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-pastel.png" alt="Glasshaus Pastel: soft lavender" width="49%">
+</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-blossom.png" alt="Glasshaus Blossom: powder pink" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-sky.png" alt="Glasshaus Sky: powder blue" width="49%">
+</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-mint.png" alt="Glasshaus Mint: fresh mint green" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-coral.png" alt="Glasshaus Coral: vivid coral and pink" width="49%">
+</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-electric.png" alt="Glasshaus Electric: vivid blue and violet" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-citrus.png" alt="Glasshaus Citrus: vivid lemon and lime" width="49%">
 </p>
 
 Pick one for every device in *Glasshaus › Home Assistant › Theme for everyone*, or for one device in its profile.
@@ -139,7 +158,7 @@ Want another language? See [Adding a language](https://github.com/masiwan-labs/g
 
 ## Demo without Home Assistant
 
-- **Online:** [the demo](https://glasshaus.masiwan-labs.workers.dev/demo/): made-up data, three themes, mobile or desktop, everything reacts to touch
+- **Online:** [the demo](https://glasshaus.masiwan-labs.workers.dev/demo/): made-up data, twelve themes, mobile or desktop, everything reacts to touch
 - **Setup wizard:** [try it on a made-up home](https://glasshaus.masiwan-labs.workers.dev/demo/?assistant)
 - **Offline:** `glasshaus-demo.html`, attached to every release, opens in any browser
 

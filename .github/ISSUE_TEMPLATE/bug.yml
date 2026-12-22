@@ -46,7 +46,7 @@ body:
     id: theme
     attributes:
       label: Theme
-      options: [Glasshaus Midnight, Glasshaus Frost, Glasshaus Pastel, Glasshaus Auto, Another theme]
+      options: [Glasshaus Midnight, Glasshaus Graphite, Glasshaus Aurora, Glasshaus Dune, Glasshaus Sage, Glasshaus Pastel, Glasshaus Blossom, Glasshaus Sky, Glasshaus Mint, Glasshaus Coral, Glasshaus Electric, Glasshaus Citrus, Another theme]
   - type: input
     id: device
     attributes:
