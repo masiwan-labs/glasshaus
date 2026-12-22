@@ -1,4 +1,4 @@
-// README theme cards (Midnight, Frost, Pastel, Aurora, Dune, Graphite, Sage, Auto; English and French): each theme's own background and glass,
+// README theme cards (Midnight, Frost, Pastel, Aurora, Dune, Graphite, Sage, the pastel and vivid series, Auto; English and French): each theme's own background and glass,
 // with a sample room card, its name and its mood. Colours come from themes/glasshaus-themes.yaml (npm run build first).
 // Drawn at 3×: the READMEs show them two by two (width 49%).
 import type { Browser } from 'playwright';
@@ -7,12 +7,12 @@ import * as yaml from 'js-yaml';
 import { manropeStyle } from './font.ts';
 
 type Vars = Record<string, string>;
-const IDS = ['midnight', 'frost', 'pastel', 'aurora', 'dune', 'graphite', 'sage', 'auto'] as const;
+const IDS = ['midnight', 'frost', 'pastel', 'aurora', 'dune', 'graphite', 'sage', 'blossom', 'sky', 'mint', 'coral', 'electric', 'citrus', 'auto'] as const;
 type Id = (typeof IDS)[number];
 type Texts = { room: string; state: string; on: string; moods: Record<Id, string> };
 const TEXTS: Record<'en' | 'fr', Texts> = {
-  en: { room: 'Living room', state: '2 lights on · 21.5°', on: 'On', moods: { midnight: 'Dark glass over a blue and amber night', frost: 'Bright, white frosted glass', pastel: 'Soft lavender, dark round buttons', aurora: 'Northern lights, green and violet', dune: 'Warm sand, late afternoon light', graphite: 'Matte black, almost no colour', sage: 'Calm plant green', auto: 'Frost by day, Midnight at night' } },
-  fr: { room: 'Salon', state: '2 lumières · 21,5°', on: 'Allumé', moods: { midnight: 'Verre sombre sur une nuit bleue et ambre', frost: 'Verre blanc dépoli, lumineux', pastel: 'Lavande douce, boutons ronds sombres', aurora: 'Aurore boréale, vert et violet', dune: 'Sable chaud, lumière de fin de journée', graphite: 'Noir mat, presque sans couleur', sage: 'Vert végétal apaisé', auto: 'Frost le jour, Midnight la nuit' } },
+  en: { room: 'Living room', state: '2 lights on · 21.5°', on: 'On', moods: { midnight: 'Dark glass over a blue and amber night', frost: 'Bright, white frosted glass', pastel: 'Soft lavender, dark round buttons', aurora: 'Northern lights, green and violet', dune: 'Warm sand, late afternoon light', graphite: 'Matte black, almost no colour', sage: 'Calm plant green', blossom: 'Powder pink, light or dark', sky: 'Powder blue, light or dark', mint: 'Fresh mint green, light or dark', coral: 'Vivid coral and pink, light or dark', electric: 'Vivid blue and violet, light or dark', citrus: 'Vivid lemon and lime, light or dark', auto: 'Frost by day, Midnight at night' } },
+  fr: { room: 'Salon', state: '2 lumières · 21,5°', on: 'Allumé', moods: { midnight: 'Verre sombre sur une nuit bleue et ambre', frost: 'Verre blanc dépoli, lumineux', pastel: 'Lavande douce, boutons ronds sombres', aurora: 'Aurore boréale, vert et violet', dune: 'Sable chaud, lumière de fin de journée', graphite: 'Noir mat, presque sans couleur', sage: 'Vert végétal apaisé', blossom: 'Rose poudré, clair ou sombre', sky: 'Bleu poudré, clair ou sombre', mint: 'Vert menthe frais, clair ou sombre', coral: 'Corail et rose vifs, clair ou sombre', electric: 'Bleu et violet vifs, clair ou sombre', citrus: 'Citron et citron vert vifs, clair ou sombre', auto: 'Frost le jour, Midnight la nuit' } },
 };
 export const THEME_CARDS = IDS.flatMap((id) => [
   { id, lang: 'en' as const, file: `theme-${id}.png` }, { id, lang: 'fr' as const, file: `theme-${id}-fr.png` }]);
@@ -26,20 +26,20 @@ const sample = (v: Vars, t: Texts) => `<div class="glass" style="background:${v[
   <span class="pill" style="background:${v['gh-button']};color:${v['gh-button-text']}">${t.on}</span></div>`;
 
 export async function renderThemeCards(browser: Browser, themesFile: URL, folder: URL) {
-  const themes = yaml.load(readFileSync(themesFile, 'utf8')) as Record<string, Vars>;
-  const v = Object.fromEntries(IDS.filter((id) => id !== 'auto').map((id) => [id, themes[`Glasshaus ${id[0].toUpperCase()}${id.slice(1)}`]])) as Record<Exclude<Id, 'auto'>, Vars>;
+  const themes = yaml.load(readFileSync(themesFile, 'utf8')) as Record<string, any>;
+  // One look, or two (light and dark, drawn side by side)
+  const looks = Object.fromEntries(IDS.map((id) => {
+    const theme = themes[`Glasshaus ${id[0].toUpperCase()}${id.slice(1)}`];
+    return [id, theme.modes.light && theme.modes.dark ? [theme.modes.light, theme.modes.dark] : [theme]];
+  })) as Record<Id, Vars[]>;
   const page = await browser.newPage({ viewport: { width: 500, height: 300 }, deviceScaleFactor: 3 });
   for (const c of THEME_CARDS) {
     const t = TEXTS[c.lang];
     const name = c.id[0].toUpperCase() + c.id.slice(1);
-    let inner: string;
-    if (c.id === 'auto') {
-      inner = `<div class="half" style="background:${v.frost['lovelace-background']}">${sample(v.frost, t)}</div>
-        <div class="half dark" style="background:${v.midnight['lovelace-background']}">${sample(v.midnight, t)}</div>`;
-    } else {
-      inner = `<div class="full">${sample(v[c.id as Exclude<Id, 'auto'>], t)}</div>`;
-    }
-    const base = c.id === 'auto' ? v.frost : v[c.id as Exclude<Id, 'auto'>];
+    const [base, night] = looks[c.id];
+    const inner = night ? `<div class="half" style="background:${base['lovelace-background']}">${sample(base, t)}</div>
+        <div class="half dark" style="background:${night['lovelace-background']}">${sample(night, t)}</div>`
+      : `<div class="full">${sample(base, t)}</div>`;
     const textColor = base['gh-text'];
     await page.setContent(`<!doctype html><html><head>${manropeStyle()}<style>
 body{margin:0;background:transparent;font-family:Manrope,'Segoe UI',system-ui,sans-serif}
@@ -58,7 +58,7 @@ body{margin:0;background:transparent;font-family:Manrope,'Segoe UI',system-ui,sa
 .cap{position:absolute;left:22px;right:22px;bottom:18px;color:${textColor}}
 .cap b{display:block;font-size:19px;font-weight:800;letter-spacing:-.2px}
 .cap span{display:block;font-size:12.5px;font-weight:600;opacity:.72;margin-top:1px}
-${c.id === 'auto' ? `.cap{color:#1b2233;text-shadow:0 0 12px rgba(255,255,255,.8)}` : ''}
+${night ? `.cap{color:${textColor};text-shadow:0 0 12px rgba(255,255,255,.8)}` : ''}
 </style></head><body><div id="c">${inner}<div class="cap"><b>Glasshaus ${name}</b><span>${t.moods[c.id]}</span></div></div></body></html>`);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(150);

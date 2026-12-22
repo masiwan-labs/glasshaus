@@ -5,7 +5,7 @@
 # Glasshaus pour Home Assistant
 
 **Des cards au style « verre dépoli » : élégantes, minimalistes, prêtes à l'emploi.**<br>
-Un seul téléchargement, sans dépendance : les cards, sept thèmes assortis et un tableau de bord complet.
+Un seul téléchargement, sans dépendance : les cards, treize thèmes assortis et un tableau de bord complet.
 
 [English](https://github.com/masiwan-labs/glasshaus/blob/main/README.md) · **Français**
 
@@ -103,6 +103,21 @@ Et aussi :
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-auto-fr.png" alt="Glasshaus Auto : Frost le jour, Midnight la nuit" width="49%">
 </p>
 
+Deux séries de couleurs, pastel (Blossom, Sky, Mint) et vive (Coral, Electric, Citrus). Chaque thème a une version claire et une version sombre, et suit le mode de l’appareil :
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-blossom-fr.png" alt="Glasshaus Blossom : rose poudré, clair ou sombre" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-sky-fr.png" alt="Glasshaus Sky : bleu poudré, clair ou sombre" width="49%">
+</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-mint-fr.png" alt="Glasshaus Mint : vert menthe frais, clair ou sombre" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-coral-fr.png" alt="Glasshaus Coral : corail et rose vifs, clair ou sombre" width="49%">
+</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-electric-fr.png" alt="Glasshaus Electric : bleu et violet vifs, clair ou sombre" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-citrus-fr.png" alt="Glasshaus Citrus : citron et citron vert vifs, clair ou sombre" width="49%">
+</p>
+
 Choisissez-en un pour tous les appareils dans *Glasshaus › Home Assistant › Thème pour tout le monde*, ou pour un seul appareil dans son profil.
 
 ## Home Assistant en verre
@@ -146,7 +161,7 @@ Une autre langue ? Voir [ajouter une langue](https://github.com/masiwan-labs/gla
 
 ## Démo sans Home Assistant
 
-- **En ligne :** [la démo](https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr) : fausses données, sept thèmes, mobile ou desktop, tout réagit au toucher
+- **En ligne :** [la démo](https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr) : fausses données, treize thèmes, mobile ou desktop, tout réagit au toucher
 - **Assistant de démarrage :** [à essayer sur une maison fictive](https://glasshaus.masiwan-labs.workers.dev/demo/?assistant&lang=fr)
 - **Hors ligne :** `glasshaus-demo.html`, joint à chaque release, à ouvrir dans un navigateur
 

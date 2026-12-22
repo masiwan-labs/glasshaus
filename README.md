@@ -5,7 +5,7 @@
 # Glasshaus for Home Assistant
 
 **Frosted-glass cards: elegant, minimal, ready to use.**<br>
-One download with no dependencies: the cards, seven matching themes and a complete dashboard.
+One download with no dependencies: the cards, thirteen matching themes and a complete dashboard.
 
 **English** · [Français](https://github.com/masiwan-labs/glasshaus/blob/main/README.fr.md)
 
@@ -103,6 +103,21 @@ And also:
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-auto.png" alt="Glasshaus Auto: Frost by day, Midnight at night" width="49%">
 </p>
 
+Two colour series, pastel (Blossom, Sky, Mint) and vivid (Coral, Electric, Citrus). Each theme has a light and a dark look, and follows the device's mode:
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-blossom.png" alt="Glasshaus Blossom: powder pink, light or dark" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-sky.png" alt="Glasshaus Sky: powder blue, light or dark" width="49%">
+</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-mint.png" alt="Glasshaus Mint: fresh mint green, light or dark" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-coral.png" alt="Glasshaus Coral: vivid coral and pink, light or dark" width="49%">
+</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-electric.png" alt="Glasshaus Electric: vivid blue and violet, light or dark" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-citrus.png" alt="Glasshaus Citrus: vivid lemon and lime, light or dark" width="49%">
+</p>
+
 Pick one for every device in *Glasshaus › Home Assistant › Theme for everyone*, or for one device in its profile.
 
 ## Home Assistant in glass
@@ -146,7 +161,7 @@ Want another language? See [Adding a language](https://github.com/masiwan-labs/g
 
 ## Demo without Home Assistant
 
-- **Online:** [the demo](https://glasshaus.masiwan-labs.workers.dev/demo/): made-up data, seven themes, mobile or desktop, everything reacts to touch
+- **Online:** [the demo](https://glasshaus.masiwan-labs.workers.dev/demo/): made-up data, thirteen themes, mobile or desktop, everything reacts to touch
 - **Setup wizard:** [try it on a made-up home](https://glasshaus.masiwan-labs.workers.dev/demo/?assistant)
 - **Offline:** `glasshaus-demo.html`, attached to every release, opens in any browser
 

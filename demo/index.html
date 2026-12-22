@@ -28,7 +28,7 @@ body{margin:0;min-height:100vh;background:var(--lovelace-background);background-
 .bar :focus-visible{outline:2px solid #7cc4ff;outline-offset:2px}
 /* Hide / show the toolbar: a small glass button, top right, that stays when the bar is gone */
 .bar{padding-right:60px;padding-left:60px}
-@media (max-width:640px){.bar{padding-left:16px}}
+@media (max-width:640px){.bar{padding-left:16px}#themes{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%;box-sizing:border-box;scrollbar-width:none}}
 body[data-bar="hidden"] .bar{margin-top:calc(-1 * var(--bar-h,64px));opacity:0;pointer-events:none}
 #bar-toggle{position:fixed;top:14px;right:14px;z-index:11;display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.08);color:#f4f6fb;cursor:pointer;transition:background .2s,box-shadow .2s,opacity .2s}
 #bar-toggle:hover{background:rgba(255,255,255,.16)}
@@ -61,7 +61,7 @@ body[data-single] .view{padding:20px 16px}
 <script>if (/[?&]card/.test(location.search)) document.body.dataset.single = "1";</script>
 <div class="bar" id="demo-bar">
   <strong><img src="../docs/brand/logo.svg" alt="" width="22" height="22">Glasshaus · demo</strong>
-  <div class="grp" role="group" aria-label="Theme">
+  <div class="grp" id="themes" role="group" aria-label="Theme">
     <button type="button" data-theme="Glasshaus Midnight" aria-pressed="true">Midnight</button>
     <button type="button" data-theme="Glasshaus Frost" aria-pressed="false">Frost</button>
     <button type="button" data-theme="Glasshaus Pastel" aria-pressed="false">Pastel</button>
