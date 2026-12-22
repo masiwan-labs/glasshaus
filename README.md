@@ -121,6 +121,7 @@ The button opens Glasshaus in the Marketplace of your Home Assistant: one downlo
 1. **Download:** click **Install Glasshaus** above, pick your Home Assistant, then **Download** and restart Home Assistant. Or by hand: in *Settings › Marketplace*, **Add from link**: `masiwan-labs/glasshaus` (type **Integration**).
 2. **Add it:** *Settings › Devices & services › Add integration › **Glasshaus***. Nothing to configure: it adds the cards to your dashboards and installs the themes.
 3. Add the **Glasshaus · Setup wizard** card: it creates a complete dashboard from your rooms and devices, without YAML.
+   Or, in the Glasshaus panel, create the **automatic dashboard**: Home, Rooms, Lights, Climate and Energy, always up to date with your house.
 
 The [installation guide](https://github.com/masiwan-labs/glasshaus/blob/main/docs/INSTALLATION.md) covers each step, the example dashboard and updates.
 
@@ -139,7 +140,7 @@ Want another language? See [Adding a language](https://github.com/masiwan-labs/g
 
 ## FAQ
 
-- **Do I need to write YAML?** No. The setup wizard builds the dashboard and the visual editor sets every option.
+- **Do I need to write YAML?** No. The setup wizard or the automatic dashboard builds it and the visual editor sets every option.
 - **Does it work with the default Home Assistant theme?** Yes. The cards stay readable with any theme; the Glasshaus themes add the glass background.
 - **Mobile, tablet, computer?** All three. Views go from one column on a phone to four on a large screen.
 - **Is my data sent anywhere?** No. The cards only talk to your Home Assistant, in your browser. They make no other request: even the Manrope font is included in the file, so they look the same without internet.

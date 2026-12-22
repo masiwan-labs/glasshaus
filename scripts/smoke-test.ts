@@ -107,6 +107,20 @@ for (const [format, viewport] of FORMATS) {
     await page.waitForTimeout(600);
   }
 
+  // Automatic dashboard: its views from the demo's house, every link leads to one of them, every card accepts its configuration
+  const auto = await page.evaluate(async () => {
+    const hass = [...document.querySelectorAll('.view *')].map((el: any) => el._hass).find(Boolean);
+    const make = (options) => (customElements.get('ll-strategy-dashboard-glasshaus') as any).generate({ type: 'custom:glasshaus', ...options }, hass);
+    const all = await make({}), few = await make({ pages: ['lights'], hidden_entities: ['light.living_room_lamp'] });
+    const paths = all.views.map((v) => v.path), wrong = [];
+    JSON.stringify(all, (k, v) => { if ((k === 'path' || k === 'navigation_path') && String(v).startsWith('/') && !paths.includes(v.split('/').pop())) wrong.push(v); return v; });
+    for (const v of all.views) for (const s of v.sections as any[]) for (const c of s.cards) if (/^custom:/.test(c.type)) try { (document.createElement(c.type.slice(7)) as any).setConfig(c); } catch (e) { wrong.push(`${c.type}: ${e.message}`); }
+    return { paths, sub: all.views.filter((v) => v.subview).length, wrong, few: few.views.filter((v) => !v.subview).map((v) => v.path), lamp: JSON.stringify(few).includes('light.living_room_lamp') };
+  });
+  if (auto.paths.slice(0, 5).join() !== 'home,rooms,lights,climate,energy' || auto.sub < 3) errors.push(`${format}: automatic dashboard: views ${auto.paths.join(', ')}`);
+  if (auto.wrong.length) errors.push(`${format}: automatic dashboard: ${auto.wrong.join(', ')}`);
+  if (auto.few.join() !== 'home,lights' || auto.lamp) errors.push(`${format}: automatic dashboard: options not followed (${auto.few.join(', ')}${auto.lamp ? ', a hidden light still shows' : ''})`);
+
   // Setup wizard: the three steps, the creation, then the generated dashboard shows
   await page.keyboard.press('Escape');
   await page.waitForTimeout(500);
