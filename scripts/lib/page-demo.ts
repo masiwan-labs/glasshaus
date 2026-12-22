@@ -6,7 +6,7 @@ const demo = new URL('../../demo/glasshaus-demo.html', import.meta.url).href;
 export const HOUR = new Date('2026-06-20T10:30:00');
 
 export async function openDemo(browser: Browser, viewport: { width: number; height: number },
-  { format = 'mobile', theme = 'Glasshaus Midnight', animations = false, scale = 0, lang = 'en', weather = '' } = {}) {
+  { format = 'mobile', theme = 'Glasshaus Midnight', look = 'dark', animations = false, scale = 0, lang = 'en', weather = '' } = {}) {
   const context = await browser.newContext({
     viewport, deviceScaleFactor: scale || (animations ? 1 : 2), reducedMotion: animations ? 'no-preference' : 'reduce',
   });
@@ -15,6 +15,7 @@ export async function openDemo(browser: Browser, viewport: { width: number; heig
   await page.goto(lang === 'en' ? demo : `${demo}${demo.includes('?') ? '&' : '?'}lang=${lang}`);
   await page.click(`button[data-layout="${format}"]`);
   await page.click(`button[data-theme="${theme}"]`);
+  await page.click(`button[data-look="${look}"]`);
   if (await page.isChecked('#night')) await page.click('#night');
   if (weather) await page.selectOption('#cond', weather);
   await page.evaluate(() => {

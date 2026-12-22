@@ -1,9 +1,11 @@
 // Generates themes/glasshaus-themes.yaml (for Home Assistant) and demo/themes.js (for the demo page)
 // from a single source. Run: node scripts/build-themes.ts
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { THEMES as LIST } from '../src/core/theme-list.ts';
 
-const SINGLE = {
-  'Glasshaus Midnight': {
+// Looks drawn by hand, one by one
+const DRAWN = {
+  midnight: {
     dark: true,
     wall: 'radial-gradient(circle at 15% 8%, #2c4f86 0, transparent 45%), radial-gradient(circle at 95% 42%, #7a4a2e 0, transparent 40%), radial-gradient(circle at 10% 80%, #1d5a5a 0, transparent 45%), #0c1322',
     base: '#0c1322',
@@ -17,7 +19,7 @@ const SINGLE = {
       accent: '#7cc4ff', 'accent-text': '#0c1322', 'media-glow': 'rgba(242,160,90,.35)', 'art-tint': 'rgba(8,12,24,.18)', 'popup-background': 'rgba(16,22,38,.78)',
     },
   },
-  'Glasshaus Frost': {
+  frost: {
     dark: false,
     wall: 'radial-gradient(circle at 10% 5%, #cfe0f5 0, transparent 45%), radial-gradient(circle at 95% 45%, #f3dccb 0, transparent 42%), radial-gradient(circle at 15% 85%, #d4ece6 0, transparent 45%), #eef1f6',
     base: '#eef1f6',
@@ -30,7 +32,7 @@ const SINGLE = {
       accent: '#2f6fde', 'accent-text': '#ffffff', 'media-glow': 'rgba(244,170,90,.30)', 'art-tint': 'rgba(255,255,255,.04)', 'popup-background': 'rgba(246,248,252,.82)',
     },
   },
-  'Glasshaus Pastel': {
+  pastel: {
     dark: false,
     wall: 'radial-gradient(circle at 20% 10%, #e6e9f8 0, transparent 45%), radial-gradient(circle at 90% 50%, #c9c3ee 0, transparent 45%), radial-gradient(circle at 20% 90%, #b9c6f0 0, transparent 50%), #dcdcf2',
     base: '#dcdcf2',
@@ -43,7 +45,7 @@ const SINGLE = {
       accent: '#5b5fa8', 'accent-text': '#ffffff', 'media-glow': 'rgba(233,180,160,.45)', 'art-tint': 'rgba(255,255,255,.08)', 'popup-background': 'rgba(222,222,244,.84)',
     },
   },
-  'Glasshaus Aurora': {
+  aurora: {
     dark: true,
     wall: 'radial-gradient(circle at 18% 8%, #1f7a63 0, transparent 46%), radial-gradient(circle at 92% 38%, #5b3a9e 0, transparent 44%), radial-gradient(circle at 12% 88%, #0e5a6b 0, transparent 46%), #0a0f1c',
     base: '#0a0f1c',
@@ -56,7 +58,7 @@ const SINGLE = {
       accent: '#b89bff', 'accent-text': '#140a2e', 'media-glow': 'rgba(184,155,255,.35)', 'art-tint': 'rgba(8,12,24,.18)', 'popup-background': 'rgba(14,20,34,.80)',
     },
   },
-  'Glasshaus Dune': {
+  dune: {
     dark: false,
     wall: 'radial-gradient(circle at 12% 6%, #f6e7cc 0, transparent 46%), radial-gradient(circle at 92% 46%, #e6c39b 0, transparent 44%), radial-gradient(circle at 18% 90%, #f3ece0 0, transparent 46%), #efe4d2',
     base: '#efe4d2',
@@ -69,7 +71,7 @@ const SINGLE = {
       accent: '#7a5a30', 'accent-text': '#ffffff', 'media-glow': 'rgba(224,164,87,.32)', 'art-tint': 'rgba(255,255,255,.04)', 'popup-background': 'rgba(250,244,234,.84)',
     },
   },
-  'Glasshaus Graphite': {
+  graphite: {
     dark: true,
     wall: 'radial-gradient(circle at 15% 8%, #2c2c30 0, transparent 50%), radial-gradient(circle at 90% 60%, #1f1f22 0, transparent 45%), #111112',
     base: '#111112',
@@ -82,7 +84,7 @@ const SINGLE = {
       accent: '#c9c9cc', 'accent-text': '#111112', 'media-glow': 'rgba(255,255,255,.18)', 'art-tint': 'rgba(0,0,0,.20)', 'popup-background': 'rgba(24,24,26,.84)',
     },
   },
-  'Glasshaus Sage': {
+  sage: {
     dark: false,
     wall: 'radial-gradient(circle at 14% 8%, #eef2e6 0, transparent 46%), radial-gradient(circle at 92% 44%, #c3d5bb 0, transparent 44%), radial-gradient(circle at 16% 90%, #d6e3d0 0, transparent 46%), #e4eadf',
     base: '#e4eadf',
@@ -98,8 +100,7 @@ const SINGLE = {
 };
 
 
-/* The two colour series. Each theme has a light and a dark look: Home Assistant shows the one matching the device's
-   mode (or the one picked in the profile). Every look only gives its own colours, the glass itself is shared. */
+/* The other looks only give their own colours: the glass itself is shared */
 const glow = ([a, b, c], base) => `radial-gradient(circle at 14% 8%, ${a} 0, transparent 46%), radial-gradient(circle at 92% 44%, ${b} 0, transparent 44%), radial-gradient(circle at 16% 90%, ${c} 0, transparent 46%), ${base}`;
 const rgba = (hex, a) => `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(',')},${a})`;
 const light = (c) => ({
@@ -122,8 +123,32 @@ const dark = (c) => ({
     accent: c.accent, 'accent-text': c.base, 'media-glow': rgba(c.on, '.32'), 'art-tint': rgba(c.base, '.18'), 'popup-background': rgba(c.surface, '.82'),
   },
 });
-const DOUBLE = {
-  // Pastels: soft and powdery
+/* Every theme is a palette with two looks: Home Assistant shows the one matching the device's mode,
+   or the one picked in the device's profile. */
+const graphiteLight = light({ base: '#ececee', glows: ['#fafafa', '#d6d6da', '#f3f3f4'], surface: '#fafafa', text: '#18181a', muted: '#56565b', on: '#1c1c1e', onText: '#f5f5f6', accent: '#3a3a3e' });
+const THEMES = {
+  'Glasshaus Midnight': { light: DRAWN.frost, dark: DRAWN.midnight },
+  'Glasshaus Graphite': {
+    // What is on is black: a lighter tint than the other palettes keeps the tiles airy
+    light: { ...graphiteLight, gc: { ...graphiteLight.gc, warm: 'rgba(28,28,30,.12)', 'media-glow': 'rgba(28,28,30,.14)' } },
+    dark: DRAWN.graphite,
+  },
+  'Glasshaus Aurora': {
+    light: light({ base: '#e0f3ec', glows: ['#a6ecd0', '#cdbbf8', '#b2e2ee'], surface: '#f5fbf9', text: '#142e2a', muted: '#435d58', on: '#4fd3a0', onText: '#03291b', accent: '#6a41c4' }),
+    dark: DRAWN.aurora,
+  },
+  'Glasshaus Dune': {
+    light: DRAWN.dune,
+    dark: dark({ base: '#221a12', glows: ['#66472a', '#6b4526', '#4a3c2e'], surface: '#30261c', text: '#fbf3e8', on: '#f0bb76', onText: '#2b1904', accent: '#e8bd85' }),
+  },
+  'Glasshaus Sage': {
+    light: DRAWN.sage,
+    dark: dark({ base: '#171e15', glows: ['#3f5637', '#34503f', '#4d5232'], surface: '#232c20', text: '#f1f6ee', on: '#b5d8a2', onText: '#14240c', accent: '#b0d39e' }),
+  },
+  'Glasshaus Pastel': {
+    light: DRAWN.pastel,
+    dark: dark({ base: '#1c1b2b', glows: ['#4a4674', '#5b4672', '#3a4a78'], surface: '#29283b', text: '#f0effa', on: '#e9c9b8', onText: '#3d2518', accent: '#bcb8f2' }),
+  },
   'Glasshaus Blossom': {
     light: light({ base: '#f7e3e8', glows: ['#fdeef0', '#f3c6d3', '#f6dccf'], surface: '#fdf6f8', text: '#3b2530', muted: '#6e5361', on: '#f2a7bb', onText: '#3f1322', accent: '#a03f62' }),
     dark: dark({ base: '#241a20', glows: ['#5c3f4e', '#4b3a58', '#574038'], surface: '#30242b', text: '#faeef2', on: '#f5b8c8', onText: '#3b1523', accent: '#f2a9bf' }),
@@ -136,7 +161,6 @@ const DOUBLE = {
     light: light({ base: '#dcf1ea', glows: ['#f0faf6', '#b0e2d3', '#cfe9ee'], surface: '#f3fbf8', text: '#17332c', muted: '#456259', on: '#86d9be', onText: '#06301f', accent: '#1f7159' }),
     dark: dark({ base: '#16211e', glows: ['#2f5a4e', '#2f5060', '#46583c'], surface: '#202e2a', text: '#ebf7f3', on: '#a4e6d0', onText: '#07301f', accent: '#97dfc6' }),
   },
-  // Vivid: full colour behind the glass
   'Glasshaus Coral': {
     light: light({ base: '#ffc4ad', glows: ['#ffd98f', '#ff8fa8', '#ff9f7d'], surface: '#fff4ef', text: '#3d1512', muted: '#6b3630', on: '#ff6f52', onText: '#360a03', accent: '#b8293f' }),
     dark: dark({ base: '#260c17', glows: ['#9c302f', '#7f1d57', '#7a3a12'], surface: '#3a1622', text: '#fff1ee', on: '#ff8f70', onText: '#380c04', accent: '#ff9c93' }),
@@ -186,25 +210,18 @@ const haVars = (t) => ({
 const q = (v) => `"${String(v).replace(/"/g, '\\"')}"`;
 const block = (vars, indent) => Object.entries(vars).map(([k, v]) => `${indent}${k}: ${q(v)}`).join('\n');
 
-// Each theme declares its mode (light or dark): HA then also sets its own elements
-// (fields, switches, code editor…) to the right mode, instead of leaving them light under Midnight.
-// The variables stay at the top level so the theme also works when it is picked for a single view.
-const mode = (t) => (t.dark ? 'dark' : 'light');
-let yaml = `# Glasshaus themes for Home Assistant\n# File generated by scripts/build-themes.ts (attached to every release).\n\n`;
-for (const [name, t] of Object.entries(SINGLE)) {
-  yaml += `${name}:\n${block(haVars(t), '  ')}\n  modes:\n    ${mode(t)}:\n      primary-background-color: ${q(t.base)}\n\n`;
+// Both looks live under "modes": HA picks one and also sets its own elements (fields, switches,
+// code editor…) to light or dark.
+let yaml = `# Glasshaus themes for Home Assistant: one palette each, with a light and a dark look following the device\n# File generated by scripts/build-themes.ts (attached to every release).\n\n`;
+for (const [name, t] of Object.entries(THEMES)) {
+  yaml += `${name}:\n  modes:\n    light:\n${block(haVars(t.light), '      ')}\n    dark:\n${block(haVars(t.dark), '      ')}\n\n`;
 }
-const twoModes = (name, t) => `${name}:\n  modes:\n    light:\n${block(haVars(t.light), '      ')}\n    dark:\n${block(haVars(t.dark), '      ')}\n`;
-yaml += `# Two looks each, following the device's light/dark mode\n`;
-for (const [name, t] of Object.entries(DOUBLE)) yaml += `${twoModes(name, t)}\n`;
-yaml += `# Automatic switch: Frost by day, Midnight by night (following the device's light/dark mode)\n${twoModes('Glasshaus Auto', { light: SINGLE['Glasshaus Frost'], dark: SINGLE['Glasshaus Midnight'] })}`;
+const names = Object.keys(THEMES).join(', ');
+if (names !== LIST.map(([n]) => n).join(', ')) throw new Error('src/core/theme-list.ts and scripts/build-themes.ts must list the same themes, in the same order');
 mkdirSync(new URL('../themes/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../themes/glasshaus-themes.yaml', import.meta.url), yaml);
 
-// For the demo, the dark look of a theme with two looks is named "Glasshaus Sky (dark)"
-const looks = [...Object.entries(SINGLE), ...Object.entries(DOUBLE).flatMap(([n, t]) => [[n, t.light], [`${n} (dark)`, t.dark]])] as [string, any][];
-const demo = Object.fromEntries(looks.map(([n, t]) => [n, haVars(t)]));
-const darkOnes = looks.filter(([, t]) => t.dark).map(([n]) => n);
+const demo = Object.fromEntries(Object.entries(THEMES).map(([n, t]) => [n, { light: haVars(t.light), dark: haVars(t.dark) }]));
 const demoDir = new URL('../demo/', import.meta.url);
-if (existsSync(demoDir)) writeFileSync(new URL('themes.js', demoDir), `// Generated by scripts/build-themes.ts\nwindow.GLASSHAUS_THEMES = ${JSON.stringify(demo, null, 2)};\nwindow.GLASSHAUS_DARK = ${JSON.stringify(darkOnes)};\n`);
-console.log('Themes generated:', [...Object.keys(SINGLE), ...Object.keys(DOUBLE), 'Glasshaus Auto'].join(', '));
+if (existsSync(demoDir)) writeFileSync(new URL('themes.js', demoDir), `// Generated by scripts/build-themes.ts\nwindow.GLASSHAUS_THEMES = ${JSON.stringify(demo, null, 2)};\n`);
+console.log('Themes generated:', names);

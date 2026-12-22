@@ -297,7 +297,7 @@
     window.__glasshausEditor = ed;
   };
   TYPES.forEach((c) => tabs.append(h('button', { type: 'button', 'data-type': c.type, onclick: () => open(c.type) }, c.name.replace('Glasshaus · ', ''))));
-  Object.entries(window.GLASSHAUS_THEMES['Glasshaus Midnight']).forEach(([k, v]) => document.getElementById('stage').style.setProperty(`--${k}`, v));
+  Object.entries(window.GLASSHAUS_THEMES['Glasshaus Midnight'].dark).forEach(([k, v]) => document.getElementById('stage').style.setProperty(`--${k}`, v));
   window.__glasshausOpenEditor = open;
   open(new URLSearchParams(location.search).get('card') || 'glasshaus-room-card');
 })();

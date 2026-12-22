@@ -127,11 +127,10 @@ Pour un écran fixé au mur : *Glasshaus › Pour moi › Cet appareil › Table
 
 Pour tous les appareils d'un coup : *Glasshaus › Home Assistant › Thème pour tout le monde* (l'assistant de démarrage le propose sur son dernier écran).
 Pour un seul appareil : *Profil › Thème* (le choix d'un appareil passe avant celui pour tout le monde).
-Les thèmes : **Glasshaus Midnight**, **Glasshaus Frost**, **Glasshaus Pastel**,
-**Glasshaus Aurora**, **Glasshaus Dune**, **Glasshaus Graphite**, **Glasshaus Sage**,
-**Glasshaus Blossom**, **Glasshaus Sky**, **Glasshaus Mint**, **Glasshaus Coral**, **Glasshaus Electric**, **Glasshaus Citrus**
-(ces six-là ont une version claire et une version sombre, et suivent le mode de l’appareil)
-ou **Glasshaus Auto** (Frost en mode clair, Midnight en mode sombre).
+Les thèmes : **Glasshaus Midnight**, **Glasshaus Graphite**, **Glasshaus Aurora**, **Glasshaus Dune**,
+**Glasshaus Sage**, **Glasshaus Pastel**, **Glasshaus Blossom**, **Glasshaus Sky**,
+**Glasshaus Mint**, **Glasshaus Coral**, **Glasshaus Electric**, **Glasshaus Citrus**.
+Chacun a une version claire et une version sombre, et suit l’appareil. Pour toujours garder la même sur un appareil, choisissez *Clair* ou *Sombre* sous le thème, dans son profil.
 Sans thème Glasshaus, les cartes gardent les couleurs de Home Assistant et restent lisibles.
 
 ### L'interface de Home Assistant
