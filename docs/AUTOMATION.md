@@ -166,19 +166,20 @@ Cloudflare updates the website, and the two workflows below start.
 **What it's for:** publishing a new version without doing anything by hand. It keeps a "release" PR up to date that
 gathers everything merged since the last version; merging that PR publishes the version.
 
-**What it does:** on every merge into `main`, it runs the three jobs below. The first always runs;
-the second only while the version isn't published; the third only right after it is.
+**What it does:** on every merge into `main`, it runs the four jobs below. The first always runs;
+the second only while the version isn't published; the third when there are notes to publish; the fourth only right after a version is published.
 
 - **Files:** [release.yml](../.github/workflows/release.yml), with [release-please-config.json](../release-please-config.json)
 - **Result:** the "chore(main): release x.y.z" PR and its ✅ / ❌ comment; the summary says what was done
 - **To do:** only merge the release PR on a ✅. Details: [Versions](../CONTRIBUTING.md#versions).
 
-Three jobs, in order:
+Four jobs:
 
 | Job | What it does |
 |---|---|
 | Prepare the version | Release Please creates or updates the "chore(main): release x.y.z" PR: number worked out from the PR titles, `CHANGELOG.md`, number in `package.json`, `src/version.ts` and the integration's `manifest.json` (the README badge reads the latest release by itself) |
 | Check the release PR | GitHub runs no check on a PR created by a workflow: this job starts *Build and tests* on it, which ends with the comment "✅ Version x.y.z checked: ready to publish" or "❌ do not publish", with the screenshots. *Real Home Assistant* doesn't run there: it already ran on `main`, which has the same code. |
+| Publish the release notes | puts [docs/releases](releases)`/x.y.z.md` on the GitHub release in place of the automatic list, with its images and links pinned to the tag. Without that file, the list stays. A later correction of the file updates the published release. How to write them: [Versions](../CONTRIBUTING.md#versions). |
 | Attach the files to the release | when the release PR is merged: builds from the release commit and attaches `glasshaus.zip` (the integration, what the Marketplace downloads), `glasshaus.js`, `glasshaus-themes.yaml`, `glasshaus-dashboard.yaml`, `entities.txt` and `glasshaus-demo.html` |
 
 ### README images
