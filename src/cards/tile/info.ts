@@ -5,7 +5,7 @@ export default {
   tag: 'glasshaus-tile-card', className: 'GlassTileCard',
   name: 'Tile',
   summary: 'Light, lock, thermostat, shutter, outlet or sensor',
-  description: 'Tile for a light, lock, thermostat, shutter, outlet, sensor… A light that is on lights up its tile with its own colour (`light_glow: false` turns it off).',
+  description: 'Tile for a light, lock, thermostat, shutter, outlet, sensor… A light that is on lights up its tile with its own colour (`light_glow: false` turns it off). A humidity, battery or solar power sensor shows its level on the glass: rippling water, a battery that fills up, a sun that turns with the production (`gauge: none` turns it off).',
   example: `type: custom:glasshaus-tile-card
 entity: climate.living_room      # + and − to set the target temperature
 image: /local/devices/thermostat.png   # optional: device picture`,
@@ -24,6 +24,14 @@ entity: light.living_room_lamp`,
       example: `type: custom:glasshaus-tile-card
 entity: climate.living_room
 image: /local/devices/thermostat.png   # optional`,
+    },
+    {
+      file: 'tile-gauge', caption: 'Tile · gauge', width: 200, narrow: true,
+      config: { type: 'custom:glasshaus-tile-card', entity: 'sensor.bathroom_humidity', label: 'Bathroom' },
+      tagline: 'Humidity as water, a battery that fills up, a sun for solar power.',
+      example: `type: custom:glasshaus-tile-card
+entity: sensor.bathroom_humidity
+# gauge: water, battery, sun or none (automatic by default)`,
     },
   ],
   // Showcase site configurator: offered settings and starting values (see site/configurator.js)

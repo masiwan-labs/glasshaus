@@ -212,6 +212,8 @@ Sur l'app mobile, si rien ne change : *Paramètres de l'app › Débogage › R�
 - **Vos images météo** : photos dans `/config/www/weather/`, puis dans la card météo
   `images: { sunny: /local/weather/sunny.jpg, sunny-night: /local/weather/night.jpg, rainy: /local/weather/rainy.jpg }`.
 - **Visuels d'appareils** sur les tuiles : `image: /local/devices/lamp.png` (PNG détouré).
+- **Jauges animées** : mettez un capteur d'humidité, de batterie ou de production solaire dans une card *Tuile*, son niveau s'affiche tout seul sur le verre.
+  Dans l'éditeur visuel, *Jauge (capteurs)* permet d'en choisir une autre ou aucune, et de régler la valeur d'une jauge pleine : pour des panneaux solaires, leur puissance crête en watts (`gauge_max: 6000`).
 - **Fenêtre native de Home Assistant** : lien « Plus d'options » en bas de chaque panneau de détails.
 - **Cards floutées** (pour un fond photo) : *Glasshaus › Apparence › Flou derrière les cards*.
   Par défaut seuls la barre flottante, la pilule « en cours » et le panneau de détails sont floutés : le flou est coûteux sur une vieille tablette.

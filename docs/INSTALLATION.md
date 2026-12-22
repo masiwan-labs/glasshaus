@@ -212,6 +212,8 @@ In the mobile app, if nothing changes: *App settings › Troubleshooting › Res
 - **Your own weather pictures**: photos in `/config/www/weather/`, then in the weather card
   `images: { sunny: /local/weather/sunny.jpg, sunny-night: /local/weather/night.jpg, rainy: /local/weather/rainy.jpg }`.
 - **Device pictures** on tiles: `image: /local/devices/lamp.png` (PNG with a transparent background).
+- **Animated gauges**: put a humidity, battery or solar power sensor in a *Tile* card, its level shows on the glass by itself.
+  In the visual editor, *Gauge (sensors)* picks another one or none, and sets the value of a full gauge: for solar panels, their peak power in watts (`gauge_max: 6000`).
 - **Home Assistant's own dialog**: "More options" link at the bottom of every details panel.
 - **Blurred cards** (for a photo background): *Glasshaus › Appearance › Blur behind the cards*.
   By default only the floating bar, the live pill and the details panel are blurred: the blur is costly on old tablets.
