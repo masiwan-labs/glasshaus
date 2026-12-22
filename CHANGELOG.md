@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.0](https://github.com/masiwan-labs/glasshaus/compare/v0.8.0...v0.9.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **themes:** twelve themes, each with a light and a dark look ([#124](https://github.com/masiwan-labs/glasshaus/issues/124))
+
+### Features
+
+* animated gauges for humidity, battery and solar power tiles ([#122](https://github.com/masiwan-labs/glasshaus/issues/122)) ([7bd929d](https://github.com/masiwan-labs/glasshaus/commit/7bd929d49977cd7bdf189a311ba9f0c3158dff0d))
+* home heating card, one mode for every thermostat ([#123](https://github.com/masiwan-labs/glasshaus/issues/123)) ([92693bf](https://github.com/masiwan-labs/glasshaus/commit/92693bfe9c92aaebe6dc929672b1ec52dae226c9))
+* robot vacuum card, a tap cleans one room ([#128](https://github.com/masiwan-labs/glasshaus/issues/128)) ([fdc5398](https://github.com/masiwan-labs/glasshaus/commit/fdc53982e818299bb6b74d0e302db0244ead379f))
+* **themes:** add Aurora, Dune, Graphite and Sage themes ([#88](https://github.com/masiwan-labs/glasshaus/issues/88)) ([7896e2a](https://github.com/masiwan-labs/glasshaus/commit/7896e2aa29b501c2988a1a9fe39ac149e8923c02))
+* **themes:** twelve themes, each with a light and a dark look ([#124](https://github.com/masiwan-labs/glasshaus/issues/124)) ([2c31e48](https://github.com/masiwan-labs/glasshaus/commit/2c31e48939c692e812a1b9dad47264c3627d1c78))
+
 ## [0.8.0](https://github.com/masiwan-labs/glasshaus/compare/v0.7.1...v0.8.0) (2026-12-22)
 
 
