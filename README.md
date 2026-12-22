@@ -64,8 +64,8 @@ Tap a card to open its page: YAML example, every option and a configurator.
 <h3 align="center">Devices</h3>
 <p align="center">
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/media/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/media.webp" alt="Media: Media player: title, artwork, controls, volume" title="Media" width="32%"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/cards/tile/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/tile.webp" alt="Tile: Tile for a light, lock, thermostat, shutter, outlet, sensor…" title="Tile" width="32%"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/cards/room/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/room.webp" alt="Room: Room: temperature, humidity and quick buttons" title="Room" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/tile/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/tile.webp" alt="Tile: Tile for a light, lock, thermostat, shutter, outlet, sensor… A light that is on lights up its tile with its own colour (`light_glow: false` turns it off)." title="Tile" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/room/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/room.webp" alt="Room: Room: temperature, humidity and quick buttons, on a glass that takes the colour of the lights that are on" title="Room" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/graph/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/graph.webp" alt="Graph: Value and bar history (consumption, temperature…)" title="Graph" width="32%"></a>
 </p>
 
