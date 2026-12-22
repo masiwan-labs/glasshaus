@@ -188,6 +188,40 @@ let editors = 0;
   if (!/temperature: sensor\.living_room_thermostat_temperature/.test(yaml) || !/light\.living_room_lamp/.test(yaml)) errors.push('Room editor: choosing the area does not fill in the sensors and buttons');
   await page.close();
 }
+// The Glasshaus panel on phones, in English and in French (longer texts): no choice, switch or button leaves its card
+for (const lang of ['en', 'fr']) {
+  const page = await browser.newPage({ viewport: { width: 360, height: 800 } });
+  page.on('pageerror', (e) => errors.push(`panel ${lang}: ${e.message}`));
+  await page.goto(`${demo}?lang=${lang}`);
+  await page.waitForTimeout(400);
+  for (const width of [320, 360, 412]) {
+    await page.setViewportSize({ width, height: 800 });
+    const out = await page.evaluate(async () => {
+      const hass = [...document.querySelectorAll('.view *')].map((el: any) => el._hass).find(Boolean);
+      const panel = document.createElement('glasshaus-panel') as any;
+      panel.hass = { ...hass, user: { is_admin: true } };
+      panel.style.cssText = 'position:absolute;inset:0 0 auto 0'; // over the demo, as wide as the screen
+      document.body.append(panel);
+      const found: string[] = [];
+      let choices = 0;
+      for (const tab of ['look', 'interface', 'personal']) {
+        panel._tab = tab;
+        panel._device = { ...panel._device, tablet: true, night: true }; // shows every setting of the wall tablet
+        await panel.updateComplete;
+        choices += panel.shadowRoot.querySelectorAll('.seg').length;
+        for (const card of panel.shadowRoot.querySelectorAll('.card')) {
+          const right = card.getBoundingClientRect().right - parseFloat(getComputedStyle(card).paddingRight) + 0.5;
+          for (const el of card.querySelectorAll('.row > *, .seg button, .theme-opt, .btn')) if (el.getBoundingClientRect().right > right) found.push(`${tab}: "${el.getAttribute('aria-label') || el.textContent.trim()}"`);
+        }
+      }
+      panel.remove();
+      return { found, choices };
+    });
+    if (!out.choices) errors.push(`panel ${lang}: no choice shown`);
+    if (out.found.length) errors.push(`panel ${lang}, ${width}px wide: out of its card: ${out.found.join(', ')}`);
+  }
+  await page.close();
+}
 await browser.close();
 
 if (process.env.REPORT) {
