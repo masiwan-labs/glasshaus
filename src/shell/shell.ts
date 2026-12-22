@@ -1,7 +1,8 @@
 import { followSettings, houseSettings, onSettings, SHELL_PARTS, tabsMode, type ShellPart, type Tabs } from '../core/settings.ts';
 import type { Hass } from '../types.ts';
 import { addThumb, removeThumb } from './thumb.ts';
-import { showPill } from './pill.ts';
+import { onPill, showPill } from './pill.ts';
+import { followToasts, toast } from './toasts.ts';
 import { kioskOn, startTablet } from './tablet.ts';
 import { followEnds } from '../core/ongoing.ts';
 /* ------------------------------------------------------------------ */
@@ -304,6 +305,7 @@ const start = () => {
     const app = document.querySelector('home-assistant') as (Element & { hass?: Hass }) | null;
     if (!app) { if (++tries > 20) clearInterval(timer); return; }
     followSettings(app.hass);
+    followToasts(app.hass, onPill);
     if (app.hass?.states) followEnds(app.hass);
     if (document.visibilityState !== 'hidden') { refresh(); showPill(app.hass, dashboard); }
   };
@@ -325,6 +327,6 @@ if (typeof globalThis.CSSStyleSheet === 'function' && typeof globalThis.document
   && 'adoptedStyleSheets' in (globalThis.Document?.prototype ?? {})
   && !(globalThis as { __glasshausShell?: boolean }).__glasshausShell) {
   (globalThis as { __glasshausShell?: boolean }).__glasshausShell = true;
-  window.Glasshaus = Object.assign(window.Glasshaus || {}, { shell: { refresh, status: shellStatus } });
+  window.Glasshaus = Object.assign(window.Glasshaus || {}, { shell: { refresh, status: shellStatus }, toasts: { follow: followToasts, show: toast } });
   start();
 }

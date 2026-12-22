@@ -27,5 +27,61 @@
       "title": "Remove the previous Glasshaus themes",
       "description": "The themes are now installed by the Glasshaus integration, in `themes/glasshaus/`. An earlier copy is still there ({files}): if it came from HACS, remove the Glasshaus Themes download there; otherwise delete the file. Until then, Home Assistant may show the themes twice or use the older colours."
     }
+  },
+  "services": {
+    "notify": {
+      "name": "Show a glass notification",
+      "description": "Shows a message at the top of every open Home Assistant page, wall tablets included.",
+      "fields": {
+        "message": {
+          "name": "Message",
+          "description": "The text of the notification."
+        },
+        "title": {
+          "name": "Title",
+          "description": "A short title, in bold."
+        },
+        "level": {
+          "name": "Level",
+          "description": "Its colour, and how long it stays: a critical notification stays until someone touches it."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "The icon on the left. Without it, the level's."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Seconds on screen. 0: until someone touches it."
+        },
+        "entity_id": {
+          "name": "Entity",
+          "description": "Touching the notification opens the details of this entity."
+        },
+        "tag": {
+          "name": "Tag",
+          "description": "A notification with the same tag takes the place of the one on screen."
+        }
+      }
+    },
+    "dismiss": {
+      "name": "Remove glass notifications",
+      "description": "Takes the notifications off every screen.",
+      "fields": {
+        "tag": {
+          "name": "Tag",
+          "description": "Only the notification with this tag. Without it, all of them."
+        }
+      }
+    }
+  },
+  "selector": {
+    "level": {
+      "options": {
+        "info": "Information",
+        "success": "Success",
+        "warning": "Warning",
+        "critical": "Critical"
+      }
+    }
   }
 }
