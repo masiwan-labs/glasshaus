@@ -222,6 +222,8 @@ export const generateDashboard = (hass, choice) => {
   rooms.forEach((p) => {
     const buttonList = [...p.lights, ...p.covers, ...p.ventilation, ...p.mediaList, ...p.plugs].slice(0, 4);
     const roomCard: CardConfig = { type: 'custom:glasshaus-room-card', name: p.name, icon: p.icon, navigation_path: `${base}/${p.path}`, buttons: buttonList };
+    /* The area: every light of the room colours the card's glass, not only those with a button */
+    if (p.id !== '_others') roomCard.area = p.id;
     if (p.temperature) roomCard.temperature = p.temperature;
     if (p.humidityEntity) roomCard.humidity = p.humidityEntity;
     if (p.motionList) roomCard.active_entity = p.motionList;
