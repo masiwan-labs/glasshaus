@@ -6,13 +6,14 @@ import { hourText, locale, pct, plural, t } from '../core/i18n.ts';
 import type { Hass, HassEntity } from '../types.ts';
 import type { Point } from './history.ts';
 import { slider } from '../core/lit.ts';
-import { vacuumBattery } from '../core/vacuum.ts';
+import { canDo, partIds, vacuumBattery, vacuumParts, wearsOf, type WearPart } from '../core/vacuum.ts';
 import { BASE_CSS } from '../core/styles.ts';
 /* ------------------------------------------------------------------ */
 /* Glass details panel (replaces the "more-info" dialog)              */
 /* ------------------------------------------------------------------ */
 export const HVAC_MODES: Record<string, [string, string]> = { off: ['Off', 'mdi:power'], heat: ['Heat', 'mdi:fire'], cool: ['hvac|Cool', 'mdi:snowflake'], heat_cool: ['Auto', 'mdi:sun-snowflake-variant'], auto: ['Auto', 'mdi:thermostat-auto'], dry: ['moisture|Dry', 'mdi:water-percent'], fan_only: ['Ventilation', 'mdi:fan'] };
 export const PRESETS: Record<string, string> = { eco: 'Eco', comfort: 'Comfort', away: 'Away', sleep: 'Night', boost: 'Boost', home: 'My home', none: 'None', activity: 'Activity' };
+const WEAR_NAMES: Record<WearPart, string> = { filter: 'Filter', main_brush: 'Main brush', side_brush: 'Side brush', mop: 'Mop', dust_bag: 'Dust bag', sensors: 'Sensors', strainer: 'Dock strainer', dock_brush: 'Dock brush' };
 const presetText = (m: string): string => (PRESETS[m] ? t(PRESETS[m]) : m);
 export const SWATCHES = [[255, 180, 107], [255, 236, 200], [255, 255, 255], [255, 120, 80], [255, 70, 140], [170, 110, 255], [80, 150, 255], [70, 220, 170]];
 
@@ -176,7 +177,9 @@ export class GlassPopup extends LitElement {
   set hass(h: Hass) {
     const old = this._hass; this._hass = h;
     if (!this._id || this._drag) return;
-    if (!old || old.states[this._id] !== h.states[this._id]) { this._first = false; this.requestUpdate(); }
+    /* A robot vacuum: its battery, its settings and its wear are other entities */
+    const ids = [this._id, ...(domainOf(this._id) === 'vacuum' ? partIds(vacuumParts(h, this._id)) : [])];
+    if (!old || ids.some((id) => old.states[id] !== h.states[id])) { this._first = false; this.requestUpdate(); }
   }
   get st(): HassEntity | undefined { return this._hass && this._shown ? this._hass.states[this._shown] : undefined; }
   async _loadExtra() {
@@ -289,7 +292,7 @@ export class GlassPopup extends LitElement {
       case 'vacuum': {
         const battery = vacuumBattery(this._hass, st.entity_id);
         return html`<button class=${this.orb(on ? 'on' : '')} data-act="toggle" @click=${toggle}>${icon('mdi:robot-vacuum')}</button><div class="center sub m">${stateLabel(this._hass, st)}${battery !== undefined ? ` · ${t('battery {value}', { value: pct(Math.round(battery)) })}` : ''}</div>
-          <div class="ctl"><button class="rb" data-svc="start" aria-label=${t('Start')} @click=${svc('start')}>${icon('mdi:play')}</button><button class="rb" data-svc="pause" aria-label=${t('Pause')} @click=${svc('pause')}>${icon('mdi:pause')}</button><button class="rb" data-svc="return_to_base" aria-label=${t('Return to dock')} @click=${svc('return_to_base')}>${icon('mdi:home-import-outline')}</button></div>`;
+          <div class="ctl"><button class="rb" data-svc="start" aria-label=${t('Start')} @click=${svc('start')}>${icon('mdi:play')}</button><button class="rb" data-svc="pause" aria-label=${t('Pause')} @click=${svc('pause')}>${icon('mdi:pause')}</button><button class="rb" data-svc="return_to_base" aria-label=${t('Return to dock')} @click=${svc('return_to_base')}>${icon('mdi:home-import-outline')}</button></div>${this.vacuumBlock(st)}`;
       }
       case 'scene': case 'script': case 'button': case 'input_button':
         return html`<button class=${this.orb('')} data-act="toggle" aria-label=${t('Run')} @click=${toggle}>${icon(defaultIcon(st))}</button><div class="center sub m">${t('Tap to run')}</div>`;
@@ -339,6 +342,24 @@ export class GlassPopup extends LitElement {
     const n = hist.filter((p) => p.s === 'on').length;
     return html`<div class="sec"><h3>${t('Last 24 h')} · ${plural(n, '{n} trigger', '{n} triggers')}</h3><div class="tl">${segs}</div>
       <div class="stats m"><span>${t('24 h ago')}</span><span>${t('now')}</span></div></div>`;
+  }
+  /* Robot vacuum: suction, mop, last run and wear, each one only if the robot gives it */
+  vacuumBlock(st: HassEntity) {
+    const h = this._hass, p = vacuumParts(h, st.entity_id), off = st.state === 'unavailable';
+    const words = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ');
+    const choice = (title: string, list: string[], now: string | undefined, text: (v: string) => string | undefined, pick: (v: string) => void) => (list.length > 1
+      ? html`<div class="sec"><h3>${title}</h3><div class="chips">${list.map((v) => html`<button class="chip ${v === now ? 'on' : ''}" aria-pressed=${String(v === now)} data-choice=${v} ?disabled=${off} @click=${() => pick(v)}>${words(text(v) || v)}</button>`)}</div></div>` : '');
+    const select = (title: string, id?: string) => {
+      const s = h.states[id || ''];
+      return s && s.state !== 'unavailable' ? choice(title, s.attributes.options || [], s.state, (v) => h.formatEntityState?.(s, v), (v) => { h.callService('select', 'select_option', { entity_id: id, option: v }); }) : '';
+    };
+    const speeds: string[] = canDo(st, 'suction') ? st.attributes.fan_speed_list || [] : [];
+    const last = since(h.states[p.lastClean || '']?.state || '');
+    const wears = wearsOf(h, p);
+    return html`${choice(t('Suction'), speeds, st.attributes.fan_speed, (v) => h.formatEntityAttributeValue?.(st, 'fan_speed', v), (v) => this.call('vacuum', 'set_fan_speed', { fan_speed: v }))}
+      ${select(t('Mopping'), p.mopMode)}${select(t('Water'), p.water)}
+      ${last || wears.length ? html`<div class="sec"><h3>${t('Care')}</h3><div class="rows">${last ? html`<div class="row"><span class="m">${t('Last clean')}</span><span>${last}</span></div>` : ''}
+        ${wears.map((w) => html`<div class="row"><span class="m">${t(WEAR_NAMES[w.part])}</span><span style=${w.due ? 'color:var(--_heatI);font-weight:700' : ''}>${w.due ? t('care|Due') : w.percent !== undefined ? pct(w.percent) : t('{n} h left', { n: w.hours! })}</span></div>`)}</div></div>` : ''}`;
   }
   weatherBlock(st: HassEntity) {
     const a = st.attributes; const daily = this._fc.daily || []; const hourly = (this._fc.hourly || []).slice(0, 12);

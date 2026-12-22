@@ -32,7 +32,15 @@ rooms:
 **The room being cleaned** is highlighted when the robot has a "current room" sensor (found on the same device, or set with \`current_room\`).
 Otherwise, the card highlights the rooms asked from the same page.
 
-The battery is the ring around the robot. \`compact: true\` keeps it all in two lines, and \`show_rooms: false\` hides the rooms.`,
+**The map** is folded: its button opens it in the card, and a tap on it shows it full screen. It is there to look at: rooms are cleaned with their buttons.
+It is found on the robot's device (an image, or a camera with "map" in its name), or set with \`map\`.
+
+**During a cleaning**, the card says the surface done and the time spent, with a thin bar when the robot gives a percentage.
+
+**Care** shows up only when something needs you: an empty or full tank, a full dust bin, a filter or a brush to replace (under 5 %, or no time left).
+The robot's details panel has the rest: suction, mop settings, last cleaning and wear of each part. Each of these appears only if the robot provides it.
+
+The battery is the ring around the robot. \`compact: true\` keeps it all in two lines. \`show_rooms\`, \`show_map\` and \`show_care: false\` hide what you don't want.`,
   images: [{
     file: 'vacuum', caption: 'Robot vacuum', width: 420,
     tagline: 'State, battery, and a tap to clean just the kitchen.',
@@ -48,6 +56,6 @@ rooms:            # optional: every room linked to the robot when left out
   configurator: ({ ent, txt, yes }) => ({
     position: 5,
     init: { entity: 'vacuum.robot' },
-    fields: [ent('entity', 'Robot vacuum', ['vacuum']), txt('name', 'Name'), yes('compact', 'Compact version'), yes('show_rooms', 'Show the rooms', true)],
+    fields: [ent('entity', 'Robot vacuum', ['vacuum']), txt('name', 'Name'), yes('compact', 'Compact version'), yes('show_rooms', 'Show the rooms', true), yes('show_map', 'Map button', true)],
   }),
 } satisfies CardInfo;

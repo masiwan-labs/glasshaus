@@ -17,6 +17,8 @@ export interface HassEntityRegistryEntry {
   device_id?: string | null;
   hidden?: boolean;
   entity_category?: string | null;
+  /** The name its integration gives this kind of entity, the same in every language */
+  translation_key?: string | null;
   name?: string | null;
   icon?: string | null;
 }
@@ -47,6 +49,7 @@ export interface Hass {
   callApi?<T = any>(method: string, path: string, data?: Record<string, any>): Promise<T>;
   connection?: { subscribeMessage<T = any>(cb: (msg: T) => void, msg: Record<string, any>): Promise<() => void>; [k: string]: any };
   formatEntityState?(st: HassEntity, state?: string): string;
+  formatEntityAttributeValue?(st: HassEntity, attribute: string, value?: unknown): string;
   [k: string]: any;
 }
 

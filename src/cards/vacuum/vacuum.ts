@@ -1,11 +1,11 @@
 import { html, nothing } from 'lit';
 import { GlassBase } from '../../core/base.ts';
 import { ACTIONS, ACTION_FIELDS, B, E, F, G, LIST, SPAN, T, X, areaOf, type EditorDef } from '../../core/editor.ts';
-import { domainOf, durationText, fire, icon, runAction, stateLabel } from '../../core/utils.ts';
+import { domainOf, durationText, fire, icon, num, runAction, stateLabel } from '../../core/utils.ts';
 import { press } from '../../core/lit.ts';
 import { pct, plural, t } from '../../core/i18n.ts';
 import { plain } from '../../core/appliances.ts';
-import { askedAreas, canDo, cleanAreas, forgetAsked, linkedAreas, onAsked, onSettingsOf, vacuumBattery, vacuumParts } from '../../core/vacuum.ts';
+import { askedAreas, canDo, cleanAreas, forgetAsked, linkedAreas, mapOf, mapPicture, onAsked, onSettingsOf, partIds, runOf, troublesOf, vacuumBattery, vacuumParts, wearsOf, type Trouble, type WearPart } from '../../core/vacuum.ts';
 import { roomIcon } from '../setup/generator.ts';
 import { ROBOT_CSS, robot } from './drawing.ts';
 import type { ActionConfig, CardConfig, Hass, HassEntity } from '../../types.ts';
@@ -19,11 +19,27 @@ interface Room { key: string; area?: string; name: string; icon: string; tap_act
 
 const SILENT = new Set(['none', 'ok', 'no_error', 'no error', '0', 'unknown', 'unavailable', '']);
 
+/** What to do about a worn part or a full tank, said only then */
+const DUE: Record<WearPart, [text: string, icon: string]> = {
+  filter: ['Filter to replace', 'mdi:air-filter'], main_brush: ['Main brush to replace', 'mdi:brush'], side_brush: ['Side brush to replace', 'mdi:brush'],
+  mop: ['Mop to replace', 'mdi:water-outline'], dust_bag: ['Dust bag to replace', 'mdi:trash-can-outline'], sensors: ['Sensors to wipe', 'mdi:eye-outline'],
+  strainer: ['Dock strainer to clean', 'mdi:filter-outline'], dock_brush: ['Dock brush to clean', 'mdi:brush'],
+};
+const WAITING: Record<Exclude<Trouble, 'dock'>, [text: string, icon: string]> = {
+  clean_water: ['Clean water tank empty', 'mdi:water-off-outline'], dirty_water: ['Dirty water tank full', 'mdi:water-alert-outline'], dust_bin: ['Dust bin full', 'mdi:trash-can-outline'],
+  dust_bag: ['Dust bag to check', 'mdi:trash-can-outline'], cleaning_fluid: ['Cleaning fluid empty', 'mdi:bottle-tonic-outline'],
+};
+const MAX_CARE = 2;
+
 export class GlasshausVacuumCard extends GlassBase {
   /** Areas linked to the robot (undefined: not known yet) */
   declare _linked: string[] | undefined;
   /** Rooms picked to be cleaned together (null: a tap cleans at once) */
   declare _picked: string[] | null;
+  /** The map is unfolded */
+  declare _map: boolean;
+  /** Address of a map that could not be shown */
+  declare _mapFailed: string | undefined;
   declare _tick: ReturnType<typeof setInterval>;
   declare _unask: (() => void) | undefined;
   /** Stops listening to the robot's settings */
@@ -38,19 +54,19 @@ export class GlasshausVacuumCard extends GlassBase {
         { id: 'vacuum-full', label: 'Full', config: { compact: false } },
         { id: 'vacuum-compact', label: 'Compact', config: { compact: true } },
       ],
-      schema: [E('entity', 'vacuum'), T('name'), G([B('compact'), B('show_rooms')]),
+      schema: [E('entity', 'vacuum'), T('name'), G([B('compact'), B('show_rooms')]), G([B('show_map'), B('show_care')]),
         LIST('rooms', {
           area: F('Area linked to the robot', { area: {} }),
           name: F('Name', { text: {} }),
           icon: F('Icon', { icon: {} }),
           tap_action: F('Or an action (robot without linked areas)', { ui_action: {} }),
         }, { label_field: 'name', description_field: 'area' }),
-        X('sensors', 'Found automatically', [E('battery', 'sensor', { device_class: 'battery' }), E('current_room', 'sensor')], 'mdi:magnify'),
+        X('sensors', 'Found automatically', [E('battery', 'sensor', { device_class: 'battery' }), E('current_room', 'sensor'), E('map', ['image', 'camera'])], 'mdi:magnify'),
         X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
       toForm: (c) => ({ ...c, rooms: (c.rooms || []).map((r) => (typeof r === 'string' ? { area: r } : r)) }),
       fromForm: (v) => ({ ...v, rooms: (v.rooms || []).map((r) => (r && r.area && Object.keys(r).length === 1 ? r.area : r)) }),
       note: 'Leave the rooms empty to show the areas linked to the robot. To link them: open the robot in Home Assistant, then its settings.',
-      labels: { rooms: 'Rooms (found automatically if empty)', show_rooms: 'Show the rooms', battery: 'Battery', current_room: 'Current room' },
+      labels: { rooms: 'Rooms (found automatically if empty)', show_rooms: 'Show the rooms', battery: 'Battery', current_room: 'Current room', map: 'Map', show_map: 'Map button', show_care: 'Say when something needs care (filter, tanks…)' },
     };
   }
 
@@ -90,7 +106,7 @@ export class GlasshausVacuumCard extends GlassBase {
   }
 
   parts() { const p = vacuumParts(this._hass, this._config.entity); return { ...p, battery: this._config.battery || p.battery, room: this._config.current_room || p.room }; }
-  watched() { const p = this.parts(); return [this._config.entity, p.battery, p.charging, p.room, p.fault].filter(Boolean) as string[]; }
+  watched() { return [this._config.entity, ...(this._config.map ? [this._config.map] : []), ...partIds(this.parts())]; }
 
   /* The rooms to show, in the order of the configuration, otherwise in Home Assistant's order of areas */
   rooms(): Room[] {
@@ -111,8 +127,10 @@ export class GlasshausVacuumCard extends GlassBase {
     if (s === 'cleaning' || s === 'paused') {
       const here = this.roomName();
       const where = here || (now.length > 2 ? plural(now.length, '{n} room', '{n} rooms') : now.map((r) => r.name).join(', '));
-      const minutes = (Date.now() - Date.parse(st.last_changed)) / 60e3;
-      return { text: [stateLabel(this._hass, st), where].filter(Boolean).join(' · '), more: minutes >= 1 ? durationText(minutes) : '' };
+      const run = runOf(this._hass, p);
+      /* Without its own clock: since it left, or was paused */
+      const minutes = run.minutes ?? (Date.now() - Date.parse(st.last_changed)) / 60e3;
+      return { text: [stateLabel(this._hass, st), where].filter(Boolean).join(' · '), more: [run.area ? `${num(run.area, run.area < 10 ? 1 : 0)} ${run.unit}` : '', minutes >= 1 ? durationText(minutes) : ''].filter(Boolean).join(' · ') };
     }
     if (s === 'error') {
       const f = this.st(p.fault);
@@ -155,6 +173,14 @@ export class GlasshausVacuumCard extends GlassBase {
     .error .st{color:var(--_heatI)}.unavailable .st,.docked .st{color:var(--_muted);font-weight:500}
     .more{margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
     .bat{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;flex:none;padding-right:4px}.bat.low{color:var(--_heatI)}
+    .bar{height:5px;border-radius:3px;background:var(--_chip);overflow:hidden;margin-top:12px}
+    .bar i{display:block;height:100%;border-radius:3px;background:var(--_accent);transition:width 1s ease}.paused .bar i{opacity:.45}
+    .care{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 2px 0;font-size:13px;font-weight:600;color:var(--_heatI)}
+    .care span{display:flex;align-items:center;gap:6px;min-width:0}.care ha-icon{--mdc-icon-size:17px;flex:none}
+    .map{display:block;width:100%;margin-top:12px;padding:10px;border:0;border-radius:18px;background:var(--_chip);cursor:pointer;font:inherit;animation:gh-in .4s cubic-bezier(.2,.8,.2,1)}
+    .map img{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:10px}
+    .map:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}.map.none{color:var(--_muted);font-size:12px;cursor:default;box-sizing:border-box}
+    .rb.open{background:var(--_text);color:var(--gh-popup-background,var(--primary-background-color,#111))}
     .ctl{display:flex;gap:10px;margin-top:14px}
     .go{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border-radius:999px;border:1px solid transparent;
       background:var(--_accent);color:var(--_accentT);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:transform .15s,opacity .25s}
@@ -192,7 +218,34 @@ export class GlasshausVacuumCard extends GlassBase {
     const away = !off && s !== 'docked';
     return html`<div class="ctl">${first}
       ${away && s !== 'returning' && canDo(st, 'dock') ? round(t('Return to dock'), 'mdi:home-import-outline', () => this.call('return_to_base')) : ''}
-      ${away && !this._config.compact && s !== 'cleaning' && canDo(st, 'locate') ? round(t('Make it ring'), 'mdi:map-marker-radius-outline', () => this.call('locate')) : ''}</div>`;
+      ${away && !this._config.compact && s !== 'cleaning' && canDo(st, 'locate') ? round(t('Make it ring'), 'mdi:map-marker-radius-outline', () => this.call('locate')) : ''}
+      ${!this._config.compact ? this.mapButton() : ''}</div>`;
+  }
+
+  /* The map: folded until asked for. A look at the house, the rooms are cleaned with their buttons */
+  map() { return this._config.show_map === false ? undefined : mapOf(this._hass, this.parts(), this._config.map); }
+  mapButton() {
+    if (!this.map()) return '';
+    const label = this._map ? t('Hide the map') : t('Show the map');
+    return html`<button class="rb${this._map ? ' open' : ''}" aria-label=${label} title=${label} aria-expanded=${String(!!this._map)} @click=${() => { this._map = !this._map; this._mapFailed = undefined; this.redraw(); }}>${icon('mdi:map-outline')}</button>`;
+  }
+  mapBlock() {
+    const st = this._map ? this.map() : undefined;
+    if (!st) return '';
+    const src = mapPicture(st, Math.floor(Date.now() / 20e3));
+    if (!src || this._mapFailed === src) return html`<div class="map none">${t('The map can\'t be shown right now.')}</div>`;
+    return html`<button class="map" aria-label=${t('Map')} @click=${() => fire(this, 'hass-more-info', { entityId: st.entity_id })}><img src=${src} alt=${t('Map')} @error=${() => { this._mapFailed = src; this.redraw(); }}></button>`;
+  }
+  /* What waits for someone, the tanks first. Nothing to do: nothing shown */
+  care() {
+    if (this._config.show_care === false) return '';
+    const p = this.parts();
+    const list: [string, string][] = [
+      ...troublesOf(this._hass, p).map(({ what, id }): [string, string] => { const st = this.st(id)!; return what === 'dock' ? [t('Dock: {problem}', { problem: this._hass.formatEntityState?.(st) || st.state }), 'mdi:alert-circle-outline'] : [t(WAITING[what][0]), WAITING[what][1]]; }),
+      ...wearsOf(this._hass, p).filter((w) => w.due).map((w): [string, string] => [t(DUE[w.part][0]), DUE[w.part][1]]),
+    ];
+    const more = list.length - MAX_CARE;
+    return list.length ? html`<div class="care">${list.slice(0, MAX_CARE).map(([text, ic]) => html`<span>${icon(ic)}${text}</span>`)}${more > 0 ? html`<span>+${more}</span>` : ''}</div>` : '';
   }
 
   roomButton(r: Room, asked: string[], here: string, off: boolean) {
@@ -217,6 +270,7 @@ export class GlasshausVacuumCard extends GlassBase {
     const open = (a?: ActionConfig) => () => runAction(this, this._hass, a || { action: 'more-info' }, id);
     /* Compact: the battery goes under the state, which keeps the width */
     const under = [c.compact && level !== undefined && pct(Math.round(level)), more].filter(Boolean).join(' · ');
+    const progress = s === 'cleaning' || s === 'paused' ? runOf(this._hass, this.parts()).progress : undefined;
     const severalOk = rooms.filter((r) => r.area).length > 1;
     /* The robot can clean by room, but none is linked yet: said once, to someone who can do it */
     const toLink = !c.rooms?.length && c.show_rooms !== false && canDo(st, 'areas') && this._linked?.length === 0 && this._hass.user?.is_admin;
@@ -226,10 +280,14 @@ export class GlasshausVacuumCard extends GlassBase {
         <div class="t"><div class="name">${name}</div><div class="st">${text}</div>${under ? html`<div class="lbl m more">${under}</div>` : ''}</div>
         ${level !== undefined && !c.compact ? html`<div class="bat${level <= 20 ? ' low' : ''}">${pct(Math.round(level))}</div>` : ''}</div>
         ${c.compact ? this.controls(st) : ''}</div>
+      ${progress !== undefined ? html`<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(progress * 100)}><i style="width:${Math.max(3, progress * 100)}%"></i></div>` : ''}
+      ${off ? '' : this.care()}
       ${c.compact ? '' : this.controls(st)}
-      ${rooms.length ? html`${c.compact ? '' : html`<div class="hd"><span class="lbl m">${this._picked ? t('Pick the rooms to clean') : t('Tap a room to clean it')}</span>
+      ${c.compact ? '' : this.mapBlock()}
+      ${rooms.length || (c.compact && this.map()) ? html`${c.compact ? '' : html`<div class="hd"><span class="lbl m">${this._picked ? t('Pick the rooms to clean') : t('Tap a room to clean it')}</span>
           ${severalOk && !this._picked && !off ? html`<button class="link" @click=${() => { this._picked = []; this.redraw(); }}>${t('Several')}</button>` : ''}</div>`}
-        <div class="rooms">${rooms.map((r) => this.roomButton(r, asked, here, off))}</div>` : ''}
+        <div class="rooms">${rooms.map((r) => this.roomButton(r, asked, here, off))}${c.compact ? this.mapButton() : ''}</div>` : ''}
+      ${/* Under its button, which stays in place */ c.compact ? this.mapBlock() : ''}
       ${toLink ? html`<button class="hint" @click=${() => fire(this, 'hass-more-info', { entityId: id })}>${t('To clean one room at a time, link the robot\'s rooms to your areas in its settings.')}</button>` : ''}</div>`;
   }
   getCardSize() { const n = this._hass && this._config ? this.rooms().length : 4; return this._config.compact ? 2 + Math.ceil(n / 3) : 3 + Math.ceil(n / 3) * 2; }

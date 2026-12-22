@@ -83,8 +83,19 @@
   add('sensor.dryer', 'Drying · 25 min', { friendly_name: 'Dryer' });
   sensor('sensor.hot_water', 58, '°C', 'temperature', 'Hot water tank');
   add('sensor.mailbox', 'Mail received', { friendly_name: 'Mailbox' }, 140);
-  add('vacuum.robot', 'docked', { friendly_name: 'Robot vacuum', supported_features: 29244 });
+  add('vacuum.robot', 'docked', { friendly_name: 'Robot vacuum', supported_features: 29244, fan_speed: 'balanced', fan_speed_list: ['quiet', 'balanced', 'turbo', 'max'] });
   sensor('sensor.robot_battery', 86, '%', 'battery', 'Robot vacuum battery');
+  sensor('sensor.robot_cleaning_area', 0, 'm²', 'area', 'Robot vacuum cleaned area');
+  sensor('sensor.robot_cleaning_time', 0, 'min', 'duration', 'Robot vacuum cleaning time');
+  sensor('sensor.robot_cleaning_progress', 0, '%', undefined, 'Robot vacuum progress');
+  sensor('sensor.robot_filter_left', 3, '%', undefined, 'Robot vacuum filter');
+  sensor('sensor.robot_main_brush_left', 64, '%', undefined, 'Robot vacuum main brush');
+  sensor('sensor.robot_side_brush_left', 41, '%', undefined, 'Robot vacuum side brush');
+  add('sensor.robot_last_clean_end', new Date(Date.now() - 20 * 3600e3).toISOString(), { friendly_name: 'Robot vacuum last clean', device_class: 'timestamp' });
+  add('select.robot_mop_mode', 'standard', { friendly_name: 'Robot vacuum mop mode', options: ['standard', 'deep', 'fast'] });
+  /* Its map, as the robot would draw it */
+  const MAP = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><g stroke="#fff" stroke-width="3" stroke-linejoin="round"><path fill="#8fb8f0" d="M10 10h130v110H10z"/><path fill="#f2c38b" d="M140 10h90v70h-90z"/><path fill="#a9d8b8" d="M230 10h80v100h-80z"/><path fill="#cdb6ee" d="M140 80h90v110h-90z"/><path fill="#f0a9b4" d="M10 120h130v70H10z"/><path fill="#93d5da" d="M230 110h80v80h-80z"/></g><g stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M140 50v16M140 100v14M230 92v12M230 140v14M140 146v16"/></g><path d="M165 176v-78h50v66h-36v-52h22v38" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" opacity=".85"/><rect x="156" y="180" width="18" height="7" rx="3" fill="#33405c"/><circle cx="201" cy="150" r="8" fill="#fff" stroke="#33405c" stroke-width="3"/></svg>';
+  add('image.robot_map', new Date().toISOString(), { friendly_name: 'Robot vacuum map', entity_picture: `data:image/svg+xml,${encodeURIComponent(MAP)}` });
   sensor('sensor.living_room_motion_battery', 12, '%', 'battery', 'Living room motion sensor');
   sensor('sensor.bedroom_handle_battery', 64, '%', 'battery', 'Bedroom window sensor');
 
@@ -160,9 +171,9 @@
     const entities = {};
     Object.keys(S).forEach((id) => {
       const t = ROOM_OF.find(([re]) => re.test(id));
-      const device_id = id === 'sensor.robot_battery' ? 'dev_vacuum_robot' : `dev_${id.replace('.', '_')}`; // the robot and its battery: one device
+      const device_id = /^\w+\.robot_/.test(id) ? 'dev_vacuum_robot' : `dev_${id.replace('.', '_')}`; // the robot, its battery, its map…: one device
       devices[device_id] = devices[device_id] || { id: device_id, area_id: t ? t[1] : null, name: S[id].attributes.friendly_name };
-      entities[id] = { entity_id: id, device_id, area_id: null, hidden: false, entity_category: /(motion|handle|robot)_battery/.test(id) ? 'diagnostic' : null };
+      entities[id] = { entity_id: id, device_id, area_id: null, hidden: false, entity_category: /(motion|handle)_battery|\.robot_/.test(id) ? 'diagnostic' : null };
     });
     return entities;
   };
@@ -338,9 +349,13 @@
         if (service === 'start') set(id, { state: 'active', attributes: { ...(data.duration ? { duration: text(data.duration) } : {}), finishes_at: new Date(Date.now() + (data.duration || left) * 1000).toISOString() } });
       } else if (domain === 'vacuum') {
         if (service === 'locate') toast(`"${a.friendly_name}" is ringing`);
+        else if (service === 'set_fan_speed') set(id, { attributes: { fan_speed: data.fan_speed } });
         else set(id, { state: service === 'start' || service === 'clean_area' ? 'cleaning' : service === 'pause' ? 'paused' : 'returning' });
+        /* A run already going, so that its surface, time and progress show at once */
+        if ((service === 'start' || service === 'clean_area') && st.state !== 'paused') Object.entries({ area: 18, time: 24, progress: 62 }).forEach(([k, v]) => set(`sensor.robot_cleaning_${k}`, { state: String(v) }));
         if (service === 'return_to_base') setTimeout(() => { set(id, { state: 'docked' }); push(); }, 2500);
-      } else if (domain === 'scene' || domain === 'script') toast(`"${st ? st.attributes.friendly_name : id}" started`);
+      } else if (domain === 'select') set(id, { state: data.option });
+      else if (domain === 'scene' || domain === 'script') toast(`"${st ? st.attributes.friendly_name : id}" started`);
       else toast(`Service ${domain}.${service}`);
       push();
       return Promise.resolve();
