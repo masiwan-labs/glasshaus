@@ -56,6 +56,7 @@
   sensor('sensor.living_room_co2', 640, 'ppm', 'carbon_dioxide', 'Living room CO₂');
   sensor('sensor.bedroom_co2', 820, 'ppm', 'carbon_dioxide', 'Bedroom CO₂');
   sensor('sensor.fridge_temperature', 4.1, '°C', 'temperature', 'Fridge');
+  sensor('sensor.garden_soil', 38, '%', 'moisture', 'Garden soil');
   sensor('sensor.rain', 0.4, 'mm', 'precipitation', 'Rain');
 
   // Devices
