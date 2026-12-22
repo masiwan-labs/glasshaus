@@ -82,6 +82,7 @@ jobs:
           node-version-file: .node-version
 
       - name: Put the notes on the release
+        shell: bash   # with pipefail: the job is red if the script fails
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
