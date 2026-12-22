@@ -46,7 +46,11 @@
   // Climate
   const climate = { hvac_modes: ['off', 'heat', 'auto'], preset_modes: ['comfort', 'eco', 'away', 'boost'], target_temp_step: 0.5, min_temp: 7, max_temp: 30 };
   add('climate.living_room', 'heat', { friendly_name: 'Living room thermostat', hvac_action: 'heating', current_temperature: 20.4, current_humidity: 48, temperature: 21, preset_mode: 'comfort', ...climate });
-  add('climate.bedroom', 'heat', { friendly_name: 'Bedroom heater', hvac_action: 'idle', current_temperature: 19.2, temperature: 18.5, preset_mode: 'eco', ...climate });
+  // Comfort, eco and away have their own temperature, like on a real thermostat (a cooler bedroom)
+  const presetTemperature = (id, preset) => ({ comfort: 21, eco: 18.5, away: 16 })[preset] - (id === 'climate.bedroom' ? { comfort: 2.5, eco: 1.5, away: 0 }[preset] : 0);
+  add('climate.bedroom', 'heat', { friendly_name: 'Bedroom heater', hvac_action: 'idle', current_temperature: 19.2, temperature: 18.5, preset_mode: 'comfort', ...climate });
+  add('climate.kitchen', 'heat', { friendly_name: 'Kitchen radiator', hvac_action: 'idle', current_temperature: 22.1, temperature: 21, preset_mode: 'comfort', ...climate });
+  add('climate.bathroom', 'heat', { friendly_name: 'Bathroom radiator', hvac_action: 'idle', current_temperature: 23.0, temperature: 21, preset_mode: 'comfort', ...climate });
   [['living_room', 21.4, 48], ['kitchen', 22.1, 52], ['bedroom', 19.2, 55], ['bathroom', 23.0, 68]].forEach(([r, t, h]) => {
     sensor(`sensor.${r}_temperature`, t, '°C', 'temperature', 'Temperature');
     sensor(`sensor.${r}_humidity`, h, '%', 'humidity', 'Humidity');
@@ -56,6 +60,7 @@
   sensor('sensor.living_room_co2', 640, 'ppm', 'carbon_dioxide', 'Living room CO₂');
   sensor('sensor.bedroom_co2', 820, 'ppm', 'carbon_dioxide', 'Bedroom CO₂');
   sensor('sensor.fridge_temperature', 4.1, '°C', 'temperature', 'Fridge');
+  sensor('sensor.garden_soil', 38, '%', 'moisture', 'Garden soil');
   sensor('sensor.rain', 0.4, 'mm', 'precipitation', 'Rain');
 
   // Devices
@@ -304,7 +309,10 @@
       } else if (domain === 'climate') {
         if (service === 'set_temperature') set(id, { attributes: { temperature: data.temperature, hvac_action: st.state === 'off' ? 'off' : data.temperature > a.current_temperature ? 'heating' : 'idle' } });
         if (service === 'set_hvac_mode') set(id, { state: data.hvac_mode, attributes: { hvac_action: data.hvac_mode === 'off' ? 'off' : a.temperature > a.current_temperature ? 'heating' : 'idle' } });
-        if (service === 'set_preset_mode') set(id, { attributes: { preset_mode: data.preset_mode } });
+        if (service === 'set_preset_mode') {
+          const temperature = presetTemperature(id, data.preset_mode) || a.temperature;
+          set(id, { attributes: { preset_mode: data.preset_mode, temperature, hvac_action: st.state === 'off' ? 'off' : temperature > a.current_temperature ? 'heating' : 'idle' } });
+        }
       } else if (domain === 'fan') {
         if (service === 'set_percentage') set(id, { state: data.percentage > 0 ? 'on' : 'off', attributes: { percentage: data.percentage } });
         if (service === 'oscillate') set(id, { attributes: { oscillating: data.oscillating } });
