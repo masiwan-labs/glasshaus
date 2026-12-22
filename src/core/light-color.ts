@@ -22,16 +22,16 @@ export const kelvinToRgb = (kelvin: number): Rgb => {
   ];
 };
 
-/** Colour of a light that is on, at full strength (its brightness is apart); null when it is off */
-export const lightColor = (st: HassEntity | undefined): Rgb | null => {
+/** Colour of a light that is on, at full strength (its brightness is apart); null when it is off.
+ *  A little more vivid than the lamp says (`boost`): seen through the glass, a pale colour would look grey */
+export const lightColor = (st: HassEntity | undefined, boost = 1.35): Rgb | null => {
   if (!st || st.state !== 'on') return null;
   const a = st.attributes;
   const raw: unknown = a.rgb_color;
   const rgb = Array.isArray(raw) && raw.length === 3 && raw.every((v) => Number.isFinite(Number(v))) ? (raw.map(Number) as Rgb)
     : a.color_temp_kelvin ? kelvinToRgb(Number(a.color_temp_kelvin)) : WARM;
   const max = Math.max(...rgb);
-  /* A little more vivid than the lamp says: seen through the glass, a pale colour would look grey */
-  return max > 0 ? (rgb.map((v) => Math.max(0, Math.round(255 - (255 - (v * 255) / max) * 1.35))) as Rgb) : WARM;
+  return max > 0 ? (rgb.map((v) => Math.max(0, Math.round(255 - (255 - (v * 255) / max) * boost))) as Rgb) : WARM;
 };
 
 const distance = (a: Rgb, b: Rgb) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -54,4 +54,15 @@ export const glowOf = (hass: Hass, ids: string[], max = 3): Glow[] => {
     g.level = Math.max(g.level, level);
   }
   return groups.sort((a, b) => b.weight - a.weight).slice(0, max).map(({ rgb, level }) => ({ rgb, level }));
+};
+
+/** Theme colours replaced by the light's own on a tile: the fill, the icon and what is written on it.
+ *  Empty for a light without colour nor white temperature: the theme's warm tint suits it. */
+export const lightVars = (st: HassEntity | undefined): string => {
+  const rgb = st && (st.attributes.rgb_color || st.attributes.color_temp_kelvin) ? lightColor(st, 1) : null;
+  if (!rgb) return '';
+  /* A pure white would not show on a light theme: slightly blue, like a cold lamp */
+  const c = Math.min(...rgb) > 215 ? [196, 219, 255] : rgb;
+  const luminance = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+  return `--_warm:rgba(${c.join(',')},.34);--_on:rgb(${c.join(',')});--_onT:${luminance > 0.5 ? '#1c1a22' : '#ffffff'}`;
 };

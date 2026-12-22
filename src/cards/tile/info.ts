@@ -5,7 +5,7 @@ export default {
   tag: 'glasshaus-tile-card', className: 'GlassTileCard',
   name: 'Tile',
   summary: 'Light, lock, thermostat, shutter, outlet or sensor',
-  description: 'Tile for a light, lock, thermostat, shutter, outlet, sensor…',
+  description: 'Tile for a light, lock, thermostat, shutter, outlet, sensor… A light that is on lights up its tile with its own colour (`light_glow: false` turns it off).',
   example: `type: custom:glasshaus-tile-card
 entity: climate.living_room      # + and − to set the target temperature
 image: /local/devices/thermostat.png   # optional: device picture`,
