@@ -1,3 +1,4 @@
+import { navigate } from '../core/utils.ts';
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { t } from '../core/i18n.ts';
 import {
@@ -59,6 +60,8 @@ export class GlasshausPanel extends LitElement {
   declare hass: Hass;
   declare narrow: boolean;
   declare _tab: Tab;
+  _auto: string | null | undefined = undefined;
+  _autoTaken: string[] = [];
   /** What is shown and edited: starts from what is saved */
   declare _house: HouseSettings;
   declare _personal: PersonalSettings;
@@ -246,7 +249,43 @@ export class GlasshausPanel extends LitElement {
       this._wizard = w;
     }
     if (this._wizard) (this._wizard as any).hass = this.hass;
-    return html`<p class="h lead">${t('Create a complete dashboard from your rooms and devices, or convert an older one.')}</p>${this._wizard || nothing}`;
+    this._findAuto();
+    return html`${this._autoCard()}<p class="h lead">${t('Create a complete dashboard from your rooms and devices, or convert an older one.')}</p>${this._wizard || nothing}`;
+  }
+
+  /** The automatic dashboard (src/strategy/): its address once it exists, null when there is none, undefined before knowing */
+  async _findAuto() {
+    if (this._auto !== undefined || !this.hass) return;
+    this._auto = null;
+    try {
+      const list = await this.hass.callWS<{ url_path: string; mode?: string }[]>({ type: 'lovelace/dashboards/list' });
+      for (const d of list) {
+        if (d.mode && d.mode !== 'storage') continue;
+        const config = await this.hass.callWS<{ strategy?: { type?: string } }>({ type: 'lovelace/config', url_path: d.url_path }).catch(() => null);
+        if (config?.strategy?.type === 'custom:glasshaus') { this._auto = d.url_path; break; }
+      }
+      this._autoTaken = list.map((d) => d.url_path);
+    } catch { /* an older Home Assistant: the button still creates it */ }
+    this.requestUpdate();
+  }
+  async _createAuto() {
+    this._note = t('Creating…');
+    try {
+      let url = 'automatic-home';
+      for (let i = 2; this._autoTaken.includes(url); i++) url = `automatic-home-${i}`;
+      await this.hass.callWS({ type: 'lovelace/dashboards/create', url_path: url, title: t('My home'), icon: 'mdi:home-variant-outline', show_in_sidebar: true, require_admin: false, mode: 'storage' });
+      await this.hass.callWS({ type: 'lovelace/config/save', url_path: url, config: { strategy: { type: 'custom:glasshaus' } } });
+      this._auto = url; this._note = '';
+      navigate(`/${url}`);
+    } catch (e) { this._note = t('Could not save: {error}', { error: (e as Error)?.message || String(e) }); }
+  }
+  _autoCard() {
+    return html`<section class="card">
+      <h2>${t('Automatic dashboard')}</h2>
+      <p class="h">${t('Home, Rooms, Lights, Climate and Energy, built from your house each time it opens. A new device appears by itself, and there is nothing to arrange. To place each card yourself, use the wizard below.')}</p>
+      <div class="links">${this._auto ? html`<button class="btn main" @click=${() => navigate(`/${this._auto}`)}>${t('Open it')}</button>`
+        : html`<button class="btn main" ?disabled=${!this._admin} @click=${() => this._createAuto()}>${t('Create it')}</button>`}</div>
+    </section>`;
   }
 
   _personalTab() {

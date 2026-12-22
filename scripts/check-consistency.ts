@@ -62,7 +62,9 @@ for (const c of catalog) {
   else if (!cls.getConfigElement) error(q, "no visual editor (EDITORS in src/core/editor.ts, or `static get editor` in the card)");
   for (const e of c.demo || []) if (!Array.isArray(e) || !/^[a-z_]+\.[a-z0-9_]+$/.test(e[0] || '') || typeof e[1] !== 'string') error(q, `invalid demo entity: ${JSON.stringify(e)} (expected: ['domain.name', 'state', { attributes }])`);
 }
-for (const tag of defined.keys()) if (!INTERNAL.has(tag) && !tags.has(tag)) error(tag, "registered in the code but without info (src/cards/<name>/info.ts)");
+// The automatic dashboard (src/strategy/) and its options: not cards either
+const STRATEGY = new Set(['ll-strategy-dashboard-glasshaus', 'glasshaus-strategy-editor']);
+for (const tag of defined.keys()) if (!INTERNAL.has(tag) && !STRATEGY.has(tag) && !tags.has(tag)) error(tag, "registered in the code but without info (src/cards/<name>/info.ts)");
 
 /* 2. Gallery screenshots */
 const images = new Set();

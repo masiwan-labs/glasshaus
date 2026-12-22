@@ -216,6 +216,7 @@ export const generateDashboard = (hass, choice) => {
   if (chips.length) home.push({ type: 'custom:glasshaus-chips-card', span: 4, mobile_span: 2, chips });
   const weatherEnt = ofDomain('weather')[0];
   if (weatherEnt) home.push({ type: 'custom:glasshaus-weather-card', entity: weatherEnt, span: 2, row_span: 2, show_daily: true, days: 3 });
+  if (ofDomain('calendar').length || ofDomain('todo').length) home.push({ type: 'custom:glasshaus-calendar-card', span: 2 });
   const mediaList = rooms.flatMap((p) => p.mediaList);
   if (mediaList.length) home.push({ type: 'custom:glasshaus-media-card', entity: mediaList[0], span: 2 });
   lockList.slice(0, 2).forEach((id) => home.push(tile(id)));

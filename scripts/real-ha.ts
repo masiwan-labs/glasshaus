@@ -17,9 +17,12 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { createServer } from 'node:http';
 import { extname, join, relative } from 'node:path';
 import { chromium } from 'playwright';
+import { testHistory } from './lib/real-ha/history.ts';
 import { testActions } from './lib/real-ha/actions.ts';
+import { testCalendar } from './lib/real-ha/calendar.ts';
 import { testAssistant } from './lib/real-ha/assistant.ts';
 import { openPicker, testEditor } from './lib/real-ha/editor.ts';
+import { testAutomatic } from './lib/real-ha/automatic.ts';
 import { outline, checkReadability } from './lib/real-ha/readability.ts';
 import { testAppliances } from './lib/real-ha/appliances.ts';
 import { testNotifications } from './lib/real-ha/notifications.ts';
@@ -360,6 +363,11 @@ try {
     [first.errors.length ? `${first.errors.length} with errors: ${first.errors.join('; ')}` : '', missingCards.length ? `not shown: ${missingCards.join(', ')}` : '',
       !first.errors.length && !missingCards.length ? `${first.glass.length} kinds of Glasshaus cards shown` : ''].filter(Boolean).join('; '));
 
+  // The graph card with a real history
+  step('History');
+  const setHistory = (id, state, attributes = {}) => api(`/api/states/${id}`, { method: 'POST', headers: auth, body: JSON.stringify({ state: String(state), attributes }) });
+  for (const [n, o, d] of await testHistory({ page, ws, ha: HA, setState: setHistory })) test(n, o, d);
+
   // The panel's dashboard settings: view tabs, density, wall tablet mode
   step('Dashboard settings: tabs, density, wall tablet');
   await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glasshaus Midnight' }));
@@ -419,6 +427,10 @@ try {
   }
   test('No card with errors, in every theme and format', !errorsByTheme.length, errorsByTheme.join('; ') || `${THEMES.length} themes × 2 formats`);
 
+  // Calendar and tasks: a local calendar and a local list, for real
+  step('Calendar and tasks');
+  for (const [n, o, d] of await testCalendar({ page, ws, ha: HA, output: OUTPUT })) test(n, o, d);
+
   // 5. Real actions (Midnight, mobile)
   step('Real actions');
   await page.setViewportSize(FORMATS.mobile);
@@ -426,6 +438,10 @@ try {
   await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glasshaus Midnight' }));
   await openDashboard();
   for (const [n, o, d] of await testActions(page, stateObj)) test(n, o, d);
+
+  // The automatic dashboard
+  step('Automatic dashboard');
+  for (const [n, o, d] of await testAutomatic({ page, ws, ha: HA, output: OUTPUT })) test(n, o, d);
 
   // 6. Editor and wizard
   if (!QUICK) {

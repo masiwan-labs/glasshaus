@@ -52,6 +52,7 @@ Touchez une card pour voir sa page : exemple YAML, toutes les options et configu
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/header/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/header.webp" alt="En-tête: Salutation selon l'heure, titre, badges d'alerte" title="En-tête" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/chips/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/chips.webp" alt="Pastilles: Pastilles de résumé (lumières allumées, présence, températures…)" title="Pastilles" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/people/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/people.webp" alt="Personnes: Qui est à la maison : présence, zone, depuis quand et batterie du téléphone" title="Personnes" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/calendar/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/calendar.webp" alt="Agenda et tâches: Les événements à venir en liste, semaine ou mois, le jour des poubelles, et des listes de tâches à cocher d'un toucher" title="Agenda et tâches" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/weather/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/weather.webp" alt="Météo: Météo illustrée (paysage qui change selon le temps et l'heure), prévisions" title="Météo" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/energy-flow/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/energy-flow.webp" alt="Flux d'énergie: La puissance en direct entre panneaux solaires, réseau, batterie et maison, avec des points qui circulent lentement et l'autonomie" title="Flux d'énergie" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/appliances/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/appliances.webp" alt="Électroménager: Lave-linge, sèche-linge et lave-vaisselle : temps restant, programme, et une notification quand c'est fini" title="Électroménager" width="32%"></a>
@@ -120,6 +121,7 @@ Le bouton ouvre Glasshaus dans le Marketplace de votre Home Assistant : un seul 
 1. **Télécharger :** cliquer sur **Installer Glasshaus** ci-dessus, choisir son Home Assistant, puis **Télécharger** et redémarrer Home Assistant. Ou à la main : *Paramètres › Marketplace*, **Ajouter depuis un lien** : `masiwan-labs/glasshaus` (type **Intégration**).
 2. **L'ajouter :** *Paramètres › Appareils et services › Ajouter une intégration › **Glasshaus***. Rien à configurer : elle ajoute les cards à vos tableaux de bord et installe les thèmes.
 3. Ajouter la card **Glasshaus · Assistant de démarrage** : elle crée un tableau de bord complet à partir de vos pièces et appareils, sans YAML.
+   Ou, dans le panneau Glasshaus, créez le **tableau de bord automatique** : Accueil, Pièces, Lumières, Climat et Énergie, toujours à jour avec votre maison.
 
 Le [guide d'installation](https://github.com/masiwan-labs/glasshaus/blob/main/docs/INSTALLATION.fr.md) détaille chaque étape, le tableau de bord d'exemple et les mises à jour.
 
@@ -138,7 +140,7 @@ Une autre langue ? Voir [ajouter une langue](https://github.com/masiwan-labs/gla
 
 ## Questions fréquentes
 
-- **Faut-il écrire du YAML ?** Non. L'assistant de démarrage crée le tableau de bord et l'éditeur visuel règle toutes les options.
+- **Faut-il écrire du YAML ?** Non. L'assistant de démarrage ou le tableau de bord automatique s'en charge et l'éditeur visuel règle toutes les options.
 - **Ça marche avec le thème par défaut de Home Assistant ?** Oui. Les cards restent lisibles avec n'importe quel thème ; les thèmes Glasshaus ajoutent le fond en verre.
 - **Téléphone, tablette, ordinateur ?** Les trois. Les vues passent d'une colonne sur téléphone à quatre sur grand écran.
 - **Mes données partent-elles quelque part ?** Non. Les cards ne parlent qu'à votre Home Assistant, dans votre navigateur. Elles ne font aucune autre requête : même la police Manrope est incluse dans le fichier, elles gardent donc le même rendu sans internet.

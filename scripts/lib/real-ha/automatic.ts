@@ -1,0 +1,82 @@
+// The automatic dashboard in a real Home Assistant: created from the panel, its pages, a new device that appears by
+// itself, its editor's options. Each test returns [name, ok, detail]; screenshots go to the output folder (automatic-*.jpg).
+import { join } from 'node:path';
+
+const find = `const all = (r, out = []) => { for (const el of r.querySelectorAll('*')) { out.push(el); if (el.shadowRoot) all(el.shadowRoot, out); } return out; };`;
+
+export async function testAutomatic({ page: main, ws, ha, output }: { page: any; ws: (m: Record<string, any>) => Promise<any>; ha: string; output: string }) {
+  const results = [];
+  const trial = async (name, fn) => { try { const [ok, detail] = await fn(); results.push([name, ok, detail]); } catch (e) { results.push([name, false, e.message.split('\n')[0]]); } };
+  const page = await main.context().newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(`${e.message} ${String(e.stack).split('\n')[1] || ''}`));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // Two rooms, whatever the other checks left
+  const area = async (name) => (await ws({ type: 'config/area_registry/list' })).find((a) => a.name.toLowerCase() === name.toLowerCase())?.area_id || (await ws({ type: 'config/area_registry/create', name })).area_id;
+  const kitchen = await area('Kitchen'), living = await area('Living room');
+  // The room goes on the device: Home Assistant refuses one on an entity that has no name of its own
+  const registry = await ws({ type: 'config/entity_registry/list' });
+  const put = (id, area_id) => ws({ type: 'config/device_registry/update', device_id: registry.find((e) => e.entity_id === id).device_id, area_id });
+  await put('light.kitchen_lights', kitchen); await put('light.ceiling_lights', living); await put('climate.hvac', living);
+  const late = 'light.office_rgbw_lights';
+  await put(late, null);
+  const seen = async () => { await page.waitForTimeout(1200); return page.evaluate(`(() => { ${find}
+    const els = all(document); const root = els.find((e) => e.localName === 'hui-root');
+    const cards = els.filter((e) => /^glasshaus-.*-card$/.test(e.localName));
+    return { tabs: [...(root?.shadowRoot.querySelectorAll('ha-tab-group-tab') || [])].filter((t) => getComputedStyle(t).display !== 'none' && !t.classList.contains('hide-tab')).length,
+      tiles: cards.filter((c) => c.localName === 'glasshaus-tile-card').map((c) => c._config?.entity), rooms: cards.filter((c) => c.localName === 'glasshaus-room-card').map((c) => c._config?.name),
+      graphs: cards.filter((c) => c.localName === 'glasshaus-graph-card').length, nav: cards.filter((c) => c.localName === 'glasshaus-nav-card').flatMap((c) => c._config.items.map((i) => i.name)), broken: els.filter((e) => e.localName === 'hui-error-card').length }; })()`); };
+  const shoot = (name) => page.screenshot({ path: join(output, `automatic-${name}.jpg`), type: 'jpeg', quality: 85 });
+  let url = '';
+  await trial('Automatic dashboard: created from the panel in one tap', async () => {
+    await page.goto(`${ha}/glasshaus?tab=dashboards`);
+    await page.locator('glasshaus-panel .btn.main', { hasText: 'Create it' }).click({ timeout: 30000 });
+    await page.waitForURL(/automatic-home/, { timeout: 15000 });
+    url = new URL(page.url()).pathname.split('/')[1];
+    const config = await ws({ type: 'lovelace/config', url_path: url });
+    const s = await seen();
+    await shoot('home');
+    return [config.strategy?.type === 'custom:glasshaus' && !config.views && s.rooms.length >= 2 && !s.broken, `${JSON.stringify(config)}; rooms: ${s.rooms.join(', ')}; pages: ${s.nav.join(', ')}`];
+  });
+  await trial('Automatic dashboard: Rooms, Lights, Climate, Energy and a room', async () => {
+    const out = [];
+    let ok = true;
+    for (const p of ['rooms', 'lights', 'climate', 'energy', 'kitchen']) {
+      await page.goto(`${ha}/${url}/${p}`);
+      await page.waitForFunction(`(() => { ${find} return all(document).some((e) => e.localName === 'glasshaus-header-card'); })()`, null, { timeout: 20000 });
+      const s = await seen();
+      await shoot(p);
+      ok &&= !s.broken && (p === 'rooms' ? s.rooms.length >= 2 : p === 'energy' ? s.graphs > 0 : s.tiles.length > 0) && s.nav.length === 5;
+      out.push(`${p}: ${s.rooms.length} rooms, ${s.tiles.length} tiles, ${s.graphs} graphs${s.broken ? `, ${s.broken} broken` : ''}`);
+    }
+    return [ok, out.join('; ')];
+  });
+  await trial('Automatic dashboard: a device given a room appears by itself, page left open', async () => {
+    await page.goto(`${ha}/${url}/kitchen`);
+    await page.waitForTimeout(2500);
+    const before = (await seen()).tiles;
+    await put(late, kitchen);
+    let after = before;
+    for (let i = 0; i < 12 && !after.includes(late); i++) after = (await seen()).tiles;
+    return [!before.includes(late) && after.includes(late), `${late}: ${before.includes(late) ? 'already there' : 'not there'}, then ${after.includes(late) ? 'there' : 'missing'}`];
+  });
+  await trial('Automatic dashboard: pages, rooms and entities can be left out', async () => {
+    await ws({ type: 'lovelace/config/save', url_path: url, config: { strategy: { type: 'custom:glasshaus', title: 'Our flat', pages: ['rooms', 'lights'], hidden_areas: [kitchen], hidden_entities: ['light.ceiling_lights'] } } });
+    await page.goto(`${ha}/${url}/lights`);
+    await page.waitForTimeout(2500);
+    const s = await seen();
+    return [s.nav.length === 3 && !s.tiles.includes('light.kitchen_lights') && !s.tiles.includes('light.ceiling_lights') && s.tiles.length > 0, `pages: ${s.nav.join(', ')}; ${s.tiles.length} lights`];
+  });
+  await trial('Automatic dashboard: its options in Home Assistant\'s editor', async () => {
+    await page.goto(`${ha}/${url}/home?edit=1`);
+    await page.waitForTimeout(2500);
+    const has = await page.evaluate(`(async () => { const c = customElements.get('ll-strategy-dashboard-glasshaus'); const el = await c.getConfigElement(); el.hass = document.querySelector('home-assistant').hass;
+      el.setConfig({ type: 'custom:glasshaus' }); document.querySelector('home-assistant').shadowRoot.append(el); await new Promise((r) => setTimeout(r, 1500)); ${find}
+      const n = all(el).filter((e) => /^ha-selector-(text|select|area|entity)$/.test(e.localName)).length; el.remove(); return n; })()`);
+    return [has >= 4, `${has} fields drawn`];
+  });
+  if (errors.length) results.push(['Automatic dashboard: no page error', false, errors[0]]);
+  await page.close();
+  if (url) await ws({ type: 'lovelace/dashboards/list' }).then((l) => l.find((d) => d.url_path === url)).then((d) => d && ws({ type: 'lovelace/dashboards/delete', dashboard_id: d.id }));
+  return results;
+}
