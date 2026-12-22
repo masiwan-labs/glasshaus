@@ -28,9 +28,17 @@ export const THUMBS: Record<string, SVGTemplateResult> = {
   /* Navigation */
   'nav-floating': svg`${card(6, 2, 84, 56, 6)}${bar(14, 10, 40)}${bar(14, 18, 60, 3)}${card(20, 42, 56, 11, 5.5)}${dot(30, 47.5, 2.5, true)}${dot(43, 47.5, 2.5)}${dot(56, 47.5, 2.5)}${dot(68, 47.5, 2.5)}`,
   'nav-docked': svg`${card(6, 2, 84, 56, 6)}${bar(14, 10, 40)}${bar(14, 18, 60, 3)}${svg`<rect class="c" x="6" y="45" width="84" height="13"/>`}${dot(24, 51.5, 2.5, true)}${dot(40, 51.5, 2.5)}${dot(56, 51.5, 2.5)}${dot(72, 51.5, 2.5)}`,
+  /* Calendar and tasks */
+  'calendar-list': svg`${card(18, 2, 60, 56)}${[12, 27, 42].map((y, i) => svg`${bar(24, y, 9, 7)}${fill(38, y - 1, 2, 9, 1)}${bar(43, y, 26 - i * 5)}${bar(43, y + 5, 14, 3)}`)}`,
+  'calendar-week': svg`${card(14, 6, 68, 48)}${[0, 1, 2, 3, 4, 5, 6].map((i) => dot(22 + i * 8.7, 18, 3, i === 2))}${fill(20, 30, 2, 8, 1)}${bar(26, 31, 34)}${fill(20, 42, 2, 8, 1)}${bar(26, 43, 26)}`,
+  'calendar-month': svg`${card(18, 2, 60, 56)}${[0, 1, 2, 3, 4].flatMap((y) => [0, 1, 2, 3, 4, 5, 6].map((x) => dot(25 + x * 7.7, 12 + y * 9, 2, x === 3 && y === 2)))}`,
+  'calendar-tasks': svg`${card(18, 4, 60, 52)}${[16, 30, 44].map((y, i) => svg`${dot(28, y, 4, i === 0)}${bar(37, y - 2, 32 - i * 6)}`)}`,
   /* Energy flow */
   'energy-ring': svg`${card(14, 2, 68, 56)}${dot(30, 16, 6, true)}${dot(66, 16, 6)}${dot(30, 44, 6)}${dot(66, 44, 6)}${line('M36 16 H60 M30 22 V38 M36 44 H60 M66 22 V38')}${svg`<circle class="l" cx="48" cy="30" r="7"/>`}`,
   'energy-flows': svg`${card(14, 2, 68, 56)}${dot(30, 16, 6, true)}${dot(66, 16, 6)}${dot(30, 44, 6)}${dot(66, 44, 6)}${line('M36 16 H60 M30 22 V38 M36 44 H60 M66 22 V38')}`,
+  /* Appliances */
+  'appliances-list': svg`${card(14, 4, 68, 52)}${[17, 41].map((y, i) => svg`${dot(26, y, 6, i === 0)}${bar(38, y - 6, 26)}${bar(38, y, 18, 3)}${fill(38, y + 5, i ? 12 : 24, 3, 1.5)}`)}`,
+  'appliances-compact': svg`${[10, 50].map((x, i) => svg`${card(x, 8, 36, 44)}${dot(x + 18, 21, 7, i === 0)}${bar(x + 8, 34, 20)}${fill(x + 6, 43, i ? 10 : 18, 3, 1.5)}`)}`,
   /* People */
   'people-list': svg`${card(18, 4, 60, 52)}${[16, 30, 44].map((y, i) => svg`${dot(28, y, 4, i === 0)}${bar(36, y - 3, 26)}${bar(36, y + 2, 16, 3)}`)}`,
   'people-compact': svg`${card(14, 16, 68, 28)}${[28, 43, 58].map((x, i) => svg`${dot(x, 27, 5, i < 2)}${bar(x - 6, 35, 12, 3)}`)}${bar(66, 25, 10, 4)}`,

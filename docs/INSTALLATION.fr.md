@@ -67,13 +67,61 @@ Avant la 0.7, les cards et les thèmes étaient deux téléchargements séparés
 
 L'intégration ajoute aussi **Glasshaus** dans la barre latérale :
 
-- **Apparence** : la couleur d'accent, les coins des cards, le flou derrière elles et les animations, avec un aperçu en direct ;
-- **Home Assistant** : le thème pour tout le monde, et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
+- **Apparence** : la couleur d'accent, les coins des cards, le flou derrière elles, la densité (compacte, normale ou aérée) et les animations, avec un aperçu en direct ;
+- **Home Assistant** : le thème pour tout le monde, les onglets des tableaux de bord (comme chaque vue, icônes, texte, ou icône et texte), ce que montre la pilule « en cours » et ce qui est notifié (ci-dessous), et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
 - **Tableaux de bord** : l'assistant de démarrage (étape 4) ;
-- **Pour moi** : la langue des cards et les animations, rien que pour vous ;
+- **Pour moi** : la langue des cards, les animations, la densité et les onglets, rien que pour vous ; et *Cet appareil*, le mode tablette murale (ci-dessous) ;
 - **À propos** : ce qui est installé, et les réglages enregistrés dans un fichier ou relus.
 
 Les réglages de la maison sont ceux d'un administrateur ; Home Assistant les garde (donc dans ses sauvegardes) et ils s'appliquent aussitôt sur tous les appareils.
+L'onglet *Tableaux de bord* crée aussi le tableau de bord automatique (étape 4).
+
+### La pilule « en cours »
+
+Une petite capsule en verre en haut des tableaux de bord montre ce qui se passe dans la maison, le plus important d'abord :
+
+- une fuite, de la fumée, une serrure bloquée, une porte ou un garage ouvert depuis 5 minutes (à mettre de côté 10 minutes, ou jusqu'à la prochaine fois) ;
+- les minuteurs (une minute de plus, pause, arrêt) ;
+- les appareils, trouvés comme ceux de la card Électroménager (temps restant, *Préviens-moi quand c'est fini*) ;
+- la musique et la vidéo (précédent, pause, suivant).
+
+*+2* veut dire que deux autres choses sont en cours : un glissement les montre, un appui l'ouvre. Elle se place dans l'en-tête s'il y a de la place, juste en dessous sinon, et n'est pas là quand il ne se passe rien.
+Choisissez ce qu'elle montre dans *Glasshaus › Home Assistant › Pilule « en cours »* ; éteignez tout pour l'enlever. Une entité masquée dans Home Assistant n'y apparaît jamais.
+
+Une alerte ne s'affiche qu'à un seul endroit à la fois : la pilule la laisse à la card Alertes de la page s'il y en a une, et à la notification d'une fuite ou de fumée tant qu'elle est à l'écran.
+
+### Les notifications en verre
+
+Un message glisse en haut de toutes les pages Home Assistant ouvertes, même par-dessus l'horloge de la tablette murale :
+
+- tout seul : une machine ou un minuteur qui se termine, la sonnette, une fuite, de la fumée ou du gaz (à choisir dans *Glasshaus › Home Assistant › Notifications en verre*) ;
+- depuis vos automatisations, avec l'action **Afficher une notification en verre** :
+
+```yaml
+action: glasshaus.notify
+data:
+  title: Poubelles
+  message: À sortir ce soir
+  icon: mdi:trash-can-outline
+  level: info            # info, success, warning ou critical (reste jusqu'à ce que quelqu'un la touche)
+  duration: 20           # secondes ; 0 : jusqu'à ce que quelqu'un la touche
+  entity_id: calendar.bins   # ses détails s'ouvrent quand on touche la notification
+  tag: bins              # une notification avec la même étiquette prend sa place
+```
+
+`glasshaus.dismiss` les enlève de tous les écrans (un `tag`, ou toutes). Seules les pages ouvertes à ce moment-là affichent une notification ; pour un téléphone dans une poche, utilisez l'application mobile de Home Assistant.
+Pour les éteindre sur un seul écran : *Glasshaus › Pour moi › Cet appareil*.
+
+### Tablette murale
+
+Pour un écran fixé au mur : *Glasshaus › Pour moi › Cet appareil › Tablette murale*, sur la tablette elle-même
+(ou ouvrez n'importe quelle page avec `?glasshaus_tablet=on` à la fin de l'adresse, pratique dans un navigateur kiosque ; `?glasshaus_tablet=off` le désactive).
+
+- Les tableaux de bord s'affichent sans l'en-tête ni la barre latérale de Home Assistant ; le panneau Glasshaus et les Paramètres les gardent.
+- Après quelques minutes sans contact, un écran horloge : l'heure, la date et la météo dehors. Le premier appui ne fait que le réveiller.
+- Plus sombre la nuit, entre deux heures que vous choisissez.
+- Retour à la première vue du tableau de bord après quelques minutes.
+- L'écran reste allumé si Home Assistant est ouvert en https ; sinon, réglez-le dans la tablette ou son navigateur kiosque.
 
 ## 3. Choisir le thème
 
@@ -95,10 +143,31 @@ si une partie n'est plus là où Glasshaus l'attend, elle garde le style de Home
 
 ## 4. Créer le tableau de bord
 
-### Avec l'assistant (conseillé)
+Deux façons : un tableau de bord qui se construit tout seul et suit toujours votre maison, ou un tableau de bord écrit une fois par l'assistant, que vous arrangez ensuite card par card.
+
+### Automatique
+
+*Glasshaus › Tableaux de bord › Tableau de bord automatique › **Le créer***. Il a un accueil, Pièces, Lumières, Climat, Énergie (d'après le tableau de bord énergie de Home Assistant s'il est réglé), et une page par pièce.
+
+- Il est reconstruit à chaque ouverture : un nouvel appareil apparaît tout seul, dans la pièce que vous lui avez donnée ; un appareil enlevé disparaît.
+- Ses options (titre, pages, pièces et entités à laisser de côté) sont derrière le crayon, en haut à droite du tableau de bord.
+- Home Assistant peut en faire un tableau de bord ordinaire (*Prendre le contrôle*) si un jour vous voulez placer chaque card vous-même ; il ne suit alors plus la maison.
+- À la main, dans l'éditeur YAML d'un tableau de bord vide, c'est une ligne sous `strategy` :
+
+```yaml
+strategy:
+  type: custom:glasshaus
+  # facultatif
+  title: Ma maison
+  pages: [rooms, lights, climate, energy]
+  hidden_areas: [garage]
+  hidden_entities: [light.lampe_de_test]
+```
+
+### Avec l'assistant
 
 1. Sur n'importe quel tableau de bord : *⋮ › Modifier › Ajouter une carte › **Glasshaus · Assistant de démarrage***, enregistrer.
-2. Choisir les pièces, le style, puis **Créer**.
+2. Choisir les pièces, nommer le tableau de bord, puis **Créer**.
 
 Il utilise vos pièces et appareils (*Paramètres › Zones et pièces*) pour créer un accueil et une page par pièce, avec la barre de navigation.
 Il faut être administrateur ; sinon, le bouton **YAML** copie la configuration à coller à la main. Retirez la card ensuite.
@@ -140,13 +209,13 @@ Sur l'app mobile, si rien ne change : *Paramètres de l'app › Débogage › R�
 
 ## 6. Finitions (facultatif)
 
-- **Plein écran sans la barre du haut** : card *kiosk-mode* (via HACS), avec `kiosk_mode: { hide_header: true }` en tête de la configuration.
+- **Plein écran sans la barre du haut** : intégré, sur un écran, avec le [mode tablette murale](#tablette-murale). Pour le choisir plutôt par tableau de bord : card *kiosk-mode* (via HACS), avec `kiosk_mode: { hide_header: true }` en tête de la configuration.
 - **Vos images météo** : photos dans `/config/www/weather/`, puis dans la card météo
   `images: { sunny: /local/weather/sunny.jpg, sunny-night: /local/weather/night.jpg, rainy: /local/weather/rainy.jpg }`.
 - **Visuels d'appareils** sur les tuiles : `image: /local/devices/lamp.png` (PNG détouré).
 - **Fenêtre native de Home Assistant** : lien « Plus d'options » en bas de chaque panneau de détails.
 - **Cards floutées** (pour un fond photo) : *Glasshaus › Apparence › Flou derrière les cards*.
-  Par défaut seuls la barre flottante et le panneau de détails sont floutés : le flou est coûteux sur une vieille tablette.
+  Par défaut seuls la barre flottante, la pilule « en cours » et le panneau de détails sont floutés : le flou est coûteux sur une vieille tablette.
 
 ## 7. Horaires des transports (Île-de-France Mobilités)
 

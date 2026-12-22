@@ -52,8 +52,10 @@ Touchez une card pour voir sa page : exemple YAML, toutes les options et configu
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/header/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/header.webp" alt="En-tête: Salutation selon l'heure, titre, badges d'alerte" title="En-tête" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/chips/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/chips.webp" alt="Pastilles: Pastilles de résumé (lumières allumées, présence, températures…)" title="Pastilles" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/people/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/people.webp" alt="Personnes: Qui est à la maison : présence, zone, depuis quand et batterie du téléphone" title="Personnes" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/calendar/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/calendar.webp" alt="Agenda et tâches: Les événements à venir en liste, semaine ou mois, le jour des poubelles, et des listes de tâches à cocher d'un toucher" title="Agenda et tâches" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/weather/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/weather.webp" alt="Météo: Météo illustrée (paysage qui change selon le temps et l'heure), prévisions" title="Météo" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/energy-flow/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/energy-flow.webp" alt="Flux d'énergie: La puissance en direct entre panneaux solaires, réseau, batterie et maison, avec des points qui circulent lentement et l'autonomie" title="Flux d'énergie" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/appliances/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/appliances.webp" alt="Électroménager: Lave-linge, sèche-linge et lave-vaisselle : temps restant, programme, et une notification quand c'est fini" title="Électroménager" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/alerts/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/alerts.webp" alt="Alertes: Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso" title="Alertes" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/transport/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/transport.webp" alt="Transports: Prochains départs métro, RER, train, tram, bus (Île-de-France Mobilités), perturbations, temps de marche" title="Transports" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/nav/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/nav.webp" alt="Navigation: Barre de navigation flottante entre les vues" title="Navigation" width="32%"></a>
@@ -62,8 +64,8 @@ Touchez une card pour voir sa page : exemple YAML, toutes les options et configu
 <h3 align="center">Appareils</h3>
 <p align="center">
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/media/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/media.webp" alt="Média: Lecteur multimédia : titre, pochette, commandes, volume" title="Média" width="32%"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/tile/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/tile.webp" alt="Tuile: Tuile pour lumière, serrure, thermostat, volet, prise, capteur…" title="Tuile" width="32%"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/room/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/room.webp" alt="Pièce: Pièce : température, humidité et boutons rapides" title="Pièce" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/tile/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/tile.webp" alt="Tuile: Tuile pour lumière, serrure, thermostat, volet, prise, capteur… Une lampe allumée illumine sa tuile avec sa propre couleur (`light_glow: false` désactive cet effet)." title="Tuile" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/room/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/room.webp" alt="Pièce: Pièce : température, humidité et boutons rapides, sur un verre qui prend la couleur des lampes allumées" title="Pièce" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/graph/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/graph.webp" alt="Graphique: Valeur + historique en barres (consommation, température…)" title="Graphique" width="32%"></a>
 </p>
 
@@ -77,6 +79,7 @@ Touchez une card pour voir sa page : exemple YAML, toutes les options et configu
 Et aussi :
 
 - **Éditeur visuel :** *Ajouter une carte › Glasshaus · …* règle toutes les options, listes comprises, propose des mises en page en vignettes, et pré-remplit ce qu'il peut : choisir la pièce d'une card Pièce remplit ses capteurs et ses boutons
+- **Du verre éclairé par vos lampes :** une card Pièce prend la vraie couleur des lumières allumées dans la pièce, d'autant plus fort qu'elles éclairent ; la tuile d'une lumière prend aussi sa propre couleur
 - **Réorganiser :** les tableaux de bord créés par l'assistant sont des vues en sections de Home Assistant : on glisse une card pour la déplacer, l'onglet *Disposition* règle sa largeur
 - **Actions :** `tap_action` et `hold_action` acceptent les actions de Home Assistant : `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`
 - **Tableau de bord d'exemple :** `glasshaus-dashboard.yaml`, joint à chaque [release](https://github.com/masiwan-labs/glasshaus/releases/latest) : 7 vues prêtes à brancher sur vos appareils
@@ -105,12 +108,20 @@ Choisissez-en un pour tous les appareils dans *Glasshaus › Home Assistant › 
 ## Home Assistant en verre
 
 Avec un thème Glasshaus, Home Assistant lui-même prend le même style : une barre latérale en verre flottante, un en-tête sans bandeau avec des onglets soulignés, des boîtes de dialogue et des menus en verre, des champs et des boutons plus ronds.
-Le panneau **Glasshaus**, dans la barre latérale, règle tout pour la maison : couleur d'accent, coins, flou, animations, thème pour tout le monde, et les parties de Home Assistant qui passent en verre.
-Dans *Pour moi*, chaque personne choisit sa langue et ses animations.
+Le panneau **Glasshaus**, dans la barre latérale, règle tout pour la maison : couleur d'accent, coins, flou, densité, animations, thème pour tout le monde, onglets des tableaux de bord en icônes ou en texte, et les parties de Home Assistant qui passent en verre.
+Dans *Pour moi*, chaque personne choisit sa langue, ses animations, sa densité et ses onglets, et une tablette murale a un mode plein écran avec horloge et écran assombri la nuit.
+
+En haut des tableaux de bord, une petite **pilule « en cours »** montre ce qui se passe : le lave-linge et son temps restant, un minuteur, la musique, une porte restée ouverte. Un appui l'ouvre avec ses boutons, un glissement passe à la suite, et elle disparaît quand il ne se passe rien.
+
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/pill-fr.webp" alt="La pilule « en cours » en haut d'un tableau de bord, ouverte sur le lave-vaisselle : encore 42 minutes, une barre de progression et un bouton pour être prévenu à la fin" width="99%"></p>
+
+Des **notifications en verre** glissent en haut de tous les écrans ouverts, tablettes murales comprises : une machine a fini, quelqu'un sonne, une fuite. Vos automatisations peuvent afficher les leurs avec l'action `glasshaus.notify`.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-fr.webp" alt="Le panneau Glasshaus, onglet Apparence : couleur d'accent, coins, flou, animations et aperçu en direct, à côté de la barre latérale de Home Assistant en verre" width="49%">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-interface-fr.webp" alt="Le panneau Glasshaus, onglet Home Assistant : le thème pour tout le monde et un interrupteur pour chaque partie de l'interface de Home Assistant" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-fr.webp" alt="Le panneau Glasshaus, onglet Apparence : couleur d'accent, coins, flou, densité, animations et aperçu en direct, à côté de la barre latérale de Home Assistant en verre" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-interface-fr.webp" alt="Le panneau Glasshaus, onglet Home Assistant : le thème pour tout le monde, les onglets des tableaux de bord et ce que montre la pilule « en cours »" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/automatic-fr.webp" alt="La page Pièces du tableau de bord automatique : une card par pièce, rangées par étage, chacune avec ses lumières et ses appareils" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/tablet-fr.webp" alt="L'écran horloge d'une tablette murale : l'heure, la date et la météo dehors" width="49%">
 </p>
 
 ## Installation
@@ -122,6 +133,7 @@ Le bouton ouvre Glasshaus dans le Marketplace de votre Home Assistant : un seul 
 1. **Télécharger :** cliquer sur **Installer Glasshaus** ci-dessus, choisir son Home Assistant, puis **Télécharger** et redémarrer Home Assistant. Ou à la main : *Paramètres › Marketplace*, **Ajouter depuis un lien** : `masiwan-labs/glasshaus` (type **Intégration**).
 2. **L'ajouter :** *Paramètres › Appareils et services › Ajouter une intégration › **Glasshaus***. Rien à configurer : elle ajoute les cards à vos tableaux de bord et installe les thèmes.
 3. Ajouter la card **Glasshaus · Assistant de démarrage** : elle crée un tableau de bord complet à partir de vos pièces et appareils, sans YAML.
+   Ou, dans le panneau Glasshaus, créez le **tableau de bord automatique** : Accueil, Pièces, Lumières, Climat et Énergie, toujours à jour avec votre maison.
 
 Le [guide d'installation](https://github.com/masiwan-labs/glasshaus/blob/main/docs/INSTALLATION.fr.md) détaille chaque étape, le tableau de bord d'exemple et les mises à jour.
 
@@ -140,7 +152,7 @@ Une autre langue ? Voir [ajouter une langue](https://github.com/masiwan-labs/gla
 
 ## Questions fréquentes
 
-- **Faut-il écrire du YAML ?** Non. L'assistant de démarrage crée le tableau de bord et l'éditeur visuel règle toutes les options.
+- **Faut-il écrire du YAML ?** Non. L'assistant de démarrage ou le tableau de bord automatique s'en charge et l'éditeur visuel règle toutes les options.
 - **Ça marche avec le thème par défaut de Home Assistant ?** Oui. Les cards restent lisibles avec n'importe quel thème ; les thèmes Glasshaus ajoutent le fond en verre.
 - **Téléphone, tablette, ordinateur ?** Les trois. Les vues passent d'une colonne sur téléphone à quatre sur grand écran.
 - **Mes données partent-elles quelque part ?** Non. Les cards ne parlent qu'à votre Home Assistant, dans votre navigateur. Elles ne font aucune autre requête : même la police Manrope est incluse dans le fichier, elles gardent donc le même rendu sans internet.

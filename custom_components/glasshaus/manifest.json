@@ -1,14 +1,25 @@
 {
   "domain": "glasshaus",
   "name": "Glasshaus",
-  "codeowners": ["@masiwan-labs"],
+  "after_dependencies": [
+    "mobile_app"
+  ],
+  "codeowners": [
+    "@masiwan-labs"
+  ],
   "config_flow": true,
-  "dependencies": ["frontend", "http", "lovelace", "panel_custom"],
+  "dependencies": [
+    "frontend",
+    "http",
+    "lovelace",
+    "panel_custom",
+    "websocket_api"
+  ],
   "documentation": "https://github.com/masiwan-labs/glasshaus",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/masiwan-labs/glasshaus/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.6.0"
+  "version": "0.8.0"
 }

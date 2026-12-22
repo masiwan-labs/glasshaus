@@ -143,7 +143,7 @@ export class GlasshausEnergyFlowCard extends GlassBase {
   boxH(): number { const c = this._config; return c.battery || c.battery_discharge || c.battery_charge ? H : 200; }
 
   css() {
-    return `.card{padding:16px 16px 14px}
+    return `.card{padding:calc(16px * var(--ghs-pad, 1)) calc(16px * var(--ghs-pad, 1)) calc(14px * var(--ghs-pad, 1))}
     .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 2px}
     .ss{text-align:right}.ss b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
     .box{position:relative;width:100%;max-width:340px;margin:0 auto;aspect-ratio:${W}/${this.boxH()}}

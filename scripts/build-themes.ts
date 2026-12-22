@@ -122,6 +122,8 @@ const haVars = (t) => ({
   'sidebar-text-color': t.gc.text,
   'sidebar-icon-color': t.gc.muted,
   'divider-color': t.divider,
+  // HA's scroll bars (sidebar, settings, dialogs): a faint tint of the text instead of a grey bar
+  'scrollbar-thumb-color': t.dark ? 'rgba(255,255,255,.22)' : 'rgba(20,28,45,.20)',
   'state-icon-color': t.gc.text,
   'paper-item-icon-color': t.gc.text,
   ...Object.fromEntries(Object.entries(t.gc).map(([k, v]) => [`gh-${k}`, v])),

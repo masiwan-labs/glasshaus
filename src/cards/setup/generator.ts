@@ -1,5 +1,6 @@
 import type { CardConfig, Hass, HassEntityRegistryEntry } from '../../types.ts';
 import { domainOf } from '../../core/domain.ts';
+import { findAppliances } from '../../core/appliances.ts';
 import { locale, plural, t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* Setup wizard: room detection and dashboard generation               */
@@ -215,17 +216,21 @@ export const generateDashboard = (hass, choice) => {
   if (chips.length) home.push({ type: 'custom:glasshaus-chips-card', span: 4, mobile_span: 2, chips });
   const weatherEnt = ofDomain('weather')[0];
   if (weatherEnt) home.push({ type: 'custom:glasshaus-weather-card', entity: weatherEnt, span: 2, row_span: 2, show_daily: true, days: 3 });
+  if (ofDomain('calendar').length || ofDomain('todo').length) home.push({ type: 'custom:glasshaus-calendar-card', span: 2 });
   const mediaList = rooms.flatMap((p) => p.mediaList);
   if (mediaList.length) home.push({ type: 'custom:glasshaus-media-card', entity: mediaList[0], span: 2 });
   lockList.slice(0, 2).forEach((id) => home.push(tile(id)));
   rooms.forEach((p) => {
     const buttonList = [...p.lights, ...p.covers, ...p.ventilation, ...p.mediaList, ...p.plugs].slice(0, 4);
     const roomCard: CardConfig = { type: 'custom:glasshaus-room-card', name: p.name, icon: p.icon, navigation_path: `${base}/${p.path}`, buttons: buttonList };
+    /* The area: every light of the room colours the card's glass, not only those with a button */
+    if (p.id !== '_others') roomCard.area = p.id;
     if (p.temperature) roomCard.temperature = p.temperature;
     if (p.humidityEntity) roomCard.humidity = p.humidityEntity;
     if (p.motionList) roomCard.active_entity = p.motionList;
     home.push(roomCard);
   });
+  if (findAppliances(hass).length) home.push({ type: 'custom:glasshaus-appliances-card', span: 2 });
   const powerEnt = statesMap.find((id) => domainOf(id) === 'sensor' && hass.states[id].attributes.device_class === 'power');
   if (powerEnt) home.push({ type: 'custom:glasshaus-graph-card', entity: powerEnt, name: t('Energy'), icon: 'mdi:flash', span: 2 });
 

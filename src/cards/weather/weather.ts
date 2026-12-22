@@ -70,7 +70,7 @@ export class GlassWeatherCard extends GlassBase {
   css() {
     const h = this._config.height || 230;
     return `.cq{container-type:inline-size;height:100%}
-    .card{min-height:${h}px;height:100%;padding:18px 18px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+    .card{min-height:${h}px;height:100%;padding:calc(18px * var(--ghs-pad, 1)) calc(18px * var(--ghs-pad, 1)) calc(14px * var(--ghs-pad, 1));display:flex;flex-direction:column;justify-content:space-between;gap:12px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.25)}
     .art,.img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     /* Shade behind the white text: a light sky (snow, fog) or a tall card, where the sky's light part sits under the text, stays readable */
     .scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,18,34,.34) 0,rgba(10,18,34,.24) 45%,rgba(10,18,34,0) 80%)}

@@ -15,6 +15,12 @@ version=$(node -p "require('./package.json').version")
   echo
   echo "Checked on commit \`${GITHUB_SHA:0:7}\`, exactly what the release will contain."
   echo
+  if [ -f "docs/releases/$version.md" ]; then
+    echo "📝 Release notes: [docs/releases/$version.md](https://github.com/$REPO/blob/$BRANCH/docs/releases/$version.md)"
+  else
+    echo "📝 No \`docs/releases/$version.md\`: the release will show the automatic list of PR titles."
+  fi
+  echo
   [ -f report.md ] && cat report.md
   echo
   [ -n "${PREVIEW:-}" ] && echo "📸 **[Screenshots and demo]($PREVIEW)**: every view, in every theme, on mobile and desktop."

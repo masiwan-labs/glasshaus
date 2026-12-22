@@ -72,6 +72,8 @@
   add('switch.car_charger', 'on', { friendly_name: 'Car charger' });
   add('sensor.dishwasher', 'Washing · 42 min', { friendly_name: 'Dishwasher' });
   add('sensor.oven', 'Off', { friendly_name: 'Oven' });
+  add('event.front_door_bell', new Date(Date.now() - 7200e3).toISOString(), { friendly_name: 'Front door', device_class: 'doorbell', event_type: 'ring' });
+  add('timer.pasta', 'active', { friendly_name: 'Pasta timer', duration: '0:09:00', finishes_at: new Date(Date.now() + 272e3).toISOString(), remaining: '0:09:00' });
   add('sensor.washing_machine', 'Done', { friendly_name: 'Washing machine' });
   add('sensor.dryer', 'Drying · 25 min', { friendly_name: 'Dryer' });
   sensor('sensor.hot_water', 58, '°C', 'temperature', 'Hot water tank');
@@ -187,17 +189,19 @@
     return conds.map((c, i) => ({ datetime: new Date(now + i * 86400e3).toISOString(), condition: c, temperature: base + 2 + (i % 3), templow: base - 4 + (i % 2) }));
   };
   const fcSubs = new Set();
+  const reminders = new Set(); // "Notify me when it's done", asked from the appliances
+  const reminderSubs = new Set();
 
   const history = (id, start, end) => {
     const st = S[id];
     const d = id.split('.')[0];
     const n = Math.min(400, Math.round((end - start) / 900e3));
     const step = (end - start) / n;
-    if (d === 'binary_sensor' && st.attributes.device_class !== 'motion') return [{ s: st.state, readVal: start / 1000 }];
+    if (d === 'binary_sensor' && st.attributes.device_class !== 'motion') return [{ s: st.state, lu: start / 1000 }];
     if (d === 'binary_sensor') {
-      const pts = [{ s: 'off', readVal: start / 1000 }];
-      for (let i = 1; i < 9; i++) { const t = start + ((i * 0.11 + ((i * 7) % 5) * 0.01) * (end - start)); pts.push({ s: 'on', readVal: t / 1000 }, { s: 'off', readVal: (t + 12 * 60e3) / 1000 }); }
-      if (st.state === 'on') pts.push({ s: 'on', readVal: (end - 120e3) / 1000 });
+      const pts = [{ s: 'off', lu: start / 1000 }];
+      for (let i = 1; i < 9; i++) { const t = start + ((i * 0.11 + ((i * 7) % 5) * 0.01) * (end - start)); pts.push({ s: 'on', lu: t / 1000 }, { s: 'off', lu: (t + 12 * 60e3) / 1000 }); }
+      if (st.state === 'on') pts.push({ s: 'on', lu: (end - 120e3) / 1000 });
       return pts;
     }
     const cur = d === 'climate' ? st.attributes.current_temperature : Number(st.state);
@@ -210,9 +214,40 @@
       else if (id.includes('co2')) v = cur * (0.75 + 0.35 * Math.exp(-((hr - 3) ** 2) / 8)) + ((i * 13) % 7) * 5;
       else if (id === 'sensor.rain') v = Math.max(0, Math.sin(hr / 3)) * 0.8;
       else v = cur + Math.sin((hr / 24) * Math.PI * 2 - 2) * Math.max(0.6, Math.abs(cur) * 0.06) + (((i * 17) % 9) - 4) * 0.05;
-      return { s: String(Math.round(v * 10) / 10), readVal: t / 1000 };
+      return { s: String(Math.round(v * 10) / 10), lu: t / 1000 };
     });
   };
+
+  /* Calendars: a few events around today, the bins every week. To-do lists: ticked and completed like the real ones */
+  const calendarEvents = (id) => {
+    const day = (n) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+    const date = (n) => { const d = day(n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const at = (n, h, m = 0) => { const d = day(n); d.setHours(h, m); return d.toISOString(); };
+    const timed = (n, h, m, minutes, summary, more = {}) => ({ summary, start: { dateTime: at(n, h, m) }, end: { dateTime: new Date(+new Date(at(n, h, m)) + minutes * 60e3).toISOString() }, ...more });
+    const whole = (n, days, summary, more = {}) => ({ summary, start: { date: date(n) }, end: { date: date(n + days) }, ...more });
+    if (id === 'calendar.family') {
+      return [timed(0, 18, 30, 60, 'Swimming lesson', { location: 'City pool, 12 River Street', description: 'Towel, goggles and a snack.' }), timed(1, 20, 0, 150, 'Dinner with Sam and Jordan', { location: 'At home' }),
+        timed(4, 9, 15, 30, 'Dentist', { location: 'Dr Martin' }), whole(6, 3, 'Weekend by the sea'), timed(12, 14, 0, 120, 'Birthday party'), timed(-3, 10, 0, 60, 'Haircut'), timed(17, 19, 0, 120, 'Concert')];
+    }
+    if (id === 'calendar.work') return [timed(2, 10, 0, 60, 'Project review'), timed(2, 14, 0, 45, 'Call with the agency'), timed(5, 9, 0, 480, 'Training day'), timed(9, 11, 0, 60, 'Team meeting'), timed(16, 10, 0, 60, 'Project review')];
+    return [-13, -6, 1, 8, 15, 22].map((n, i) => whole(n, 1, i % 2 ? 'Paper and glass' : 'Recycling'));
+  };
+  const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const todoItem = (summary, more = {}) => ({ uid: `item-${summary.toLowerCase().replace(/\W+/g, '-')}`, summary, status: 'needs_action', ...more });
+  const TODO = {
+    'todo.shopping_list': [todoItem('Milk'), todoItem('Bread'), todoItem('Tomatoes'), todoItem('Coffee', { status: 'completed' })],
+    'todo.home': [todoItem('Water the plants', { due: inDays(0) }), todoItem('Replace the hallway bulb', { due: inDays(2) })],
+  };
+  const todoSubs = new Set();
+  const withLists = (connection) => ({
+    ...connection,
+    subscribeMessage(cb, msg) {
+      if (msg.type !== 'todo/item/subscribe') return connection.subscribeMessage(cb, msg);
+      const sub = () => cb({ items: (TODO[msg.entity_id] || []).map((x) => ({ ...x })) });
+      todoSubs.add(sub); setTimeout(sub, 0);
+      return Promise.resolve(() => todoSubs.delete(sub));
+    },
+  });
 
   const hass = () => ({
     states: { ...S },
@@ -220,8 +255,17 @@
     language: params.get('lang') || 'en', // ?lang=fr: the cards in French
     themes: { darkMode: document.body.dataset.dark === '1', themes: window.GLASSHAUS_THEMES ? { ...window.GLASSHAUS_THEMES, 'Glasshaus Auto': {} } : {} },
     areas, floors, devices, entities,
-    callService(domain, service, data = {}) {
+    callService(domain, service, data = {}, target = {}) {
       const id = data.entity_id;
+      if (domain === 'todo') {
+        const list = target.entity_id || id; const items = TODO[list] || (TODO[list] = []);
+        if (service === 'add_item') items.push(todoItem(data.item));
+        if (service === 'update_item') items.forEach((x) => { if (x.uid === data.item || x.summary === data.item) x.status = data.status; });
+        if (S[list]) set(list, { state: String(items.filter((x) => x.status === 'needs_action').length) });
+        todoSubs.forEach((f) => f());
+        push();
+        return Promise.resolve();
+      }
       const st = S[id];
       const d = id ? id.split('.')[0] : domain;
       const a = st ? st.attributes : {};
@@ -277,6 +321,12 @@
           const i = titles.indexOf(a.media_title);
           set(id, { state: 'playing', attributes: { media_title: titles[(i + (service === 'media_next_track' ? 1 : 3)) % titles.length] } });
         }
+      } else if (domain === 'timer') {
+        const left = Math.max(0, st.state === 'active' ? (Date.parse(a.finishes_at) - Date.now()) / 1000 : a.remaining.split(':').reduce((n, x) => n * 60 + Number(x), 0));
+        const text = (s) => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
+        if (service === 'cancel') set(id, { state: 'idle', attributes: { finishes_at: undefined } });
+        if (service === 'pause') set(id, { state: 'paused', attributes: { remaining: text(left) } });
+        if (service === 'start') set(id, { state: 'active', attributes: { ...(data.duration ? { duration: text(data.duration) } : {}), finishes_at: new Date(Date.now() + (data.duration || left) * 1000).toISOString() } });
       } else if (domain === 'vacuum') {
         set(id, { state: service === 'start' ? 'cleaning' : service === 'pause' ? 'paused' : 'returning' });
         if (service === 'return_to_base') setTimeout(() => { set(id, { state: 'docked' }); push(); }, 2500);
@@ -285,10 +335,22 @@
       push();
       return Promise.resolve();
     },
+    callApi(method, path) {
+      const m = path.match(/^calendars\/(calendar\.\w+)\?start=([^&]+)&end=([^&]+)/);
+      if (!m) return Promise.resolve([]);
+      const [from, to] = [m[2], m[3]].map((x) => new Date(decodeURIComponent(x)).getTime());
+      return Promise.resolve(calendarEvents(m[1]).filter((e) => new Date(e.end.dateTime || `${e.end.date}T00:00`) > from && new Date(e.start.dateTime || `${e.start.date}T00:00`) < to));
+    },
     callWS(msg) {
       if (msg.type === 'history/history_during_period') {
         const id = msg.entity_ids[0];
         return Promise.resolve({ [id]: S[id] ? history(id, new Date(msg.start_time).getTime(), new Date(msg.end_time).getTime()) : [] });
+      }
+      if (msg.type === 'glasshaus/reminders/set') {
+        reminders[msg.on ? 'add' : 'delete'](msg.entity_id);
+        reminderSubs.forEach((cb) => cb({ entities: [...reminders] }));
+        toast(msg.on ? `You will be notified: "${msg.message}"` : 'Reminder removed');
+        return Promise.resolve(null);
       }
       if (msg.type === 'lovelace/dashboards/list') return Promise.resolve(dashboards);
       if (msg.type === 'lovelace/config') {
@@ -308,22 +370,38 @@
       }
       return Promise.resolve({});
     },
-    connection: {
+    connection: withLists({
       subscribeMessage(cb, msg) {
+        if (msg.type === 'glasshaus/reminders/subscribe') { reminderSubs.add(cb); setTimeout(() => cb({ entities: [...reminders] }), 0); return Promise.resolve(() => reminderSubs.delete(cb)); }
+        if (msg.type !== 'weather/subscribe_forecast') return Promise.reject(new Error('unknown_command'));
         const sub = () => cb({ type: msg.forecast_type, forecast: forecast(msg.forecast_type) });
         fcSubs.add(sub); setTimeout(sub, 0);
         return Promise.resolve(() => fcSubs.delete(sub));
       },
-    },
+    }),
   });
 
   /* Fake entities specific to some cards ("demo" field of their info file), added by scripts/build-demo.ts */
   (window.GLASSHAUS_DEMO_ENTITIES || []).forEach(([id, stateObj, attributeMap]) => { if (!S[id]) add(id, stateObj, attributeMap); });
   let H = hass();
+  /* The live pill at the top (in Home Assistant, src/shell/shell.ts puts it on the dashboards). Not in the embedded demo,
+     nor in the documentation's screenshots, which have no toolbar. */
+  let pill = null;
+  const showPill = () => {
+    const bar = document.querySelector('.bar'), view = document.querySelector('.view');
+    if (!bar || params.has('card') || !customElements.get('glasshaus-pill')) { if (pill) { pill.remove(); pill = null; view.style.borderTop = ''; } return; }
+    if (!pill) { pill = document.createElement('glasshaus-pill'); document.body.append(pill); }
+    const r = view.getBoundingClientRect();
+    window.Glasshaus.toasts?.follow(H, () => !!pill);
+    pill.hass = H; pill.anchor = document.body;
+    pill.place({ top: document.body.dataset.bar === 'hidden' ? 36 : bar.getBoundingClientRect().bottom + 8, centre: r.left + r.width / 2, narrow: r.width < 600 });
+    view.style.borderTop = `${pill.busy ? 72 : 0}px solid transparent`;
+  };
   const push = () => {
     H = hass();
     renderedEls.forEach((el) => { el.hass = H; });
     fcSubs.forEach((f) => f());
+    showPill();
   };
 
   /* Navigation between views */
@@ -435,8 +513,16 @@
   document.getElementById('window').addEventListener('change', (e) => { set('binary_sensor.bedroom_window', { state: e.target.checked ? 'on' : 'off' }); push(); });
   document.getElementById('night').addEventListener('change', (e) => { set('sun.sun', { state: e.target.checked ? 'below_horizon' : 'above_horizon' }); push(); });
 
+  document.getElementById('doorbell').addEventListener('click', () => { set('event.front_door_bell', { state: new Date().toISOString() }); push(); });
   document.getElementById('traffic').addEventListener('change', (e) => { traffic(e.target.checked); push(); });
   setInterval(() => { transports(); push(); }, 15e3);
+  setInterval(() => {
+    const st = S['timer.pasta'];
+    if (st.state === 'active' && Date.parse(st.attributes.finishes_at) <= Date.now()) { set('timer.pasta', { state: 'idle' }); push(); }
+    showPill();
+  }, 1000);
+  window.addEventListener('resize', showPill);
+  setTimeout(showPill);
 
   if (embed) { document.querySelector('.bar')?.remove(); document.getElementById('bar-toggle')?.remove(); }
   // Hide / show the toolbar (remembered for the next visit)

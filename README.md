@@ -52,8 +52,10 @@ Tap a card to open its page: YAML example, every option and a configurator.
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/header/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/header.webp" alt="Header: Greeting that follows the time of day, title, alert badges" title="Header" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/chips/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/chips.webp" alt="Chips: Summary chips (lights on, presence, temperatures…)" title="Chips" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/people/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/people.webp" alt="People: Who is home: presence, zone, time since arriving and phone battery" title="People" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/calendar/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/calendar.webp" alt="Calendar and tasks: Upcoming events as a list, a week or a month, bin day, and to-do lists you tick with a tap" title="Calendar and tasks" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/weather/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/weather.webp" alt="Weather: Illustrated weather (a landscape that changes with the weather and the time of day), forecasts" title="Weather" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/energy-flow/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/energy-flow.webp" alt="Energy flow: Live power between solar panels, grid, battery and home, with slowly flowing dots and self-sufficiency" title="Energy flow" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/appliances/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/appliances.webp" alt="Appliances: Washing machine, dryer and dishwasher: time left, program, and a notification when it is done" title="Appliances" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/alerts/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/alerts.webp" alt="Alerts: Alert banner: leaks, smoke, doors left open, unlocked locks, low batteries, your own rules" title="Alerts" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/transport/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/transport.webp" alt="Transport: Next metro, RER, train, tram and bus departures (Île-de-France Mobilités), disruptions, walking time" title="Transport" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/nav/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/nav.webp" alt="Navigation: Floating navigation bar between views" title="Navigation" width="32%"></a>
@@ -62,8 +64,8 @@ Tap a card to open its page: YAML example, every option and a configurator.
 <h3 align="center">Devices</h3>
 <p align="center">
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/media/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/media.webp" alt="Media: Media player: title, artwork, controls, volume" title="Media" width="32%"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/cards/tile/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/tile.webp" alt="Tile: Tile for a light, lock, thermostat, shutter, outlet, sensor…" title="Tile" width="32%"></a>
-<a href="https://glasshaus.masiwan-labs.workers.dev/cards/room/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/room.webp" alt="Room: Room: temperature, humidity and quick buttons" title="Room" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/tile/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/tile.webp" alt="Tile: Tile for a light, lock, thermostat, shutter, outlet, sensor… A light that is on lights up its tile with its own colour (`light_glow: false` turns it off)." title="Tile" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/room/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/room.webp" alt="Room: Room: temperature, humidity and quick buttons, on a glass that takes the colour of the lights that are on" title="Room" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/graph/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/graph.webp" alt="Graph: Value and bar history (consumption, temperature…)" title="Graph" width="32%"></a>
 </p>
 
@@ -77,6 +79,7 @@ Tap a card to open its page: YAML example, every option and a configurator.
 And also:
 
 - **Visual editor:** *Add card › Glasshaus · …* sets every option, lists included, offers layouts as thumbnails, and fills in what it can: picking the area of a Room card fills in its sensors and buttons
+- **Glass lit by your lights:** a Room card takes the real colour of the lights that are on in the room, as strongly as they are bright; a light's tile takes its own colour too
 - **Rearranging:** the dashboards made by the wizard are Home Assistant sections views: drag a card to move it, the *Layout* tab sets its width
 - **Actions:** `tap_action` and `hold_action` accept Home Assistant's actions: `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`
 - **Example dashboard:** `glasshaus-dashboard.yaml`, attached to every [release](https://github.com/masiwan-labs/glasshaus/releases/latest): 7 views ready to connect to your devices
@@ -105,12 +108,20 @@ Pick one for every device in *Glasshaus › Home Assistant › Theme for everyon
 ## Home Assistant in glass
 
 With a Glasshaus theme on, Home Assistant itself takes the same look: a floating glass sidebar, a header with no band and underlined tabs, glass dialogs and menus, rounder fields and buttons.
-The **Glasshaus** panel, in the sidebar, sets it all for the whole house: accent colour, corners, blur, animations, the theme for everyone, and which parts of Home Assistant take the glass look.
-In *For me*, each person picks their own language and animations.
+The **Glasshaus** panel, in the sidebar, sets it all for the whole house: accent colour, corners, blur, density, animations, the theme for everyone, the dashboard tabs as icons or text, and which parts of Home Assistant take the glass look.
+In *For me*, each person picks their own language, animations, density and tabs, and a wall tablet gets a full-screen mode with a clock screen and a darker screen at night.
+
+At the top of the dashboards, a small **live pill** shows what is going on: the washing machine and its time left, a timer, the music, a door left open. A tap opens it with its buttons, a swipe goes to the next thing, and it goes away when nothing is.
+
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/pill.webp" alt="The live pill at the top of a dashboard, open on the dishwasher: 42 minutes left, a progress bar and a button to be told when it is done" width="99%"></p>
+
+**Glass notifications** slide in at the top of every open screen, wall tablets included: a machine has finished, someone rings, a leak. Your automations can show their own with the action `glasshaus.notify`.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel.webp" alt="The Glasshaus panel, Appearance tab: accent colour, corners, blur, animations and a live preview, beside Home Assistant's sidebar in glass" width="49%">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-interface.webp" alt="The Glasshaus panel, Home Assistant tab: the theme for everyone and a switch for each part of Home Assistant's interface" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel.webp" alt="The Glasshaus panel, Appearance tab: accent colour, corners, blur, density, animations and a live preview, beside Home Assistant's sidebar in glass" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-interface.webp" alt="The Glasshaus panel, Home Assistant tab: the theme for everyone, the dashboard tabs and what the live pill shows" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/automatic.webp" alt="The Rooms page of the automatic dashboard: one card per room, sorted by floor, each with its lights and devices" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/tablet.webp" alt="The clock screen of a wall tablet: the time, the date and the weather outside" width="49%">
 </p>
 
 ## Installation
@@ -122,6 +133,7 @@ The button opens Glasshaus in the Marketplace of your Home Assistant: one downlo
 1. **Download:** click **Install Glasshaus** above, pick your Home Assistant, then **Download** and restart Home Assistant. Or by hand: in *Settings › Marketplace*, **Add from link**: `masiwan-labs/glasshaus` (type **Integration**).
 2. **Add it:** *Settings › Devices & services › Add integration › **Glasshaus***. Nothing to configure: it adds the cards to your dashboards and installs the themes.
 3. Add the **Glasshaus · Setup wizard** card: it creates a complete dashboard from your rooms and devices, without YAML.
+   Or, in the Glasshaus panel, create the **automatic dashboard**: Home, Rooms, Lights, Climate and Energy, always up to date with your house.
 
 The [installation guide](https://github.com/masiwan-labs/glasshaus/blob/main/docs/INSTALLATION.md) covers each step, the example dashboard and updates.
 
@@ -140,7 +152,7 @@ Want another language? See [Adding a language](https://github.com/masiwan-labs/g
 
 ## FAQ
 
-- **Do I need to write YAML?** No. The setup wizard builds the dashboard and the visual editor sets every option.
+- **Do I need to write YAML?** No. The setup wizard or the automatic dashboard builds it and the visual editor sets every option.
 - **Does it work with the default Home Assistant theme?** Yes. The cards stay readable with any theme; the Glasshaus themes add the glass background.
 - **Mobile, tablet, computer?** All three. Views go from one column on a phone to four on a large screen.
 - **Is my data sent anywhere?** No. The cards only talk to your Home Assistant, in your browser. They make no other request: even the Manrope font is included in the file, so they look the same without internet.

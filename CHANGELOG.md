@@ -1,5 +1,63 @@
 # Changelog
 
+## [0.8.0](https://github.com/masiwan-labs/glasshaus/compare/v0.7.1...v0.8.0) (2026-12-22)
+
+
+### Features
+
+* appliances card with a reminder when the machine is done ([#110](https://github.com/masiwan-labs/glasshaus/issues/110)) ([2bf2841](https://github.com/masiwan-labs/glasshaus/commit/2bf2841522d80e9da361e02c15cc8380519bc5bb))
+* automatic dashboard that follows the house ([#115](https://github.com/masiwan-labs/glasshaus/issues/115)) ([4b6c92f](https://github.com/masiwan-labs/glasshaus/commit/4b6c92f9728860c12d83ce41890a707751365bdb))
+* calendar and tasks card ([#112](https://github.com/masiwan-labs/glasshaus/issues/112)) ([f6b34f0](https://github.com/masiwan-labs/glasshaus/commit/f6b34f07225ac1404d185129ab75373c4ed0d2a7))
+* glass notifications on every screen ([#114](https://github.com/masiwan-labs/glasshaus/issues/114)) ([20686e7](https://github.com/masiwan-labs/glasshaus/commit/20686e7eeae5b9e46697fd7d17dbaecdd2149bf1))
+* live pill for what is going on in the house ([#113](https://github.com/masiwan-labs/glasshaus/issues/113)) ([de2f98f](https://github.com/masiwan-labs/glasshaus/commit/de2f98f209f4e70e2a0f7812d4c2900011eb9ea9))
+* **panel:** dashboard tabs as icons or text, density and wall tablet mode ([#107](https://github.com/masiwan-labs/glasshaus/issues/107)) ([2b2c26e](https://github.com/masiwan-labs/glasshaus/commit/2b2c26ea8760ce00d65f4df5807f13546a62405d))
+* rooms and lights take the colour of the lights ([#109](https://github.com/masiwan-labs/glasshaus/issues/109)) ([4eb221e](https://github.com/masiwan-labs/glasshaus/commit/4eb221e617576d0809ccbb93ced7286cb66c6a44))
+
+
+### Bug fixes
+
+* draw the real history in graphs and details ([#111](https://github.com/masiwan-labs/glasshaus/issues/111)) ([b9abeb6](https://github.com/masiwan-labs/glasshaus/commit/b9abeb691eae28c49ed6cc7a9881e6a2311dcb60))
+* tell an alert in one place at a time ([#118](https://github.com/masiwan-labs/glasshaus/issues/118)) ([77e8865](https://github.com/masiwan-labs/glasshaus/commit/77e8865c81106ea79d02c7b8003b2a05845328e6))
+
+
+### Documentation
+
+* catch up with the live pill, automatic dashboard, calendar and appliances ([#116](https://github.com/masiwan-labs/glasshaus/issues/116)) ([c31c5a4](https://github.com/masiwan-labs/glasshaus/commit/c31c5a481088815cf8be0116543602e6b94e88d2))
+
+## [0.7.1](https://github.com/masiwan-labs/glasshaus/compare/v0.7.0...v0.7.1) (2026-12-21)
+
+
+### Bug fixes
+
+* **shell:** a thin sidebar scroll bar that shows while scrolling ([#104](https://github.com/masiwan-labs/glasshaus/issues/104)) ([05f2b95](https://github.com/masiwan-labs/glasshaus/commit/05f2b95b2942b6e5434828c790796e6db38686ec))
+* **shell:** page titles at the Glasshaus panel's size on a phone ([#105](https://github.com/masiwan-labs/glasshaus/issues/105)) ([25ac322](https://github.com/masiwan-labs/glasshaus/commit/25ac3225c2aeb918d36c116610ac5b431c6e2885))
+
+
+### Documentation
+
+* fix wizard steps, Real Home Assistant checks and PR testing steps ([#103](https://github.com/masiwan-labs/glasshaus/issues/103)) ([3cc32d6](https://github.com/masiwan-labs/glasshaus/commit/3cc32d6178fe05b59e5263728a0d7842894e099f))
+
+## [0.7.0](https://github.com/masiwan-labs/glasshaus/compare/v0.6.0...v0.7.0) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* install the cards and the themes as one Home Assistant integration ([#89](https://github.com/masiwan-labs/glasshaus/issues/89))
+
+### Features
+
+* Glasshaus settings panel in the sidebar ([#90](https://github.com/masiwan-labs/glasshaus/issues/90)) ([ed0ecb8](https://github.com/masiwan-labs/glasshaus/commit/ed0ecb84d62459334b8025f3301e945c4278689c))
+* install the cards and the themes as one Home Assistant integration ([#89](https://github.com/masiwan-labs/glasshaus/issues/89)) ([68a890a](https://github.com/masiwan-labs/glasshaus/commit/68a890a98441c1d8a0899da9c2f6d8b5dfb53a99))
+* layouts as thumbnails and folding sections in the visual editor ([#92](https://github.com/masiwan-labs/glasshaus/issues/92)) ([cf455a5](https://github.com/masiwan-labs/glasshaus/commit/cf455a56aeed117193e951bfbaf463374c12f302))
+* restyle Home Assistant's own interface with a Glasshaus theme ([#91](https://github.com/masiwan-labs/glasshaus/issues/91)) ([613c7ed](https://github.com/masiwan-labs/glasshaus/commit/613c7eda78cd2f8df13de89f8950c8c1cb494dc5))
+* **wizard:** no theme in the setup wizard, offer the theme for everyone ([#96](https://github.com/masiwan-labs/glasshaus/issues/96)) ([a3c9189](https://github.com/masiwan-labs/glasshaus/commit/a3c9189eb6ce5a6ef200ed0536e2b549a3ad2e64))
+
+
+### Bug fixes
+
+* **themes:** faint scroll bars in Home Assistant, none in the sidebar on touch screens ([#98](https://github.com/masiwan-labs/glasshaus/issues/98)) ([aa6502d](https://github.com/masiwan-labs/glasshaus/commit/aa6502dae05923801bdf90e42eff7c9b854f2f56))
+* **weather:** show the days on a narrow card ([#97](https://github.com/masiwan-labs/glasshaus/issues/97)) ([9258f52](https://github.com/masiwan-labs/glasshaus/commit/9258f52f865714a766c0356a626fdf97249e6b0a))
+
 ## [0.6.0](https://github.com/masiwan-labs/glasshaus/compare/v0.5.0...v0.6.0) (2026-12-15)
 
 

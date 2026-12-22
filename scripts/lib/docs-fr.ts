@@ -67,10 +67,11 @@ export const DOCS_FR: Record<string, string> = {
   "Entity that tints the card": "Entité qui teinte la carte",
   "Room view": "Vue de la pièce",
   "Quick buttons": "Boutons rapides",
-  "Room: temperature, humidity and quick buttons": "Pièce : température, humidité et boutons rapides",
-  "In the visual editor, picking the Home Assistant area (`area`) fills in the name, icon, temperature and humidity sensors, presence and buttons.": "Dans l’éditeur visuel, choisir la pièce Home Assistant (`area`) remplit le nom, l’icône, les capteurs de température et d’humidité, la présence et les boutons.",
+  "Room: temperature, humidity and quick buttons, on a glass that takes the colour of the lights that are on": "Pièce : température, humidité et boutons rapides, sur un verre qui prend la couleur des lampes allumées",
+  "In the visual editor, picking the Home Assistant area (`area`) fills in the name, icon, temperature and humidity sensors, presence and buttons.\nThe glass takes the real colour of the lights that are on, as strongly as they are bright: those of the buttons and of the area, or the ones in `lights`. `light_glow: false` turns it off. Presence (`active_entity`) then shows as a dot on the icon.": "Dans l’éditeur visuel, choisir la pièce Home Assistant (`area`) remplit le nom, l’icône, les capteurs de température et d’humidité, la présence et les boutons.\nLe verre prend la vraie couleur des lampes allumées, d’autant plus fort qu’elles éclairent : celles des boutons et de la pièce, ou celles de `lights`. `light_glow: false` désactive cet effet. La présence (`active_entity`) s’affiche alors par un point sur l’icône.",
   "Room": "Pièce",
-  "Temperature, humidity and quick buttons for a room.": "Température, humidité et boutons rapides d’une pièce.",
+  "Temperature, humidity and quick buttons, on a glass lit by the room’s lights.": "Température, humidité et boutons rapides, sur un verre éclairé par les lampes de la pièce.",
+  "Glass coloured by the lights": "Verre coloré par les lampes",
   "Setup wizard: detects rooms and devices, then creates a complete dashboard (home page + one page per room)": "Assistant de démarrage : détecte pièces et appareils, puis crée un tableau de bord complet (accueil + une page par pièce)",
   "Add it to any dashboard: three steps (rooms, name, summary), no YAML to write. Each page it creates is a sections view: in edit mode, drag the cards to move them and tap them to edit them. A dashboard made with the old Layout card can be converted from the first screen (**Convert** button). [Try the wizard](/demo/?assistant) on a made-up home.": "Ajoutez-la sur n’importe quel tableau de bord : trois étapes (pièces, nom, récapitulatif), sans écrire de YAML. Chaque page créée est une vue en sections : en mode modification, on glisse les cards pour les déplacer et on les touche pour les modifier. Un tableau de bord fait avec l’ancienne Mise en page se convertit depuis le premier écran (bouton **Convertir**). [Essayer l’assistant](/demo/?assistant) sur une maison fictive.",
   "Setup wizard": "Assistant de démarrage",
@@ -80,7 +81,7 @@ export const DOCS_FR: Record<string, string> = {
   "Height (px)": "Hauteur (px)",
   "Slide to adjust": "Glisser pour régler",
   "+ / − buttons": "Boutons + / −",
-  "Tile for a light, lock, thermostat, shutter, outlet, sensor…": "Tuile pour lumière, serrure, thermostat, volet, prise, capteur…",
+  "Tile for a light, lock, thermostat, shutter, outlet, sensor… A light that is on lights up its tile with its own colour (`light_glow: false` turns it off).": "Tuile pour lumière, serrure, thermostat, volet, prise, capteur… Une lampe allumée illumine sa tuile avec sa propre couleur (`light_glow: false` désactive cet effet).",
   "Tile · light": "Tuile · lumière",
   "Light, lock, shutter, outlet, sensor: tap it, slide it.": "Lumière, serrure, volet, prise, capteur : on touche, on glisse.",
   "Tile · thermostat": "Tuile · thermostat",
@@ -116,12 +117,34 @@ export const DOCS_FR: Record<string, string> = {
   "Grid power": "Puissance réseau",
   "Battery power": "Puissance batterie",
   "Home consumption": "Consommation de la maison",
+  // calendar card
+  "Upcoming events, bin day and to-do lists":
+    "Événements à venir, jour des poubelles et listes de tâches",
+  "Upcoming events as a list, a week or a month, bin day, and to-do lists you tick with a tap":
+    "Les événements à venir en liste, semaine ou mois, le jour des poubelles, et des listes de tâches à cocher d'un toucher",
+  "What is coming up, bin day, and lists you tick with a tap.":
+    "Ce qui arrive, le jour des poubelles, et des listes à cocher d'un toucher.",
+  "The month, with a dot per calendar.":
+    "Le mois, avec un point par calendrier.",
+  "Without `calendars` or `lists`, the card shows every calendar and every to-do list of Home Assistant.\n`content: calendar` or `content: tasks` keeps only one of the two.\n\n**Events:** `view: list` shows the next ones (`days`, `max_events`), `week` and `month` show the days with a dot per calendar: tap a day to see its events.\nTap an event for its place and its notes. Give a calendar its own `color` if you like.\n\n**Bin day** is announced the day before and on the day. Events such as \"Recycling\" or \"Poubelle jaune\" are recognised by their words;\n`bins: true` marks a whole calendar as bin collections, and `bin_day: false` turns the announcement off.\n\n**To-do lists:** a tap ticks an item, the last line adds one (`add_items: false` hides it). Ticked items leave the list; `show_done: true` keeps them.\nIt works with every list of Home Assistant: the shopping list, local lists, Todoist, Google Tasks…":
+    "Sans `calendars` ni `lists`, la card affiche tous les calendriers et toutes les listes de tâches de Home Assistant.\n`content: calendar` ou `content: tasks` ne garde que l'un des deux.\n\n**Événements :** `view: list` montre les prochains (`days`, `max_events`), `week` et `month` montrent les jours avec un point par calendrier : touchez un jour pour voir ses événements.\nTouchez un événement pour son lieu et ses notes. Donnez à un calendrier sa propre couleur avec `color` si vous voulez.\n\n**Le jour des poubelles** est annoncé la veille et le jour même. Les événements comme « Recycling » ou « Poubelle jaune » sont reconnus à leurs mots ;\n`bins: true` marque tout un calendrier comme celui des poubelles, et `bin_day: false` coupe l'annonce.\n\n**Listes de tâches :** un toucher coche un élément, la dernière ligne en ajoute un (`add_items: false` la masque). Les éléments cochés quittent la liste ; `show_done: true` les garde.\nÇa marche avec toutes les listes de Home Assistant : la liste de courses, les listes locales, Todoist, Google Tasks…",
+
   // people card
   "Who is home: presence, zone, time since arriving and phone battery": "Qui est à la maison : présence, zone, depuis quand et batterie du téléphone",
   "Who is home: zone, time there and phone battery": "Qui est à la maison : zone, depuis quand et batterie du téléphone",
   "Without `entities`, the card shows every person of Home Assistant. The phone battery is found automatically\nwhen the person is tracked by their phone (Companion app): its battery sensor on the same device, and the charging state next to it.\n`distance` takes a sensor from the [Proximity](https://www.home-assistant.io/integrations/proximity/) integration and\nadds \"12 km · heading home\" when the person is away. `compact: true` puts the avatars side by side, handy for a wall tablet.\nTapping someone opens their details panel. Pictures come from the person's profile in Home Assistant; without one, their initial is shown.":
     "Sans `entities`, la card affiche toutes les personnes de Home Assistant. La batterie du téléphone est trouvée automatiquement\nquand la personne est suivie par son téléphone (application Companion) : son capteur de batterie sur le même appareil, et l'état de charge à côté.\n`distance` prend un capteur de l'intégration [Proximity](https://www.home-assistant.io/integrations/proximity/) et\najoute « 12 km · en route vers la maison » quand la personne est absente. `compact: true` met les avatars côte à côte, pratique pour une tablette murale.\nToucher quelqu'un ouvre son panneau de détails. Les photos viennent du profil de la personne dans Home Assistant ; sans photo, son initiale s'affiche.",
   "Who is home at a glance: zone, time there, phone battery and distance.": "Qui est à la maison en un coup d'œil : zone, depuis quand, batterie du téléphone et distance.",
+
+  // appliances card
+  "Washing machine, dryer, dishwasher: time left and a reminder when done":
+    "Lave-linge, sèche-linge, lave-vaisselle : temps restant et rappel quand c'est fini",
+  "Washing machine, dryer and dishwasher: time left, program, and a notification when it is done":
+    "Lave-linge, sèche-linge et lave-vaisselle : temps restant, programme, et une notification quand c'est fini",
+  "Time left, program, and a notification when the machine is done.":
+    "Temps restant, programme, et une notification quand la machine a fini.",
+  "Without `appliances`, the card finds the washing machines, dryers and dishwashers of the house from the names of your devices,\nin English or in French. It works with connected appliances (Home Connect, Miele, LG, SmartThings, Whirlpool…): their state is enough,\n`remaining`, `program` and `progress` are found on the same device or can be set by hand.\n\n**On a simple smart plug**, pick the plug's power sensor: the machine runs above `threshold` and is done once it stayed below for `off_minutes`.\nAfter two cycles, the time left is estimated from the usual length of the last ones.\n\n**The bell** (\"Notify me when it's done\") asks Home Assistant to send one notification, for this cycle only, to the phones of the person who\ntapped it (Companion app), even with the page closed. Without a phone, it becomes a Home Assistant notification.\n\n`hide_idle: true` only shows the machines that are running or just finished, `compact: true` puts them side by side,\nand `image` replaces the drawing with your own picture.":
+    "Sans `appliances`, la card trouve les lave-linge, sèche-linge et lave-vaisselle de la maison d'après le nom de vos appareils,\nen français ou en anglais. Elle marche avec les appareils connectés (Home Connect, Miele, LG, SmartThings, Whirlpool…) : leur état suffit,\n`remaining`, `program` et `progress` sont trouvés sur le même appareil ou se règlent à la main.\n\n**Sur une simple prise connectée**, choisissez le capteur de puissance de la prise : la machine est en marche au-dessus de `threshold` et a fini quand elle reste en dessous pendant `off_minutes`.\nAprès deux cycles, le temps restant est estimé d'après la durée habituelle des derniers.\n\n**La cloche** (« Préviens-moi quand c'est fini ») demande à Home Assistant d'envoyer une seule notification, pour ce cycle, sur les téléphones de la personne qui\nl'a touchée (application Companion), même page fermée. Sans téléphone, c'est une notification dans Home Assistant.\n\n`hide_idle: true` ne montre que les machines en marche ou qui viennent de finir, `compact: true` les met côte à côte,\net `image` remplace le dessin par votre propre image.",
 };
 
 /* French text of an info text (falls back to the cards' dictionary, then to the English text) */

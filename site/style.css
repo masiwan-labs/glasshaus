@@ -267,6 +267,7 @@ body::after {
 .themes-list h3 { margin-top: 12px; }
 .interface-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
 .interface-shots figure { margin: 0; }
+.interface-shots .wide { grid-column: 1 / -1; }
 .interface-shots img { width: 100%; height: auto; display: block; border-radius: var(--radius); border: 1px solid var(--line); }
 .interface-shots figcaption { color: var(--muted); font-size: 15px; margin-top: 12px; }
 .swatch { display: block; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .4); }

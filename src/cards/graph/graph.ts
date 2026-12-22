@@ -22,11 +22,12 @@ export class GlassGraphCard extends GlassBase {
     const n = this._config.bars || 24;
     const end = new Date(); const start = new Date(end.getTime() - hours * 3600e3);
     try {
+      /* Compressed history: s = state, lu = last updated (seconds) */
       const res = await this._hass.callWS({
         type: 'history/history_during_period', start_time: start.toISOString(), end_time: end.toISOString(),
         entity_ids: [this._config.entity], minimal_response: true, no_attributes: true,
       });
-      const pts = (res[this._config.entity] || []).map((p) => ({ t: (p.readVal || p.last_updated) * (p.readVal ? 1000 : 1), v: Number(p.s ?? p.state) })).filter((p) => Number.isFinite(p.v));
+      const pts = (res[this._config.entity] || []).map((p) => ({ t: p.lu * 1000, v: Number(p.s ?? p.state) })).filter((p) => Number.isFinite(p.v));
       const step = (hours * 3600e3) / n;
       const out = []; let last = pts.length ? pts[0].v : 0; let j = 0;
       for (let i = 0; i < n; i++) {
@@ -40,7 +41,7 @@ export class GlassGraphCard extends GlassBase {
     } catch (e) { /* historique indisponible */ }
   }
   css() {
-    return `.card{padding:16px;display:flex;flex-direction:column;gap:14px;height:100%;justify-content:space-between}
+    return `.card{padding:calc(16px * var(--ghs-pad, 1));display:flex;flex-direction:column;gap:14px;height:100%;justify-content:space-between}
     .hd{display:flex;align-items:center;gap:12px}.hd .ic{color:var(--_on)}.t{flex:1;min-width:0}.v{font-size:22px;font-weight:800}
     .r{text-align:right}.r .v2{font-size:15px;font-weight:700}
     .bars{display:flex;align-items:flex-end;gap:4px;height:${this._config.graph_height || 56}px}

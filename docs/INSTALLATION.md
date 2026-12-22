@@ -67,13 +67,61 @@ Before 0.7, the cards and the themes were two separate downloads. The integratio
 
 Adding the integration also puts **Glasshaus** in the sidebar:
 
-- **Appearance**: the accent colour, the corners of the cards, the blur behind them and the animations, with a live preview;
-- **Home Assistant**: the theme for everyone, and which parts of Home Assistant's own interface take the glass look;
+- **Appearance**: the accent colour, the corners of the cards, the blur behind them, the density (compact, normal or airy) and the animations, with a live preview;
+- **Home Assistant**: the theme for everyone, the dashboard tabs (like each view, icons, text, or icon and text), what the live pill shows and what is notified (below), and which parts of Home Assistant's own interface take the glass look;
 - **Dashboards**: the setup wizard (step 4);
-- **For me**: the language of the cards and the animations, for you only;
+- **For me**: the language of the cards, the animations, the density and the tabs, for you only; and *This device*, the wall tablet mode (below);
 - **About**: what is installed, and the settings saved to a file or read back.
 
 The house's settings are an administrator's; they are kept by Home Assistant (so in its backups) and apply at once on every device.
+The *Dashboards* tab also creates the automatic dashboard (step 4).
+
+### The live pill
+
+A small glass capsule at the top of the dashboards shows what is going on in the house, the most important first:
+
+- a leak, smoke, a jammed lock, or a door or garage left open for 5 minutes (put it aside for 10 minutes, or until next time);
+- timers (one more minute, pause, stop);
+- appliances, found like those of the Appliances card (time left, *Notify me when it's done*);
+- music and video (previous, pause, next).
+
+*+2* means two more things are going on: swipe to see them, tap to open. It sits in the header when there is room, just below it otherwise, and is not there when nothing is going on.
+Choose what it shows in *Glasshaus › Home Assistant › Live pill*; turn everything off to remove it. An entity hidden in Home Assistant never shows.
+
+An alert is told in one place at a time: the pill leaves it to the page's Alerts card when there is one, and to the notification of a leak or smoke while it is on screen.
+
+### Glass notifications
+
+A message slides in at the top of every open Home Assistant page, over the wall tablet's clock too:
+
+- by itself: a machine or a timer that ends, the doorbell, a leak, smoke or gas (choose in *Glasshaus › Home Assistant › Glass notifications*);
+- from your automations, with the action **Show a glass notification**:
+
+```yaml
+action: glasshaus.notify
+data:
+  title: Bins
+  message: They go out tonight
+  icon: mdi:trash-can-outline
+  level: info            # info, success, warning or critical (stays until someone touches it)
+  duration: 20           # seconds; 0: until someone touches it
+  entity_id: calendar.bins   # its details open when the notification is touched
+  tag: bins              # a notification with the same tag takes its place
+```
+
+`glasshaus.dismiss` removes them from every screen (one `tag`, or all of them). Only the pages open at that moment show a notification; for a phone in a pocket, use Home Assistant's mobile app.
+To turn them off on one screen: *Glasshaus › For me › This device*.
+
+### Wall tablet
+
+For a screen that stays on the wall: *Glasshaus › For me › This device › Wall tablet*, on the tablet itself
+(or open any page with `?glasshaus_tablet=on` at the end of the address, handy in a kiosk browser; `?glasshaus_tablet=off` turns it off).
+
+- The dashboards show without Home Assistant's header and sidebar; the Glasshaus panel and Settings keep them.
+- After a few minutes without a touch, a clock screen: time, date and the weather outside. The first touch only wakes it up.
+- Darker at night, between two times you choose.
+- Back to the dashboard's first view after a few minutes.
+- The screen stays awake if Home Assistant is opened over https; otherwise, set it in the tablet or its kiosk browser.
 
 ## 3. Pick the theme
 
@@ -95,10 +143,31 @@ if a part is no longer where Glasshaus expects it, that part keeps Home Assistan
 
 ## 4. Create the dashboard
 
-### With the wizard (recommended)
+Two ways: a dashboard that builds itself and always follows your house, or one the wizard writes once and that you then arrange card by card.
+
+### Automatic
+
+*Glasshaus › Dashboards › Automatic dashboard › **Create it***. It has a home page, Rooms, Lights, Climate, Energy (from Home Assistant's energy dashboard when it is set up), and one page per room.
+
+- It is built again each time it opens: a new device appears by itself, in the room you gave it; a removed one leaves.
+- Its options (title, pages, rooms and entities to leave out) are behind the pencil, at the top right of the dashboard.
+- Home Assistant can turn it into an ordinary dashboard (*Take control*) if one day you want to place each card yourself; it then stops following the house.
+- By hand, in any empty dashboard's YAML editor, it is one line under `strategy`:
+
+```yaml
+strategy:
+  type: custom:glasshaus
+  # optional
+  title: My home
+  pages: [rooms, lights, climate, energy]
+  hidden_areas: [garage]
+  hidden_entities: [light.test_lamp]
+```
+
+### With the wizard
 
 1. On any dashboard: *⋮ › Edit › Add card › **Glasshaus · Setup wizard***, then save.
-2. Pick the rooms and the style, then **Create**.
+2. Pick the rooms, name the dashboard, then **Create**.
 
 It uses your areas and devices (*Settings › Areas*) to create a home page and one page per room, with the navigation bar.
 You need to be an administrator; otherwise the **YAML** button copies the configuration to paste by hand. Remove the card afterwards.
@@ -140,13 +209,13 @@ In the mobile app, if nothing changes: *App settings › Troubleshooting › Res
 
 ## 6. Finishing touches (optional)
 
-- **Full screen without the top bar**: the *kiosk-mode* card (through HACS), with `kiosk_mode: { hide_header: true }` at the top of the configuration.
+- **Full screen without the top bar**: built in, on one screen, with the [wall tablet mode](#wall-tablet). To choose it per dashboard instead: the *kiosk-mode* card (through HACS), with `kiosk_mode: { hide_header: true }` at the top of the configuration.
 - **Your own weather pictures**: photos in `/config/www/weather/`, then in the weather card
   `images: { sunny: /local/weather/sunny.jpg, sunny-night: /local/weather/night.jpg, rainy: /local/weather/rainy.jpg }`.
 - **Device pictures** on tiles: `image: /local/devices/lamp.png` (PNG with a transparent background).
 - **Home Assistant's own dialog**: "More options" link at the bottom of every details panel.
 - **Blurred cards** (for a photo background): *Glasshaus › Appearance › Blur behind the cards*.
-  By default only the floating bar and the details panel are blurred: the blur is costly on old tablets.
+  By default only the floating bar, the live pill and the details panel are blurred: the blur is costly on old tablets.
 
 ## 7. Transit times (Île-de-France Mobilités)
 

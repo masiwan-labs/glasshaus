@@ -16,7 +16,7 @@ and what to do when it's red. To propose a change step by step, see [CONTRIBUTIN
 | [Release](#release) | every merge | "chore(main): release x.y.z" PR and its ✅ / ❌ comment | read it before publishing |
 | [README images](#readme-images) | a merge that changes the rendering or an info file | "chore: update README images" PR (screenshots and gallery) | — |
 | [Home Assistant beta](#home-assistant-beta) | every Monday, 6:17 am (Paris, winter time) | an issue, only when something breaks | — |
-| [Documentation review](#daily-documentation-review) | every day, 7:43 am (Paris) | a message in the maintainer's Claude project | — |
+| [Documentation review](#daily-documentation-review) | every day, 7:43 am (Paris) | a "docs: …" PR when something differs, and a message in the maintainer's Claude project | — |
 | [Dependency updates](#dependency-updates) | every Monday, and right away for a security advisory | "chore(deps): …" PRs | — |
 
 ### Common rules
@@ -69,7 +69,7 @@ One step per check. They all run, even when one fails, to show every problem at 
 | Build | `glasshaus.js`, the themes, the integration (`glasshaus.zip`), the dashboard, the demo and the website build |
 | Syntax, modules and version | the bundle and the website and demo scripts are valid; the bundle carries the right version number; every card text has its French version |
 | TypeScript types | `tsc` finds no type error |
-| Docs ↔ code consistency | every card has its info file and editor; examples and configurator only use options that exist; every info text has its French version; screenshots and links are valid; card and view counts are right. Locally: `npm run consistency`. |
+| Docs ↔ code consistency | every card has its info file and editor; examples and configurator only use options that exist; every info text has its French version; screenshots and links are valid; card and view counts are right; the words that say what an appliance is doing are the same in the cards and in the integration. Locally: `npm run consistency`. |
 | Demo in Chrome | 7 views × 3 themes × mobile and desktop, without JavaScript errors or empty cards; a details panel, the wizard and every visual editor open |
 | Each card on its own | its default configuration and the cases of `src/cards/<card>/test.ts`, in the 3 themes |
 | "new-card" command | tried on a copy of the project |
@@ -100,9 +100,17 @@ The checks run in this Home Assistant (Docker image `stable`, in English):
 |---|---|
 | Installation | the "Install version" button downloads the integration; after a restart it is added like a user would: it installs the themes and the dashboard resource, cleans up an older install, and leaves nothing in *Repairs* |
 | Loading | the 4 Glasshaus themes and every card load, without any card in error |
+| Panel and interface | the Glasshaus panel shows in the sidebar with its 5 tabs and a house setting applies at once; with a Glasshaus theme for everyone, Home Assistant's own interface takes the glass look, a part can be turned off, and nothing changes with the default theme |
+| History | the Graph card draws the recorded history of a sensor |
+| Dashboard settings | view tabs in each mode (like each view, icons, text, both) and a person's choice over the house's; the three densities (gaps and card padding); wall tablet: no header or sidebar on a dashboard but kept in Settings, clock screen whose waking touch does nothing else, `?glasshaus_tablet=off` |
+| Appliances and reminders | a washing machine on a smart plug and a connected dishwasher found by themselves; "Notify me when it's done" sent once, for both |
+| Live pill | not there when nothing is going on; in the header when there is room, below it on a phone, nothing covered; its buttons act on a timer; a green tick when the timer ends; a leak comes first and can be put aside; turned off in the panel |
 | Readability | contrast of each text (cards, dialogs, menus, settings, editor) against what is really behind it, in 7 themes (Glasshaus, plus Home Assistant's own light and dark), mobile and PC. Below 1.5: unreadable, the check fails. Below 3: "to watch". |
+| Calendar and tasks | events, bin day and a to-do list from Home Assistant's own local calendar and list; an item ticked, another added |
 | Real actions | tap, slide, +/−, play/pause, long press, navigation: their effect is checked in Home Assistant |
+| Automatic dashboard | created from the panel in one tap; its Rooms, Lights, Climate, Energy and room pages; a device given a room appears by itself; pages, rooms and entities left out; its options drawn in the editor |
 | Editor and wizard | every card found by searching "Glasshaus" in "Add card", each visual editor opened and saved, the setup wizard run to the end |
+| Glass notifications | the `glasshaus.notify` action on every open page, replaced and removed by its tag, refused without a message; the doorbell, over the wall tablet's clock; a leak stays until it is over; turned off on one device only |
 
 #### Before / after screenshots
 
@@ -158,19 +166,20 @@ Cloudflare updates the website, and the two workflows below start.
 **What it's for:** publishing a new version without doing anything by hand. It keeps a "release" PR up to date that
 gathers everything merged since the last version; merging that PR publishes the version.
 
-**What it does:** on every merge into `main`, it runs the three jobs below. The first always runs;
-the second only while the version isn't published; the third only right after it is.
+**What it does:** on every merge into `main`, it runs the four jobs below. The first always runs;
+the second only while the version isn't published; the third when there are notes to publish; the fourth only right after a version is published.
 
 - **Files:** [release.yml](../.github/workflows/release.yml), with [release-please-config.json](../release-please-config.json)
 - **Result:** the "chore(main): release x.y.z" PR and its ✅ / ❌ comment; the summary says what was done
 - **To do:** only merge the release PR on a ✅. Details: [Versions](../CONTRIBUTING.md#versions).
 
-Three jobs, in order:
+Four jobs:
 
 | Job | What it does |
 |---|---|
 | Prepare the version | Release Please creates or updates the "chore(main): release x.y.z" PR: number worked out from the PR titles, `CHANGELOG.md`, number in `package.json`, `src/version.ts` and the integration's `manifest.json` (the README badge reads the latest release by itself) |
 | Check the release PR | GitHub runs no check on a PR created by a workflow: this job starts *Build and tests* on it, which ends with the comment "✅ Version x.y.z checked: ready to publish" or "❌ do not publish", with the screenshots. *Real Home Assistant* doesn't run there: it already ran on `main`, which has the same code. |
+| Publish the release notes | puts [docs/releases](releases)`/x.y.z.md` on the GitHub release in place of the automatic list, with its images and links pinned to the tag. Without that file, the list stays. A later correction of the file updates the published release. How to write them: [Versions](../CONTRIBUTING.md#versions). |
 | Attach the files to the release | when the release PR is merged: builds from the release commit and attaches `glasshaus.zip` (the integration, what the Marketplace downloads), `glasshaus.js`, `glasshaus-themes.yaml`, `glasshaus-dashboard.yaml`, `entities.txt` and `glasshaus-demo.html` |
 
 ### README images
@@ -212,7 +221,8 @@ an old behaviour.
 - **Where:** a scheduled Claude task, in the maintainer's Claude project (not in the *Actions* tab)
 - **When:** every day at 7:43 am, Paris time
 - **What it does:** builds the website, runs `npm run consistency`, then compares the READMEs, the website texts and the guides with the real features
-- **Result:** a message in the project: "Nothing to report", or the differences with a suggested fix. It never pushes anything without approval.
+- **Result:** a message in the project: "Nothing to report", or the differences and a "docs: …" PR that fixes them
+- **To do:** read the PR, then merge it like any other: the review never merges anything itself
 
 ### Dependency updates
 

@@ -48,6 +48,34 @@ for (const [format, viewport] of FORMATS) {
   }
 
   await page.click('button[data-theme="Glasshaus Midnight"]');
+
+  // Glass notification: the doorbell shows one, a drag to the side removes it
+  await page.click('#doorbell');
+  const bell = page.locator('glasshaus-toasts .toast:not(.leaving)');
+  await page.waitForTimeout(600);
+  if (!/Front door/.test((await bell.allInnerTexts()).join())) errors.push(`${format}: the doorbell shows no notification`);
+  else {
+    const b = await bell.first().boundingBox();
+    await page.mouse.move(b.x + 100, b.y + 30); await page.mouse.down(); await page.mouse.move(b.x + 220, b.y + 30, { steps: 5 }); await page.mouse.up();
+    await page.waitForTimeout(400);
+    if (await bell.count()) errors.push(`${format}: a swipe does not remove the notification`);
+  }
+
+  // Live pill: there with its timer, a swipe goes to the next thing, a tap opens it, Escape closes it
+  const pill = page.locator('glasshaus-pill .pill.show');
+  const row = pill.locator('.row');
+  const first = (await pill.innerText()).split('\n')[0];
+  if (!/Pasta/.test(first)) errors.push(`${format}: the live pill does not start with the timer (${first})`);
+  const at = await row.boundingBox();
+  await page.mouse.move(at.x + 150, at.y + 24); await page.mouse.down(); await page.mouse.move(at.x + 80, at.y + 24, { steps: 5 }); await page.mouse.up();
+  await page.waitForTimeout(350);
+  if ((await pill.innerText()).startsWith(first)) errors.push(`${format}: a swipe on the live pill does not go to the next thing`);
+  if (await pill.locator('.btns').count()) errors.push(`${format}: a swipe opens the live pill`);
+  await row.click();
+  if (!(await pill.locator('.btns button').count())) errors.push(`${format}: the live pill does not open`);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(100);
+  if (await pill.locator('.btns').count()) errors.push(`${format}: Escape does not close the live pill`);
   await page.evaluate(() => {
     window.__glasshausDemo.navigate('/my-home/home');
     const hass = document.querySelector('.view > *').hass;
@@ -78,6 +106,20 @@ for (const [format, viewport] of FORMATS) {
     });
     await page.waitForTimeout(600);
   }
+
+  // Automatic dashboard: its views from the demo's house, every link leads to one of them, every card accepts its configuration
+  const auto = await page.evaluate(async () => {
+    const hass = [...document.querySelectorAll('.view *')].map((el: any) => el._hass).find(Boolean);
+    const make = (options) => (customElements.get('ll-strategy-dashboard-glasshaus') as any).generate({ type: 'custom:glasshaus', ...options }, hass);
+    const all = await make({}), few = await make({ pages: ['lights'], hidden_entities: ['light.living_room_lamp'] });
+    const paths = all.views.map((v) => v.path), wrong = [];
+    JSON.stringify(all, (k, v) => { if ((k === 'path' || k === 'navigation_path') && String(v).startsWith('/') && !paths.includes(v.split('/').pop())) wrong.push(v); return v; });
+    for (const v of all.views) for (const s of v.sections as any[]) for (const c of s.cards) if (/^custom:/.test(c.type)) try { (document.createElement(c.type.slice(7)) as any).setConfig(c); } catch (e) { wrong.push(`${c.type}: ${e.message}`); }
+    return { paths, sub: all.views.filter((v) => v.subview).length, wrong, few: few.views.filter((v) => !v.subview).map((v) => v.path), lamp: JSON.stringify(few).includes('light.living_room_lamp') };
+  });
+  if (auto.paths.slice(0, 5).join() !== 'home,rooms,lights,climate,energy' || auto.sub < 3) errors.push(`${format}: automatic dashboard: views ${auto.paths.join(', ')}`);
+  if (auto.wrong.length) errors.push(`${format}: automatic dashboard: ${auto.wrong.join(', ')}`);
+  if (auto.few.join() !== 'home,lights' || auto.lamp) errors.push(`${format}: automatic dashboard: options not followed (${auto.few.join(', ')}${auto.lamp ? ', a hidden light still shows' : ''})`);
 
   // Setup wizard: the three steps, the creation, then the generated dashboard shows
   await page.keyboard.press('Escape');

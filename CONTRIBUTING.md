@@ -43,8 +43,13 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | the card texts in French | `src/core/i18n-fr.ts` |
 | the Glasshaus panel (sidebar) and its settings | `src/panel/panel.ts`, `src/core/settings.ts` |
 | the restyle of Home Assistant's own interface (sidebar, header, dialogs…) | `src/shell/shell.ts` (loaded on every page by `custom_components/glasshaus/shell.py`) |
+| the live pill at the top of the dashboards | `src/shell/pill.ts` (how it looks), `src/core/ongoing.ts` (what it shows) |
+| the wall tablet mode | `src/shell/tablet.ts` |
+| the automatic dashboard | `src/strategy/automatic.ts` (its pages), `src/strategy/strategy.ts` (its options) |
+| how appliances are found and followed | `src/core/appliances.ts`; the "Notify me when it's done" reminders: `custom_components/glasshaus/reminders.py` |
 | the Home Assistant integration (installs the cards and the themes, Repairs messages) | `custom_components/glasshaus/` (Python; its texts in `strings.json` and `translations/`) |
 | the info texts in French (README, website) | `scripts/lib/docs-fr.ts` |
+| the glass notifications | `src/shell/toasts.ts` (how they look, what is notified), `custom_components/glasshaus/notifications.py` (the `glasshaus.notify` action) |
 | theme colours | `scripts/build-themes.ts` |
 | the "My home" example dashboard | `dashboard/dashboard.ts` |
 | the demo's made-up data | `demo/demo.js`, or the `demo` field of an info file |
@@ -183,7 +188,7 @@ overwrite each other's files.
 **Trying a PR:** paste the *Preview* address from the Cloudflare comment into **Glasshaus · version address**,
 press **Glasshaus · install version**, restart Home Assistant, then reload the page.
 
-**Back to `main`:** press **Glasshaus · back to main version**.
+**Back to `main`:** press **Glasshaus · back to main version**, restart Home Assistant, then reload the page.
 
 ## Versions
 
@@ -193,6 +198,16 @@ number worked out from the PR titles, `CHANGELOG.md`, and the number in `package
 
 **Merging the release PR publishes the version**: tag `vx.y.z`, GitHub release, and the files to install attached
 (`glasshaus.zip`, `glasshaus.js`, `glasshaus-themes.yaml`, `glasshaus-dashboard.yaml`, `entities.txt`, `glasshaus-demo.html`). Only merge it on a ✅.
+
+**Release notes:** before merging the release PR, write `docs/releases/x.y.z.md` (the number is in the release PR's title) in a `chore:` PR of its own.
+It replaces the automatic list on the GitHub release; without it, the list stays. `CHANGELOG.md` is always automatic. Follow [0.8.0](docs/releases/0.8.0.md):
+
+- one or two sentences on what the version brings, then **On upgrade**: what to do, and what changes without being asked;
+- one section per new feature: an image, what it does for the person using it, where to set it or turn it off, a link to the guide, the PR number;
+- **Also in this release** for the fixes. A version with only fixes needs no image.
+
+Images and links are relative (`../images/…`), so they show on GitHub; they are pinned to the version's tag when it is published.
+Correcting the file later corrects the published release too.
 
 ## Documentation
 

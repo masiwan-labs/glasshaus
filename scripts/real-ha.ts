@@ -17,10 +17,17 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { createServer } from 'node:http';
 import { extname, join, relative } from 'node:path';
 import { chromium } from 'playwright';
+import { testHistory } from './lib/real-ha/history.ts';
 import { testActions } from './lib/real-ha/actions.ts';
+import { testCalendar } from './lib/real-ha/calendar.ts';
 import { testAssistant } from './lib/real-ha/assistant.ts';
 import { openPicker, testEditor } from './lib/real-ha/editor.ts';
+import { testAutomatic } from './lib/real-ha/automatic.ts';
 import { outline, checkReadability } from './lib/real-ha/readability.ts';
+import { testAppliances } from './lib/real-ha/appliances.ts';
+import { testNotifications } from './lib/real-ha/notifications.ts';
+import { testPill } from './lib/real-ha/pill.ts';
+import { testSettings } from './lib/real-ha/settings.ts';
 
 const ROOT = new URL('../', import.meta.url).pathname;
 const SITE = join(ROOT, '_site');
@@ -271,10 +278,32 @@ try {
   const wantedTags = ['ha-sidebar', 'ha-drawer', 'home-assistant-main', 'hass-tabs-subpage'];
   test('Home Assistant\'s interface in glass with a Glasshaus theme', s.active && wantedTags.every((x) => s.styled.includes(x)) && Object.values(s.parts).every((v) => v === 'on'),
     `styled: ${s.styled.join(', ') || 'nothing'}; ${s.changed?.length ? `changed: ${s.changed.join(', ')}; ` : ''}${Object.entries(s.parts || {}).filter(([, v]) => v !== 'on').map(([k, v]) => `${k} ${v}`).join(', ') || 'all parts on'}`);
+  // The sidebar's scroll bar: the browser's one hidden, Glasshaus's thin thumb shown while scrolling, then gone (src/shell/thumb.ts)
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 1280, height: 420 }); // a PC window, short enough for the list to scroll
+  await page.waitForTimeout(400);
+  // The sidebar's shadow root, its list of panels and the thumb, seen from the page
+  const thumbState = (scroll = 0) => page.evaluate((by) => {
+    const sr = document.querySelector('home-assistant').shadowRoot.querySelector('home-assistant-main').shadowRoot.querySelector('ha-sidebar').shadowRoot;
+    window.Glasshaus.shell.refresh();
+    const list = sr.querySelector('ha-list-nav.ha-scrollbar');
+    if (by) list?.scrollBy(0, by);
+    const t = sr.querySelector('.gh-thumb');
+    return { thumb: !!t, on: !!t?.classList.contains('on'), native: list ? getComputedStyle(list).scrollbarWidth : 'no list', overflow: list ? list.scrollHeight > list.clientHeight : false };
+  }, scroll);
+  await thumbState(120);
+  await page.waitForTimeout(200);
+  const scrolling = await thumbState();
+  await page.waitForTimeout(1600);
+  const rest = await thumbState();
+  test('Sidebar scroll bar: thin, shown while scrolling, then hidden', scrolling.thumb && scrolling.on && !rest.on && scrolling.native === 'none' && scrolling.overflow,
+    `while scrolling: ${scrolling.thumb ? (scrolling.on ? 'shown' : 'hidden') : 'no thumb'}; at rest: ${rest.on ? 'shown' : 'hidden'}; browser bar: ${scrolling.native}`);
+  await page.setViewportSize(size);
   await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: { shell: { sidebar: false } } });
   await page.waitForTimeout(800);
   s = await page.evaluate(() => { window.Glasshaus.shell.refresh(); return window.Glasshaus.shell.status(); });
-  test('A part of the interface can be turned off', !s.styled.includes('ha-sidebar') && s.styled.includes('hass-tabs-subpage') && s.parts.sidebar === 'off', `styled: ${s.styled.join(', ')}`);
+  const thumbGone = (await thumbState()).thumb === false;
+  test('A part of the interface can be turned off', !s.styled.includes('ha-sidebar') && s.styled.includes('hass-tabs-subpage') && s.parts.sidebar === 'off' && thumbGone, `styled: ${s.styled.join(', ')}${thumbGone ? '' : '; scroll thumb left behind'}`);
   await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: null });
   await everyone('default');
   s = await shell('/config/integrations/dashboard');
@@ -335,6 +364,25 @@ try {
     [first.errors.length ? `${first.errors.length} with errors: ${first.errors.join('; ')}` : '', missingCards.length ? `not shown: ${missingCards.join(', ')}` : '',
       !first.errors.length && !missingCards.length ? `${first.glass.length} kinds of Glasshaus cards shown` : ''].filter(Boolean).join('; '));
 
+  // The graph card with a real history
+  step('History');
+  const setHistory = (id, state, attributes = {}) => api(`/api/states/${id}`, { method: 'POST', headers: auth, body: JSON.stringify({ state: String(state), attributes }) });
+  for (const [n, o, d] of await testHistory({ page, ws, ha: HA, setState: setHistory })) test(n, o, d);
+
+  // The panel's dashboard settings: view tabs, density, wall tablet mode
+  step('Dashboard settings: tabs, density, wall tablet');
+  await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glasshaus Midnight' }));
+  await page.emulateMedia({ colorScheme: 'dark' });
+  for (const [n, o, d] of await testSettings(page, ws, HA, OUTPUT)) test(n, o, d);
+  await page.setViewportSize(FORMATS.mobile);
+
+  // Appliances: found by themselves, on a smart plug, and their reminders
+  step('Appliances and reminders');
+  const setState = (id, state, attributes = {}) => api(`/api/states/${id}`, { method: 'POST', headers: auth, body: JSON.stringify({ state: String(state), attributes }) });
+  for (const [n, o, d] of await testAppliances({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
+  for (const [n, o, d] of await testPill({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
+  for (const [n, o, d] of await testNotifications({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
+
   // 4. Screenshots and readability
   const photograph = async (themeId, labelText, format, screen, screenName) => {
     const l = await checkReadability(page);
@@ -380,6 +428,10 @@ try {
   }
   test('No card with errors, in every theme and format', !errorsByTheme.length, errorsByTheme.join('; ') || `${THEMES.length} themes × 2 formats`);
 
+  // Calendar and tasks: a local calendar and a local list, for real
+  step('Calendar and tasks');
+  for (const [n, o, d] of await testCalendar({ page, ws, ha: HA, output: OUTPUT })) test(n, o, d);
+
   // 5. Real actions (Midnight, mobile)
   step('Real actions');
   await page.setViewportSize(FORMATS.mobile);
@@ -387,6 +439,10 @@ try {
   await page.evaluate(() => document.querySelector('home-assistant').hass.callService('frontend', 'set_theme', { name: 'Glasshaus Midnight' }));
   await openDashboard();
   for (const [n, o, d] of await testActions(page, stateObj)) test(n, o, d);
+
+  // The automatic dashboard
+  step('Automatic dashboard');
+  for (const [n, o, d] of await testAutomatic({ page, ws, ha: HA, output: OUTPUT })) test(n, o, d);
 
   // 6. Editor and wizard
   if (!QUICK) {
