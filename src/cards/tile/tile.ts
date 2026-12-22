@@ -4,6 +4,7 @@ import { live } from 'lit/directives/live.js';
 import { stopEvents } from '../../core/lit.ts';
 import { domainOf, domainText, hvacActionText, stateText, entIcon, icon, isActive, num, stateLabel } from '../../core/utils.ts';
 import { pct, t } from '../../core/i18n.ts';
+import { lightVars } from '../../core/light-color.ts';
 /* ------------------------------------------------------------------ */
 /* 5. Tile (light, lock, thermostat, cover, sensor…)                  */
 /* ------------------------------------------------------------------ */
@@ -20,6 +21,7 @@ export class GlassTileCard extends GlassBase {
     .big.xl{font-size:30px}.row{display:flex;justify-content:space-between;align-items:flex-start}
     .img{position:absolute;right:8px;bottom:8px;max-width:46%;max-height:62%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
     .step{display:flex;gap:6px}.step .rb{width:36px;height:36px}.step ha-icon{--mdc-icon-size:18px}
+    .lamp{position:absolute;inset:0;background:var(--_warm);pointer-events:none;opacity:.45}.lamp~.z .lbl{color:var(--_text)}
     .card.sl{touch-action:pan-y}.card.sliding .fill{transition:none}
     .hint{position:absolute;left:14px;right:14px;bottom:8px;height:3px;border-radius:2px;background:var(--_chip);opacity:0;transition:opacity .2s}
     .card.sliding .hint{opacity:1}`;
@@ -91,15 +93,17 @@ export class GlassTileCard extends GlassBase {
       }
     }
     if (d === 'light' && st.state === 'on' && a.brightness == null) big = t('light|On');
+    /* A light that is on lights up its tile with its own colour */
+    const lamp = d === 'light' && st.state === 'on' && c.light_glow !== false ? lightVars(st) : '';
     const sl = this.slideInfo(st);
     const showFill = (sl && !sl.vol) || (lk.fill != null && lk.bg);
     const fw = sl && !sl.vol ? sl.v : lk.fill != null && lk.bg ? lk.fill : 0;
     const f = showFill ? this.fillW('t', fw) : null;
     const fill = f ? html`<div class="fill" style="width:${f.from}%;background:${lk.bg || sl.bg}" data-w="${f.w}%"></div>` : '';
-    return html`<div class="card press ${sl ? 'sl' : ''}" tabindex="0" role="button" aria-label=${c.name || a.friendly_name}
+    return html`<div class="card press ${sl ? 'sl' : ''}" tabindex="0" role="button" style=${lamp} aria-label=${c.name || a.friendly_name}
       ${this.press(c.entity, c.tap_action, c.hold_action)} @pointerdown=${sl ? (e: PointerEvent) => this.dragStart(e, sl) : null}
       @pointermove=${sl ? (e: PointerEvent) => this.drag(e, sl) : null} @pointerup=${sl ? () => this.dragFinish(sl) : null} @pointercancel=${sl ? () => this.dragFinish(sl) : null}
-      >${fill}${sl ? html`<div class="hint"><div class="fill" style="border-radius:2px;background:var(--_text)"></div></div>` : ''}
+      >${lamp ? html`<div class="lamp"></div>` : ''}${fill}${sl ? html`<div class="hint"><div class="fill" style="border-radius:2px;background:var(--_text)"></div></div>` : ''}
       ${c.image ? html`<img class="img" src=${c.image} alt="">` : ''}
       <div class="z row"><div class="ic ${lk.ic || ''}${this.anim(c.entity)}">${entIcon(st, c.icon)}</div>${extra}</div>
       <div class="z"><div class="lbl m">${label}</div><div class="name">${c.name || a.friendly_name || c.entity}</div>
