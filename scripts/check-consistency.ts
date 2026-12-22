@@ -39,6 +39,15 @@ const listAll = (dir: string, test: (p: string) => boolean = () => true): string
 /* Generated files (ignored by git): they don't exist on GitHub */
 const generated = (p) => { try { execFileSync('git', ['check-ignore', '-q', p], { cwd: root, stdio: 'ignore' }); return true; } catch { return false; } };
 
+/* The docs, without the notes of published versions: those point to their own tag, and the code moves on without them */
+const published = (p: string) => {
+  const v = p.match(/^docs\/releases\/(\d+)\.(\d+)\.(\d+)\.md$/)?.slice(1).map(Number);
+  const now = JSON.parse(read('package.json')).version.split('.').map(Number);
+  const i = v ? v.findIndex((n, k) => n !== now[k]) : -1;
+  return !!v && (i < 0 || v[i] < now[i]);
+};
+const DOCS = listAll('docs', (p) => p.endsWith('.md') && !published(p));
+
 const tags = new Set(catalog.map((c) => c.tag));
 const { defined, EDITORS: CARD_EDITORS } = loadCards();
 const INTERNAL = new Set(['glasshaus-popup', 'glasshaus-card-editor', 'glasshaus-panel', 'glasshaus-pill', 'glasshaus-toasts']); // internal elements and the sidebar panel, not cards
@@ -127,7 +136,7 @@ for (const c of catalog) {
 /* 6. Texts: cards mentioned and numbers */
 const TEXTS = [
   'README.md', 'README.fr.md', 'CONTRIBUTING.md', '.github/pull_request_template.md',
-  ...listAll('docs', (p) => p.endsWith('.md')), ...listAll('.github/ISSUE_TEMPLATE'),
+  ...DOCS, ...listAll('.github/ISSUE_TEMPLATE'),
   ...listAll('site', (p) => /\.(html|js)$/.test(p)), 'dashboard/dashboard.ts',
   ...listAll('demo', (p) => p.endsWith('.js') && !generated(p)),
   ...listAll('src/cards', (p) => p.endsWith('.ts')),
@@ -191,7 +200,7 @@ const checkLink = (f, targetEl) => {
   if (generated(p)) { error(f, `link to ${targetEl}: generated file, absent from GitHub (point to the release or the site)`); return; }
   if (anchor && p.endsWith('.md') && !anchors(p).has(decodeURIComponent(anchor))) error(f, `link to ${targetEl}: section #${anchor} does not exist`);
 };
-for (const f of [...listAll('docs', (p) => p.endsWith('.md')), 'README.md', 'README.fr.md', 'CONTRIBUTING.md', '.github/pull_request_template.md']) {
+for (const f of [...DOCS, 'README.md', 'README.fr.md', 'CONTRIBUTING.md', '.github/pull_request_template.md']) {
   const text = read(f).replace(/```[\s\S]*?```/g, '');
   for (const m of text.matchAll(/\]\(([^)\s]+)\)|\bsrc="([^"]+)"|\bhref="([^"]+)"/g)) {
     const targetEl = m[1] || m[2] || m[3];

@@ -64,6 +64,31 @@ jobs:
             echo "Checks started on \`$branch\`" | tee -a "$GITHUB_STEP_SUMMARY"
           done
 
+  # The text written in docs/releases/<version>.md replaces the automatic list of PR titles.
+  # Correcting that file later also corrects the published release.
+  notes:
+    name: Publish the release notes
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2   # the merge and the commit before it, to see which notes changed
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: Put the notes on the release
+        shell: bash   # with pipefail: the job is red if the script fails
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare.outputs.published == 'true' && needs.prepare.outputs.tag || '' }}
+        run: bash .github/scripts/publish-release-notes.sh | tee -a "$GITHUB_STEP_SUMMARY"
+
   # The files to install are not in the repo: they are built from the release commit.
   files:
     name: Attach the files to the release
