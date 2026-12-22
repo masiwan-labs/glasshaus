@@ -68,13 +68,25 @@ Avant la 0.7, les cards et les thèmes étaient deux téléchargements séparés
 L'intégration ajoute aussi **Glasshaus** dans la barre latérale :
 
 - **Apparence** : la couleur d'accent, les coins des cards, le flou derrière elles, la densité (compacte, normale ou aérée) et les animations, avec un aperçu en direct ;
-- **Home Assistant** : le thème pour tout le monde, les onglets des tableaux de bord (comme chaque vue, icônes, texte, ou icône et texte), et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
+- **Home Assistant** : le thème pour tout le monde, les onglets des tableaux de bord (comme chaque vue, icônes, texte, ou icône et texte), ce que montre la pilule « en cours » (ci-dessous), et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
 - **Tableaux de bord** : l'assistant de démarrage (étape 4) ;
 - **Pour moi** : la langue des cards, les animations, la densité et les onglets, rien que pour vous ; et *Cet appareil*, le mode tablette murale (ci-dessous) ;
 - **À propos** : ce qui est installé, et les réglages enregistrés dans un fichier ou relus.
 
 Les réglages de la maison sont ceux d'un administrateur ; Home Assistant les garde (donc dans ses sauvegardes) et ils s'appliquent aussitôt sur tous les appareils.
 L'onglet *Tableaux de bord* crée aussi le tableau de bord automatique (étape 4).
+
+### La pilule « en cours »
+
+Une petite capsule en verre en haut des tableaux de bord montre ce qui se passe dans la maison, le plus important d'abord :
+
+- une fuite, de la fumée, une serrure bloquée, une porte ou un garage ouvert depuis 5 minutes (à mettre de côté 10 minutes, ou jusqu'à la prochaine fois) ;
+- les minuteurs (une minute de plus, pause, arrêt) ;
+- les appareils, trouvés comme ceux de la card Électroménager (temps restant, *Préviens-moi quand c'est fini*) ;
+- la musique et la vidéo (précédent, pause, suivant).
+
+*+2* veut dire que deux autres choses sont en cours : un glissement les montre, un appui l'ouvre. Elle se place dans l'en-tête s'il y a de la place, juste en dessous sinon, et n'est pas là quand il ne se passe rien.
+Choisissez ce qu'elle montre dans *Glasshaus › Home Assistant › Pilule « en cours »* ; éteignez tout pour l'enlever. Une entité masquée dans Home Assistant n'y apparaît jamais.
 
 ### Tablette murale
 

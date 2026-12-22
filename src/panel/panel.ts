@@ -2,7 +2,7 @@ import { navigate } from '../core/utils.ts';
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { t } from '../core/i18n.ts';
 import {
-  HOUSE_DEFAULTS, PERSONAL_DEFAULTS, SHELL_PARTS, contrastWith, followSettings, houseSettings, onSettings, parseHouse, parsePersonal,
+  HOUSE_DEFAULTS, PERSONAL_DEFAULTS, SHELL_PARTS, PILL_PARTS, type PillPart, contrastWith, followSettings, houseSettings, onSettings, parseHouse, parsePersonal,
   personalSettings, previewHouse, saveHouse, savePersonal, deviceSettings, saveDevice, SCREENSAVER_MINUTES, HOME_MINUTES,
   type Density, type DeviceSettings, type HouseSettings, type PersonalSettings, type ShellPart, type Tabs,
 } from '../core/settings.ts';
@@ -35,6 +35,12 @@ const SHELL_LABELS: Record<ShellPart, [string, string]> = {
   fields: ['Fields and buttons', 'Text fields, selects, switches and buttons in the same shape'],
   settings: ['Settings pages', 'Glass title bars and underlined tabs on the Settings pages'],
   edit: ['Dashboard edit mode', 'The edit bar in glass, tinted with the accent'],
+};
+const PILL_LABELS: Record<PillPart, [string, string]> = {
+  appliances: ['Appliances', 'Washing machine, dryer, dishwasher: the time left, and a tick when it is done'],
+  timers: ['Timers', 'The countdown, with one more minute, pause and stop'],
+  media: ['Music and video', 'What is playing, with its buttons'],
+  alerts: ['Doors and alerts', 'A door or a garage left open for 5 minutes, a leak, smoke, a jammed lock'],
 };
 /** How the dashboard's view tabs show (house and personal setting "tabs", applied by shell.ts) */
 const TAB_LABELS = (): [Tabs, string][] => [['auto', t('tabs|Like each view')], ['icons', t('tabs|Icons')], ['text', t('tabs|Text')], ['both', t('tabs|Icon and text')]];
@@ -194,6 +200,11 @@ export class GlasshausPanel extends LitElement {
         <h2>${t('Dashboard tabs')}</h2>
         <p class="h">${t('The views at the top of the dashboards (Home, Living room, Lights…). "Like each view" keeps what each view says in its settings. Works with every theme; each person can choose for themselves in "For me".')}</p>
         ${this._row(t('Show the tabs as'), '', this._choices(h.tabs, TAB_LABELS(), (v) => this._setHouse({ tabs: v }), t('Show the tabs as'), locked))}
+      </section>
+      <section class="card">
+        <h2>${t('Live pill')}</h2>
+        <p class="h">${t('A small glass capsule at the top of the dashboards that shows what is going on, and goes away when nothing is. A tap opens it, a swipe goes to the next thing. Turn everything off to remove it.')}</p>
+        ${PILL_PARTS.map((p) => this._row(t(PILL_LABELS[p][0]), t(PILL_LABELS[p][1]), this._switch(h.pill[p], (v) => this._setHouse({ pill: { ...h.pill, [p]: v } }), t(PILL_LABELS[p][0]), locked)))}
       </section>
       <section class="card">
         <h2>${t('Home Assistant\'s interface')}</h2>

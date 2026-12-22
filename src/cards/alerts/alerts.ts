@@ -1,20 +1,14 @@
 import { since } from '../../details/history.ts';
 import { GlassBase } from '../../core/base.ts';
 import { html, type PropertyValues } from 'lit';
+import { ageOf, houseAlerts, SEV } from '../../core/alerts.ts';
 import { stopEvents } from '../../core/lit.ts';
-import { defaultIcon, domainOf, icon, num, runAction, stateLabel } from '../../core/utils.ts';
-import { pct, plural, t } from '../../core/i18n.ts';
+import { defaultIcon, icon, runAction, stateLabel } from '../../core/utils.ts';
+import { plural, t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* 11. Alerts banner                                                  */
 /* ------------------------------------------------------------------ */
-export const ALERT_BIN = {
-  moisture: ['critical', 'Water leak detected', 'mdi:water-alert'], smoke: ['critical', 'Smoke detected', 'mdi:smoke-detector-alert'],
-  gas: ['critical', 'Gas detected', 'mdi:gas-cylinder'], carbon_monoxide: ['critical', 'Carbon monoxide detected', 'mdi:molecule-co'],
-  safety: ['critical', 'Safety problem', 'mdi:shield-alert'], problem: ['warning', 'Problem reported', 'mdi:alert-circle-outline'],
-  tamper: ['warning', 'Tampering detected', 'mdi:shield-alert-outline'],
-};
-export const OPENING = new Set(['door', 'window', 'garage_door', 'opening']);
-export const SEV = { critical: 0, warning: 1, info: 2 };
+export { ALERT_BIN, OPENING, SEV } from '../../core/alerts.ts';
 
 export class GlassAlertsCard extends GlassBase {
   declare _list: any;
@@ -27,37 +21,14 @@ export class GlassAlertsCard extends GlassBase {
   needsRedraw(o, n) { return o.states !== n.states; }
   alerts() {
     const c = this._config; const h = this._hass; const out = [];
-    const excl = new Set(c.exclude || []);
-    const mins = c.open_minutes ?? 10; const batt = c.battery_threshold ?? 20;
     const name = (st) => st.attributes.friendly_name || st.entity_id;
-    const age = (st) => (Date.now() - new Date(st.last_changed).getTime()) / 60e3;
-    if (c.auto !== false) {
-      Object.values(h.states).forEach((st) => {
-        const id = st.entity_id; if (excl.has(id)) return;
-        const d = domainOf(id); const dc = st.attributes.device_class;
-        if (d === 'binary_sensor' && st.state === 'on' && id.startsWith('binary_sensor.idfm_')) {
-          out.push({ id, sev: 'warning', icon: 'mdi:train-variant', title: t('{name}: traffic disrupted', { name: name(st) }), sub: st.attributes.description || since(st.last_changed) });
-        } else if (d === 'binary_sensor' && st.state === 'on' && ALERT_BIN[dc]) {
-          const [sev, msg, ic] = ALERT_BIN[dc];
-          out.push({ id, sev, icon: ic, title: t(msg), sub: `${name(st)} · ${since(st.last_changed)}` });
-        } else if (d === 'binary_sensor' && st.state === 'on' && OPENING.has(dc) && age(st) >= mins) {
-          out.push({ id, sev: 'warning', icon: defaultIcon(st), title: t('{name} is open', { name: name(st) }), sub: t('for {n} min', { n: Math.round(age(st)) }) });
-        } else if (d === 'lock' && (st.state === 'unlocked' || st.state === 'jammed') && (st.state === 'jammed' || age(st) >= mins)) {
-          out.push({ id, sev: st.state === 'jammed' ? 'critical' : 'warning', icon: 'mdi:lock-open-variant', title: t(st.state === 'jammed' ? '{name} is jammed' : '{name} is unlocked', { name: name(st) }), sub: since(st.last_changed),
-            action: st.state === 'unlocked' ? { label: t('Lock it'), svc: ['lock', 'lock'] } : null });
-        } else if (d === 'cover' && dc === 'garage' && st.state === 'open' && age(st) >= mins) {
-          out.push({ id, sev: 'warning', icon: 'mdi:garage-open', title: t('garage|{name} is open', { name: name(st) }), sub: t('for {n} min', { n: Math.round(age(st)) }), action: { label: t('Close'), svc: ['cover', 'close_cover'] } });
-        } else if (d === 'sensor' && dc === 'battery' && c.batteries !== false && Number(st.state) < batt && st.attributes.unit_of_measurement === '%' && !(c.battery_exclude || []).includes(id)) {
-          out.push({ id, sev: 'info', icon: 'mdi:battery-alert-variant-outline', title: `${t('Low battery')} · ${pct(num(st.state, 0))}`, sub: name(st) });
-        }
-      });
-    }
+    if (c.auto !== false) out.push(...houseAlerts(h, { exclude: c.exclude, open_minutes: c.open_minutes, batteries: c.batteries, battery_threshold: c.battery_threshold, battery_exclude: c.battery_exclude }));
     (c.alerts || []).forEach((r) => {
       const st = h.states[r.entity]; if (!st) return;
       let hit = r.state != null ? [].concat(r.state).map(String).includes(st.state) : true;
       if (r.above != null) hit = hit && Number(st.state) > r.above;
       if (r.below != null) hit = hit && Number(st.state) < r.below;
-      if (r.for_minutes) hit = hit && age(st) >= r.for_minutes;
+      if (r.for_minutes) hit = hit && ageOf(st) >= r.for_minutes;
       if (r.condition_entity) {
         const cs = h.states[r.condition_entity];
         hit = hit && !!cs && (r.condition_state == null || [].concat(r.condition_state).map(String).includes(cs.state));

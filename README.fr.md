@@ -103,6 +103,8 @@ Avec un thème Glasshaus, Home Assistant lui-même prend le même style : une ba
 Le panneau **Glasshaus**, dans la barre latérale, règle tout pour la maison : couleur d'accent, coins, flou, densité, animations, thème pour tout le monde, onglets des tableaux de bord en icônes ou en texte, et les parties de Home Assistant qui passent en verre.
 Dans *Pour moi*, chaque personne choisit sa langue, ses animations, sa densité et ses onglets, et une tablette murale a un mode plein écran avec horloge et écran assombri la nuit.
 
+En haut des tableaux de bord, une petite **pilule « en cours »** montre ce qui se passe : le lave-linge et son temps restant, un minuteur, la musique, une porte restée ouverte. Un appui l'ouvre avec ses boutons, un glissement passe à la suite, et elle disparaît quand il ne se passe rien.
+
 <p align="center">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-fr.webp" alt="Le panneau Glasshaus, onglet Apparence : couleur d'accent, coins, flou, animations et aperçu en direct, à côté de la barre latérale de Home Assistant en verre" width="49%">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-interface-fr.webp" alt="Le panneau Glasshaus, onglet Home Assistant : le thème pour tout le monde et un interrupteur pour chaque partie de l'interface de Home Assistant" width="49%">

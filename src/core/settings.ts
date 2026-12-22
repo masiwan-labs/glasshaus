@@ -29,11 +29,15 @@ export interface HouseSettings {
   /** View tabs at the top of the dashboards (see shell.ts) */
   tabs: Tabs;
   density: Density;
+  /** What the live pill at the top of the dashboards shows (see shell/pill.ts); nothing: no pill */
+  pill: Record<PillPart, boolean>;
   /** Parts of Home Assistant's own interface restyled when a Glasshaus theme is on (see shell.ts) */
   shell: Record<ShellPart, boolean>;
 }
 export type ShellPart = 'sidebar' | 'header' | 'dialogs' | 'menus' | 'fields' | 'settings' | 'edit';
 export const SHELL_PARTS: ShellPart[] = ['sidebar', 'header', 'dialogs', 'menus', 'fields', 'settings', 'edit'];
+export type PillPart = 'appliances' | 'timers' | 'media' | 'alerts';
+export const PILL_PARTS: PillPart[] = ['appliances', 'timers', 'media', 'alerts'];
 export interface PersonalSettings {
   /** 'auto' follows Home Assistant's language */
   language: 'auto' | 'en' | 'fr';
@@ -61,6 +65,7 @@ export interface DeviceSettings {
 
 export const HOUSE_DEFAULTS: HouseSettings = {
   accent: '', shape: 'round', blur: false, motion: 'on', tabs: 'auto', density: 'normal',
+  pill: { appliances: true, timers: true, media: true, alerts: true },
   shell: { sidebar: true, header: true, dialogs: true, menus: true, fields: true, settings: true, edit: true },
 };
 export const PERSONAL_DEFAULTS: PersonalSettings = { language: 'auto', motion: 'house', tabs: 'house', density: 'house' };
@@ -85,6 +90,7 @@ const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v =
 export const parseHouse = (raw: unknown): HouseSettings => {
   const r = isObject(raw) ? raw : {};
   const shell = isObject(r.shell) ? r.shell : {};
+  const pill = isObject(r.pill) ? r.pill : {};
   return {
     accent: typeof r.accent === 'string' && /^#[0-9a-f]{6}$/i.test(r.accent) ? r.accent.toLowerCase() : '',
     shape: oneOf(r.shape, ['round', 'soft', 'square'] as const, HOUSE_DEFAULTS.shape),
@@ -92,6 +98,7 @@ export const parseHouse = (raw: unknown): HouseSettings => {
     motion: oneOf(r.motion, ['on', 'off'] as const, HOUSE_DEFAULTS.motion),
     tabs: oneOf(r.tabs, TAB_MODES, HOUSE_DEFAULTS.tabs),
     density: oneOf(r.density, DENSITIES, HOUSE_DEFAULTS.density),
+    pill: Object.fromEntries(PILL_PARTS.map((p) => [p, pill[p] !== false])) as Record<PillPart, boolean>,
     shell: Object.fromEntries(SHELL_PARTS.map((p) => [p, shell[p] !== false])) as Record<ShellPart, boolean>,
   };
 };

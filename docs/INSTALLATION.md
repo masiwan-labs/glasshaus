@@ -68,13 +68,25 @@ Before 0.7, the cards and the themes were two separate downloads. The integratio
 Adding the integration also puts **Glasshaus** in the sidebar:
 
 - **Appearance**: the accent colour, the corners of the cards, the blur behind them, the density (compact, normal or airy) and the animations, with a live preview;
-- **Home Assistant**: the theme for everyone, the dashboard tabs (like each view, icons, text, or icon and text), and which parts of Home Assistant's own interface take the glass look;
+- **Home Assistant**: the theme for everyone, the dashboard tabs (like each view, icons, text, or icon and text), what the live pill shows (below), and which parts of Home Assistant's own interface take the glass look;
 - **Dashboards**: the setup wizard (step 4);
 - **For me**: the language of the cards, the animations, the density and the tabs, for you only; and *This device*, the wall tablet mode (below);
 - **About**: what is installed, and the settings saved to a file or read back.
 
 The house's settings are an administrator's; they are kept by Home Assistant (so in its backups) and apply at once on every device.
 The *Dashboards* tab also creates the automatic dashboard (step 4).
+
+### The live pill
+
+A small glass capsule at the top of the dashboards shows what is going on in the house, the most important first:
+
+- a leak, smoke, a jammed lock, or a door or garage left open for 5 minutes (put it aside for 10 minutes, or until next time);
+- timers (one more minute, pause, stop);
+- appliances, found like those of the Appliances card (time left, *Notify me when it's done*);
+- music and video (previous, pause, next).
+
+*+2* means two more things are going on: swipe to see them, tap to open. It sits in the header when there is room, just below it otherwise, and is not there when nothing is going on.
+Choose what it shows in *Glasshaus › Home Assistant › Live pill*; turn everything off to remove it. An entity hidden in Home Assistant never shows.
 
 ### Wall tablet
 

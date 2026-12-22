@@ -72,6 +72,7 @@
   add('switch.car_charger', 'on', { friendly_name: 'Car charger' });
   add('sensor.dishwasher', 'Washing · 42 min', { friendly_name: 'Dishwasher' });
   add('sensor.oven', 'Off', { friendly_name: 'Oven' });
+  add('timer.pasta', 'active', { friendly_name: 'Pasta timer', duration: '0:09:00', finishes_at: new Date(Date.now() + 272e3).toISOString(), remaining: '0:09:00' });
   add('sensor.washing_machine', 'Done', { friendly_name: 'Washing machine' });
   add('sensor.dryer', 'Drying · 25 min', { friendly_name: 'Dryer' });
   sensor('sensor.hot_water', 58, '°C', 'temperature', 'Hot water tank');
@@ -319,6 +320,12 @@
           const i = titles.indexOf(a.media_title);
           set(id, { state: 'playing', attributes: { media_title: titles[(i + (service === 'media_next_track' ? 1 : 3)) % titles.length] } });
         }
+      } else if (domain === 'timer') {
+        const left = Math.max(0, st.state === 'active' ? (Date.parse(a.finishes_at) - Date.now()) / 1000 : a.remaining.split(':').reduce((n, x) => n * 60 + Number(x), 0));
+        const text = (s) => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
+        if (service === 'cancel') set(id, { state: 'idle', attributes: { finishes_at: undefined } });
+        if (service === 'pause') set(id, { state: 'paused', attributes: { remaining: text(left) } });
+        if (service === 'start') set(id, { state: 'active', attributes: { ...(data.duration ? { duration: text(data.duration) } : {}), finishes_at: new Date(Date.now() + (data.duration || left) * 1000).toISOString() } });
       } else if (domain === 'vacuum') {
         set(id, { state: service === 'start' ? 'cleaning' : service === 'pause' ? 'paused' : 'returning' });
         if (service === 'return_to_base') setTimeout(() => { set(id, { state: 'docked' }); push(); }, 2500);
@@ -376,10 +383,23 @@
   /* Fake entities specific to some cards ("demo" field of their info file), added by scripts/build-demo.ts */
   (window.GLASSHAUS_DEMO_ENTITIES || []).forEach(([id, stateObj, attributeMap]) => { if (!S[id]) add(id, stateObj, attributeMap); });
   let H = hass();
+  /* The live pill at the top (in Home Assistant, src/shell/shell.ts puts it on the dashboards). Not in the embedded demo,
+     nor in the documentation's screenshots, which have no toolbar. */
+  let pill = null;
+  const showPill = () => {
+    const bar = document.querySelector('.bar'), view = document.querySelector('.view');
+    if (!bar || params.has('card') || !customElements.get('glasshaus-pill')) { if (pill) { pill.remove(); pill = null; view.style.borderTop = ''; } return; }
+    if (!pill) { pill = document.createElement('glasshaus-pill'); document.body.append(pill); }
+    const r = view.getBoundingClientRect();
+    pill.hass = H; pill.anchor = document.body;
+    pill.place({ top: document.body.dataset.bar === 'hidden' ? 36 : bar.getBoundingClientRect().bottom + 8, centre: r.left + r.width / 2, narrow: r.width < 600 });
+    view.style.borderTop = `${pill.busy ? 72 : 0}px solid transparent`;
+  };
   const push = () => {
     H = hass();
     renderedEls.forEach((el) => { el.hass = H; });
     fcSubs.forEach((f) => f());
+    showPill();
   };
 
   /* Navigation between views */
@@ -493,6 +513,13 @@
 
   document.getElementById('traffic').addEventListener('change', (e) => { traffic(e.target.checked); push(); });
   setInterval(() => { transports(); push(); }, 15e3);
+  setInterval(() => {
+    const st = S['timer.pasta'];
+    if (st.state === 'active' && Date.parse(st.attributes.finishes_at) <= Date.now()) { set('timer.pasta', { state: 'idle' }); push(); }
+    showPill();
+  }, 1000);
+  window.addEventListener('resize', showPill);
+  setTimeout(showPill);
 
   if (embed) { document.querySelector('.bar')?.remove(); document.getElementById('bar-toggle')?.remove(); }
   // Hide / show the toolbar (remembered for the next visit)
