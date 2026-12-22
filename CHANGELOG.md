@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/masiwan-labs/glasshaus/compare/v0.9.0...v0.9.1) (2026-12-22)
+
+
+### Bug fixes
+
+* **panel:** choices no longer run off their card on a phone ([#131](https://github.com/masiwan-labs/glasshaus/issues/131)) ([29cca41](https://github.com/masiwan-labs/glasshaus/commit/29cca41be68d003e14d55a204e0880e4a69a351f))
+
 ## [0.9.0](https://github.com/masiwan-labs/glasshaus/compare/v0.8.0...v0.9.0) (2026-12-22)
 
 
