@@ -208,13 +208,13 @@ In the mobile app, if nothing changes: *App settings › Troubleshooting › Res
 
 ## 6. Finishing touches (optional)
 
-- **Full screen without the top bar**: the *kiosk-mode* card (through HACS), with `kiosk_mode: { hide_header: true }` at the top of the configuration.
+- **Full screen without the top bar**: built in, on one screen, with the [wall tablet mode](#wall-tablet). To choose it per dashboard instead: the *kiosk-mode* card (through HACS), with `kiosk_mode: { hide_header: true }` at the top of the configuration.
 - **Your own weather pictures**: photos in `/config/www/weather/`, then in the weather card
   `images: { sunny: /local/weather/sunny.jpg, sunny-night: /local/weather/night.jpg, rainy: /local/weather/rainy.jpg }`.
 - **Device pictures** on tiles: `image: /local/devices/lamp.png` (PNG with a transparent background).
 - **Home Assistant's own dialog**: "More options" link at the bottom of every details panel.
 - **Blurred cards** (for a photo background): *Glasshaus › Appearance › Blur behind the cards*.
-  By default only the floating bar and the details panel are blurred: the blur is costly on old tablets.
+  By default only the floating bar, the live pill and the details panel are blurred: the blur is costly on old tablets.
 
 ## 7. Transit times (Île-de-France Mobilités)
 

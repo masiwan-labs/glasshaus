@@ -208,13 +208,13 @@ Sur l'app mobile, si rien ne change : *Paramètres de l'app › Débogage › R�
 
 ## 6. Finitions (facultatif)
 
-- **Plein écran sans la barre du haut** : card *kiosk-mode* (via HACS), avec `kiosk_mode: { hide_header: true }` en tête de la configuration.
+- **Plein écran sans la barre du haut** : intégré, sur un écran, avec le [mode tablette murale](#tablette-murale). Pour le choisir plutôt par tableau de bord : card *kiosk-mode* (via HACS), avec `kiosk_mode: { hide_header: true }` en tête de la configuration.
 - **Vos images météo** : photos dans `/config/www/weather/`, puis dans la card météo
   `images: { sunny: /local/weather/sunny.jpg, sunny-night: /local/weather/night.jpg, rainy: /local/weather/rainy.jpg }`.
 - **Visuels d'appareils** sur les tuiles : `image: /local/devices/lamp.png` (PNG détouré).
 - **Fenêtre native de Home Assistant** : lien « Plus d'options » en bas de chaque panneau de détails.
 - **Cards floutées** (pour un fond photo) : *Glasshaus › Apparence › Flou derrière les cards*.
-  Par défaut seuls la barre flottante et le panneau de détails sont floutés : le flou est coûteux sur une vieille tablette.
+  Par défaut seuls la barre flottante, la pilule « en cours » et le panneau de détails sont floutés : le flou est coûteux sur une vieille tablette.
 
 ## 7. Horaires des transports (Île-de-France Mobilités)
 
