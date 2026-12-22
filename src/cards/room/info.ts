@@ -20,7 +20,7 @@ buttons:
   - fan.living_room`,
   notes: 'In the visual editor, picking the Home Assistant area (`area`) fills in the name, icon, temperature and humidity sensors, presence and buttons.\n'
     + 'The glass takes the real colour of the lights that are on, as strongly as they are bright: those of the buttons and of the area, or the ones in `lights`. '
-    + '`light_glow: false` turns it off. While a light is on, presence (`active_entity`) shows as a dot on the icon.',
+    + '`light_glow: false` turns it off. Presence (`active_entity`) then shows as a dot on the icon.',
   images: [{
     file: 'room', caption: 'Room', width: 420, gesture: { type: 'tap', x: 0.087, y: 0.72 }, tagline: 'Temperature, humidity and quick buttons, on a glass lit by the room’s lights.',
     example: `type: custom:glasshaus-room-card
