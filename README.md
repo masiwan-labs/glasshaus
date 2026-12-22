@@ -105,11 +105,15 @@ In *For me*, each person picks their own language, animations, density and tabs,
 
 At the top of the dashboards, a small **live pill** shows what is going on: the washing machine and its time left, a timer, the music, a door left open. A tap opens it with its buttons, a swipe goes to the next thing, and it goes away when nothing is.
 
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/pill.webp" alt="The live pill at the top of a dashboard, open on the dishwasher: 42 minutes left, a progress bar and a button to be told when it is done" width="99%"></p>
+
 **Glass notifications** slide in at the top of every open screen, wall tablets included: a machine has finished, someone rings, a leak. Your automations can show their own with the action `glasshaus.notify`.
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel.webp" alt="The Glasshaus panel, Appearance tab: accent colour, corners, blur, animations and a live preview, beside Home Assistant's sidebar in glass" width="49%">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-interface.webp" alt="The Glasshaus panel, Home Assistant tab: the theme for everyone and a switch for each part of Home Assistant's interface" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel.webp" alt="The Glasshaus panel, Appearance tab: accent colour, corners, blur, density, animations and a live preview, beside Home Assistant's sidebar in glass" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-interface.webp" alt="The Glasshaus panel, Home Assistant tab: the theme for everyone, the dashboard tabs and what the live pill shows" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/automatic.webp" alt="The Rooms page of the automatic dashboard: one card per room, sorted by floor, each with its lights and devices" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/tablet.webp" alt="The clock screen of a wall tablet: the time, the date and the weather outside" width="49%">
 </p>
 
 ## Installation

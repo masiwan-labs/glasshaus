@@ -105,6 +105,7 @@ The checks run in this Home Assistant (Docker image `stable`, in English):
 | Readability | contrast of each text (cards, dialogs, menus, settings, editor) against what is really behind it, in 7 themes (Glasshaus, plus Home Assistant's own light and dark), mobile and PC. Below 1.5: unreadable, the check fails. Below 3: "to watch". |
 | Real actions | tap, slide, +/−, play/pause, long press, navigation: their effect is checked in Home Assistant |
 | Editor and wizard | every card found by searching "Glasshaus" in "Add card", each visual editor opened and saved, the setup wizard run to the end |
+| Glass notifications | the `glasshaus.notify` action on every open page, replaced and removed by its tag, refused without a message; the doorbell, over the wall tablet's clock; a leak stays until it is over; turned off on one device only |
 
 #### Before / after screenshots
 

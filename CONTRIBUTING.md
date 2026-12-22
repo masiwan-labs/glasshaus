@@ -45,6 +45,7 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | the restyle of Home Assistant's own interface (sidebar, header, dialogs…) | `src/shell/shell.ts` (loaded on every page by `custom_components/glasshaus/shell.py`) |
 | the Home Assistant integration (installs the cards and the themes, Repairs messages) | `custom_components/glasshaus/` (Python; its texts in `strings.json` and `translations/`) |
 | the info texts in French (README, website) | `scripts/lib/docs-fr.ts` |
+| the glass notifications | `src/shell/toasts.ts` (how they look, what is notified), `custom_components/glasshaus/notifications.py` (the `glasshaus.notify` action) |
 | theme colours | `scripts/build-themes.ts` |
 | the "My home" example dashboard | `dashboard/dashboard.ts` |
 | the demo's made-up data | `demo/demo.js`, or the `demo` field of an info file |
