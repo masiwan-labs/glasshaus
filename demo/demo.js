@@ -197,11 +197,11 @@
     const d = id.split('.')[0];
     const n = Math.min(400, Math.round((end - start) / 900e3));
     const step = (end - start) / n;
-    if (d === 'binary_sensor' && st.attributes.device_class !== 'motion') return [{ s: st.state, readVal: start / 1000 }];
+    if (d === 'binary_sensor' && st.attributes.device_class !== 'motion') return [{ s: st.state, lu: start / 1000 }];
     if (d === 'binary_sensor') {
-      const pts = [{ s: 'off', readVal: start / 1000 }];
-      for (let i = 1; i < 9; i++) { const t = start + ((i * 0.11 + ((i * 7) % 5) * 0.01) * (end - start)); pts.push({ s: 'on', readVal: t / 1000 }, { s: 'off', readVal: (t + 12 * 60e3) / 1000 }); }
-      if (st.state === 'on') pts.push({ s: 'on', readVal: (end - 120e3) / 1000 });
+      const pts = [{ s: 'off', lu: start / 1000 }];
+      for (let i = 1; i < 9; i++) { const t = start + ((i * 0.11 + ((i * 7) % 5) * 0.01) * (end - start)); pts.push({ s: 'on', lu: t / 1000 }, { s: 'off', lu: (t + 12 * 60e3) / 1000 }); }
+      if (st.state === 'on') pts.push({ s: 'on', lu: (end - 120e3) / 1000 });
       return pts;
     }
     const cur = d === 'climate' ? st.attributes.current_temperature : Number(st.state);
@@ -214,7 +214,7 @@
       else if (id.includes('co2')) v = cur * (0.75 + 0.35 * Math.exp(-((hr - 3) ** 2) / 8)) + ((i * 13) % 7) * 5;
       else if (id === 'sensor.rain') v = Math.max(0, Math.sin(hr / 3)) * 0.8;
       else v = cur + Math.sin((hr / 24) * Math.PI * 2 - 2) * Math.max(0.6, Math.abs(cur) * 0.06) + (((i * 17) % 9) - 4) * 0.05;
-      return { s: String(Math.round(v * 10) / 10), readVal: t / 1000 };
+      return { s: String(Math.round(v * 10) / 10), lu: t / 1000 };
     });
   };
 
