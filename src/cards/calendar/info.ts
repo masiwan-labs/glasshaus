@@ -12,7 +12,7 @@ view: list                # list, week or month
 calendars:                # optional: every calendar when left out
   - calendar.family
   - entity: calendar.waste_collection
-    bins: true            # announces bin day the evening before
+    bins: true            # announces bin day the day before
 lists:                    # optional: every to-do list when left out
   - todo.shopping_list`,
   notes: `Without \`calendars\` or \`lists\`, the card shows every calendar and every to-do list of Home Assistant.

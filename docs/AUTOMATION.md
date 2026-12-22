@@ -16,7 +16,7 @@ and what to do when it's red. To propose a change step by step, see [CONTRIBUTIN
 | [Release](#release) | every merge | "chore(main): release x.y.z" PR and its ✅ / ❌ comment | read it before publishing |
 | [README images](#readme-images) | a merge that changes the rendering or an info file | "chore: update README images" PR (screenshots and gallery) | — |
 | [Home Assistant beta](#home-assistant-beta) | every Monday, 6:17 am (Paris, winter time) | an issue, only when something breaks | — |
-| [Documentation review](#daily-documentation-review) | every day, 7:43 am (Paris) | a message in the maintainer's Claude project | — |
+| [Documentation review](#daily-documentation-review) | every day, 7:43 am (Paris) | a "docs: …" PR when something differs, and a message in the maintainer's Claude project | — |
 | [Dependency updates](#dependency-updates) | every Monday, and right away for a security advisory | "chore(deps): …" PRs | — |
 
 ### Common rules
@@ -101,9 +101,14 @@ The checks run in this Home Assistant (Docker image `stable`, in English):
 | Installation | the "Install version" button downloads the integration; after a restart it is added like a user would: it installs the themes and the dashboard resource, cleans up an older install, and leaves nothing in *Repairs* |
 | Loading | the 4 Glasshaus themes and every card load, without any card in error |
 | Panel and interface | the Glasshaus panel shows in the sidebar with its 5 tabs and a house setting applies at once; with a Glasshaus theme for everyone, Home Assistant's own interface takes the glass look, a part can be turned off, and nothing changes with the default theme |
+| History | the Graph card draws the recorded history of a sensor |
 | Dashboard settings | view tabs in each mode (like each view, icons, text, both) and a person's choice over the house's; the three densities (gaps and card padding); wall tablet: no header or sidebar on a dashboard but kept in Settings, clock screen whose waking touch does nothing else, `?glasshaus_tablet=off` |
+| Appliances and reminders | a washing machine on a smart plug and a connected dishwasher found by themselves; "Notify me when it's done" sent once, for both |
+| Live pill | not there when nothing is going on; in the header when there is room, below it on a phone, nothing covered; its buttons act on a timer; a green tick when the timer ends; a leak comes first and can be put aside; turned off in the panel |
 | Readability | contrast of each text (cards, dialogs, menus, settings, editor) against what is really behind it, in 7 themes (Glasshaus, plus Home Assistant's own light and dark), mobile and PC. Below 1.5: unreadable, the check fails. Below 3: "to watch". |
+| Calendar and tasks | events, bin day and a to-do list from Home Assistant's own local calendar and list; an item ticked, another added |
 | Real actions | tap, slide, +/−, play/pause, long press, navigation: their effect is checked in Home Assistant |
+| Automatic dashboard | created from the panel in one tap; its Rooms, Lights, Climate, Energy and room pages; a device given a room appears by itself; pages, rooms and entities left out; its options drawn in the editor |
 | Editor and wizard | every card found by searching "Glasshaus" in "Add card", each visual editor opened and saved, the setup wizard run to the end |
 
 #### Before / after screenshots
@@ -214,7 +219,8 @@ an old behaviour.
 - **Where:** a scheduled Claude task, in the maintainer's Claude project (not in the *Actions* tab)
 - **When:** every day at 7:43 am, Paris time
 - **What it does:** builds the website, runs `npm run consistency`, then compares the READMEs, the website texts and the guides with the real features
-- **Result:** a message in the project: "Nothing to report", or the differences with a suggested fix. It never pushes anything without approval.
+- **Result:** a message in the project: "Nothing to report", or the differences and a "docs: …" PR that fixes them
+- **To do:** read the PR, then merge it like any other: the review never merges anything itself
 
 ### Dependency updates
 
