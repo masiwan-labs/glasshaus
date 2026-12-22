@@ -99,11 +99,12 @@ if (document.getElementById('gallery')) {
 
   // Theme of the embedded demo (without reloading it) and background tint
   const frame = document.getElementById('demo');
+  const demoTheme = () => ({ glasshausTheme: `Glasshaus ${document.body.dataset.themeDemo || 'Midnight'}`, glasshausLook: document.body.dataset.lookDemo || 'dark' });
   document.querySelectorAll('.theme-picker button').forEach((b) => b.addEventListener('click', () => {
-    const t = b.dataset.theme;
-    document.querySelectorAll('.theme-picker button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    document.body.dataset.themeDemo = t;
-    document.querySelectorAll('iframe').forEach((f) => f.contentWindow?.postMessage({ glasshausTheme: `Glasshaus ${t}` }, '*'));
+    b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    if (b.dataset.look) document.body.dataset.lookDemo = b.dataset.look;
+    else document.body.dataset.themeDemo = b.dataset.theme;
+    document.querySelectorAll('iframe').forEach((f) => f.contentWindow?.postMessage(demoTheme(), '*'));
   }));
 
   // Demo at a real phone's size: 390 px wide, scaled to the frame
@@ -206,7 +207,7 @@ if (document.getElementById('gallery')) {
   window.addEventListener('message', (e) => {
     if (e.source !== preview.contentWindow || !e.data?.glasshausEntities) return;
     entityList = e.data.glasshausEntities.sort((a, b) => a[1].localeCompare(b[1], FR ? 'fr' : 'en'));
-    preview.contentWindow.postMessage({ glasshausTheme: `Glasshaus ${document.body.dataset.themeDemo}` }, '*');
+    preview.contentWindow.postMessage(demoTheme(), '*');
     draw();
   });
   draw();

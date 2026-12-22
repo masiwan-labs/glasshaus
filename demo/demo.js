@@ -1,6 +1,6 @@
 // Demo outside Home Assistant: fake "hass", fake entities, complete dashboard (dashboard/dashboard.ts).
 (() => {
-  // Embedding in the showcase site: ?embed hides the toolbar, ?theme=Frost (or Midnight, Pastel, Aurora, Dune, Graphite, Sage) picks the theme.
+  // Embedding in the showcase site: ?embed hides the toolbar, ?theme=Dune picks the theme (see src/core/theme-list.ts), ?look=light its light look.
   const params = new URLSearchParams(location.search);
   const embed = params.has('embed');
   const now = Date.now();
@@ -258,7 +258,7 @@
     states: { ...S },
     user: { name: 'Alex', is_admin: true },
     language: params.get('lang') || 'en', // ?lang=fr: the cards in French
-    themes: { darkMode: document.body.dataset.dark === '1', themes: window.GLASSHAUS_THEMES ? { ...window.GLASSHAUS_THEMES, 'Glasshaus Auto': {} } : {} },
+    themes: { darkMode: document.body.dataset.dark === '1', themes: Object.fromEntries(Object.entries(window.GLASSHAUS_THEMES || {}).map(([n, modes]) => [n, { modes }])) },
     areas, floors, devices, entities,
     callService(domain, service, data = {}, target = {}) {
       const id = data.entity_id;
@@ -372,8 +372,7 @@
       if (msg.type === 'lovelace/config/save') {
         // The demo then shows the generated dashboard, with the chosen theme
         DASH = msg.config;
-        const th = msg.config.views[0].theme || 'Glasshaus Midnight';
-        const name = th === 'Glasshaus Auto' ? (S['sun.sun'].state === 'below_horizon' ? 'Glasshaus Midnight' : 'Glasshaus Frost') : th;
+        const name = msg.config.views[0].theme || 'Glasshaus Midnight';
         return new Promise((ok) => setTimeout(() => { if (window.GLASSHAUS_THEMES[name]) setTimeout(() => applyTheme(name), 900); ok(null); }, 500));
       }
       return Promise.resolve({});
@@ -498,12 +497,15 @@
     follow(el) { el.hass = H; renderedEls.push(el); },
   };
 
-  const applyTheme = (name) => {
-    const vars = window.GLASSHAUS_THEMES[name];
+  // Each theme has a light and a dark look; the look stays when the theme changes
+  let look = params.get('look') === 'light' ? 'light' : 'dark';
+  const applyTheme = (name, asked) => {
+    if (asked === 'light' || asked === 'dark') look = asked;
     const root = document.documentElement;
-    Object.entries(vars).forEach(([k, v]) => root.style.setProperty(`--${k}`, v));
-    document.body.dataset.dark = name === 'Glasshaus Midnight' ? '1' : '0';
+    Object.entries(window.GLASSHAUS_THEMES[name][look]).forEach(([k, v]) => root.style.setProperty(`--${k}`, v));
+    document.body.dataset.dark = look === 'dark' ? '1' : '0';
     document.querySelectorAll('[data-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === name)));
+    document.querySelectorAll('[data-look]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.look === look)));
     push();
   };
 
@@ -512,6 +514,9 @@
   syncAssistant();
   document.addEventListener('hass-more-info', (e) => toast('Home Assistant’s advanced dialog would open here'));
   document.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', () => applyTheme(b.dataset.theme)));
+  document.querySelectorAll('[data-look]').forEach((b) => b.addEventListener('click', () => {
+    applyTheme(document.querySelector('[data-theme][aria-pressed="true"]').dataset.theme, b.dataset.look);
+  }));
   document.querySelectorAll('[data-layout]').forEach((b) => b.addEventListener('click', () => {
     document.body.dataset.layout = b.dataset.layout;
     document.querySelectorAll('[data-layout]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
@@ -559,7 +564,7 @@
   window.addEventListener('message', (e) => {
     const name = e.data && e.data.glasshausTheme;
     if (e.source !== window.parent) return;
-    if (window.GLASSHAUS_THEMES[name]) applyTheme(name);
+    if (window.GLASSHAUS_THEMES[name]) applyTheme(name, e.data.glasshausLook);
     if (e.data && e.data.glasshausCard) { single = e.data.glasshausCard; document.body.dataset.single = '1'; render(); }
   });
   // The site configurator receives the list of fake entities

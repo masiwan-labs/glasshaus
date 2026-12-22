@@ -5,7 +5,7 @@
 # Glasshaus pour Home Assistant
 
 **Des cards au style « verre dépoli » : élégantes, minimalistes, prêtes à l'emploi.**<br>
-Un seul téléchargement, sans dépendance : les cards, sept thèmes assortis et un tableau de bord complet.
+Un seul téléchargement, sans dépendance : les cards, douze thèmes assortis et un tableau de bord complet.
 
 [English](https://github.com/masiwan-labs/glasshaus/blob/main/README.md) · **Français**
 
@@ -19,7 +19,7 @@ Un seul téléchargement, sans dépendance : les cards, sept thèmes assortis et
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/"><img align="absmiddle" alt="Découvrir le site" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website-fr.png" height="46"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr"><img align="absmiddle" alt="Essayer la démo en ligne" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo-fr.png" height="46"></a>
 
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="L'accueil sur ordinateur, le salon et l'énergie sur deux téléphones, dans les thèmes Midnight, Frost et Pastel" width="100%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="L'accueil sur ordinateur, le salon et l'énergie sur deux téléphones, dans les thèmes Midnight et Pastel" width="100%">
 
 </div>
 
@@ -87,21 +87,31 @@ Et aussi :
 
 ## Thèmes
 
+Douze palettes, chacune avec une version claire et une version sombre qui suit le mode de l’appareil.
+
 <p align="center">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-midnight-fr.png" alt="Glasshaus Midnight : verre sombre sur une nuit bleue et ambre" width="49%">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-frost-fr.png" alt="Glasshaus Frost : verre blanc dépoli, lumineux" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-midnight-fr.png" alt="Glasshaus Midnight : bleu et ambre, jour clair ou nuit profonde" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-graphite-fr.png" alt="Glasshaus Graphite : noir, blanc et rien d’autre" width="49%">
 </p>
 <p align="center">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-pastel-fr.png" alt="Glasshaus Pastel : lavande douce, boutons ronds sombres" width="49%">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-aurora-fr.png" alt="Glasshaus Aurora : aurore boréale, vert et violet" width="49%">
-</p>
-<p align="center">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-dune-fr.png" alt="Glasshaus Dune : sable chaud, lumière de fin de journée" width="49%">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-graphite-fr.png" alt="Glasshaus Graphite : noir mat, presque sans couleur" width="49%">
 </p>
 <p align="center">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-sage-fr.png" alt="Glasshaus Sage : vert végétal apaisé" width="49%">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-auto-fr.png" alt="Glasshaus Auto : Frost le jour, Midnight la nuit" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-pastel-fr.png" alt="Glasshaus Pastel : lavande douce" width="49%">
+</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-blossom-fr.png" alt="Glasshaus Blossom : rose poudré" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-sky-fr.png" alt="Glasshaus Sky : bleu poudré" width="49%">
+</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-mint-fr.png" alt="Glasshaus Mint : vert menthe frais" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-coral-fr.png" alt="Glasshaus Coral : corail et rose vifs" width="49%">
+</p>
+<p align="center">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-electric-fr.png" alt="Glasshaus Electric : bleu et violet vifs" width="49%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-citrus-fr.png" alt="Glasshaus Citrus : citron et citron vert vifs" width="49%">
 </p>
 
 Choisissez-en un pour tous les appareils dans *Glasshaus › Home Assistant › Thème pour tout le monde*, ou pour un seul appareil dans son profil.
@@ -147,7 +157,7 @@ Une autre langue ? Voir [ajouter une langue](https://github.com/masiwan-labs/gla
 
 ## Démo sans Home Assistant
 
-- **En ligne :** [la démo](https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr) : fausses données, sept thèmes, mobile ou desktop, tout réagit au toucher
+- **En ligne :** [la démo](https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr) : fausses données, douze thèmes, mobile ou desktop, tout réagit au toucher
 - **Assistant de démarrage :** [à essayer sur une maison fictive](https://glasshaus.masiwan-labs.workers.dev/demo/?assistant&lang=fr)
 - **Hors ligne :** `glasshaus-demo.html`, joint à chaque release, à ouvrir dans un navigateur
 

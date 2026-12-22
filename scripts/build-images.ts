@@ -16,7 +16,6 @@ const output = new URL('docs/images/', root);
 const cardsDir = new URL('cards/', output);
 mkdirSync(cardsDir, { recursive: true });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
-const THEMES = [['Glasshaus Midnight', 'Midnight'], ['Glasshaus Frost', 'Frost'], ['Glasshaus Pastel', 'Pastel']];
 const open = (viewport, options = {}) => openDemo(browser, viewport, options);
 const view = async (page, p) => { await page.evaluate((x) => window.__glasshausDemo.navigate(`/my-home/${x}`), p); await page.waitForTimeout(600); };
 const png = (buf) => `data:image/png;base64,${buf.toString('base64')}`;
@@ -38,7 +37,7 @@ const png = (buf) => `data:image/png;base64,${buf.toString('base64')}`;
 }
 
 /* 2. Header: hand-arranged screens (scripts/lib/showcase.ts) — the desktop in a window (Midnight),
-   the living room on one phone (Frost), energy on the other (Pastel), each named by a glass tag,
+   the living room on one phone (Midnight, light), energy on the other (Pastel, light), each named by a glass tag,
    on the showcase site's background (three soft glows, fine grain, Manrope) */
 {
   const shot = async (config, viewport, options) => {
@@ -62,8 +61,8 @@ const png = (buf) => `data:image/png;base64,${buf.toString('base64')}`;
     return buf;
   };
   const screen = await shot(showcase.desktop, { width: 1440, height: 900 }, { format: 'desktop' });
-  const left = await shot(showcase.livingRoom, { width: 390, height: 844 }, { theme: 'Glasshaus Frost' });
-  const right = await shot(showcase.energy, { width: 390, height: 844 }, { theme: 'Glasshaus Pastel' });
+  const left = await shot(showcase.livingRoom, { width: 390, height: 844 }, { look: 'light' });
+  const right = await shot(showcase.energy, { width: 390, height: 844 }, { theme: 'Glasshaus Pastel', look: 'light' });
   const tag = (x, name, word, swatch, glow) => `<div class="tag" style="left:${x}px"><i style="background:${swatch};--glow:${glow}"></i>${name}<small>${word}</small></div>`;
   const grain = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
   const page = await browser.newPage({ viewport: { width: 1280, height: 680 }, deviceScaleFactor: 1.5 });
@@ -98,9 +97,9 @@ const png = (buf) => `data:image/png;base64,${buf.toString('base64')}`;
     <div class="phone left"><img src="${png(left)}"></div>
     <div class="phone right"><img src="${png(right)}"></div>
     <div class="fade"></div>
-    ${tag(185, 'Frost', 'light', 'linear-gradient(135deg,#ffffff,#bcd3ea)', 'rgba(188,211,234,.5)')}
+    ${tag(185, 'Midnight', 'light', 'linear-gradient(135deg,#ffffff,#bcd3ea)', 'rgba(188,211,234,.5)')}
     ${tag(640, 'Midnight', 'dark', 'linear-gradient(135deg,#4d7fd0,#0b111e)', 'rgba(77,127,208,.55)')}
-    ${tag(1095, 'Pastel', 'soft', 'linear-gradient(135deg,#c9b8f0,#f3c9dc)', 'rgba(201,184,240,.55)')}
+    ${tag(1095, 'Pastel', 'light', 'linear-gradient(135deg,#c9b8f0,#f3c9dc)', 'rgba(201,184,240,.55)')}
   </body></html>`, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);

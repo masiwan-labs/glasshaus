@@ -6,6 +6,7 @@
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import catalog from '../src/catalog.ts';
+import { THEMES as THEME_LIST } from '../src/core/theme-list.ts';
 
 const root = new URL('../', import.meta.url);
 const demo = new URL('demo/glasshaus-demo.html', root).href;
@@ -17,7 +18,7 @@ if (screenshots) mkdirSync(screenshots, { recursive: true });
 const cases = {};
 for (const c of catalog) if (c.test) cases[c.tag] = (await import(new URL(c.test, root).href)).default;
 
-const THEMES = ['Glasshaus Midnight', 'Glasshaus Frost', 'Glasshaus Pastel', 'Glasshaus Aurora', 'Glasshaus Dune', 'Glasshaus Graphite', 'Glasshaus Sage'];
+const THEMES = THEME_LIST.flatMap(([name]) => ['light', 'dark'].map((look) => ({ name, look })));
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const page = await browser.newPage({ viewport: { width: 430, height: 900 } });
 const jsErrors = [];
@@ -56,8 +57,9 @@ let renders = 0;
 let caseCount = 0;
 
 for (const theme of THEMES) {
-  await page.click(`button[data-theme="${theme}"]`);
-  const short = theme.split(' ')[1].toLowerCase();
+  await page.click(`button[data-theme="${theme.name}"]`);
+  await page.click(`button[data-look="${theme.look}"]`);
+  const short = `${theme.name.replace('Glasshaus ', '').toLowerCase()}-${theme.look}`;
   for (const type of cards) {
     const trials = [{ name: 'default configuration', fallback: true }, ...(cases[type] || [])];
     for (const t of trials) {
@@ -89,7 +91,7 @@ if (process.env.REPORT) {
   appendFileSync(process.env.REPORT, [
     `### ${errors.length ? '❌' : '✅'} Each card on its own`,
     '',
-    `- ${cards.length} cards with their default configuration, plus ${caseCount} cases from \`src/cards/*/test.ts\`, in ${THEMES.length} themes = **${renders} renders**`,
+    `- ${cards.length} cards with their default configuration, plus ${caseCount} cases from \`src/cards/*/test.ts\`, in ${THEMES.length} looks (${THEME_LIST.length} themes, light and dark) = **${renders} renders**`,
     `- Errors: **${errors.length}**`,
     ...errors.map((e) => `  - ${e}`),
     '',

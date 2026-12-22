@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glasshaus for Home Assistant</title>
-<meta name="claude:search" content="Showcase site of a Home Assistant card library in a frosted glass style (glassmorphism). You can try a live demo in a phone, switch themes (Midnight, Frost, Pastel, Aurora, Dune, Graphite, Sage), browse the card gallery with its YAML, build a card in a configurator with a live preview, and follow the installation. Night background, translucent glass panels, Manrope typeface.">
-<meta name="description" content="Home Assistant cards in a frosted glass style: elegant, minimal, ready to use. One download: the cards, seven matching themes and a complete dashboard.">
+<meta name="claude:search" content="Showcase site of a Home Assistant card library in a frosted glass style (glassmorphism). You can try a live demo in a phone, switch themes (Midnight, Graphite, Aurora, Dune, Sage, Pastel, Blossom, Sky, Mint, Coral, Electric, Citrus), browse the card gallery with its YAML, build a card in a configurator with a live preview, and follow the installation. Night background, translucent glass panels, Manrope typeface.">
+<meta name="description" content="Home Assistant cards in a frosted glass style: elegant, minimal, ready to use. One download: the cards, twelve matching themes and a complete dashboard.">
 <meta property="og:title" content="Glasshaus for Home Assistant">
 <meta property="og:description" content="Frosted glass Home Assistant dashboards, elegant and minimal.">
 <meta property="og:image" content="images/preview-themes.png">
@@ -41,7 +41,7 @@
       <p class="eyebrow">Cards for Home Assistant · v{{VERSION}}</p>
       <h1>Your home,<br><span class="sheen">behind glass.</span></h1>
       <p class="intro">Frosted glass cards, elegant and minimal. One download brings
-        the cards, seven matching themes and a complete dashboard, ready to paste.</p>
+        the cards, twelve matching themes and a complete dashboard, ready to paste.</p>
       <div class="actions">
         <a class="btn-install cards" href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=integration" target="_blank" rel="noopener"><span class="chip"><i data-i="download"></i></span><span class="txt"><strong>Install Glasshaus</strong><small>Opens Home Assistant</small></span></a>
       </div>
@@ -50,7 +50,7 @@
         <li><strong>1</strong> download</li>
         <li><strong>0</strong> dependencies</li>
         <li><strong>{{NB_CARDS}}</strong> cards</li>
-        <li><strong>3</strong> themes</li>
+        <li><strong>12</strong> themes</li>
       </ul>
     </div>
 
@@ -61,12 +61,21 @@
       <figcaption>
         <div class="theme-picker" role="group" aria-label="Demo theme">
           <button type="button" data-theme="Midnight" aria-pressed="true">Midnight</button>
-          <button type="button" data-theme="Frost" aria-pressed="false">Frost</button>
-          <button type="button" data-theme="Pastel" aria-pressed="false">Pastel</button>
+          <button type="button" data-theme="Graphite" aria-pressed="false">Graphite</button>
           <button type="button" data-theme="Aurora" aria-pressed="false">Aurora</button>
           <button type="button" data-theme="Dune" aria-pressed="false">Dune</button>
-          <button type="button" data-theme="Graphite" aria-pressed="false">Graphite</button>
           <button type="button" data-theme="Sage" aria-pressed="false">Sage</button>
+          <button type="button" data-theme="Pastel" aria-pressed="false">Pastel</button>
+          <button type="button" data-theme="Blossom" aria-pressed="false">Blossom</button>
+          <button type="button" data-theme="Sky" aria-pressed="false">Sky</button>
+          <button type="button" data-theme="Mint" aria-pressed="false">Mint</button>
+          <button type="button" data-theme="Coral" aria-pressed="false">Coral</button>
+          <button type="button" data-theme="Electric" aria-pressed="false">Electric</button>
+          <button type="button" data-theme="Citrus" aria-pressed="false">Citrus</button>
+        </div>
+        <div class="theme-picker looks" role="group" aria-label="Light or dark look">
+          <button type="button" data-look="light" aria-pressed="false">Light</button>
+          <button type="button" data-look="dark" aria-pressed="true">Dark</button>
         </div>
         <p class="caption">Live: tap, slide, hold. Fake data.</p>
       </figcaption>
@@ -156,18 +165,22 @@
   </section>
 
   <section id="themes" class="block">
-    <h2>Seven moods, the same glass.</h2>
-    <p class="lead">Matching Home Assistant themes, for everyone in the Glasshaus panel or for one device in its profile. <strong>Glasshaus Auto</strong> follows the device’s light or dark mode.</p>
-    <img class="themes-image reveal" src="images/preview-themes.png" alt="The home view on a computer and the living room and energy views on two phones, in the Midnight, Frost and Pastel themes" width="1920" height="1020" loading="lazy">
+    <h2>Twelve moods, the same glass.</h2>
+    <p class="lead">Matching Home Assistant themes, for everyone in the Glasshaus panel or for one device in its profile. Each one has a <strong>light</strong> and a <strong>dark</strong> look, and follows the device.</p>
+    <img class="themes-image reveal" src="images/preview-themes.png" alt="The home view on a computer and the living room and energy views on two phones, in the Midnight and Pastel themes" width="1920" height="1020" loading="lazy">
     <div class="themes-list">
-      <div class="reveal"><span class="swatch midnight"></span><h3>Glasshaus Midnight</h3><p>Dark glass on a night background, blue and amber.</p></div>
-      <div class="reveal"><span class="swatch frost"></span><h3>Glasshaus Frost</h3><p>White frosted glass, bright and airy.</p></div>
-      <div class="reveal"><span class="swatch pastel"></span><h3>Glasshaus Pastel</h3><p>Lavender background and dark round buttons.</p></div>
-      <div class="reveal"><span class="swatch aurora"></span><h3>Glasshaus Aurora</h3><p>Northern lights: green and violet on a night sky.</p></div>
-      <div class="reveal"><span class="swatch dune"></span><h3>Glasshaus Dune</h3><p>Warm sand, like late afternoon light.</p></div>
-      <div class="reveal"><span class="swatch graphite"></span><h3>Glasshaus Graphite</h3><p>Matte black and almost no colour: only what is on stands out.</p></div>
-      <div class="reveal"><span class="swatch sage"></span><h3>Glasshaus Sage</h3><p>Calm plant green, for wood and plants.</p></div>
-      <div class="reveal"><span class="swatch auto"></span><h3>Glasshaus Auto</h3><p>Frost by day, Midnight at night, following the device.</p></div>
+      <div class="reveal"><span class="swatch midnight"></span><h3>Glasshaus Midnight</h3><p>Blue and amber: bright day, deep night.</p></div>
+      <div class="reveal"><span class="swatch graphite"></span><h3>Glasshaus Graphite</h3><p>Black, white and nothing else.</p></div>
+      <div class="reveal"><span class="swatch aurora"></span><h3>Glasshaus Aurora</h3><p>Northern lights, green and violet.</p></div>
+      <div class="reveal"><span class="swatch dune"></span><h3>Glasshaus Dune</h3><p>Warm sand, late afternoon light.</p></div>
+      <div class="reveal"><span class="swatch sage"></span><h3>Glasshaus Sage</h3><p>Calm plant green.</p></div>
+      <div class="reveal"><span class="swatch pastel"></span><h3>Glasshaus Pastel</h3><p>Soft lavender.</p></div>
+      <div class="reveal"><span class="swatch blossom"></span><h3>Glasshaus Blossom</h3><p>Powder pink.</p></div>
+      <div class="reveal"><span class="swatch sky"></span><h3>Glasshaus Sky</h3><p>Powder blue.</p></div>
+      <div class="reveal"><span class="swatch mint"></span><h3>Glasshaus Mint</h3><p>Fresh mint green.</p></div>
+      <div class="reveal"><span class="swatch coral"></span><h3>Glasshaus Coral</h3><p>Vivid coral and pink.</p></div>
+      <div class="reveal"><span class="swatch electric"></span><h3>Glasshaus Electric</h3><p>Vivid blue and violet.</p></div>
+      <div class="reveal"><span class="swatch citrus"></span><h3>Glasshaus Citrus</h3><p>Vivid lemon and lime.</p></div>
     </div>
   </section>
 
@@ -211,7 +224,7 @@
       </li>
       <li class="glass-panel reveal install-tile themes">
         <h3>Add the integration</h3>
-        <p>Nothing to configure: it adds the cards to your dashboards and installs the eight themes, from Midnight to Sage.</p>
+        <p>Nothing to configure: it adds the cards to your dashboards and installs the twelve themes, from Midnight to Citrus.</p>
         <a class="btn-install themes" href="https://my.home-assistant.io/redirect/config_flow_start/?domain=glasshaus" target="_blank" rel="noopener"><span class="chip"><i data-i="sparkle"></i></span><span class="txt"><strong>Add the integration</strong><small>Opens Home Assistant</small></span></a>
         <details class="by-hand"><summary>Add it by hand</summary><p><em>Settings › Devices &amp; services</em>, <strong>Add integration</strong>, search for <strong>Glasshaus</strong>.</p></details>
       </li>
@@ -225,7 +238,7 @@
 
   <section class="block closing">
     <h2>The easiest way is to try it.</h2>
-    <p class="lead">Seven themes, phone or desktop, simulated weather and alerts. Nothing to install.</p>
+    <p class="lead">Twelve themes, phone or desktop, simulated weather and alerts. Nothing to install.</p>
     <div class="actions center">
       <a class="btn" href="demo/index.html"><i data-i="play"></i>Open the demo</a>
       <a class="btn glass" href="https://github.com/masiwan-labs/glasshaus"><i data-i="github"></i>Source code</a>
