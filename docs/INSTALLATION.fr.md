@@ -152,6 +152,7 @@ Deux façons : un tableau de bord qui se construit tout seul et suit toujours vo
 
 - Il est reconstruit à chaque ouverture : un nouvel appareil apparaît tout seul, dans la pièce que vous lui avez donnée ; un appareil enlevé disparaît.
 - Avec plusieurs thermostats, la page Climat les réunit sur la card Chauffage de la maison : un mode pour toute la maison (confort, éco, absent), tout éteint d'un toucher.
+- Un aspirateur robot a sa propre card sur l'accueil. Pour nettoyer une pièce à la fois, associez les pièces de son plan aux vôtres : ouvrez le robot dans Home Assistant, puis ses paramètres.
 - Ses options (titre, pages, pièces et entités à laisser de côté) sont derrière le crayon, en haut à droite du tableau de bord.
 - Home Assistant peut en faire un tableau de bord ordinaire (*Prendre le contrôle*) si un jour vous voulez placer chaque card vous-même ; il ne suit alors plus la maison.
 - À la main, dans l'éditeur YAML d'un tableau de bord vide, c'est une ligne sous `strategy` :

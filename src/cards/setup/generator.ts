@@ -233,6 +233,7 @@ export const generateDashboard = (hass, choice) => {
   });
   if (findThermostats(hass).length > 1) home.push({ type: 'custom:glasshaus-heating-card', span: 2 });
   if (findAppliances(hass).length) home.push({ type: 'custom:glasshaus-appliances-card', span: 2 });
+  ofDomain('vacuum').filter((id) => !hass.entities?.[id]?.hidden).slice(0, 2).forEach((entity) => home.push({ type: 'custom:glasshaus-vacuum-card', entity, span: 2 }));
   const powerEnt = statesMap.find((id) => domainOf(id) === 'sensor' && hass.states[id].attributes.device_class === 'power');
   if (powerEnt) home.push({ type: 'custom:glasshaus-graph-card', entity: powerEnt, name: t('Energy'), icon: 'mdi:flash', span: 2 });
 

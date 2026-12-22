@@ -167,7 +167,8 @@ export const suggestCard = (hass: Hass, id: string): Suggestion | Suggestion[] |
   const d = domainOf(id); const dc = dcOf(hass, id);
   if (d === 'weather') return { config: { type: 'custom:glasshaus-weather-card', entity: id } };
   if (d === 'media_player') return [{ label: t('Player'), config: { type: 'custom:glasshaus-media-card', entity: id } }, { label: t('Tile'), config: { type: 'custom:glasshaus-tile-card', entity: id } }];
-  if (['light', 'switch', 'fan', 'cover', 'lock', 'climate', 'vacuum', 'input_boolean'].includes(d)) return { config: { type: 'custom:glasshaus-tile-card', entity: id } };
+  if (d === 'vacuum') return [{ label: t('Robot vacuum'), config: { type: 'custom:glasshaus-vacuum-card', entity: id } }, { label: t('Tile'), config: { type: 'custom:glasshaus-tile-card', entity: id } }];
+  if (['light', 'switch', 'fan', 'cover', 'lock', 'climate', 'input_boolean'].includes(d)) return { config: { type: 'custom:glasshaus-tile-card', entity: id } };
   if (d === 'sensor' && /^sensor\.idfm_.*_\d+$/.test(id)) return { config: { type: 'custom:glasshaus-transport-card', lines: [{ entity: id }] } };
   if (d === 'sensor' && ['power', 'energy', 'temperature', 'humidity', 'carbon_dioxide', 'water', 'gas'].includes(dc)) {
     return [{ label: t('Graph'), config: { type: 'custom:glasshaus-graph-card', entity: id } }, { label: t('Tile'), config: { type: 'custom:glasshaus-tile-card', entity: id } }];
@@ -345,6 +346,7 @@ export const DEFAULTS: Record<string, CardConfig> = {
   'glasshaus-heating-card': { all_off: true },
   'glasshaus-energy-flow-card': { show_self_sufficiency: true },
   'glasshaus-appliances-card': { notify: true },
+  'glasshaus-vacuum-card': { show_rooms: true, show_map: true, show_care: true },
   'glasshaus-layout-card': { columns: 4, mobile_columns: 2, gap: 14, breakpoint: 760, max_width: 1240 },
 };
 export const withDefaults = (type: string, c: CardConfig): CardConfig => ({ ...(DEFAULTS[type] || {}), ...c });
