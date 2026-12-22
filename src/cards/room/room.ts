@@ -10,7 +10,7 @@ import { glowOf } from '../../core/light-color.ts';
 /* 6. Room                                                             */
 /* ------------------------------------------------------------------ */
 /* The glass takes the colour of the room's lights that are on: one soft pool of light per colour (three at most),
-   as strong as the lights are bright. It wins over the presence tint, which then becomes a small dot on the icon. */
+   as strong as the lights are bright. A room that follows lights shows presence as a small dot on the icon: a tint would pass for a light. */
 const POOLS = 3;
 export class GlassRoomCard extends GlassBase {
   /** Last colour of each pool of light */
@@ -44,7 +44,7 @@ export class GlassRoomCard extends GlassBase {
     .btns .rb{width:auto;height:auto;flex:0 1 var(--gh-room-button,44px);aspect-ratio:1;min-width:30px}
     .tint{position:absolute;inset:0;background:var(--_ok);pointer-events:none}
     .glow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .8s ease,background-color .8s ease}
-    .glow.g0{mask-image:radial-gradient(130% 120% at 0% 0%,#000,transparent 78%);-webkit-mask-image:radial-gradient(130% 120% at 0% 0%,#000,transparent 78%)}
+    .glow.g0{mask-image:radial-gradient(130% 120% at 0% 0%,#000,rgba(0,0,0,.3) 85%);-webkit-mask-image:radial-gradient(130% 120% at 0% 0%,#000,rgba(0,0,0,.3) 85%)}
     .glow.g1{mask-image:radial-gradient(110% 120% at 100% 100%,#000,transparent 72%);-webkit-mask-image:radial-gradient(110% 120% at 100% 100%,#000,transparent 72%)}
     .glow.g2{mask-image:radial-gradient(90% 100% at 100% 0%,#000,transparent 70%);-webkit-mask-image:radial-gradient(90% 100% at 100% 0%,#000,transparent 70%)}
     .dot{position:absolute;right:0;top:0;width:11px;height:11px;border-radius:50%;background:var(--_okI);box-shadow:0 0 0 2px var(--_glass)}`;
@@ -57,13 +57,14 @@ export class GlassRoomCard extends GlassBase {
     if (h) parts.push(pct(num(h.state, 0)));
     [].concat(c.info || []).forEach((id) => { const s = this.st(id); if (s) parts.push(stateLabel(this._hass, s)); });
     const active = c.active_entity && isActive(this.st(c.active_entity));
-    const glow = glowOf(this._hass, this.lights(), POOLS);
+    const lights = this.lights();
+    const glow = glowOf(this._hass, lights, POOLS);
     /* A lamp dimmed to the minimum still shows a little; at full power the text stays readable */
     const pools = Array.from({ length: POOLS }, (_, i) => {
       const g = glow[i];
       if (g) (this._pools = this._pools || [])[i] = `rgb(${g.rgb.join(',')})`;
       /* Going out, a pool keeps its last colour while it fades */
-      return html`<div class="glow g${i}" style="background-color:${this._pools?.[i] || 'transparent'};opacity:${g ? Math.round((0.16 + 0.26 * g.level) * 100) / 100 : 0}"></div>`;
+      return html`<div class="glow g${i}" style="background-color:${this._pools?.[i] || 'transparent'};opacity:${g ? Math.round((0.2 + 0.36 * g.level) * 100) / 100 : 0}"></div>`;
     });
     const btns = (c.buttons || []).map((b) => {
       const cfg = typeof b === 'string' ? { entity: b } : b;
@@ -72,8 +73,8 @@ export class GlassRoomCard extends GlassBase {
       return html`<button class="rb ${on ? 'on' : ''}${this.anim(cfg.entity)}" aria-label=${cfg.name || (st && st.attributes.friendly_name) || cfg.entity} aria-pressed=${String(on)} ${this.press(cfg.entity, cfg.tap_action, cfg.hold_action)}>${entIcon(st, cfg.icon, 20)}</button>`;
     });
     const def = c.navigation_path ? { action: 'navigate', navigation_path: c.navigation_path } : { action: 'more-info', entity: c.temperature };
-    return html`<div class="card">${pools}${active && !glow.length ? html`<div class="tint"></div>` : ''}
-      <div class="hd press" tabindex="0" role="button" ${this.press(c.temperature, c.tap_action || def, c.hold_action)}><div class="ic">${icon(c.icon || 'mdi:home-outline')}${active && glow.length ? html`<span class="dot"></span>` : ''}</div>
+    return html`<div class="card">${pools}${active && !lights.length ? html`<div class="tint"></div>` : ''}
+      <div class="hd press" tabindex="0" role="button" ${this.press(c.temperature, c.tap_action || def, c.hold_action)}><div class="ic">${icon(c.icon || 'mdi:home-outline')}${active && lights.length ? html`<span class="dot"></span>` : ''}</div>
         <div><div class="name">${c.name}</div><div class="lbl m">${parts.join(' · ') || ' '}</div></div></div>
       ${btns.length ? html`<div class="btns">${btns}</div>` : ''}</div>`;
   }
