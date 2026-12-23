@@ -17,8 +17,34 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # A PR that only changes the illustrated release notes (docs/releases, docs/images/releases) needs no test:
+  # "Build and tests" and "Real Home Assistant" are then skipped, which counts as passed for the merge rules.
+  scope:
+    name: What the PR changes
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      notes_only: ${{ steps.check.outputs.notes_only }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          notes_only=false   # on main, and whenever the check fails: everything runs
+          if [ -n "$PR" ]; then
+            files=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate --jq '.[].filename')
+            if [ -n "$files" ] && ! grep -qvE '^docs/(releases|images/releases)/' <<< "$files"; then notes_only=true; fi
+          fi
+          echo "notes_only=$notes_only" >> "$GITHUB_OUTPUT"
+          echo "Only release notes and their images: the tests are skipped ($notes_only)" | tee -a "$GITHUB_STEP_SUMMARY"
+
   tests:
     name: Build and tests
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.notes_only != 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -108,7 +134,8 @@ jobs:
   # On main, its screenshots become the reference for the PRs' before/after (ha-screenshots branch).
   real-ha:
     name: Real Home Assistant
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.notes_only != 'true' && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:

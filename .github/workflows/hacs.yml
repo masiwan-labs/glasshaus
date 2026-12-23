@@ -4,6 +4,9 @@ name: HACS
 # hacs.json, release, licence, description, topics… Only runs when the repository is public (HACS can't read a private one).
 on:
   pull_request:
+    paths-ignore:
+      - 'docs/releases/**'
+      - 'docs/images/releases/**'
   push:
     branches: [main]
   schedule:

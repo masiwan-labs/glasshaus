@@ -4,6 +4,9 @@ name: Integration
 # config flow… (hassfest, the tool Home Assistant runs on its own integrations), and the Python code itself.
 on:
   pull_request:
+    paths-ignore:
+      - 'docs/releases/**'
+      - 'docs/images/releases/**'
   push:
     branches: [main]
   schedule:
