@@ -24,7 +24,7 @@ export const THUMBS: Record<string, SVGTemplateResult> = {
   'weather-compact': svg`${card(14, 18, 68, 24)}${dot(26, 30, 5, true)}${bar(36, 26, 18, 5)}${bar(36, 33, 12, 3)}${bar(62, 28, 14, 4)}`,
   /* Media */
   'media-standard': svg`${card(14, 10, 68, 40)}${fill(20, 16, 18, 18, 4)}${bar(44, 18, 28)}${bar(44, 25, 18, 3)}${dot(36, 42, 3)}${dot(48, 42, 4, true)}${dot(60, 42, 3)}`,
-  'media-video': svg`${card(14, 6, 68, 48)}${fill(14, 6, 68, 48, 8)}${bar(20, 28, 36)}${bar(20, 35, 56, 2)}${dot(24, 45, 3)}${dot(35, 45, 4, true)}${dot(46, 45, 3)}`,
+  'media-video': svg`${card(10, 18, 76, 24)}${fill(15, 23, 24, 14, 3)}${bar(43, 25, 22)}${bar(43, 31, 16, 3)}${dot(76, 30, 4, true)}`,
   'media-large': svg`${card(22, 2, 52, 56)}${fill(28, 8, 40, 30, 5)}${bar(30, 42, 26)}${dot(36, 51, 3)}${dot(48, 51, 4, true)}${dot(60, 51, 3)}`,
   /* Navigation */
   'nav-floating': svg`${card(6, 2, 84, 56, 6)}${bar(14, 10, 40)}${bar(14, 18, 60, 3)}${card(20, 42, 56, 11, 5.5)}${dot(30, 47.5, 2.5, true)}${dot(43, 47.5, 2.5)}${dot(56, 47.5, 2.5)}${dot(68, 47.5, 2.5)}`,
