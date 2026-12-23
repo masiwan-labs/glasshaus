@@ -6,7 +6,7 @@
 - **You need:** Home Assistant 2026.9 or later, with the *Marketplace* (built in since 2026.11) or HACS
 - **Steps:** 1 and 2 to install; 5 to update; 6 and 7 are optional
 
-Glasshaus is **one integration**: a single download brings the cards and the themes. Adding it
+Glasshaus is **one integration**: a single download brings the whole interface. Adding it
 puts the cards in your dashboards' resources and the themes in Home Assistant's theme list, by itself.
 
 **The short way.** The button opens Glasshaus in your Home Assistant (*My Home Assistant*; the first time, it asks for your instance address):

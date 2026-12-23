@@ -2,16 +2,16 @@
 
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/logo-180.png" alt="" width="96">
 
-# Glasshaus pour Home Assistant
+# Glasshaus
 
-**Des cards au style « verre dépoli » : élégantes, minimalistes, prêtes à l'emploi.**<br>
-Un seul téléchargement, sans dépendance : les cards, douze thèmes assortis et un tableau de bord complet.
+**L'interface en verre complète pour Home Assistant.**<br>
+Cards, thèmes, tableaux de bord automatiques et réglages, en une seule installation.
 
 [English](https://github.com/masiwan-labs/glasshaus/blob/main/README.md) · **Français**
 
 [![Dernière version](https://img.shields.io/github/v/release/masiwan-labs/glasshaus?label=release&color=7cc4ff)](https://github.com/masiwan-labs/glasshaus/releases/latest)
 [![Vérifications](https://github.com/masiwan-labs/glasshaus/actions/workflows/checks.yml/badge.svg)](https://github.com/masiwan-labs/glasshaus/actions/workflows/checks.yml)
-![Home Assistant](https://img.shields.io/badge/Home%20Assistant-cards-41bdf5?logo=homeassistant&logoColor=white)
+![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.9%2B-41bdf5?logo=homeassistant&logoColor=white)
 ![Sans dépendance](https://img.shields.io/badge/d%C3%A9pendances-aucune-success)
 ![Langues](https://img.shields.io/badge/langues-English%20%C2%B7%20Fran%C3%A7ais-7cc4ff)
 
@@ -23,6 +23,16 @@ Un seul téléchargement, sans dépendance : les cards, douze thèmes assortis e
 <sub>Un seul tableau de bord, matin et soir. <a href="https://glasshaus.masiwan-labs.workers.dev/fr/#day-night">Faites glisser la ligne vous-même sur le site</a>.</sub>
 
 </div>
+
+## Une installation, toute l'interface
+
+- **[Des cards](#les-cards)** pour les lumières, le chauffage, la musique, l'énergie, l'agenda… toutes réglées dans un éditeur visuel.
+- **[Des tableaux de bord](#tableaux-de-bord)** créés à partir de vos pièces et appareils, par un assistant ou automatiquement.
+- **[Des thèmes](#thèmes) :** douze palettes, claires et sombres.
+- **[Home Assistant lui-même](#home-assistant-en-verre)** en verre : barre latérale, onglets, boîtes de dialogue, notifications, et un mode pour tablette murale.
+- **Un seul panneau** dans la barre latérale pour tout régler, pour toute la maison ou juste pour vous.
+
+Prenez tout, ou seulement les cards : elles marchent aussi avec votre thème et vos tableaux de bord actuels.
 
 ## En action
 
@@ -84,9 +94,20 @@ Et aussi :
 - **Éditeur visuel :** *Ajouter une carte › Glasshaus · …* règle toutes les options, listes comprises, propose des mises en page en vignettes, et pré-remplit ce qu'il peut : choisir la pièce d'une card Pièce remplit ses capteurs et ses boutons
 - **Du verre éclairé par vos lampes :** une card Pièce prend la vraie couleur des lumières allumées dans la pièce, d'autant plus fort qu'elles éclairent ; la tuile d'une lumière prend aussi sa propre couleur
 - **Jauges animées :** la tuile d'un capteur d'humidité, de batterie ou de production solaire montre son niveau sur le verre : de l'eau, une batterie qui se remplit, un soleil
-- **Réorganiser :** les tableaux de bord créés par l'assistant sont des vues en sections de Home Assistant : on glisse une card pour la déplacer, l'onglet *Disposition* règle sa largeur. Un tableau de bord plein de trous ? *Glasshaus › Tableaux de bord › **Réarranger*** le trie par thème et l'aligne d'un toucher, avec Annuler
 - **Actions :** `tap_action` et `hold_action` acceptent les actions de Home Assistant : `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`
-- **Tableau de bord d'exemple :** `glasshaus-dashboard.yaml`, joint à chaque [release](https://github.com/masiwan-labs/glasshaus/releases/latest) : 7 vues prêtes à brancher sur vos appareils
+
+## Tableaux de bord
+
+Un tableau de bord complet, sans écrire de YAML :
+
+- **Assistant de démarrage :** il détecte vos pièces et vos appareils, puis crée un accueil et une page par pièce. Le résultat est à vous, modifiable.
+- **Tableau de bord automatique :** Accueil, Pièces, Lumières, Climat et Énergie, construits d'après votre maison à chaque ouverture. Un nouvel appareil apparaît tout seul.
+- **Réarranger :** un tableau de bord plein de trous ? *Glasshaus › Tableaux de bord › **Réarranger*** le trie par thème et l'aligne d'un toucher, avec Annuler.
+
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/automatic-fr.webp" alt="La page Pièces du tableau de bord automatique : une card par pièce, rangées par étage, chacune avec ses lumières et ses appareils" width="80%"></p>
+
+Les tableaux de bord de l'assistant sont des vues en sections de Home Assistant : on glisse une card pour la déplacer, l'onglet *Disposition* règle sa largeur.
+Vous préférez le YAML ? `glasshaus-dashboard.yaml`, joint à chaque [release](https://github.com/masiwan-labs/glasshaus/releases/latest), contient 7 vues prêtes à brancher sur vos appareils.
 
 ## Thèmes
 
@@ -138,13 +159,12 @@ Des **notifications en verre** glissent en haut de tous les écrans ouverts, tab
 <p align="center">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-fr.webp" alt="Le panneau Glasshaus, onglet Apparence : couleur d'accent, coins, flou, densité, animations et aperçu en direct, à côté de la barre latérale de Home Assistant en verre" width="49%">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-interface-fr.webp" alt="Le panneau Glasshaus, onglet Home Assistant : le thème pour tout le monde, les onglets des tableaux de bord et ce que montre la pilule « en cours »" width="49%">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/automatic-fr.webp" alt="La page Pièces du tableau de bord automatique : une card par pièce, rangées par étage, chacune avec ses lumières et ses appareils" width="49%">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/tablet-fr.webp" alt="L'écran horloge d'une tablette murale : l'heure, la date et la météo dehors" width="49%">
 </p>
 
 ## Installation
 
-Le bouton ouvre Glasshaus dans le Marketplace de votre Home Assistant : un seul téléchargement apporte les cards et les thèmes.
+Le bouton ouvre Glasshaus dans le Marketplace de votre Home Assistant : un seul téléchargement apporte toute l'interface.
 
 <p><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=integration"><img align="absmiddle" alt="Installer Glasshaus" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-fr.png" height="46"></a></p>
 
