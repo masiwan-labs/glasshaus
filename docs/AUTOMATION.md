@@ -168,18 +168,19 @@ Cloudflare updates the website, and the two workflows below start.
 **What it's for:** publishing a new version without doing anything by hand. It keeps a "release" PR up to date that
 gathers everything merged since the last version; merging that PR publishes the version.
 
-**What it does:** on every merge into `main`, it runs the five jobs below. The first always runs;
-the second only while the version isn't published; the third when there are notes to publish; the last two only right after a version is published.
+**What it does:** on every merge into `main`, it runs the six jobs below. The first two always run;
+the third only while the version isn't published; the fourth when there are notes to publish; the last two only right after a version is published.
 
 - **Files:** [release.yml](../.github/workflows/release.yml), with [release-please-config.json](../release-please-config.json)
 - **Result:** the "chore(main): release x.y.z" PR and its ✅ / ❌ comment; the summary says what was done
 - **To do:** only merge the release PR on a ✅. Details: [Versions](../CONTRIBUTING.md#versions).
 
-Five jobs:
+Six jobs:
 
 | Job | What it does |
 |---|---|
 | Prepare the version | Release Please creates or updates the "chore(main): release x.y.z" PR: number worked out from the PR titles, `CHANGELOG.md`, number in `package.json`, `src/version.ts` and the integration's `manifest.json` (the README badge reads the latest release by itself) |
+| Close a duplicate release PR | when the release PR is merged a few seconds after another PR, the run still in progress for that other PR turns red and opens the release PR a second time: this job closes the copy, because its version is already published |
 | Check the release PR | GitHub runs no check on a PR created by a workflow: this job starts *Build and tests* on it, which ends with the comment "✅ Version x.y.z checked: ready to publish" or "❌ do not publish", with the screenshots. *Real Home Assistant* doesn't run there: it already ran on `main`, which has the same code. |
 | Publish the release notes | puts [docs/releases](releases)`/x.y.z.md` on the GitHub release in place of the automatic list, with its links pinned to the tag and its images to the commit. The file comes in a PR of its own, opened after the publication: until it is merged, the list stays. A later correction of the file updates the published release. How to write them: [Versions](../CONTRIBUTING.md#versions). |
 | Start the release notes | calls [release-notes.yml](../.github/workflows/release-notes.yml), which starts the Claude scheduled task that writes the illustrated notes and opens their PR a few minutes later. It uses the task's own key, kept in the `RELEASE_NOTES_TOKEN` secret. When it's red: the summary says why; then run it again by hand (*Actions › Release notes › Run workflow*). |

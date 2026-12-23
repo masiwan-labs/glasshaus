@@ -41,6 +41,27 @@ jobs:
           fi
           echo "$msg" | tee -a "$GITHUB_STEP_SUMMARY"
 
+  # Release PR merged while the previous run was still updating it: that run opens the same PR again and fails.
+  # Checked at the end of every run, failed ones included, because either of the two can finish last.
+  duplicates:
+    name: Close a duplicate release PR
+    needs: prepare
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Close the release PR of a version already published
+        shell: bash   # with pipefail: the job is red if the script fails
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: bash .github/scripts/close-published-release-prs.sh | tee -a "$GITHUB_STEP_SUMMARY"
+
   # GitHub does not run checks on a PR created by a workflow: they are started here.
   # They end with a ✅ / ❌ comment on the release PR.
   check:
