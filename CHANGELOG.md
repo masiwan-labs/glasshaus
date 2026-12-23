@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.0](https://github.com/masiwan-labs/glasshaus/compare/v0.11.0...v0.12.0) (2026-12-23)
+
+
+### Features
+
+* air quality card, with alerts when a window should be opened ([#152](https://github.com/masiwan-labs/glasshaus/issues/152)) ([0163334](https://github.com/masiwan-labs/glasshaus/commit/01633340fd9fb20027caa9613d028627b76e989f))
+* important alerts on the phone, even when Home Assistant is closed ([#155](https://github.com/masiwan-labs/glasshaus/issues/155)) ([288a8a6](https://github.com/masiwan-labs/glasshaus/commit/288a8a68ac61317daef92f9765d93b27cdf5c826))
+
 ## [0.11.0](https://github.com/masiwan-labs/glasshaus/compare/v0.10.0...v0.11.0) (2026-12-23)
 
 
