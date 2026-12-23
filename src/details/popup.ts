@@ -3,7 +3,8 @@ import { LitElement, html, nothing, svg, unsafeCSS, type TemplateResult } from '
 import { live } from 'lit/directives/live.js';
 import { WEATHER_ICON, defaultIcon, domainOf, domainText, entIcon, fire, hvacActionText, icon, isActive, num, stateLabel, stateText, toggleEntity, weatherText } from '../core/utils.ts';
 import { hourText, locale, pct, plural, t } from '../core/i18n.ts';
-import type { Hass, HassEntity } from '../types.ts';
+import { nowPlaying, playerIds } from '../core/media.ts';
+import type { CardConfig, Hass, HassEntity } from '../types.ts';
 import type { Point } from './history.ts';
 import { slider } from '../core/lit.ts';
 import { canDo, partIds, vacuumBattery, vacuumParts, wearsOf, type WearPart } from '../core/vacuum.ts';
@@ -177,10 +178,13 @@ export class GlassPopup extends LitElement {
   set hass(h: Hass) {
     const old = this._hass; this._hass = h;
     if (!this._id || this._drag) return;
-    /* A robot vacuum: its battery, its settings and its wear are other entities */
-    const ids = [this._id, ...(domainOf(this._id) === 'vacuum' ? partIds(vacuumParts(h, this._id)) : [])];
+    /* A robot vacuum: its battery, its settings and its wear are other entities. A TV: its title can come from another player */
+    const ids = [this._id, ...(domainOf(this._id) === 'vacuum' ? partIds(vacuumParts(h, this._id)) : []),
+      ...(domainOf(this._id) === 'media_player' ? playerIds(h, this._id, this._titleFrom).slice(1) : [])];
     if (!old || ids.some((id) => old.states[id] !== h.states[id])) { this._first = false; this.requestUpdate(); }
   }
+  /** The player that gives the title, chosen in the settings of the card that opened the panel */
+  private get _titleFrom(): string | undefined { const c = (this._node as { _config?: CardConfig } | null)?._config; return c?.entity === this._shown ? c?.title_entity : undefined; }
   get st(): HassEntity | undefined { return this._hass && this._shown ? this._hass.states[this._shown] : undefined; }
   async _loadExtra() {
     const st = this.st; if (!st) return;
@@ -275,11 +279,12 @@ export class GlassPopup extends LitElement {
         return html`<button class=${this.orb(on ? `on spin${(a.percentage ?? 50) >= 67 ? ' fast' : (a.percentage ?? 50) < 34 ? ' slow' : ''}` : '')} data-act="toggle" aria-label=${t('On / off')} @click=${toggle}>${icon('mdi:fan')}</button><div class="center sub m">${stateLabel(this._hass, st)}</div>${a.percentage != null ? html`<div class="sec"><h3>${t('Speed')}</h3>${this.hslider('percentage', on ? a.percentage : 0, t('Speed'), pct(on ? a.percentage : 0))}</div>` : ''}${a.oscillating != null ? html`<div class="sec chips"><button class="chip ${a.oscillating ? 'on' : ''}" data-osc="1" @click=${() => this.call('fan', 'oscillate', { oscillating: !a.oscillating })}>${icon('mdi:arrow-oscillating')}${t('Oscillation')}</button></div>` : ''}${a.preset_modes ? html`<div class="sec"><h3>${t('Mode')}</h3><div class="chips">${a.preset_modes.map((m) => html`<button class="chip ${m === a.preset_mode ? 'on' : ''}" data-fpreset=${m} @click=${() => this.call('fan', 'set_preset_mode', { preset_mode: m })}>${presetText(m)}</button>`)}</div></div>` : ''}`;
       }
       case 'media_player': {
-        const pic = a.entity_picture_local || a.entity_picture;
-        const playing = s === 'playing';
+        const now = nowPlaying(this._hass, st, this._titleFrom);
+        const pic = now.picture;
+        const playing = now.playing;
         const vol = a.volume_level != null ? Math.round(a.volume_level * 100) : null;
         return html`<div class="art" style=${pic ? `background-image:url('${pic}')` : nothing}></div>
-          <div class="center"><div style="font-size:22px;font-weight:800">${a.media_title || (s === 'off' ? t('Off') : t('Nothing playing'))}</div><div class="sub m">${a.media_artist || stateLabel(this._hass, st)}</div></div>
+          <div class="center"><div style="font-size:22px;font-weight:800">${now.title || (s === 'off' ? t('Off') : t('Nothing playing'))}</div><div class="sub m">${now.artist || stateLabel(this._hass, st)}</div></div>
           <div class="ctl"><button class="rb" data-svc="media_previous_track" aria-label=${t('Previous')} @click=${svc('media_previous_track')}>${icon('mdi:skip-previous')}</button>
           <button class="rb main" data-svc="media_play_pause" aria-label=${playing ? t('Pause') : t('Play')} @click=${svc('media_play_pause')}>${icon(playing ? 'mdi:pause' : 'mdi:play')}</button>
           <button class="rb" data-svc="media_next_track" aria-label=${t('Next')} @click=${svc('media_next_track')}>${icon('mdi:skip-next')}</button></div>${vol != null ? html`<div class="sec">${this.hslider('volume', vol, a.is_volume_muted ? t('Muted') : t('Volume'), pct(vol))}</div>` : ''}${a.source_list ? html`<div class="sec"><h3>${t('Source')}</h3><div class="chips">${a.source_list.map((x) => html`<button class="chip ${x === a.source ? 'on' : ''}" data-src=${x} @click=${() => this.call('media_player', 'select_source', { source: x })}>${x}</button>`)}</div></div>` : ''}<div class="sec chips"><button class="chip" data-svc=${s === 'off' ? 'turn_on' : 'turn_off'} @click=${svc(s === 'off' ? 'turn_on' : 'turn_off')}>${icon('mdi:power')}${s === 'off' ? 'Allumer' : 'Éteindre'}</button>${vol != null ? html`<button class="chip ${a.is_volume_muted ? 'on' : ''}" data-mute="1" @click=${() => this.call('media_player', 'volume_mute', { is_volume_muted: !a.is_volume_muted })}>${icon('mdi:volume-off')}Muet</button>` : ''}</div>`;

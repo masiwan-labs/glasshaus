@@ -56,6 +56,8 @@ export const DOCS_FR: Record<string, string> = {
   "A grid of cards: 2 columns on mobile, 4 on a large screen.": "Une grille de cards : 2 colonnes sur mobile, 4 sur grand écran.",
   "Player": "Lecteur",
   "Large artwork": "Grande pochette",
+  "A TV often has two players in Home Assistant: one only knows the open app, the other (Google Cast…) the title of the video. The card, the tile and the details panel read the title and the artwork from the second when both belong to the same device; otherwise, name it in `title_entity`.":
+    "Une TV a souvent deux lecteurs dans Home Assistant : l’un ne connaît que l’application ouverte, l’autre (Google Cast…) le titre de la vidéo. La card, la tuile et le panneau de détails lisent le titre et l’image sur le second quand les deux appartiennent au même appareil ; sinon, indique-le dans `title_entity`.",
   "Media player: title, artwork, controls, volume": "Lecteur multimédia : titre, pochette, commandes, volume",
   "Media": "Média",
   "Title, artwork, controls and volume of the player.": "Titre, pochette, commandes et volume du lecteur.",

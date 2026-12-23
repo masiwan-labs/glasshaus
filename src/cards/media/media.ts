@@ -2,6 +2,7 @@ import { GlassBase } from '../../core/base.ts';
 import { html, nothing } from 'lit';
 import { icon, stateLabel } from '../../core/utils.ts';
 import { pct, t } from '../../core/i18n.ts';
+import { nowPlaying, playerIds } from '../../core/media.ts';
 /* ------------------------------------------------------------------ */
 /* 4. Media                                                            */
 /* ------------------------------------------------------------------ */
@@ -10,7 +11,7 @@ export class GlassMediaCard extends GlassBase {
     return { entity: Object.keys(hass.states).find((id) => id.startsWith('media_player.')) || 'media_player.living_room_speaker' };
   }
   validate(c) { if (!c.entity) throw new Error(t('"{option}" is required', { option: 'entity (media_player.xxx)' })); }
-  watched() { return [this._config.entity]; }
+  watched() { return playerIds(this._hass, this._config.entity, this._config.title_entity); }
   css() {
     return `.card{padding:calc(16px * var(--ghs-pad, 1));display:flex;flex-direction:column;justify-content:space-between;gap:16px;height:100%}
     .glow{position:absolute;right:-30px;top:-30px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,var(--_glow),transparent 70%);pointer-events:none}
@@ -38,10 +39,11 @@ export class GlassMediaCard extends GlassBase {
     const a = st.attributes;
     const id = c.entity;
     const call = (s: string, d = {}) => this._hass.callService('media_player', s, { entity_id: id, ...d });
-    const playing = st.state === 'playing';
-    const title = a.media_title || (st.state === 'off' ? t('Off') : t('Nothing playing'));
-    const sub = [c.name || a.friendly_name, a.media_artist || stateLabel(this._hass, st)].filter(Boolean).join(' · ');
-    const pic = a.entity_picture_local || a.entity_picture;
+    const now = nowPlaying(this._hass, st, c.title_entity);
+    const playing = now.playing;
+    const title = now.title || (st.state === 'off' ? t('Off') : t('Nothing playing'));
+    const sub = [c.name || a.friendly_name, now.artist || stateLabel(this._hass, st)].filter(Boolean).join(' · ');
+    const pic = now.picture;
     const vol = a.volume_level != null ? Math.round(a.volume_level * 100) : null;
     const fw = vol != null ? this.fillW('v', vol) : null;
     const setVolume = (e: MouseEvent) => {

@@ -4,6 +4,7 @@ import { live } from 'lit/directives/live.js';
 import { stopEvents } from '../../core/lit.ts';
 import { domainOf, domainText, hvacActionText, stateText, entIcon, icon, isActive, num, stateLabel } from '../../core/utils.ts';
 import { pct, t } from '../../core/i18n.ts';
+import { nowPlaying, playerIds } from '../../core/media.ts';
 import { lightVars } from '../../core/light-color.ts';
 import { GAUGE_CSS, chargerOf, drawGauge, gaugeIcon, gaugeOf, sunSpeed, type Gauge } from './gauge.ts';
 /* ------------------------------------------------------------------ */
@@ -17,12 +18,13 @@ export class GlassTileCard extends GlassBase {
   static get columnCount() { return 6; }
   static getStubConfig(hass) { return { entity: Object.keys(hass.states).find((id) => id.startsWith('light.')) || 'light.living_room' }; }
   validate(c) { if (!c.entity) throw new Error(t('"{option}" is required', { option: 'entity' })); }
-  watched() { return [this._config.entity, chargerOf(this._hass, this._config.entity)].filter(Boolean) as string[]; }
+  watched() { const id = this._config.entity; return [...(domainOf(id) === 'media_player' ? playerIds(this._hass, id, this._config.title_entity) : [id]), chargerOf(this._hass, id)].filter(Boolean) as string[]; }
   bind() { requestAnimationFrame(() => sunSpeed(this.shadowRoot!, this._gauge)); }
   css() {
     return `.card{height:${this._config.height || 150}px;padding:calc(14px * var(--ghs-pad, 1));display:flex;flex-direction:column;justify-content:space-between}
     .z{position:relative}.big{font-size:24px;font-weight:800;margin-top:2px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .big.xl{font-size:30px}.row{display:flex;justify-content:space-between;align-items:flex-start}
+    .big.xl{font-size:30px}
+    .big.now{font-size:15px;font-weight:700;line-height:1.25;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:${(this._config.height || 150) < 130 ? 1 : 2}}.row{display:flex;justify-content:space-between;align-items:flex-start}
     .img{position:absolute;right:8px;bottom:8px;max-width:46%;max-height:62%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
     .step{display:flex;gap:6px}.step .rb{width:36px;height:36px}.step ha-icon{--mdc-icon-size:18px}
     .lamp{position:absolute;inset:0;background:var(--_warm);pointer-events:none;opacity:.45}.lamp~.z .lbl{color:var(--_text)}
@@ -44,7 +46,7 @@ export class GlassTileCard extends GlassBase {
     }
     if (d === 'cover') return s === 'open' || s === 'opening' ? { fill: a.current_position != null ? a.current_position : 100, bg: 'var(--_cool)', ic: 'cool' } : {};
     if (d === 'binary_sensor') return s === 'on' ? { fill: 100, bg: 'var(--_heat)', ic: 'heat' } : {};
-    if (d === 'media_player') return s === 'playing' ? { fill: 100, bg: 'var(--_cool)', ic: 'cool' } : {};
+    if (d === 'media_player') return nowPlaying(this._hass, st, this._config.title_entity).playing ? { fill: 100, bg: 'var(--_cool)', ic: 'cool' } : {};
     if (['switch', 'fan', 'input_boolean', 'vacuum'].includes(d)) return isActive(st) ? { fill: 100, bg: 'var(--_warm)', ic: 'on' } : {};
     return {};
   }
@@ -97,6 +99,10 @@ export class GlassTileCard extends GlassBase {
       }
     }
     if (d === 'light' && st.state === 'on' && a.brightness == null) big = t('light|On');
+    /* A player that plays says what */
+    const now = d === 'media_player' ? nowPlaying(this._hass, st, c.title_entity) : null;
+    const title = now?.playing ? now.title : undefined;
+    if (title) big = title;
     /* A light that is on lights up its tile with its own colour */
     const lamp = d === 'light' && st.state === 'on' && c.light_glow !== false ? lightVars(st) : '';
     /* A sensor with a level (humidity, battery, solar power) draws it on the glass */
@@ -113,7 +119,7 @@ export class GlassTileCard extends GlassBase {
       ${c.image ? html`<img class="img" src=${c.image} alt="">` : ''}
       <div class="z row"><div class="ic ${gauge ? gaugeIcon(gauge) : lk.ic || ''}${this.anim(c.entity)}">${entIcon(st, c.icon || (gauge?.kind === 'sun' && !a.icon ? 'mdi:solar-power-variant' : undefined))}</div>${extra}</div>
       <div class="z"><div class="lbl m">${label}</div><div class="name">${c.name || a.friendly_name || c.entity}</div>
-      <div class="big ${xl ? 'xl' : ''}" .textContent=${live(big)}></div></div></div>`;
+      <div class="big ${xl ? 'xl' : title ? 'now' : ''}" .textContent=${live(big)}></div></div></div>`;
   }
 
   /* Dragging a finger on the tile sets the brightness, position, speed or volume */

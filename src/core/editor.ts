@@ -46,6 +46,7 @@ export const SPAN = X('grid', 'Place in the Glasshaus grid', [G([N('span', 1, 6)
 export const LABELS: Record<string, string> = {
   entity: 'Entity', name: 'Name', icon: 'Icon', title: 'Title', subtitle: 'Subtitle (replaces the greeting)', home_path: 'Icon link',
   greeting: 'Fixed greeting', label: 'Label above the name', image: 'Device image (URL)', height: 'Height (px)', slider: 'Drag to adjust',
+  title_entity: 'Player that gives the title, if this one only shows the app',
   gauge: 'Animated gauge', gauge_max: 'Value of a full gauge (100, or 3000 W for the sun)',
   controls: '+ / − buttons', step: 'Setpoint step (°C)',
   show_hourly: 'Hourly forecast', show_daily: 'Daily forecast', days: 'Number of days', hours: 'Number of hours',
@@ -215,7 +216,7 @@ export const EDITORS: Record<string, EditorDef> = {
       { id: 'media-standard', label: 'Standard', config: { large_art: false } },
       { id: 'media-large', label: 'Large artwork', config: { large_art: true } },
     ],
-    schema: [E('entity', 'media_player'), X('content', 'Name and icon', [G([T('name'), I('icon')]), B('large_art')], 'mdi:text-short', true), X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
+    schema: [E('entity', 'media_player'), X('content', 'Name and icon', [G([T('name'), I('icon')]), B('large_art')], 'mdi:text-short', true), X('player', 'Media player', [E('title_entity', 'media_player')], 'mdi:television-play'), X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
   },
   'glasshaus-tile-card': {
     presets: [
@@ -228,6 +229,7 @@ export const EDITORS: Record<string, EditorDef> = {
       X('content', 'Name and icon', [G([T('name'), I('icon')]), T('label')], 'mdi:text-short', true),
       X('look', 'Look and controls', [G([N('height', 90, 300, 5, 'px'), N('step', 0.1, 2, 0.1, '°C')]), G([B('slider'), B('controls')]), B('light_glow'), T('image')], 'mdi:tune-variant'),
       X('gauges', 'Gauge (sensors)', [G([sel('gauge', SELECT(GAUGE_OPTS)), N('gauge_max', 1, 100000, 1)])], 'mdi:gauge'),
+      X('player', 'Media player', [E('title_entity', 'media_player')], 'mdi:television-play'),
       X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
   },
   'glasshaus-room-card': {

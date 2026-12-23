@@ -49,6 +49,7 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | how appliances are found and followed | `src/core/appliances.ts`; the "Notify me when it's done" reminders: `custom_components/glasshaus/reminders.py` |
 | which thermostats the Home heating card shows, and what comfort, eco and away mean for each | `src/core/heating.ts` |
 | how a robot vacuum's battery, map, progress and wear are found | `src/core/vacuum.ts` |
+| what a TV plays, when another of its players knows the title | `src/core/media.ts` |
 | the Home Assistant integration (installs the cards and the themes, Repairs messages) | `custom_components/glasshaus/` (Python; its texts in `strings.json` and `translations/`) |
 | the info texts in French (README, website) | `scripts/lib/docs-fr.ts` |
 | the glass notifications | `src/shell/toasts.ts` (how they look, what is notified), `custom_components/glasshaus/notifications.py` (the `glasshaus.notify` action) |
