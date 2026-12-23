@@ -157,8 +157,12 @@ export interface CardInfo {
 export interface TestCase {
   name: string;
   config: CardConfig;
+  /** Fake entities of this case only: [entity_id, state, attributes, device] */
+  states?: [string, string, Record<string, any>, string?][];
   /** Texts that must appear */
   contains?: string[];
+  /** Texts that must not appear */
+  excludes?: string[];
   /** The configuration must be rejected with a message containing this text */
   error?: string;
 }

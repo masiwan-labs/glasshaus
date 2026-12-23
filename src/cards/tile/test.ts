@@ -11,6 +11,12 @@ export default [
   { name: 'no sun at night', config: { entity: 'sensor.solar_power' }, contains: ['0'] },
   { name: 'gauge turned off', config: { entity: 'sensor.home_battery', gauge: 'none' }, contains: ['62'] },
   { name: 'gauge picked by hand', config: { entity: 'sensor.water_today', gauge: 'water', gauge_max: 400 }, contains: ['186'] },
+  { name: 'title of the video on a TV', config: { entity: 'media_player.my_tv' }, contains: ['My TV', 'Building a tiny house'], states: [
+    ['media_player.my_tv', 'on', { friendly_name: 'My TV', device_class: 'tv', app_name: 'YouTube' }, 'tv'],
+    ['media_player.my_tv_cast', 'playing', { friendly_name: 'My TV Cast', app_name: 'YouTube', media_title: 'Building a tiny house' }, 'tv']] },
+  { name: 'paused player', config: { entity: 'media_player.kitchen_radio' }, contains: ['Paused'], excludes: ['Morning Show'] },
   { name: 'low tile keeps its value', config: { entity: 'light.tv_strip', height: 100 }, contains: ['TV strip', '35'] },
+  { name: 'title on a low tile', config: { entity: 'media_player.kitchen_radio', height: 100 }, contains: ['Lo-fi Radio'], states: [
+    ['media_player.kitchen_radio', 'playing', { friendly_name: 'Kitchen radio', media_title: 'Lo-fi Radio' }]] },
   { name: 'no entity', config: {}, error: 'entity' },
 ] satisfies TestCase[];

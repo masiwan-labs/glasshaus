@@ -384,6 +384,8 @@ export const FR: Record<string, string> = {
   "Height (px)": "Hauteur (px)",
   "Drag to adjust": "Glisser pour régler",
   "Gauge (sensors)": "Jauge (capteurs)",
+  "Media player": "Lecteur multimédia",
+  "Player that gives the title, if this one only shows the app": "Lecteur qui donne le titre, si celui-ci n'affiche que l'application",
   "Animated gauge": "Jauge animée",
   "Value of a full gauge (100, or 3000 W for the sun)": "Valeur d’une jauge pleine (100, ou 3000 W pour le soleil)",
   "gauge|Water": "Eau",

@@ -31,7 +31,11 @@ await page.waitForTimeout(300);
 const show = (config) => page.evaluate(async (cfg) => {
   const view = document.querySelector('.view');
   const find = (r) => [...r.querySelectorAll('*')].map((el) => (el.hass ? el.hass : el.shadowRoot && find(el.shadowRoot))).find(Boolean);
-  const hass = view.__hass || (view.__hass = find(view));
+  const demoHass = view.__hass || (view.__hass = find(view));
+  const added = cfg.states || [];
+  const hass = !added.length ? demoHass : { ...demoHass,
+    states: { ...demoHass.states, ...Object.fromEntries(added.map(([id, state, attributes]) => [id, { entity_id: id, state, attributes }])) },
+    entities: { ...demoHass.entities, ...Object.fromEntries(added.map(([id, , , device]) => [id, { entity_id: id, device_id: device }])) } };
   view.innerHTML = '';
   const tag = cfg.type;
   const el = document.createElement(tag);
@@ -64,7 +68,7 @@ for (const theme of THEMES) {
     const trials = [{ name: 'default configuration', fallback: true }, ...(cases[type] || [])];
     for (const t of trials) {
       const errorsBefore = jsErrors.length;
-      const r = await show({ type, config: t.fallback ? undefined : t.config });
+      const r = await show({ type, config: t.fallback ? undefined : t.config, states: t.states });
       renders += 1;
       if (theme === THEMES[0] && !t.fallback) caseCount += 1;
       const where = `${type}, ${short}, "${t.name}"`;
@@ -76,6 +80,7 @@ for (const theme of THEMES) {
       if (r.refusal) { errors.push(`${where}: configuration rejected (${r.refusal})`); continue; }
       if (r.empty) errors.push(`${where}: empty render`);
       for (const txt of t.contains || []) if (!r.text.includes(txt)) errors.push(`${where}: text "${txt}" missing`);
+      for (const txt of t.excludes || []) if (r.text.includes(txt)) errors.push(`${where}: text "${txt}" should not appear`);
       jsErrors.splice(errorsBefore).forEach((e) => errors.push(`${where}: ${e}`));
       if (screenshots && !t.fallback) {
         await page.waitForTimeout(700);
