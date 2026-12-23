@@ -211,6 +211,8 @@ export const FR: Record<string, string> = {
   "Act": "Agir",
   "All is well at home": "Tout va bien à la maison",
   "Show less": "Réduire",
+  "{n} alert": "{n} alerte",
+  "{n} alerts": "{n} alertes",
   "+ {n} other": "+ {n} autre",
   "+ {n} others": "+ {n} autres",
   "Metro": "Métro",
