@@ -1,6 +1,7 @@
 import { since } from '../details/history.ts';
 import type { Hass, HassEntity } from '../types.ts';
 import { adviceHint, adviceIcon, adviceTitle, airAlert, houseAir, measureText } from './air.ts';
+import { plain } from './appliances.ts';
 import { pct, t } from './i18n.ts';
 import { defaultIcon, domainOf, num } from './utils.ts';
 /* ------------------------------------------------------------------ */
@@ -38,6 +39,15 @@ export const addBanner = (card: AlertsBanner): void => { banners.add(card); bann
 /* A moment later: a page that is redrawn takes its cards out and puts them back */
 export const removeBanner = (card: AlertsBanner): void => { banners.delete(card); setTimeout(() => bannerListeners.forEach((fn) => fn()), 400); };
 export const toldByBanner = (id: string): boolean => [...banners].some((c) => c.isConnected && c.tells(id));
+
+const DOORBELL = /\b(door ?bell|sonnette|turklingel|deurbel|timbre)\b/;
+/** A doorbell: an event entity of that class, or a binary sensor or event named so */
+export const isDoorbell = (id: string, attributes: Record<string, any>): boolean => {
+  const d = domainOf(id);
+  if (d === 'event') return attributes.device_class === 'doorbell' || (attributes.device_class !== 'motion' && DOORBELL.test(plain(id.split('.')[1])));
+  return d === 'binary_sensor' && ['', 'occupancy', 'sound', 'opening'].includes(String(attributes.device_class ?? '')) && DOORBELL.test(plain(id.split('.')[1]))
+    && !/\b(motion|person|battery|connect|connected|connectivity|update|problem|tamper)\b/.test(plain(id.split('.')[1]));
+};
 
 export const houseAlerts = (h: Hass, c: AlertOptions = {}): HouseAlert[] => {
   const out: HouseAlert[] = [];

@@ -73,8 +73,8 @@ export const KIND_ICON: Record<ApplianceKind, string> = {
 /* ------------------------------------------------------------------ */
 /* What a state says                                                   */
 /* ------------------------------------------------------------------ */
-/* Words of a plain() state, tried in this order. The same expressions are in custom_components/glasshaus/reminders.py
-   (the reminder is sent by Home Assistant): checked by scripts/check-consistency.ts. */
+/* Words of a plain() state, tried in this order. The same expressions are in custom_components/glasshaus/machines.py
+   (Home Assistant sends the notifications): checked by scripts/check-consistency.ts. */
 export const STATE_WORDS: [Phase, RegExp][] = [
   ['idle', /^(off|idle|inactive|not running|power off|poweroff|stop|stopped|none|standby|aborted|aborting|cancelled|canceled|ready|available|on|eteint|arrete|inactif|pret)$/],
   ['done', /\b(done|finish|finished|end|ended|complete|completed|termine|fini|fertig)\b/],

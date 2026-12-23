@@ -135,6 +135,8 @@ At the top of the dashboards, a small **live pill** shows what is going on: the 
 
 **Glass notifications** slide in at the top of every open screen, wall tablets included: a machine has finished, someone rings, a leak, a room to air. Your automations can show their own with the action `glasshaus.notify`.
 
+**Alerts on your phone**, even when Home Assistant is open nowhere: a leak, smoke or gas, a room to air, the doorbell, a machine that has finished, a door left open. Each person [picks theirs](docs/INSTALLATION.md#alerts-on-your-phone) in the Glasshaus panel.
+
 <p align="center">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel.webp" alt="The Glasshaus panel, Appearance tab: accent colour, corners, blur, density, animations and a live preview, beside Home Assistant's sidebar in glass" width="49%">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-interface.webp" alt="The Glasshaus panel, Home Assistant tab: the theme for everyone, the dashboard tabs and what the live pill shows" width="49%">

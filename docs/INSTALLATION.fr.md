@@ -70,7 +70,7 @@ L'intégration ajoute aussi **Glasshaus** dans la barre latérale :
 - **Apparence** : la couleur d'accent, les coins des cards, le flou derrière elles, la densité (compacte, normale ou aérée) et les animations, avec un aperçu en direct ;
 - **Home Assistant** : le thème pour tout le monde, les onglets des tableaux de bord (comme chaque vue, icônes, texte, ou icône et texte), ce que montre la pilule « en cours » et ce qui est notifié (ci-dessous), et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
 - **Tableaux de bord** : le tableau de bord automatique et l'assistant de démarrage (étape 4), et **Réarranger** pour un tableau de bord que vous avez déjà ;
-- **Pour moi** : la langue des cards, les animations, la densité et les onglets, rien que pour vous ; et *Cet appareil*, le mode tablette murale (ci-dessous) ;
+- **Pour moi** : la langue des cards, les animations, la densité et les onglets, rien que pour vous ; les alertes sur votre téléphone (ci-dessous) ; et *Cet appareil*, le mode tablette murale (ci-dessous) ;
 - **À propos** : ce qui est installé, et les réglages enregistrés dans un fichier ou relus.
 
 Les réglages de la maison sont ceux d'un administrateur ; Home Assistant les garde (donc dans ses sauvegardes) et ils s'appliquent aussitôt sur tous les appareils.
@@ -109,8 +109,28 @@ data:
   tag: bins              # une notification avec la même étiquette prend sa place
 ```
 
-`glasshaus.dismiss` les enlève de tous les écrans (un `tag`, ou toutes). Seules les pages ouvertes à ce moment-là affichent une notification ; pour un téléphone dans une poche, utilisez l'application mobile de Home Assistant.
+`glasshaus.dismiss` les enlève de tous les écrans (un `tag`, ou toutes). Seules les pages ouvertes à ce moment-là affichent une notification ; pour un téléphone dans une poche, voyez juste en dessous.
 Pour les éteindre sur un seul écran : *Glasshaus › Pour moi › Cet appareil*.
+
+### Les alertes sur votre téléphone
+
+Home Assistant écrit lui-même à votre téléphone, même quand il n'est ouvert nulle part, chez vous ou ailleurs.
+
+1. Installez l'[application Home Assistant](https://companion.home-assistant.io/) sur le téléphone, connectez-vous avec votre propre compte et autorisez les notifications.
+2. Dans cette application ou dans un navigateur, ouvrez *Glasshaus › Pour moi › Alertes sur votre téléphone* et activez **M'envoyer les alertes importantes**.
+3. Appuyez sur **Envoyer un essai**.
+
+| Vous pouvez recevoir | Quand |
+|---|---|
+| Fuite, fumée, gaz, monoxyde de carbone, serrure bloquée | aussitôt, de jour comme de nuit ; sonne même si le téléphone est en silencieux |
+| Une pièce à aérer | quand l'air reste mauvais 2 minutes ; pas entre 22 h et 7 h, sauf pour le monoxyde de carbone |
+| Quelqu'un sonne à la porte | aussitôt |
+| Une machine a fini | lave-linge, sèche-linge ou lave-vaisselle, à chaque cycle ; sans son entre 22 h et 7 h |
+| Quelque chose reste ouvert (désactivé au départ) | une porte, une fenêtre ou un garage ouverts, ou une serrure déverrouillée, depuis 10 minutes |
+
+Chaque personne choisit pour elle, et tous ses téléphones reçoivent le message. Une chose n'est dite qu'une fois, jusqu'à ce qu'elle soit finie ; une porte refermée ou une pièce aérée retire son message.
+Une entité masquée dans Home Assistant n'est jamais annoncée. Les messages passent par le service de notification de l'application Home Assistant (celui de Google sur Android, d'Apple sur iPhone), la maison a donc besoin d'internet : cela ne remplace pas un vrai détecteur de fumée ou de monoxyde de carbone.
+Les machines sont celles que la card Électroménager trouve toute seule. Tant que *Une machine a fini* est activé, la cloche de cette card disparaît pour vous : il n'y a plus rien à demander. Désactivé, la cloche revient, pour être prévenu d'un seul cycle.
 
 ### Tablette murale
 
