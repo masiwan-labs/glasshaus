@@ -3,7 +3,7 @@ import { LitElement, html, nothing, svg, unsafeCSS, type TemplateResult } from '
 import { live } from 'lit/directives/live.js';
 import { WEATHER_ICON, defaultIcon, domainOf, domainText, entIcon, fire, hvacActionText, icon, isActive, num, stateLabel, stateText, toggleEntity, weatherText } from '../core/utils.ts';
 import { hourText, locale, pct, plural, t } from '../core/i18n.ts';
-import { nowPlaying, playerIds } from '../core/media.ts';
+import { nowPlaying, playerCan, playerIds } from '../core/media.ts';
 import type { CardConfig, Hass, HassEntity } from '../types.ts';
 import type { Point } from './history.ts';
 import { slider } from '../core/lit.ts';
@@ -59,7 +59,7 @@ const POPUP_CSS = `.wrap{position:fixed;inset:0;z-index:1000;display:flex;align-
 .orb{transition:background .4s,color .4s,box-shadow .4s,transform .15s}.orb.on{box-shadow:0 0 40px -10px var(--_on)}
     .orb:active{transform:scale(.96)}.orb ha-icon{--mdc-icon-size:54px}.orb.on{background:var(--_on);color:var(--_onT)}.orb.ok{background:var(--_ok);color:var(--_okI)}.orb.heat{background:var(--_heat);color:var(--_heatI)}
     .art{width:220px;height:220px;border-radius:28px;margin:4px auto 16px;background:conic-gradient(from 40deg,#6b4c8a,#d58a5a,#3a5f8a,#6b4c8a);background-size:cover;background-position:center;box-shadow:0 18px 40px rgba(0,0,0,.35)}
-    .ctl{display:flex;justify-content:center;gap:14px;margin:14px 0}.ctl .rb{width:58px;height:58px}.ctl .rb.main{width:70px;height:70px;background:var(--_accent);color:var(--_accentT);border-color:transparent}
+    .ctl{display:flex;justify-content:center;align-items:center;gap:14px;margin:14px 0}.ctl .rb{width:58px;height:58px}.ctl .rb.main{width:70px;height:70px;background:var(--_accent);color:var(--_accentT);border-color:transparent;align-items:center;margin:0}
     .graph{width:100%;height:140px;display:block}
     .stats{display:flex;justify-content:space-between;margin-top:10px;font-size:13px}.stats b{display:block;font-size:16px}
     .tl{display:flex;height:26px;border-radius:8px;overflow:hidden;background:var(--_chip)}.tl div{height:100%}
@@ -284,10 +284,10 @@ export class GlassPopup extends LitElement {
         const playing = now.playing;
         const vol = a.volume_level != null ? Math.round(a.volume_level * 100) : null;
         return html`<div class="art" style=${pic ? `background-image:url('${pic}')` : nothing}></div>
-          <div class="center"><div style="font-size:22px;font-weight:800">${now.title || (s === 'off' ? t('Off') : t('Nothing playing'))}</div><div class="sub m">${now.artist || stateLabel(this._hass, st)}</div></div>
+          <div class="center"><div style="font-size:22px;font-weight:800">${now.title || (s === 'off' ? t('Off') : now.app || t('Nothing playing'))}</div><div class="sub m">${[now.artist, now.title && now.app].filter(Boolean).join(' · ') || stateLabel(this._hass, st)}</div></div>
           <div class="ctl"><button class="rb" data-svc="media_previous_track" aria-label=${t('Previous')} @click=${svc('media_previous_track')}>${icon('mdi:skip-previous')}</button>
           <button class="rb main" data-svc="media_play_pause" aria-label=${playing ? t('Pause') : t('Play')} @click=${svc('media_play_pause')}>${icon(playing ? 'mdi:pause' : 'mdi:play')}</button>
-          <button class="rb" data-svc="media_next_track" aria-label=${t('Next')} @click=${svc('media_next_track')}>${icon('mdi:skip-next')}</button></div>${vol != null ? html`<div class="sec">${this.hslider('volume', vol, a.is_volume_muted ? t('Muted') : t('Volume'), pct(vol))}</div>` : ''}${a.source_list ? html`<div class="sec"><h3>${t('Source')}</h3><div class="chips">${a.source_list.map((x) => html`<button class="chip ${x === a.source ? 'on' : ''}" data-src=${x} @click=${() => this.call('media_player', 'select_source', { source: x })}>${x}</button>`)}</div></div>` : ''}<div class="sec chips"><button class="chip" data-svc=${s === 'off' ? 'turn_on' : 'turn_off'} @click=${svc(s === 'off' ? 'turn_on' : 'turn_off')}>${icon('mdi:power')}${s === 'off' ? 'Allumer' : 'Éteindre'}</button>${vol != null ? html`<button class="chip ${a.is_volume_muted ? 'on' : ''}" data-mute="1" @click=${() => this.call('media_player', 'volume_mute', { is_volume_muted: !a.is_volume_muted })}>${icon('mdi:volume-off')}Muet</button>` : ''}</div>`;
+          <button class="rb" data-svc="media_next_track" aria-label=${t('Next')} @click=${svc('media_next_track')}>${icon('mdi:skip-next')}</button></div>${vol != null ? html`<div class="sec">${this.hslider('volume', vol, a.is_volume_muted ? t('Muted') : t('Volume'), pct(vol))}</div>` : ''}${a.source_list ? html`<div class="sec"><h3>${t('Source')}</h3><div class="chips">${a.source_list.map((x) => html`<button class="chip ${x === a.source ? 'on' : ''}" data-src=${x} @click=${() => this.call('media_player', 'select_source', { source: x })}>${x}</button>`)}</div></div>` : ''}<div class="sec chips"><button class="chip" data-svc=${s === 'off' ? 'turn_on' : 'turn_off'} @click=${svc(s === 'off' ? 'turn_on' : 'turn_off')}>${icon('mdi:power')}${s === 'off' ? 'Allumer' : 'Éteindre'}</button>${(vol == null || !playerCan(st, 'volume')) && playerCan(st, 'step') && s !== 'off' ? html`<button class="chip" data-svc="volume_down" aria-label=${t('Volume down')} @click=${svc('volume_down')}>${icon('mdi:volume-minus')}</button><button class="chip" data-svc="volume_up" aria-label=${t('Volume up')} @click=${svc('volume_up')}>${icon('mdi:volume-plus')}</button>` : ''}${(vol != null || playerCan(st, 'step')) && playerCan(st, 'mute') ? html`<button class="chip ${a.is_volume_muted ? 'on' : ''}" data-mute="1" @click=${() => this.call('media_player', 'volume_mute', { is_volume_muted: !a.is_volume_muted })}>${icon('mdi:volume-off')}Muet</button>` : ''}</div>`;
       }
       case 'lock': {
         const locked = s === 'locked';

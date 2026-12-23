@@ -107,6 +107,7 @@ export class GlassTileCard extends GlassBase {
     const now = d === 'media_player' ? nowPlaying(this._hass, st, c.title_entity) : null;
     const title = now?.playing ? now.title : undefined;
     if (title) big = title;
+    if (now?.app) label = c.label || now.app;
     /* A light that is on lights up its tile with its own colour */
     const lamp = d === 'light' && st.state === 'on' && c.light_glow !== false ? lightVars(st) : '';
     /* A sensor with a level (humidity, battery, solar power) draws it on the glass */

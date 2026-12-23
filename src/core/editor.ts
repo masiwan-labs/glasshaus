@@ -46,6 +46,7 @@ export const SPAN = X('grid', 'Place in the Glasshaus grid', [G([N('span', 1, 6)
 export const LABELS: Record<string, string> = {
   entity: 'Entity', name: 'Name', icon: 'Icon', title: 'Title', subtitle: 'Subtitle (replaces the greeting)', home_path: 'Icon link',
   greeting: 'Fixed greeting', label: 'Label above the name', image: 'Device image (URL)', height: 'Height (px)', slider: 'Drag to adjust',
+  media_layout: 'media|Layout',
   title_entity: 'Player that gives the title, if this one only shows the app',
   gauge: 'Animated gauge', gauge_max: 'Value of a full gauge (100, or 3000 W for the sun)',
   controls: '+ / − buttons', step: 'Setpoint step (°C)',
@@ -88,6 +89,7 @@ export const DOMAIN_OPTS = opts([['light', 'Lights on'], ['person', 'People at h
 export const SEV_OPTS = opts([['critical', 'Critical (red)'], ['warning', 'Warning (orange)'], ['info', 'Information (blue)']]);
 export const BADGE_COLOR_OPTS = opts([['warn', 'Orange (alert)'], ['ok', 'Green']]);
 export const GAUGE_OPTS = opts([['auto', 'Automatic'], ['water', 'gauge|Water'], ['battery', 'gauge|Battery'], ['sun', 'gauge|Sun'], ['none', 'gauge|None']]);
+export const MEDIA_LAYOUT_OPTS = opts([['auto', 'Automatic (video for a TV)'], ['music', 'media|Music'], ['video', 'media|Video']]);
 export const WEATHER_IMAGES = ['sunny', 'sunny-night', 'partlycloudy', 'partlycloudy-night', 'cloudy', 'rainy', 'pouring', 'snowy', 'fog', 'lightning', 'windy', 'default'];
 export const BUTTON_DOMAINS = ['light', 'fan', 'media_player', 'cover', 'switch', 'lock', 'climate', 'vacuum', 'input_boolean', 'scene', 'script'];
 
@@ -214,10 +216,11 @@ export const EDITORS: Record<string, EditorDef> = {
   },
   'glasshaus-media-card': {
     presets: [
-      { id: 'media-standard', label: 'Standard', config: { large_art: false } },
-      { id: 'media-large', label: 'Large artwork', config: { large_art: true } },
+      { id: 'media-standard', label: 'Standard', config: { media_layout: 'auto', large_art: false } },
+      { id: 'media-large', label: 'Large artwork', config: { media_layout: 'music', large_art: true } },
+      { id: 'media-video', label: 'media|Video', config: { media_layout: 'video', large_art: false } },
     ],
-    schema: [E('entity', 'media_player'), X('content', 'Name and icon', [G([T('name'), I('icon')]), B('large_art')], 'mdi:text-short', true), X('player', 'Media player', [E('title_entity', 'media_player')], 'mdi:television-play'), X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
+    schema: [E('entity', 'media_player'), X('content', 'Name and icon', [G([T('name'), I('icon')]), sel('media_layout', SELECT(MEDIA_LAYOUT_OPTS)), B('large_art')], 'mdi:text-short', true), X('player', 'Media player', [E('title_entity', 'media_player')], 'mdi:television-play'), X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
   },
   'glasshaus-tile-card': {
     presets: [
