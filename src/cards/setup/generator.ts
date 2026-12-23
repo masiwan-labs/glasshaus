@@ -222,7 +222,7 @@ export const generateDashboard = (hass, choice) => {
   [['light'], ['person'], ['media_player'], ['cover', t('Shutters')]].forEach(([d, name]) => {
     if (ofDomain(d).length) chips.push(name ? { domain: d, name } : { domain: d });
   });
-  if (chips.length) top.push({ type: 'custom:glasshaus-chips-card', chips });
+  if (chips.length) top[0].chips = chips;
 
   const home: CardConfig[] = [];
   const weatherEnt = ofDomain('weather')[0];

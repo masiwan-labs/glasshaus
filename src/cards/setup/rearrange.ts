@@ -4,7 +4,7 @@ import { HEADER_CARDS } from './generator.ts';
 /* ------------------------------------------------------------------ */
 /* "Rearrange": tidies up a dashboard that already exists               */
 /* ------------------------------------------------------------------ */
-/* Same cards, same settings: only their places, widths and headings change, as if the wizard had just laid them out.
+/* Same cards: only their places, sizes and headings change (a height chosen by the person stays), as if the wizard had just laid them out.
    Pure functions: the Glasshaus panel reads and saves the dashboard (src/panel/panel.ts). */
 
 type Section = { type?: string; title?: string; cards?: CardConfig[]; visibility?: unknown[]; [key: string]: unknown };
@@ -31,6 +31,13 @@ const inShape = (v: View) => {
   const columns = spans.length === max + 1 && spans[0] === max ? spans.slice(1) : spans;
   return columns.length === max && columns.every((n) => n === 1);
 };
+/* The chips join their header, which shows them on its line when there is room: only when nothing is lost on the way */
+const oneLine = (top: CardConfig[]): CardConfig[] => {
+  const headers = top.filter((c) => shortType(c) === 'glasshaus-header-card'), chips = top.filter((c) => shortType(c) === 'glasshaus-chips-card');
+  const plain = (c: CardConfig) => Object.keys(c).every((k) => k === 'type' || k === 'chips');
+  if (headers.length !== 1 || chips.length !== 1 || headers[0].chips || headers[0].visibility || !plain(chips[0])) return top;
+  return top.filter((c) => c !== chips[0]).map((c) => (c === headers[0] ? { ...c, chips: chips[0].chips } : c));
+};
 const isHeader = (c: CardConfig) => HEADER_CARDS.has(shortType(c));
 
 const rearrangeView = (v: View, classOf: ClassOf): View => {
@@ -52,7 +59,7 @@ const rearrangeView = (v: View, classOf: ClassOf): View => {
   const blocks = byTheme(groups, classOf);
   if (!blocks.length) return v;
   const { dense_section_placement: _, ...rest } = v;
-  return { ...rest, ...inColumns(top, blocks) };
+  return { ...rest, ...inColumns(oneLine(top), blocks) };
 };
 
 export const rearrange = (config: Dashboard, classOf: ClassOf): Dashboard => (config.views ? { ...config, views: config.views.map((v) => rearrangeView(v, classOf)) } : config);

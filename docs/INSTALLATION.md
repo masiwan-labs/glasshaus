@@ -191,7 +191,7 @@ A missing entity shows "Not found" without breaking anything; delete the block f
 
 ### Rearranging
 
-**In one tap:** *Glasshaus › Dashboards › Rearrange a dashboard › **Rearrange***. It sorts the cards by theme (Weather, My day, Rooms, Lights, Comfort, Security, Media, Household, Energy), each under its heading, and lines them up in even columns. The cards and their settings stay the same, and a group under a heading you wrote yourself stays together.
+**In one tap:** *Glasshaus › Dashboards › Rearrange a dashboard › **Rearrange***. It sorts the cards by theme (Weather, My day, Rooms, Lights, Comfort, Security, Media, Household, Energy), each under its heading, and lines them up in even columns. Tiles without a height of their own take the *Compact* layout (thermostats and media players keep theirs), and the chips join the header, on its line when there is room. The other settings stay the same, and a group under a heading you wrote yourself stays together.
 **Undo**, in the same place and on the same device, brings the layout before back, as long as the dashboard wasn't edited since. A page with something it can't carry over (a section with its own background, for instance) is left alone.
 
 **By hand:** each page is a **sections view**. In edit mode (pencil):

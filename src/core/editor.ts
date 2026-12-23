@@ -183,6 +183,16 @@ export const suggestCard = (hass: Hass, id: string): Suggestion | Suggestion[] |
 /* ------------------------------------------------------------------ */
 /* Formulaires                                                         */
 /* ------------------------------------------------------------------ */
+/* The chips card, and the header that carries its own chips */
+const CHIPS = LIST('chips', {
+  domain: F('Summary by type', SELECT(DOMAIN_OPTS)),
+  temperature: F('Temperatures (min–max range)', { entity: { multiple: true, domain: 'sensor', device_class: 'temperature' } }),
+  entity: F('Or an entity', { entity: {} }),
+  name: F('Name', { text: {} }),
+  icon: F('Icon', { icon: {} }),
+  none_label: F('Text when there are none', { text: {} }),
+  ...ACTION_FIELDS,
+});
 export const EDITORS: Record<string, EditorDef> = {
   'glasshaus-header-card': {
     schema: [G([T('title'), I('icon')]), G([T('subtitle'), T('name')]), T('home_path'),
@@ -195,6 +205,7 @@ export const EDITORS: Record<string, EditorDef> = {
         hide_if_zero: F('Hide at zero', { boolean: {} }, { default: true }),
         ...ACTION_FIELDS,
       }),
+      CHIPS,
       X('actions', 'Tap action', [sel('tap_action', { ui_action: {} })], 'mdi:gesture-tap'), SPAN],
     /* "greeting" is the older name of "subtitle": the editor turns it into the new one */
     toForm: ({ greeting, ...c }) => (greeting && !c.subtitle ? { ...c, subtitle: greeting } : c),
@@ -259,15 +270,7 @@ export const EDITORS: Record<string, EditorDef> = {
   },
   'glasshaus-chips-card': {
     schema: [
-      LIST('chips', {
-        domain: F('Summary by type', SELECT(DOMAIN_OPTS)),
-        temperature: F('Temperatures (min–max range)', { entity: { multiple: true, domain: 'sensor', device_class: 'temperature' } }),
-        entity: F('Or an entity', { entity: {} }),
-        name: F('Name', { text: {} }),
-        icon: F('Icon', { icon: {} }),
-        none_label: F('Text when there are none', { text: {} }),
-        ...ACTION_FIELDS,
-      }),
+      CHIPS,
       B('scroll'), SPAN],
   },
   'glasshaus-alerts-card': {

@@ -191,7 +191,7 @@ Une entité absente affiche « Introuvable » sans rien casser ; supprimez le bl
 
 ### Réorganiser
 
-**En un toucher :** *Glasshaus › Tableaux de bord › Réarranger un tableau de bord › **Réarranger***. Les cards sont triées par thème (Météo, Ma journée, Pièces, Lumières, Confort, Sécurité, Médias, Ménage, Énergie), chacun sous son titre, et alignées en colonnes équilibrées. Les cards et leurs réglages restent les mêmes, et un groupe sous un titre que vous avez écrit vous-même reste ensemble.
+**En un toucher :** *Glasshaus › Tableaux de bord › Réarranger un tableau de bord › **Réarranger***. Les cards sont triées par thème (Météo, Ma journée, Pièces, Lumières, Confort, Sécurité, Médias, Ménage, Énergie), chacun sous son titre, et alignées en colonnes équilibrées. Les tuiles sans hauteur choisie prennent la présentation *Compact* (les thermostats et les lecteurs gardent la leur), et les pastilles rejoignent l'en-tête, sur sa ligne quand il y a la place. Les autres réglages restent les mêmes, et un groupe sous un titre que vous avez écrit vous-même reste ensemble.
 **Annuler**, au même endroit et sur le même appareil, remet la disposition d'avant, tant que le tableau de bord n'a pas été modifié depuis. Une page avec quelque chose qui ne peut pas suivre (une section avec son propre fond, par exemple) reste telle quelle.
 
 **À la main :** chaque page est une **vue en sections**. En mode modification (crayon) :

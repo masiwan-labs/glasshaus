@@ -84,10 +84,13 @@ export async function testAutomatic({ page: main, ws, ha, output }: { page: any;
     const press = async (what) => { await page.goto(`${ha}/glasshaus?tab=dashboards`); await page.locator(`glasshaus-panel [data-${what}="${url}"]`).click({ timeout: 30000 }); await page.waitForTimeout(1500); return ws({ type: 'lovelace/config', url_path: url }); };
     const after = await press('rearrange');
     const tidy = await width();
+    /* Three lights: compact, on one row */
+    const lights = after.views[0].sections.flatMap((s) => s.cards).filter((c) => c.type === 'custom:glasshaus-tile-card');
+    const row = lights.length === 3 && lights.every((c) => c.height === 100 && c.grid_options?.columns === 4);
     await shoot('rearranged');
     const back = await press('undo');
-    return [kinds(after) === kinds(before) && (wide.gap < 0 || wide.gap > 60) && tidy.gap >= 0 && tidy.gap <= 60 && tidy.header > wide.header * 2 && JSON.stringify(back) === JSON.stringify(before),
-      `gap between two cards: ${wide.gap} px, then ${tidy.gap} px; header: ${wide.header} px, then ${tidy.header} px; undone: ${JSON.stringify(back) === JSON.stringify(before)}`];
+    return [kinds(after) === kinds(before) && row && (wide.gap < 0 || wide.gap > 60) && tidy.gap >= 0 && tidy.gap <= 60 && tidy.header > wide.header * 2 && JSON.stringify(back) === JSON.stringify(before),
+      `gap between two cards: ${wide.gap} px, then ${tidy.gap} px; header: ${wide.header} px, then ${tidy.header} px; three compact lights on a row: ${row}; undone: ${JSON.stringify(back) === JSON.stringify(before)}`];
   });
   await trial('Automatic dashboard: its options in Home Assistant\'s editor', async () => {
     await ws({ type: 'lovelace/config/save', url_path: url, config: { strategy: { type: 'custom:glasshaus' } } });

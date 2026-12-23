@@ -388,7 +388,7 @@ export const FR: Record<string, string> = {
   "theme|Devices": "Appareils",
   "theme|Other": "Autres",
   "Rearrange a dashboard": "Réarranger un tableau de bord",
-  "Holes, narrow cards, everything mixed up? One tap sorts your cards by theme (rooms, comfort, security, media…) and lines them up in even columns. The cards and their settings stay the same.": "Des trous, des cards étroites, tout mélangé ? Un toucher trie vos cards par thème (pièces, confort, sécurité, médias…) et les aligne en colonnes équilibrées. Les cards et leurs réglages restent les mêmes.",
+  "Holes, narrow cards, everything mixed up? One tap sorts your cards by theme (rooms, comfort, security, media…) and lines them up in even columns, with compact tiles. Your other settings stay the same.": "Des trous, des cards étroites, tout mélangé ? Un toucher trie vos cards par thème (pièces, confort, sécurité, médias…) et les aligne en colonnes équilibrées, avec des tuiles compactes. Vos autres réglages restent les mêmes.",
   "Well arranged": "Bien rangé",
   "Undo": "Annuler",
   "Rearrange": "Réarranger",

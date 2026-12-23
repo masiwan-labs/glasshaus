@@ -22,47 +22,49 @@ export const COUNT_NAME = {
   binary_sensor: 'Security', fan: 'Ventilation', climate: 'Climate',
 };
 
+const chip = (host: GlassBase, c, i: number) => {
+  let name; let value; let ic; let on = false;
+  if (c.entity) {
+    const st = host.st(c.entity);
+    name = c.name || (st && st.attributes.friendly_name) || c.entity;
+    value = stateLabel(host._hass, st);
+    ic = c.icon || defaultIcon(st);
+    on = isActive(st) && domainOf(c.entity) === 'light';
+  } else if (c.temperature) {
+    const vals = [].concat(c.temperature).map((id) => Number(host.st(id) && host.st(id).state)).filter(Number.isFinite);
+    name = c.name || t('Climate');
+    ic = c.icon || 'mdi:thermometer';
+    if (!vals.length) value = '—';
+    else {
+      const lo = Math.min(...vals); const hi = Math.max(...vals);
+      value = lo === hi ? `${num(lo, 1)}°` : `${num(lo, 0)}–${num(hi, 0)}°`;
+    }
+  } else {
+    const { n } = countMatching(host._hass, c);
+    const text = COUNT_TEXT[c.domain] || ['sensor:one|{n} active', 'sensor:many|{n} active', 'None'];
+    name = c.name || (COUNT_NAME[c.domain] ? t(COUNT_NAME[c.domain]) : c.domain);
+    value = n === 0 ? (c.none_label || t(text[2])) : t(n > 1 ? text[1] : text[0], { n });
+    ic = c.icon || COUNT_ICON[c.domain] || 'mdi:circle-outline';
+    on = n > 0 && c.domain === 'light';
+  }
+  const ent = c.entity || (c.temperature ? [].concat(c.temperature)[0] : undefined);
+  return html`<div class="card pill press" data-i=${i} tabindex="0" role="button" ${host.press(ent, c.tap_action, c.hold_action, { action: ent ? 'more-info' : 'none' })}>
+    <div class="ic ${on ? 'on' : ''}">${icon(ic)}</div><div><div class="n">${name}</div><div class="v m">${value}</div></div></div>`;
+};
+
+/* The row of chips: this card, and the header that carries its own */
+export const chipIds = (hass, chips): string[] => (chips || []).flatMap((c) => (c.entity ? [c.entity] : c.temperature ? [].concat(c.temperature) : countMatching(hass, c).ids));
+export const chipsCss = (scroll?: boolean) => `.wrap{display:flex;flex-wrap:${scroll ? 'nowrap' : 'wrap'};gap:8px;${scroll ? 'overflow-x:auto;scrollbar-width:none;padding:2px' : ''}}
+    .card.pill{padding:7px 14px 7px 7px;${scroll ? 'flex:none' : 'flex:1 1 0;min-width:max-content'}}.pill .ic{width:30px;height:30px}.pill .ic ha-icon{--mdc-icon-size:16px}
+    .n{font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap}.v{font-size:11px;line-height:1.3;white-space:nowrap}`;
+export const chipsRow = (host: GlassBase, chips) => html`<div class="wrap">${chips.map((c, i) => chip(host, c, i))}</div>`;
+
 export class GlassChipsCard extends GlassBase {
   static getStubConfig() { return { chips: [{ domain: 'light' }, { domain: 'person' }] }; }
   validate(c) { if (!Array.isArray(c.chips)) throw new Error(t('"{option}" must be a list', { option: 'chips' })); }
-  watched() {
-    return this._config.chips.flatMap((c) => (c.entity ? [c.entity] : c.temperature ? [].concat(c.temperature) : countMatching(this._hass, c).ids));
-  }
-  css() {
-    return `.wrap{display:flex;flex-wrap:${this._config.scroll ? 'nowrap' : 'wrap'};gap:8px;${this._config.scroll ? 'overflow-x:auto;scrollbar-width:none;padding:2px' : ''}}
-    .card.pill{padding:7px 14px 7px 7px;${this._config.scroll ? 'flex:none' : 'flex:1 1 0;min-width:max-content'}}.pill .ic{width:30px;height:30px}.pill .ic ha-icon{--mdc-icon-size:16px}
-    .n{font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap}.v{font-size:11px;line-height:1.3;white-space:nowrap}`;
-  }
-  chip(c, i) {
-    let name; let value; let ic; let on = false;
-    if (c.entity) {
-      const st = this.st(c.entity);
-      name = c.name || (st && st.attributes.friendly_name) || c.entity;
-      value = stateLabel(this._hass, st);
-      ic = c.icon || defaultIcon(st);
-      on = isActive(st) && domainOf(c.entity) === 'light';
-    } else if (c.temperature) {
-      const vals = [].concat(c.temperature).map((id) => Number(this.st(id) && this.st(id).state)).filter(Number.isFinite);
-      name = c.name || t('Climate');
-      ic = c.icon || 'mdi:thermometer';
-      if (!vals.length) value = '—';
-      else {
-        const lo = Math.min(...vals); const hi = Math.max(...vals);
-        value = lo === hi ? `${num(lo, 1)}°` : `${num(lo, 0)}–${num(hi, 0)}°`;
-      }
-    } else {
-      const { n } = countMatching(this._hass, c);
-      const text = COUNT_TEXT[c.domain] || ['sensor:one|{n} active', 'sensor:many|{n} active', 'None'];
-      name = c.name || (COUNT_NAME[c.domain] ? t(COUNT_NAME[c.domain]) : c.domain);
-      value = n === 0 ? (c.none_label || t(text[2])) : t(n > 1 ? text[1] : text[0], { n });
-      ic = c.icon || COUNT_ICON[c.domain] || 'mdi:circle-outline';
-      on = n > 0 && c.domain === 'light';
-    }
-    const ent = c.entity || (c.temperature ? [].concat(c.temperature)[0] : undefined);
-    return html`<div class="card pill press" data-i=${i} tabindex="0" role="button" ${this.press(ent, c.tap_action, c.hold_action, { action: ent ? 'more-info' : 'none' })}>
-      <div class="ic ${on ? 'on' : ''}">${icon(ic)}</div><div><div class="n">${name}</div><div class="v m">${value}</div></div></div>`;
-  }
-  template() { return html`<div class="wrap">${this._config.chips.map((c, i) => this.chip(c, i))}</div>`; }
+  watched() { return chipIds(this._hass, this._config.chips); }
+  css() { return chipsCss(this._config.scroll); }
+  template() { return chipsRow(this, this._config.chips); }
   getCardSize() { return 1; }
 }
 

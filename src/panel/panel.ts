@@ -338,7 +338,7 @@ export class GlasshausPanel extends LitElement {
     if (!this._ours?.length) return nothing;
     return html`<section class="card">
       <h2>${t('Rearrange a dashboard')}</h2>
-      <p class="h">${t('Holes, narrow cards, everything mixed up? One tap sorts your cards by theme (rooms, comfort, security, media…) and lines them up in even columns. The cards and their settings stay the same.')}</p>
+      <p class="h">${t('Holes, narrow cards, everything mixed up? One tap sorts your cards by theme (rooms, comfort, security, media…) and lines them up in even columns, with compact tiles. Your other settings stay the same.')}</p>
       ${this._ours.map((d) => this._row(d.title, d.untidy ? '' : t('Well arranged'), html`<div class="links in">
         <button class="btn" @click=${() => navigate(`/${d.url || 'lovelace'}`)}>${t('Open it')}</button>
         ${d.undo ? html`<button class="btn" data-undo=${d.url || 'lovelace'} @click=${() => this._rearrange(d.url, true)}>${t('Undo')}</button>` : nothing}

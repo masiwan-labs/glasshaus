@@ -34,7 +34,9 @@ export class GlassTileCard extends GlassBase {
     /* Low tile: no room for the value under the name, it goes beside the icon */
     .low .row{align-items:center;gap:6px}.low .ic{width:34px;height:34px}.low .ic ha-icon{--mdc-icon-size:19px}
     .low .big{flex:1;min-width:0;margin:0;font-size:18px;text-align:right}.low .big.xl{font-size:16px;letter-spacing:-.3px}.low .big.now{display:block;white-space:nowrap;font-size:14px}.low .step{gap:4px}.low .step .rb{width:28px;height:28px}
-    .low .lbl,.low .name{line-height:1.25}${GAUGE_CSS}`;
+    .low .lbl,.low .name{line-height:1.25}
+    /* Three low tiles side by side */
+    ${(this._config.height || 150) < 145 ? ':host{container-type:inline-size}@container (max-width:150px){.card{padding:12px 10px}.low .big{font-size:15px}.low .name{font-size:13px;letter-spacing:-.2px}}' : ''}${GAUGE_CSS}`;
   }
   look(st) {
     const d = domainOf(st.entity_id);
