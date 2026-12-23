@@ -82,6 +82,18 @@
     </figure>
   </section>
 
+  <section id="day-night" class="block">
+    <h2>Du lever du soleil aux lampes allumées.</h2>
+    <p class="lead">Le même tableau de bord, matin et soir. Le soleil charge la batterie, puis les lampes s’allument et colorent leurs pièces. <strong>Faites glisser la ligne</strong> pour parcourir la journée.</p>
+    <div class="day-night">
+      <picture class="night"><source media="(max-width: 700px)" srcset="../images/showcase/night-phone.webp" width="780" height="1688"><img src="../images/showcase/night.webp" alt="Le même tableau de bord le soir, dans la version sombre : lampes allumées, pièces colorées, maison sur batterie" width="2000" height="1262" draggable="false"></picture>
+      <picture class="day"><source media="(max-width: 700px)" srcset="../images/showcase/day-phone.webp" width="780" height="1688"><img src="../images/showcase/day.webp" alt="Le tableau de bord un matin ensoleillé, dans la version claire du thème Dune : lampes éteintes, panneaux solaires au travail" width="2000" height="1262" draggable="false"></picture>
+      <span class="line" aria-hidden="true"></span>
+      <input type="range" min="0" max="100" value="55" step="any" aria-label="Passer du soir au matin">
+    </div>
+    <figure class="whole-house reveal"><img src="../images/showcase/home.webp" alt="Un tableau de bord en trois colonnes : météo et agenda, quatre pièces et la musique, flux d’énergie, thermostat et porte d’entrée" width="2000" height="1126" loading="lazy"><figcaption><strong>Tout d’un coup d’œil :</strong> la météo, l’agenda, les pièces, la musique et l’énergie. Avec le thème Midnight et la densité aérée du panneau Glasshaus.</figcaption></figure>
+  </section>
+
   <section id="features" class="block">
     <h2>Pensé pour le doigt, pas pour la souris.</h2>
     <p class="lead">Chaque card réagit comme une app native : un geste court agit, un geste long détaille, un glissement règle.</p>
@@ -167,7 +179,7 @@
   <section id="themes" class="block">
     <h2>Douze ambiances, un même verre.</h2>
     <p class="lead">Des thèmes Home Assistant assortis, pour tout le monde dans le panneau Glasshaus ou pour un appareil dans son profil. Chacun a une version <strong>claire</strong> et une version <strong>sombre</strong>, et suit l’appareil.</p>
-    <img class="themes-image reveal" src="../images/preview-themes.png" alt="L’accueil sur ordinateur, le salon et l’énergie sur deux téléphones, dans les thèmes Midnight et Pastel" width="1920" height="1020" loading="lazy">
+    <img class="themes-image reveal" src="../images/preview-themes.png" alt="Un ordinateur, une tablette murale et un téléphone, chacun avec son tableau de bord, dans les thèmes Midnight, Sage et Dune" width="1920" height="1050" loading="lazy">
     <div class="themes-list">
       <div class="reveal"><span class="swatch midnight"></span><h3>Glasshaus Midnight</h3><p>Bleu et ambre, jour clair ou nuit profonde.</p></div>
       <div class="reveal"><span class="swatch graphite"></span><h3>Glasshaus Graphite</h3><p>Noir, blanc et rien d’autre.</p></div>
@@ -192,6 +204,7 @@
       <figure class="reveal"><img src="../images/ha/panel-interface-fr.webp" alt="Le panneau Glasshaus, onglet Home Assistant : le thème pour tout le monde, les onglets des tableaux de bord et ce que montre la pilule « en cours »" width="1440" height="900" loading="lazy"><figcaption><strong>Home Assistant</strong> : le thème pour tout le monde, les onglets des tableaux de bord, ce que disent la pilule et les notifications, et les parties de l’interface qui passent en verre.</figcaption></figure>
       <figure class="reveal"><img src="../images/ha/automatic-fr.webp" alt="La page Pièces du tableau de bord automatique : une card par pièce, rangées par étage, chacune avec ses lumières et ses appareils" width="1440" height="900" loading="lazy"><figcaption><strong>Tableau de bord automatique</strong> : vos pièces, lumières, climat et énergie, construits d’après votre maison à chaque ouverture. Un nouvel appareil apparaît tout seul.</figcaption></figure>
       <figure class="reveal"><img src="../images/ha/tablet-fr.webp" alt="L’écran horloge d’une tablette murale : l’heure, la date et la météo dehors" width="1440" height="900" loading="lazy"><figcaption><strong>Tablette murale</strong> : plein écran, puis une horloge après quelques minutes sans toucher. Plus sombre la nuit.</figcaption></figure>
+      <figure class="reveal wide"><img src="../images/showcase/wall.webp" alt="Une tablette sur un mur vert sauge, près d’une lampe de chevet et d’une tasse de café : la météo, quatre pièces, la musique et quelques réglages" width="1600" height="1000" loading="lazy"><figcaption><strong>Au mur</strong> : une tablette avec seulement l’essentiel. La météo, les pièces, la musique.</figcaption></figure>
       <figure class="reveal wide"><img src="../images/ha/pill-fr.webp" alt="La pilule « en cours » en haut d’un tableau de bord, ouverte sur le lave-vaisselle : encore 42 minutes, une barre de progression et un bouton pour être prévenu à la fin" width="1440" height="438" loading="lazy"><figcaption><strong>Pilule « en cours »</strong> : ce qui se passe en ce moment, en haut des tableaux de bord. La machine, un minuteur, la musique, une porte restée ouverte. Elle disparaît quand il ne se passe rien.</figcaption></figure>
       <figure class="reveal wide"><img src="../images/ha/notifications-fr.webp" alt="Deux notifications en verre en haut d’un tableau de bord : le lave-linge a fini, quelqu’un sonne à la porte" width="1440" height="348" loading="lazy"><figcaption><strong>Notifications en verre</strong> : sur tous les écrans ouverts, tablettes murales comprises. Une machine a fini, quelqu’un sonne, une fuite, ou un message de vos propres automatisations.</figcaption></figure>
     </div>

@@ -19,7 +19,8 @@ One download with no dependencies: the cards, twelve matching themes and a compl
 <a href="https://glasshaus.masiwan-labs.workers.dev"><img align="absmiddle" alt="Visit the website" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website.png" height="46"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/demo/"><img align="absmiddle" alt="Try the live demo" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo.png" height="46"></a>
 
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="The home view on a computer and the living room and energy views on two phones, in the Midnight and Pastel themes" width="100%">
+<a href="https://glasshaus.masiwan-labs.workers.dev/#day-night"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/showcase/day-night.webp" alt="The same dashboard from a sunny morning to the evening: the lights come on, the rooms take their colour and the battery takes over from the sun" width="100%"></a>
+<sub>One dashboard, morning and evening. <a href="https://glasshaus.masiwan-labs.workers.dev/#day-night">Drag the line yourself on the website</a>.</sub>
 
 </div>
 
@@ -91,6 +92,8 @@ And also:
 
 Twelve palettes, each with a light and a dark look that follows the device's mode.
 
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="A computer, a wall tablet and a phone, each with its own dashboard, in the Midnight, Sage and Dune themes" width="99%"></p>
+
 <p align="center">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-midnight.png" alt="Glasshaus Midnight: blue and amber: bright day, deep night" width="49%">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-graphite.png" alt="Glasshaus Graphite: black, white and nothing else" width="49%">
@@ -123,6 +126,8 @@ Pick one for every device in *Glasshaus › Home Assistant › Theme for everyon
 With a Glasshaus theme on, Home Assistant itself takes the same look: a floating glass sidebar, a header with no band and underlined tabs, glass dialogs and menus, rounder fields and buttons.
 The **Glasshaus** panel, in the sidebar, sets it all for the whole house: accent colour, corners, blur, density, animations, the theme for everyone, the dashboard tabs as icons or text, and which parts of Home Assistant take the glass look.
 In *For me*, each person picks their own language, animations, density and tabs, and a wall tablet gets a full-screen mode with a clock screen and a darker screen at night.
+
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/showcase/wall.webp" alt="A tablet on a sage green wall, above a bedside lamp and a cup of coffee: the weather, four rooms, the music and a few controls" width="80%"></p>
 
 At the top of the dashboards, a small **live pill** shows what is going on: the washing machine and its time left, a timer, the music, a door left open. A tap opens it with its buttons, a swipe goes to the next thing, and it goes away when nothing is.
 
