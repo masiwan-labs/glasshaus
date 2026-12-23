@@ -89,6 +89,17 @@ jobs:
           TAG: ${{ needs.prepare.outputs.published == 'true' && needs.prepare.outputs.tag || '' }}
         run: bash .github/scripts/publish-release-notes.sh | tee -a "$GITHUB_STEP_SUMMARY"
 
+  # Those notes are written after the publication, by a Claude scheduled task: started here, it opens a PR.
+  write-notes:
+    name: Start the release notes
+    needs: prepare
+    if: needs.prepare.outputs.published == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/release-notes.yml
+    secrets:
+      RELEASE_NOTES_TOKEN: ${{ secrets.RELEASE_NOTES_TOKEN }}
+
   # The files to install are not in the repo: they are built from the release commit.
   files:
     name: Attach the files to the release
