@@ -69,7 +69,7 @@ Adding the integration also puts **Glasshaus** in the sidebar:
 
 - **Appearance**: the accent colour, the corners of the cards, the blur behind them, the density (compact, normal or airy) and the animations, with a live preview;
 - **Home Assistant**: the theme for everyone, the dashboard tabs (like each view, icons, text, or icon and text), what the live pill shows and what is notified (below), and which parts of Home Assistant's own interface take the glass look;
-- **Dashboards**: the setup wizard (step 4);
+- **Dashboards**: the automatic dashboard and the setup wizard (step 4), and **Rearrange** for a dashboard you already have;
 - **For me**: the language of the cards, the animations, the density and the tabs, for you only; and *This device*, the wall tablet mode (below);
 - **About**: what is installed, and the settings saved to a file or read back.
 
@@ -191,7 +191,10 @@ A missing entity shows "Not found" without breaking anything; delete the block f
 
 ### Rearranging
 
-Each page is a **sections view**. In edit mode (pencil):
+**In one tap:** *Glasshaus › Dashboards › Rearrange a dashboard › **Rearrange***. It sorts the cards by theme (Weather, My day, Rooms, Lights, Comfort, Security, Media, Household, Energy), each under its heading, and lines them up in even columns. The cards and their settings stay the same, and a group under a heading you wrote yourself stays together.
+**Undo**, in the same place and on the same device, brings the layout before back, as long as the dashboard wasn't edited since. A page with something it can't carry over (a section with its own background, for instance) is left alone.
+
+**By hand:** each page is a **sections view**. In edit mode (pencil):
 
 - **move** a card: drag it, even into another section;
 - **edit** it: tap it, the Glasshaus visual editor opens: thumbnails at the top pick a layout in one tap (Tile, Weather, Media, Navigation, Energy flow, People), the options are grouped in sections that fold, and lists are reordered by dragging their handle;

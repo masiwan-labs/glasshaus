@@ -46,6 +46,7 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | the live pill at the top of the dashboards | `src/shell/pill.ts` (how it looks), `src/core/ongoing.ts` (what it shows) |
 | the wall tablet mode | `src/shell/tablet.ts` |
 | the automatic dashboard | `src/strategy/automatic.ts` (its pages), `src/strategy/strategy.ts` (its options) |
+| how the dashboards sort the cards by theme and share them out in columns; *Rearrange* | `src/cards/setup/arrange.ts`, `src/cards/setup/rearrange.ts` |
 | how appliances are found and followed | `src/core/appliances.ts`; the "Notify me when it's done" reminders: `custom_components/glasshaus/reminders.py` |
 | which thermostats the Home heating card shows, and what comfort, eco and away mean for each | `src/core/heating.ts` |
 | how a robot vacuum's battery, map, progress and wear are found | `src/core/vacuum.ts` |

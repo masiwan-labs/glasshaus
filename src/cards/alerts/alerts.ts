@@ -15,6 +15,8 @@ export class GlassAlertsCard extends GlassBase {
   declare _open: any;
   declare _tick: any;
   static getStubConfig() { return { auto: true }; }
+  /** Hidden, it stays on the page: it goes on watching for alerts (read by Home Assistant) */
+  connectedWhileHidden = true;
   constructor() { super(); this._open = false; }
   connectedCallback() { super.connectedCallback(); addBanner(this); this._tick = setInterval(() => this.redraw(), 60e3); }
   disconnectedCallback() { super.disconnectedCallback(); removeBanner(this); clearInterval(this._tick); }
@@ -63,7 +65,10 @@ export class GlassAlertsCard extends GlassBase {
     super.willUpdate(changed);
     this._list = this.alerts();
     /* With no alert (and no "All good"), the card disappears from the dashboard */
-    this.style.display = this._list.length || this._config.show_empty ? '' : 'none';
+    const hidden = !this._list.length && !this._config.show_empty;
+    this.style.display = hidden ? 'none' : '';
+    /* Home Assistant then gives its place back too, instead of leaving an empty slot */
+    if (hidden !== this.hidden) { this.hidden = hidden; this.dispatchEvent(new CustomEvent('card-visibility-changed', { detail: { value: !hidden }, bubbles: true, composed: true })); }
   }
   template() {
     const list = this._list;

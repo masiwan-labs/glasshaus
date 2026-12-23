@@ -67,7 +67,30 @@ export async function testAutomatic({ page: main, ws, ha, output }: { page: any;
     const s = await seen();
     return [s.nav.length === 3 && !s.tiles.includes('light.kitchen_lights') && !s.tiles.includes('light.ceiling_lights') && s.tiles.length > 0, `pages: ${s.nav.join(', ')}; ${s.tiles.length} lights`];
   });
+  await trial('Rearrange: a scattered dashboard sorted by theme and lined up in one tap, then undone', async () => {
+    const tile = (entity) => ({ type: 'custom:glasshaus-tile-card', entity });
+    const before = { views: [{ title: 'Home', path: 'home', type: 'sections', max_columns: 4, sections: [
+      { type: 'grid', column_span: 4, cards: [{ type: 'custom:glasshaus-header-card', title: 'Scattered' }] },
+      { type: 'grid', column_span: 2, cards: [{ type: 'custom:glasshaus-weather-card', entity: 'weather.demo_weather_south' }] },
+      { type: 'grid', column_span: 2, cards: [{ type: 'custom:glasshaus-calendar-card' }] },
+      { type: 'grid', cards: [{ type: 'heading', heading: 'Lights' }, tile('light.kitchen_lights'), tile('light.ceiling_lights'), tile('light.bed_light')] }] }] };
+    await ws({ type: 'lovelace/config/save', url_path: url, config: before });
+    const kinds = (c) => JSON.stringify(c.views[0].sections.flatMap((s) => s.cards.filter((x) => x.type !== 'heading').map((x) => [x.type, x.entity])).sort());
+    /* The space between two cards that should sit side by side (negative: one is under the other) */
+    const width = async () => { await page.goto(`${ha}/${url}/home`); await page.waitForTimeout(2500); return page.evaluate(`(() => { ${find}
+      const b = (n) => all(document).find((e) => e.localName === n)?.getBoundingClientRect(); const h = b('glasshaus-header-card'), w = b('glasshaus-weather-card'), c = b('glasshaus-calendar-card');
+      return { header: Math.round(h.width), gap: Math.round(Math.max(c.left - w.right, w.left - c.right)) }; })()`); };
+    const wide = await width();
+    const press = async (what) => { await page.goto(`${ha}/glasshaus?tab=dashboards`); await page.locator(`glasshaus-panel [data-${what}="${url}"]`).click({ timeout: 30000 }); await page.waitForTimeout(1500); return ws({ type: 'lovelace/config', url_path: url }); };
+    const after = await press('rearrange');
+    const tidy = await width();
+    await shoot('rearranged');
+    const back = await press('undo');
+    return [kinds(after) === kinds(before) && (wide.gap < 0 || wide.gap > 60) && tidy.gap >= 0 && tidy.gap <= 60 && tidy.header > wide.header * 2 && JSON.stringify(back) === JSON.stringify(before),
+      `gap between two cards: ${wide.gap} px, then ${tidy.gap} px; header: ${wide.header} px, then ${tidy.header} px; undone: ${JSON.stringify(back) === JSON.stringify(before)}`];
+  });
   await trial('Automatic dashboard: its options in Home Assistant\'s editor', async () => {
+    await ws({ type: 'lovelace/config/save', url_path: url, config: { strategy: { type: 'custom:glasshaus' } } });
     await page.goto(`${ha}/${url}/home?edit=1`);
     await page.waitForTimeout(2500);
     const has = await page.evaluate(`(async () => { const c = customElements.get('ll-strategy-dashboard-glasshaus'); const el = await c.getConfigElement(); el.hass = document.querySelector('home-assistant').hass;

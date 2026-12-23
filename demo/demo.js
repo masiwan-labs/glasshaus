@@ -452,14 +452,14 @@
   /* Sections view, like Home Assistant: sections side by side, 12-column grid in each section, bar in the footer */
   const renderSections = (v, host) => {
     const view = document.createElement('div');
-    view.className = 'sv';
+    view.className = 'sv'; view.style.setProperty('--max', v.max_columns || 4);
     (v.sections || []).forEach((sec) => {
       const div = document.createElement('div');
-      div.className = 'sec'; div.dataset.cs = String(sec.column_span || 1);
+      div.className = 'sec'; div.style.setProperty('--cs', sec.column_span || 1);
       (sec.cards || []).forEach((cfg) => {
         const el = createCard(cfg);
         const col = (cfg.grid_options && cfg.grid_options.columns) || (el.getGridOptions ? el.getGridOptions().columns : 12);
-        el.style.gridColumn = `span ${col === 'full' ? 12 : col}`;
+        el.style.gridColumn = col === 'full' || cfg.type === 'heading' ? '1 / -1' : `span min(${col}, var(--n))`;
         div.appendChild(el);
       });
       view.appendChild(div);

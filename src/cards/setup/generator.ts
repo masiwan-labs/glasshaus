@@ -3,6 +3,7 @@ import { domainOf } from '../../core/domain.ts';
 import { findAppliances } from '../../core/appliances.ts';
 import { findThermostats } from '../../core/heating.ts';
 import { locale, plural, t } from '../../core/i18n.ts';
+import { byTheme, DOMAIN_TITLES, fullWidth, inColumns, shortType, title } from './arrange.ts';
 /* ------------------------------------------------------------------ */
 /* Setup wizard: room detection and dashboard generation               */
 /* ------------------------------------------------------------------ */
@@ -112,15 +113,9 @@ export const roomSummary = (p) => {
 /* ------------------------------------------------------------------ */
 /* Home Assistant can then do everything natively: drag and drop, tap a card to edit it,
    Layout tab for the size. The navigation bar goes in the view's footer (always visible). */
-export const shortType = (c) => String((c && c.type) || '').replace(/^custom:/, '');
 export const HEADER_CARDS = new Set(['glasshaus-header-card', 'glasshaus-alerts-card', 'glasshaus-chips-card']);
-export const DOMAIN_TITLES = {
-  light: 'Lights', cover: 'Shutters', climate: 'Climate', humidifier: 'Climate', water_heater: 'Climate', fan: 'Ventilation', switch: 'Outlets',
-  lock: 'Locks', vacuum: 'Vacuums', media_player: 'Media players', binary_sensor: 'Sensors', sensor: 'Sensors',
-};
 export const tileHeading = (c) => t((c.entity && DOMAIN_TITLES[domainOf(c.entity)]) || 'Devices');
 export const withoutSize = ({ span, mobile_span: ms, row_span: rs, ...c }) => c;
-export const title = (heading) => ({ type: 'heading', heading, heading_style: 'subtitle' });
 
 /* Arranges a list of cards (those of an old "Layout" card) into sections */
 export const sectionsFromCards = (cards) => {
@@ -137,7 +132,7 @@ export const sectionsFromCards = (cards) => {
     const card = withoutSize(c);
     if (HEADER_CARDS.has(type) || (c.span || 1) >= 4) {
       const d = sections[sections.length - 1];
-      if (d && d._header) d.cards.push(card); else sections.push({ type: 'grid', column_span: 4, cards: [card], _header: true });
+      if (d && d._header) d.cards.push(fullWidth(card)); else sections.push({ type: 'grid', column_span: 4, cards: [fullWidth(card)], _header: true });
       currentSection = null; return;
     }
     const key = type === 'glasshaus-tile-card' ? `tile:${tileHeading(c)}` : type === 'glasshaus-room-card' ? 'rooms' : null;
@@ -145,7 +140,7 @@ export const sectionsFromCards = (cards) => {
     if (key === 'rooms') { currentSection = { type: 'grid', column_span: 2, cards: [title(t('Rooms')), card], _key: key }; sections.push(currentSection); return; }
     if (key) { currentSection = { type: 'grid', cards: [title(tileHeading(c)), card], _key: key }; sections.push(currentSection); return; }
     currentSection = null;
-    sections.push({ type: 'grid', ...(c.span >= 2 ? { column_span: Math.min(c.span, 4) } : {}), cards: [card] });
+    sections.push(c.span >= 2 ? { type: 'grid', column_span: Math.min(c.span, 4), cards: [fullWidth(card)] } : { type: 'grid', cards: [card] });
   });
   /* A single tile under its heading leaves a gap: neighbouring isolated tiles are grouped under "Devices" */
   const ranges = [];
@@ -183,7 +178,19 @@ export const convertDashboard = (config) => ({
 /* Number of cards in a dashboard (section headings and navigation bar excluded) */
 export const countCards = (config) => config.views.reduce((n, v) => n + (v.sections || []).reduce((m, s) => m + (s.cards || []).filter((c) => c.type !== 'heading').length, 0), 0);
 
-/* Builds the dashboard. choice = { title, url, rooms: [ids in order] }. No theme on the views: the theme is chosen for the whole page (profile, or the Glasshaus panel) */
+/* The card of a room: its sensors, and buttons for its first devices */
+export const roomCard = (p, path: string): CardConfig => ({
+  type: 'custom:glasshaus-room-card', name: p.name, icon: p.icon, navigation_path: path,
+  buttons: [...p.lights, ...p.covers, ...p.ventilation, ...p.mediaList, ...p.plugs].slice(0, 4),
+  /* The area: every light of the room colours the card's glass, not only those with a button */
+  ...(p.id !== '_others' ? { area: p.id } : {}),
+  ...(p.temperature ? { temperature: p.temperature } : {}),
+  ...(p.humidityEntity ? { humidity: p.humidityEntity } : {}),
+  ...(p.motionList ? { active_entity: p.motionList } : {}),
+});
+
+/* Builds the dashboard. choice = { title, url, rooms: [ids in order], homeRooms: how many rooms the home page shows (all by default) }.
+   No theme on the views: the theme is chosen for the whole page (profile, or the Glasshaus panel) */
 export const generateDashboard = (hass, choice) => {
   const { rooms: allOnes, withoutRoom } = detectRooms(hass);
   const index = new Map([...allOnes, withoutRoom].map((p) => [p.id, p]));
@@ -194,68 +201,61 @@ export const generateDashboard = (hass, choice) => {
   const paths = new Set(['home']);
   rooms.forEach((p) => { let s = slug(p.name); while (paths.has(s)) s += '-2'; paths.add(s); p.path = s; });
 
-  const nav = {
-    type: 'custom:glasshaus-nav-card', span: 4, mobile_span: 2,
+  const footer = { card: {
+    type: 'custom:glasshaus-nav-card', floating: false,
     items: [{ icon: 'mdi:home', path: `${base}/home`, name: t('Home page') }, ...rooms.map((p) => ({ icon: p.icon, path: `${base}/${p.path}`, name: p.name }))],
-  };
-  const view = (path, title, icon, cards) => viewInSections({ title, path, icon }, [...cards, nav]);
-  const tile = (entity) => ({ type: 'custom:glasshaus-tile-card', entity });
+  } };
+  const view = (path: string, title: string, icon: string, top: CardConfig[], cards: CardConfig[]) => ({ title, path, icon, ...inColumns(top, byTheme([{ heading: null, cards }], classOf)), footer });
+  const classOf = (id: string) => hass.states[id]?.attributes.device_class;
+  const tile = (entity: string): CardConfig => ({ type: 'custom:glasshaus-tile-card', entity });
 
-  /* Home view */
+  /* Home view (arrange.ts sorts its cards by theme) */
   const temperatures = rooms.map((p) => p.temperature).filter(Boolean);
   const lockList = ofDomain('lock');
-  const home: CardConfig[] = [
-    { type: 'custom:glasshaus-header-card', span: 4, mobile_span: 2, title: choice.title || t('My home'), home_path: `${base}/home`,
+  const top: CardConfig[] = [
+    { type: 'custom:glasshaus-header-card', title: choice.title || t('My home'), home_path: `${base}/home`,
       badges: lockList.length ? [{ domain: 'lock', icon: 'mdi:lock-open-variant' }] : [] },
-    { type: 'custom:glasshaus-alerts-card', span: 4, mobile_span: 2, auto: true },
+    { type: 'custom:glasshaus-alerts-card', auto: true },
   ];
   const chips: CardConfig[] = [];
   if (temperatures.length) chips.push({ name: t('Climate'), temperature: temperatures });
   [['light'], ['person'], ['media_player'], ['cover', t('Shutters')]].forEach(([d, name]) => {
     if (ofDomain(d).length) chips.push(name ? { domain: d, name } : { domain: d });
   });
-  if (chips.length) home.push({ type: 'custom:glasshaus-chips-card', span: 4, mobile_span: 2, chips });
+  if (chips.length) top.push({ type: 'custom:glasshaus-chips-card', chips });
+
+  const home: CardConfig[] = [];
   const weatherEnt = ofDomain('weather')[0];
-  if (weatherEnt) home.push({ type: 'custom:glasshaus-weather-card', entity: weatherEnt, span: 2, row_span: 2, show_daily: true, days: 3 });
-  if (ofDomain('calendar').length || ofDomain('todo').length) home.push({ type: 'custom:glasshaus-calendar-card', span: 2 });
+  if (weatherEnt) home.push({ type: 'custom:glasshaus-weather-card', entity: weatherEnt, show_daily: true, days: 3 });
+  if (rooms.length) home.push(...rooms.slice(0, choice.homeRooms).map((p) => roomCard(p, `${base}/${p.path}`)));
+  if (ofDomain('calendar').length || ofDomain('todo').length) home.push({ type: 'custom:glasshaus-calendar-card' });
   const mediaList = rooms.flatMap((p) => p.mediaList);
-  if (mediaList.length) home.push({ type: 'custom:glasshaus-media-card', entity: mediaList[0], span: 2 });
-  lockList.slice(0, 2).forEach((id) => home.push(tile(id)));
-  rooms.forEach((p) => {
-    const buttonList = [...p.lights, ...p.covers, ...p.ventilation, ...p.mediaList, ...p.plugs].slice(0, 4);
-    const roomCard: CardConfig = { type: 'custom:glasshaus-room-card', name: p.name, icon: p.icon, navigation_path: `${base}/${p.path}`, buttons: buttonList };
-    /* The area: every light of the room colours the card's glass, not only those with a button */
-    if (p.id !== '_others') roomCard.area = p.id;
-    if (p.temperature) roomCard.temperature = p.temperature;
-    if (p.humidityEntity) roomCard.humidity = p.humidityEntity;
-    if (p.motionList) roomCard.active_entity = p.motionList;
-    home.push(roomCard);
-  });
-  if (findThermostats(hass).length > 1) home.push({ type: 'custom:glasshaus-heating-card', span: 2 });
-  if (findAppliances(hass).length) home.push({ type: 'custom:glasshaus-appliances-card', span: 2 });
-  ofDomain('vacuum').filter((id) => !hass.entities?.[id]?.hidden).slice(0, 2).forEach((entity) => home.push({ type: 'custom:glasshaus-vacuum-card', entity, span: 2 }));
+  /* The first player in full, two others on one line each */
+  mediaList.slice(0, 3).forEach((entity, i) => home.push({ type: 'custom:glasshaus-media-card', entity, ...(i ? { one_line: true } : {}) }));
+  if (lockList.length) home.push(...lockList.slice(0, 2).map(tile));
+  if (findThermostats(hass).length > 1) home.push({ type: 'custom:glasshaus-heating-card' });
+  if (findAppliances(hass).length) home.push({ type: 'custom:glasshaus-appliances-card' });
+  ofDomain('vacuum').filter((id) => !hass.entities?.[id]?.hidden).slice(0, 2).forEach((entity) => home.push({ type: 'custom:glasshaus-vacuum-card', entity }));
   const powerEnt = statesMap.find((id) => domainOf(id) === 'sensor' && hass.states[id].attributes.device_class === 'power');
-  if (powerEnt) home.push({ type: 'custom:glasshaus-graph-card', entity: powerEnt, name: t('Energy'), icon: 'mdi:flash', span: 2 });
+  if (powerEnt) home.push({ type: 'custom:glasshaus-graph-card', entity: powerEnt, name: t('Energy'), icon: 'mdi:flash' });
 
   /* One view per room */
   const viewList = rooms.map((p) => {
-    const cards: CardConfig[] = [{
-      type: 'custom:glasshaus-header-card', span: 4, mobile_span: 2, title: p.name, subtitle: choice.title || t('My home'), icon: 'mdi:chevron-left',
+    const header: CardConfig = {
+      type: 'custom:glasshaus-header-card', title: p.name, subtitle: choice.title || t('My home'), icon: 'mdi:chevron-left',
       home_path: `${base}/home`, badges: [p.temperature && { entity: p.temperature }, p.humidityEntity && { entity: p.humidityEntity }].filter(Boolean),
-    }];
-    p.mediaList.forEach((id) => cards.push({ type: 'custom:glasshaus-media-card', entity: id, span: 2 }));
+    };
     const byDomain = [...p.lights, ...p.covers, ...p.climateList, ...p.ventilation, ...p.plugs, ...p.locks, ...p.vacuums, ...p.sensorList, ...p.others]
       .sort((a, b) => TILE_ORDER.indexOf(domainOf(a)) - TILE_ORDER.indexOf(domainOf(b)));
-    byDomain.forEach((id) => cards.push(tile(id)));
+    const cards = [...byDomain.map(tile), ...p.mediaList.map((id) => ({ type: 'custom:glasshaus-media-card', entity: id }))];
     if (p.temperature) {
-      const g = { type: 'custom:glasshaus-graph-card', entity: p.temperature, name: t('Temperature'), icon: 'mdi:thermometer', span: 2 };
-      if (p.humidityEntity) Object.assign(g, { secondary_entity: p.humidityEntity, secondary_name: t('Humidity') });
-      cards.push(g);
+      cards.push({ type: 'custom:glasshaus-graph-card', entity: p.temperature, name: t('Temperature'), icon: 'mdi:thermometer',
+        ...(p.humidityEntity ? { secondary_entity: p.humidityEntity, secondary_name: t('Humidity') } : {}) } as CardConfig);
     }
-    return view(p.path, p.name, p.icon, cards);
+    return view(p.path, p.name, p.icon, [header], cards);
   });
 
-  return { title: choice.title || t('My home'), views: [view('home', t('Home page'), 'mdi:home', home), ...viewList] };
+  return { title: choice.title || t('My home'), views: [view('home', t('Home page'), 'mdi:home', top, home), ...viewList] };
 };
 
 /* Minimal YAML (no dependency) for manual copying */
