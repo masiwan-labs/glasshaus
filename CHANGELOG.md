@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.10.0](https://github.com/masiwan-labs/glasshaus/compare/v0.9.1...v0.10.0) (2026-12-23)
+
+
+### Features
+
+* **media:** one-line layout with the artwork, the title and play/pause ([#140](https://github.com/masiwan-labs/glasshaus/issues/140)) ([88df48a](https://github.com/masiwan-labs/glasshaus/commit/88df48a1f1471d6429348c200eb40877d46fbd98))
+* **media:** one-row video card for TVs, position and volume for music ([#139](https://github.com/masiwan-labs/glasshaus/issues/139)) ([93cc6b6](https://github.com/masiwan-labs/glasshaus/commit/93cc6b6c3c91a486928c4a65f798619839acef69))
+* **media:** show the video's title when another player of the TV knows it ([#135](https://github.com/masiwan-labs/glasshaus/issues/135)) ([a089981](https://github.com/masiwan-labs/glasshaus/commit/a08998159769e2a4c49a80bc0baffab5674a89ee))
+* one-line layout for the alerts and appliances cards ([#138](https://github.com/masiwan-labs/glasshaus/issues/138)) ([e8dc2e7](https://github.com/masiwan-labs/glasshaus/commit/e8dc2e7332ce76cae6b203f51b7072012a4d86ec))
+* **weather:** compact layout on one or two lines ([#134](https://github.com/masiwan-labs/glasshaus/issues/134)) ([ab8bcd9](https://github.com/masiwan-labs/glasshaus/commit/ab8bcd992846f0234575c6d36e09547438b2e8e5))
+
+
+### Bug fixes
+
+* **tile:** keep the value visible on a low tile ([#137](https://github.com/masiwan-labs/glasshaus/issues/137)) ([8812d20](https://github.com/masiwan-labs/glasshaus/commit/8812d2092a24862481ec4b66d01839029ea5f097))
+
 ## [0.9.1](https://github.com/masiwan-labs/glasshaus/compare/v0.9.0...v0.9.1) (2026-12-22)
 
 
