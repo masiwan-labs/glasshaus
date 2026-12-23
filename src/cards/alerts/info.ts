@@ -22,7 +22,7 @@ alerts:                   # your own rules
       perform_action: climate.set_hvac_mode
       target: { entity_id: climate.bedroom }
       data: { hvac_mode: "off" }`,
-  notes: 'The button of a custom alert is written `action: { label, action, … }` in YAML; the visual editor shows it as two fields (label and action).',
+  notes: 'The button of a custom alert is written `action: { label, action, … }` in YAML; the visual editor shows it as two fields (label and action).\n\n`one_line: true` gathers the alerts on one line, which a tap unfolds. A critical alert (leak, smoke) keeps its own words on that line.',
   images: [{
     file: 'alerts', caption: 'Alerts', width: 420, tagline: 'Leaks, smoke, doors left open, low batteries, your own rules.',
     example: `type: custom:glasshaus-alerts-card
@@ -37,5 +37,5 @@ alerts:
   configurator: ({ yes, num }) => ({ position: 7, init: { show_empty: true }, fields: [
     num('open_minutes', 'Open alert after (min)', 0, 240), num('battery_threshold', 'Low battery threshold (%)', 5, 50, { step: 5 }),
     yes('auto', 'Automatic detection', true), yes('batteries', 'Watch batteries', true),
-    yes('show_empty', '"All good" when there is no alert'), num('max', 'Visible alerts', 1, 10)] }),
+    yes('one_line', 'One line'), yes('show_empty', '"All good" when there is no alert'), num('max', 'Visible alerts', 1, 10)] }),
 } satisfies CardInfo;

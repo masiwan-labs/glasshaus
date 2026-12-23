@@ -2,7 +2,7 @@ import { since } from '../../details/history.ts';
 import { GlassBase } from '../../core/base.ts';
 import { html, type PropertyValues } from 'lit';
 import { addBanner, ageOf, houseAlerts, removeBanner, SEV } from '../../core/alerts.ts';
-import { stopEvents } from '../../core/lit.ts';
+import { press, stopEvents } from '../../core/lit.ts';
 import { defaultIcon, icon, runAction, stateLabel } from '../../core/utils.ts';
 import { plural, t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
@@ -53,7 +53,11 @@ export class GlassAlertsCard extends GlassBase {
     .act{position:relative;border:0;border-radius:999px;padding:10px 14px;min-height:40px;background:var(--_text);color:var(--gh-popup-background,var(--card-background-color,#0c1322));font:inherit;font-size:13px;font-weight:700;cursor:pointer}
     .more{align-self:center;background:var(--_chip);border:1px solid var(--_stroke);color:var(--_text);border-radius:999px;padding:8px 14px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
     .ok{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:999px;width:fit-content}.ok ha-icon{color:var(--_okI);--mdc-icon-size:18px}
-    @media (prefers-reduced-motion:reduce){.critical .ic{animation:none}}`;
+    /* One line: lower rows, and a summary that unfolds */
+    .one .card.al{padding:7px 8px 7px 10px;gap:10px}.one .al .ic{width:36px;height:36px}.one .al .ic ha-icon{--mdc-icon-size:19px}
+    .one .tt,.one .al .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.one .act{padding:6px 12px;min-height:36px}
+    .chev{position:relative;flex:none;margin-right:6px;--mdc-icon-size:22px;transition:transform .25s}.open .chev{transform:rotate(180deg)}
+    @media (prefers-reduced-motion:reduce){.critical .ic{animation:none}.chev{transition:none}}`;
   }
   protected willUpdate(changed: PropertyValues) {
     super.willUpdate(changed);
@@ -64,16 +68,28 @@ export class GlassAlertsCard extends GlassBase {
   template() {
     const list = this._list;
     if (!list.length) return this._config.show_empty ? html`<div class="card ok">${icon('mdi:check-circle-outline')}<span class="lbl">${this._config.empty_message || t('All is well at home')}</span></div>` : html``;
-    const max = this._config.max ?? 3;
+    const one = !!this._config.one_line;
+    /* On one line, a single alert is shown as it is; several become a summary, unfolded by a tap */
+    const max = one ? (list.length > 1 ? 0 : 1) : this._config.max ?? 3;
     const shown = this._open ? list : list.slice(0, max);
+    const toggle = () => { this._open = !this._open; this.redraw(); };
     const act = (x) => () => {
       if (x.action.svc) this._hass.callService(x.action.svc[0], x.action.svc[1], { entity_id: x.id });
       else runAction(this, this._hass, x.action.run, x.id);
     };
-    return html`<div class="list">${shown.map((x) => html`<div class="card al ${x.sev} press" tabindex="0" role="button" ${this.press(x.id, { action: 'more-info' })}><div class="tint"></div>
+    return html`<div class="list${one ? ' one' : ''}">${one && list.length > 1 ? this.summary(list, toggle) : ''}${shown.map((x) => html`<div class="card al ${x.sev} press" tabindex="0" role="button" ${this.press(x.id, { action: 'more-info' })}><div class="tint"></div>
         <div class="ic">${icon(x.icon)}</div><div class="tx"><div class="tt">${x.title}</div><div class="lbl m">${x.sub}</div></div>
         ${x.action ? html`<button class="act" ${stopEvents()} @click=${act(x)}>${x.action.label}</button>` : ''}</div>`)}
-      ${list.length > max ? html`<button class="more" @click=${() => { this._open = !this._open; this.redraw(); }}>${this._open ? t('Show less') : plural(list.length - max, '+ {n} other', '+ {n} others')}</button>` : ''}</div>`;
+      ${!one && list.length > max ? html`<button class="more" @click=${toggle}>${this._open ? t('Show less') : plural(list.length - max, '+ {n} other', '+ {n} others')}</button>` : ''}</div>`;
+  }
+  /* A critical alert keeps its own words: a leak must not hide behind "3 alerts" */
+  summary(list, toggle: () => void) {
+    const [first, ...others] = list;
+    const critical = first.sev === 'critical';
+    const title = critical ? first.title : plural(list.length, '{n} alert', '{n} alerts');
+    const sub = critical ? `${first.sub} · ${plural(others.length, '+ {n} other', '+ {n} others')}` : list.map((x) => x.title).join(' · ');
+    return html`<div class="card al sum ${first.sev} press${this._open ? ' open' : ''}" tabindex="0" role="button" aria-expanded=${String(!!this._open)} ${press(toggle, toggle)}><div class="tint"></div>
+      <div class="ic">${icon(first.icon)}</div><div class="tx"><div class="tt">${title}</div><div class="lbl m">${sub}</div></div>${icon('mdi:chevron-down', 'chev')}</div>`;
   }
   getCardSize() { return 1; }
 }

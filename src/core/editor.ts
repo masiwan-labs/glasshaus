@@ -51,7 +51,7 @@ export const LABELS: Record<string, string> = {
   gauge: 'Animated gauge', gauge_max: 'Value of a full gauge (100, or 3000 W for the sun)',
   controls: '+ / − buttons', step: 'Setpoint step (°C)',
   show_hourly: 'Hourly forecast', show_daily: 'Daily forecast', days: 'Number of days', hours: 'Number of hours',
-  show_curve: 'Temperature curve', compact: 'Compact version', large_art: 'Large artwork',
+  show_curve: 'Temperature curve', compact: 'Compact version', one_line: 'One line', large_art: 'Large artwork',
   area: 'Home Assistant area (fills in the rest)', temperature: 'Temperature sensor', humidity: 'Humidity sensor',
   active_entity: 'Entity that tints the card (presence…)', navigation_path: 'Room view (e.g. /home/living-room)', buttons: 'Quick buttons',
   light_glow: 'The glass takes the colour of the lights that are on', lights: 'Lights to follow (the buttons\' and the area\'s if empty)',
@@ -270,7 +270,11 @@ export const EDITORS: Record<string, EditorDef> = {
       B('scroll'), SPAN],
   },
   'glasshaus-alerts-card': {
-    schema: [G([B('auto'), B('batteries')]), G([N('open_minutes', 0, 240, 1, 'min'), N('battery_threshold', 5, 50, 5, '%')]),
+    presets: [
+      { id: 'alerts-list', label: 'List', config: { one_line: false } },
+      { id: 'alerts-line', label: 'One line', config: { one_line: true } },
+    ],
+    schema: [B('one_line'), G([B('auto'), B('batteries')]), G([N('open_minutes', 0, 240, 1, 'min'), N('battery_threshold', 5, 50, 5, '%')]),
       G([B('show_empty'), N('max', 1, 10)]), T('empty_message'),
       sel('exclude', { entity: { multiple: true } }),
       sel('battery_exclude', { entity: { multiple: true, domain: 'sensor', device_class: 'battery' } }),
