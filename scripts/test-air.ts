@@ -1,24 +1,8 @@
 // Tests the advice on the air of the rooms (src/core/air.ts), without a browser: small made-up houses, and what each asks for.
 import { airAlert, airRooms, hasAir, measure, outsideAir, roomAir } from '../src/core/air.ts';
 import { houseAlerts } from '../src/core/alerts.ts';
-import type { Hass, HassEntity } from '../src/types.ts';
-
-type Entity = [id: string, state: string | number, attributes?: Record<string, unknown>, entry?: Record<string, unknown>];
-const sensor = (id: string, state: string | number, device_class: string, unit: string, area: string | null = 'bedroom', device = id): Entity =>
-  [`sensor.${id}`, state, { device_class, unit_of_measurement: unit }, { area_id: area, device_id: device }];
-const co2 = (v: number | string, area: string | null = 'bedroom') => sensor(`${area}_co2`, v, 'carbon_dioxide', 'ppm', area);
-const pm = (v: number, area: string | null = 'bedroom') => sensor(`${area}_pm25`, v, 'pm25', 'µg/m³', area, `${area}_purifier`);
-const humidity = (v: number, area = 'bedroom') => sensor(`${area}_humidity`, v, 'humidity', '%', area);
-const window = (state: 'on' | 'off'): Entity => ['binary_sensor.bedroom_window', state, { device_class: 'window' }, { area_id: 'bedroom' }];
-const purifier = (state: string): Entity => ['fan.bedroom_purifier', state, {}, { area_id: 'bedroom', device_id: 'bedroom_purifier' }];
-const weather = (temperature: number, h: number): Entity => ['weather.home', 'cloudy', { temperature, humidity: h, temperature_unit: '°C' }];
-const now = new Date().toISOString();
-const house = (...list: Entity[]) => ({
-  states: Object.fromEntries(list.map(([id, state, attributes = {}]) => [id, { entity_id: id, state: String(state), attributes, last_changed: now, last_updated: now } as HassEntity])),
-  entities: Object.fromEntries(list.map(([id, , , entry = {}]) => [id, { entity_id: id, ...entry }])),
-  areas: Object.fromEntries([['bedroom', 'Bedroom'], ['kitchen', 'Kitchen'], ['garden', 'Garden']].map(([area_id, name]) => [area_id, { area_id, name }])), devices: {},
-}) as unknown as Hass;
-const cold = weather(5, 80);
+import type { Hass } from '../src/types.ts';
+import { cold, co2, house, humidity, pm, purifier, sensor, weather, window, type Entity } from './lib/made-up-houses.ts';
 
 let failed = 0, count = 0;
 const is = (what: string, got: unknown, wanted: unknown) => { count += 1; if (JSON.stringify(got) !== JSON.stringify(wanted)) { failed += 1; console.error(`✗ ${what}: ${JSON.stringify(got)}, expected ${JSON.stringify(wanted)}`); } };

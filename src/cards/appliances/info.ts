@@ -22,7 +22,8 @@ in English or in French. It works with connected appliances (Home Connect, Miele
 After two cycles, the time left is estimated from the usual length of the last ones.
 
 **The bell** ("Notify me when it's done") asks Home Assistant to send one notification, for this cycle only, to the phones of the person who
-tapped it (Companion app), even with the page closed. Without a phone, it becomes a Home Assistant notification.
+tapped it (Companion app), even with the page closed. Without a phone, it becomes a Home Assistant notification. It is not there for someone who already
+hears of every machine (Glasshaus panel, For me, Alerts on your phone).
 
 \`hide_idle: true\` only shows the machines that are running or just finished, \`compact: true\` puts them side by side,
 \`one_line: true\` keeps the machines that are running or done on one line, with their time left, and \`image\` replaces the drawing with your own picture.`,

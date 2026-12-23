@@ -55,6 +55,7 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | the Home Assistant integration (installs the cards and the themes, Repairs messages) | `custom_components/glasshaus/` (Python; its texts in `strings.json` and `translations/`) |
 | the info texts in French (README, website) | `scripts/lib/docs-fr.ts` |
 | the glass notifications | `src/shell/toasts.ts` (how they look, what is notified), `custom_components/glasshaus/notifications.py` (the `glasshaus.notify` action) |
+| the alerts sent to phones | `custom_components/glasshaus/phone.py` (who receives what, and when), `house.py` and `machines.py` (the rules, the same as the pages': `scripts/test-phone.ts` compares them; its French sentences are those of `src/core/i18n-fr.ts`) |
 | theme colours | `scripts/build-themes.ts` |
 | the "My home" example dashboard | `dashboard/dashboard.ts` |
 | the demo's made-up data | `demo/demo.js`, or the `demo` field of an info file |

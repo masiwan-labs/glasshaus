@@ -1,8 +1,7 @@
 import { css, html, LitElement, nothing, unsafeCSS } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { adviceHint, adviceIcon, adviceTitle, airAlert, airCardOnScreen, houseAir, measureText, type AdviceKind } from '../core/air.ts';
-import { houseAlerts, toldByBanner } from '../core/alerts.ts';
-import { plain } from '../core/appliances.ts';
+import { houseAlerts, isDoorbell, toldByBanner } from '../core/alerts.ts';
 import { domainOf } from '../core/domain.ts';
 import { setLanguage, t } from '../core/i18n.ts';
 import { onEnded, type OngoingKind } from '../core/ongoing.ts';
@@ -171,15 +170,6 @@ export const toast = (x: Toast): void => {
 
 /** A notification about this entity is on screen */
 export const onToast = (id: string): boolean => !!host?.has(id);
-
-const DOORBELL = /\b(door ?bell|sonnette|turklingel|deurbel|timbre)\b/;
-/** A doorbell: an event entity of that class, or a binary sensor or event named so */
-export const isDoorbell = (id: string, attributes: Record<string, any>): boolean => {
-  const d = domainOf(id);
-  if (d === 'event') return attributes.device_class === 'doorbell' || (attributes.device_class !== 'motion' && DOORBELL.test(plain(id.split('.')[1])));
-  return d === 'binary_sensor' && ['', 'occupancy', 'sound', 'opening'].includes(String(attributes.device_class ?? '')) && DOORBELL.test(plain(id.split('.')[1]))
-    && !/\b(motion|person|battery|connect|connected|connectivity|update|problem|tamper)\b/.test(plain(id.split('.')[1]));
-};
 
 const bells = new Map<string, string>();
 let critical: Set<string> | null = null;

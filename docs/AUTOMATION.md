@@ -115,6 +115,7 @@ The checks run in this Home Assistant (Docker image `stable`, in English):
 | Automatic dashboard | created from the panel in one tap; its Rooms, Lights, Climate, Energy and room pages; a device given a room appears by itself; pages, rooms and entities left out; its options drawn in the editor |
 | Editor and wizard | every card found by searching "Glasshaus" in "Add card", each visual editor opened and saved, the setup wizard run to the end |
 | Glass notifications | the `glasshaus.notify` action on every open page, replaced and removed by its tag, refused without a message; the doorbell, over the wall tablet's clock; a leak stays until it is over; turned off on one device only |
+| Alerts on the phone | a made-up phone registered as the app does: the panel without a phone, then turned on; a test and a leak received. Beside, the timed rules on short delays: left open, bad air that lasts, the night, the end of a machine, a detector that flickers, a restart, who may see what |
 
 #### Before / after screenshots
 

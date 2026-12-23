@@ -8,8 +8,6 @@ Assistant notification. Pending reminders survive a restart.
 from __future__ import annotations
 
 import logging
-import re
-import unicodedata
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Any, Final
@@ -32,6 +30,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
+from .machines import phase_of
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,34 +40,11 @@ STORE_VERSION: Final = 1
 # A reminder nobody was ever told about (the appliance is gone…) is forgotten after this long.
 KEEP_FOR: Final = timedelta(days=3)
 MAX_PER_PERSON: Final = 20
+# Seconds: a reminder and an alert about the same end of cycle are one message
+SAME_CYCLE: Final = 900
 
-# What a state says, tried in this order: the same words as STATE_WORDS in src/core/appliances.ts
-# (`npm run consistency` checks that both lists agree).
-STATE_WORDS: Final = (
-    ("idle", r"^(off|idle|inactive|not running|power off|poweroff|stop|stopped|none|standby|aborted|aborting|cancelled|canceled|ready|available|on|eteint|arrete|inactif|pret)$"),
-    ("done", r"\b(done|finish|finished|end|ended|complete|completed|termine|fini|fertig)\b"),
-    ("attention", r"\b(error|fault|failure|action ?required|erreur|defaut)\b"),
-    ("paused", r"\b(pause|paused|en pause)\b"),
-    ("waiting", r"\b(delay|delayed|delayedstart|delayed start|waiting|wait|programmed|scheduled|reserved|differe|attente)\b"),
-    ("running", r"\b(run|running|in use|busy|active|working|in progress|operating|main wash|pre ?wash|wash|washing|rinse|rinsing|spin|spinning|dry|drying|clean|cleaning|soak|soaking|steam|heat|heating|cool|cooling|cooldown|weigh|weighing|weightsensing|sensing|detecting|wrinkle ?prevent|anti ?crease|refreshing|en cours|marche|lavage|rincage|essorage|sechage)\b"),
-)
 # Phases in which the machine still has something to do
 BUSY: Final = frozenset({"attention", "paused", "waiting", "running", "unknown"})
-
-
-def plain(state: str) -> str:
-    """Lower case, no accents, words separated by single spaces."""
-    ascii_only = "".join(c for c in unicodedata.normalize("NFD", state) if not "\u0300" <= c <= "\u036f")
-    return re.sub(r"[^a-z0-9%]+", " ", ascii_only.lower()).strip()
-
-
-def phase_of(state: str) -> str:
-    """What the appliance is doing, from the words of its state."""
-    words = plain(state)
-    for phase, pattern in STATE_WORDS:
-        if re.search(pattern, words):
-            return phase
-    return "unknown"
 
 
 class Reminders:
@@ -82,6 +58,10 @@ class Reminders:
         self._watching: dict[int, list[CALLBACK_TYPE]] = {}
         self._timers: dict[int, CALLBACK_TYPE] = {}
         self._listeners: list[tuple[str, Callable[[list[str]], None]]] = []
+        # When a reminder was sent, by person and entity
+        self._sent: dict[tuple[str, str], float] = {}
+        # Those who are told of every machine (phone.py): nothing to ask for
+        self._told_of_all: set[str] = set()
 
     async def async_load(self) -> None:
         """Read the reminders left by the last run."""
@@ -99,6 +79,26 @@ class Reminders:
     def entities_of(self, user_id: str) -> list[str]:
         """The entities a person waits for."""
         return [item["entity_id"] for item in self._items if item["user_id"] == user_id]
+
+    def covers(self, user_id: str, entity_id: str) -> bool:
+        """Does a reminder tell this person that this machine is done, or has it just done so?"""
+        sent = self._sent.get((user_id, entity_id))
+        return entity_id in self.entities_of(user_id) or (
+            sent is not None and self.hass.loop.time() - sent < SAME_CYCLE
+        )
+
+    def tells_all(self, user_id: str) -> bool:
+        """Is this person told of every machine?"""
+        return user_id in self._told_of_all
+
+    @callback
+    def async_tell_all(self, people: set[str]) -> None:
+        """Who is told of every machine: their pages stop offering reminders."""
+        changed = people ^ self._told_of_all
+        self._told_of_all = people
+        for listener_user, listener in list(self._listeners):
+            if listener_user in changed:
+                listener(self.entities_of(listener_user))
 
     @callback
     def async_listen(self, user_id: str, listener: Callable[[list[str]], None]) -> CALLBACK_TYPE:
@@ -181,6 +181,7 @@ class Reminders:
 
     @callback
     def _finish(self, item: dict[str, Any]) -> None:
+        self._sent[item["user_id"], item["entity_id"]] = self.hass.loop.time()
         self._drop(item)
         self.hass.async_create_task(self._send(item), f"{DOMAIN} reminder")
 
@@ -202,23 +203,23 @@ class Reminders:
 
 
 @callback
-def phones_of(hass: HomeAssistant, user_id: str) -> list[str]:
-    """The notify services of a person's phones (Companion app)."""
+def phones_of(hass: HomeAssistant, user_id: str) -> dict[str, str]:
+    """The notify services of a person's phones (Companion app), and the phones' names."""
     if not (entries := hass.config_entries.async_loaded_entries("mobile_app")):
-        return []
+        return {}
     from homeassistant.components.mobile_app.util import (
         get_notify_service,
         supports_push,
     )
 
-    services = []
+    services = {}
     for entry in entries:
         webhook_id = entry.data.get("webhook_id")
         if entry.data.get("user_id") != user_id or not webhook_id:
             continue
         try:
             if supports_push(hass, webhook_id) and (service := get_notify_service(hass, webhook_id)):
-                services.append(service)
+                services[service] = entry.title
         except KeyError:
             continue
     return services
@@ -234,7 +235,7 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
 
     @callback
     def forward(entities: list[str]) -> None:
-        connection.send_message(websocket_api.event_message(msg["id"], {"entities": entities}))
+        connection.send_message(websocket_api.event_message(msg["id"], {"entities": entities, "all": reminders.tells_all(connection.user.id)}))
 
     connection.send_result(msg["id"])
     connection.subscriptions[msg["id"]] = reminders.async_listen(connection.user.id, forward)

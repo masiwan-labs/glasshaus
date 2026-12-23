@@ -27,6 +27,7 @@ import { outline, checkReadability } from './lib/real-ha/readability.ts';
 import { testHeating } from './lib/real-ha/heating.ts';
 import { testAppliances } from './lib/real-ha/appliances.ts';
 import { testNotifications } from './lib/real-ha/notifications.ts';
+import { phoneTimes, testPhone } from './lib/real-ha/phone.ts';
 import { testPill } from './lib/real-ha/pill.ts';
 import { testSettings } from './lib/real-ha/settings.ts';
 import { THEMES as THEME_LIST } from '../src/core/theme-list.ts';
@@ -388,6 +389,7 @@ try {
   for (const [n, o, d] of await testSettings(page, ws, HA, OUTPUT)) test(n, o, d);
   await page.setViewportSize(FORMATS.mobile);
 
+  const timedRules = phoneTimes(IMAGE);
   // Appliances: found by themselves, on a smart plug, and their reminders
   step('Appliances and reminders');
   const setState = (id, state, attributes = {}) => api(`/api/states/${id}`, { method: 'POST', headers: auth, body: JSON.stringify({ state: String(state), attributes }) });
@@ -402,6 +404,11 @@ try {
 
   // Air quality: advice, notification, purifier
   for (const [n, o, d] of await testAir({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
+
+  // Alerts on the phone: a made-up phone, a leak; the timed rules ran meanwhile, beside
+  step('Alerts on the phone');
+  for (const [n, o, d] of await testPhone({ page, ws, ha: HA, output: OUTPUT, setState, headers: auth })) test(n, o, d);
+  for (const [n, o, d] of await timedRules) test(n, o, d);
 
   // 4. Screenshots and readability
   const photograph = async (themeId, labelText, format, screen, screenName) => {

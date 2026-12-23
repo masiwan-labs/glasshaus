@@ -70,7 +70,7 @@ Adding the integration also puts **Glasshaus** in the sidebar:
 - **Appearance**: the accent colour, the corners of the cards, the blur behind them, the density (compact, normal or airy) and the animations, with a live preview;
 - **Home Assistant**: the theme for everyone, the dashboard tabs (like each view, icons, text, or icon and text), what the live pill shows and what is notified (below), and which parts of Home Assistant's own interface take the glass look;
 - **Dashboards**: the automatic dashboard and the setup wizard (step 4), and **Rearrange** for a dashboard you already have;
-- **For me**: the language of the cards, the animations, the density and the tabs, for you only; and *This device*, the wall tablet mode (below);
+- **For me**: the language of the cards, the animations, the density and the tabs, for you only; the alerts on your phone (below); and *This device*, the wall tablet mode (below);
 - **About**: what is installed, and the settings saved to a file or read back.
 
 The house's settings are an administrator's; they are kept by Home Assistant (so in its backups) and apply at once on every device.
@@ -109,8 +109,28 @@ data:
   tag: bins              # a notification with the same tag takes its place
 ```
 
-`glasshaus.dismiss` removes them from every screen (one `tag`, or all of them). Only the pages open at that moment show a notification; for a phone in a pocket, use Home Assistant's mobile app.
+`glasshaus.dismiss` removes them from every screen (one `tag`, or all of them). Only the pages open at that moment show a notification; for a phone in a pocket, see just below.
 To turn them off on one screen: *Glasshaus › For me › This device*.
+
+### Alerts on your phone
+
+Home Assistant itself writes to your phone, even when it is open nowhere, at home or away.
+
+1. Install the [Home Assistant app](https://companion.home-assistant.io/) on the phone, sign in with your own account and allow notifications.
+2. In that app or in a browser, open *Glasshaus › For me › Alerts on your phone* and turn on **Send me the important alerts**.
+3. Press **Send a test**.
+
+| You can receive | When |
+|---|---|
+| Leak, smoke, gas, carbon monoxide, a jammed lock | at once, day and night; it sounds even when the phone is silent |
+| A room needs air | when the air stays bad for 2 minutes; not between 22:00 and 7:00, unless it is carbon monoxide |
+| Someone rings the doorbell | at once |
+| A machine has finished | washing machine, dryer or dishwasher, at each cycle; without sound between 22:00 and 7:00 |
+| Something stays open (off at first) | a door, a window or a garage open, or a lock unlocked, for 10 minutes |
+
+Each person chooses for themselves, and all their phones receive the message. Something is said once, until it is over; a door that closes or a room that is aired takes its message away.
+An entity hidden in Home Assistant is never announced. The messages go through the notification service of the Home Assistant app (Google's on Android, Apple's on iPhone), so the house needs internet: this does not replace a real smoke or carbon monoxide alarm.
+The machines are those the Appliances card finds by itself. While *A machine has finished* is on, the bell on that card leaves for you: there is nothing left to ask for. Turned off, the bell comes back, to be told of one cycle only.
 
 ### Wall tablet
 

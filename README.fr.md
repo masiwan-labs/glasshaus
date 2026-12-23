@@ -156,6 +156,8 @@ En haut des tableaux de bord, une petite **pilule « en cours »** montre ce qui
 
 Des **notifications en verre** glissent en haut de tous les écrans ouverts, tablettes murales comprises : une machine a fini, quelqu'un sonne, une fuite, une pièce à aérer. Vos automatisations peuvent afficher les leurs avec l'action `glasshaus.notify`.
 
+Des **alertes sur votre téléphone**, même quand Home Assistant n'est ouvert nulle part : une fuite, de la fumée ou du gaz, une pièce à aérer, la sonnette, une machine qui a fini, une porte restée ouverte. Chacun [choisit les siennes](docs/INSTALLATION.fr.md#les-alertes-sur-votre-téléphone) dans le panneau Glasshaus.
+
 <p align="center">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-fr.webp" alt="Le panneau Glasshaus, onglet Apparence : couleur d'accent, coins, flou, densité, animations et aperçu en direct, à côté de la barre latérale de Home Assistant en verre" width="49%">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-interface-fr.webp" alt="Le panneau Glasshaus, onglet Home Assistant : le thème pour tout le monde, les onglets des tableaux de bord et ce que montre la pilule « en cours »" width="49%">

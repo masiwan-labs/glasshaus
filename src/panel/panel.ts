@@ -1,6 +1,6 @@
 import { navigate } from '../core/utils.ts';
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
-import { t } from '../core/i18n.ts';
+import { language, setLanguage, t } from '../core/i18n.ts';
 import {
   HOUSE_DEFAULTS, PERSONAL_DEFAULTS, SHELL_PARTS, PILL_PARTS, NOTIFY_PARTS, type NotifyPart, type PillPart, contrastWith, followSettings, houseSettings, onSettings, parseHouse, parsePersonal,
   personalSettings, previewHouse, saveHouse, savePersonal, deviceSettings, saveDevice, SCREENSAVER_MINUTES, HOME_MINUTES,
@@ -51,6 +51,16 @@ const NOTIFY_LABELS: Record<NotifyPart, [string, string]> = {
   air: ['A room needs air', 'Open or close the windows, turn on the purifier. Not over an Air quality or Alerts card, which says it'],
   alerts: ['Leak, smoke, gas', 'Stays on screen until someone touches it'],
 };
+/** Alerts sent to the phone (custom_components/glasshaus/phone.py) */
+type PhonePart = 'danger' | 'air' | 'doorbell' | 'appliances' | 'open';
+const PHONE_LABELS: [PhonePart, string, string][] = [
+  ['danger', 'Leak, smoke, gas', 'Also a jammed lock. Sounds even when the phone is silent'],
+  ['air', 'A room needs air', 'Open or close the windows, turn on the purifier. Not between 22:00 and 7:00, unless it is carbon monoxide'],
+  ['doorbell', 'Someone rings the doorbell', 'A doorbell connected to Home Assistant'],
+  ['appliances', 'A machine has finished', 'Washing machine, dryer, dishwasher, at each cycle. Replaces the bell on their card. Without sound between 22:00 and 7:00'],
+  ['open', 'Something stays open', 'A door, a window or a garage open, or a lock unlocked, for 10 minutes'],
+];
+interface PhoneState { phones: string[]; parts: Record<PhonePart, boolean> | null; language?: string | null }
 /** How the dashboard's view tabs show (house and personal setting "tabs", applied by shell.ts) */
 const TAB_LABELS = (): [Tabs, string][] => [['auto', t('tabs|Like each view')], ['icons', t('tabs|Icons')], ['text', t('tabs|Text')], ['both', t('tabs|Icon and text')]];
 const DENSITY_LABELS = (): [Density, string][] => [['compact', t('density|Compact')], ['normal', t('density|Normal')], ['airy', t('density|Airy')]];
@@ -75,6 +85,8 @@ export class GlasshausPanel extends LitElement {
   declare _wizard: HTMLElement | undefined;
   /** This device's settings: saved at once, in this browser */
   declare _device: DeviceSettings;
+  /** The alerts on this person's phones: undefined before knowing, null without the integration */
+  _phone: PhoneState | null | undefined = undefined;
 
   constructor() {
     super();
@@ -102,7 +114,7 @@ export class GlasshausPanel extends LitElement {
     });
   }
   disconnectedCallback() { super.disconnectedCallback(); this._unfollow?.(); window.removeEventListener('location-changed', this._onLocation); previewHouse(null); }
-  willUpdate() { if (this.hass) followSettings(this.hass); }
+  willUpdate() { if (this.hass) { followSettings(this.hass); setLanguage(this.hass); } }
 
   get _admin() { return !!this.hass?.user?.is_admin; }
   get _dirtyHouse() { return !same(this._house, houseSettings()); }
@@ -361,7 +373,53 @@ export class GlasshausPanel extends LitElement {
         ${this._row(t('Your theme'), t('Each device can keep its own theme, in your profile.'),
           html`<a class="link" href="/profile/general">${t('Open the profile')}</a>`)}
       </section>
+      ${this._phoneCard()}
       ${this._deviceCard()}`;
+  }
+  async _findPhone() {
+    if (this._phone !== undefined || !this.hass) return;
+    this._phone = null;
+    try {
+      const phone = await this.hass.callWS<PhoneState>({ type: 'glasshaus/phone/get' });
+      if (!Array.isArray(phone?.phones)) return;
+      this._phone = phone;
+      /* The language was changed since: the messages follow */
+      if (phone.parts && phone.language !== language()) await this._setPhone(phone.parts);
+    } catch { /* cards without the integration, or an older one */ }
+    this.requestUpdate();
+  }
+  /** Saved at once; null: nothing is sent any more */
+  async _setPhone(parts: Partial<Record<PhonePart, boolean>> | null) {
+    try {
+      const saved = await this.hass.callWS<{ parts: PhoneState['parts'] }>({ type: 'glasshaus/phone/set', parts, language: language() });
+      this._phone = { ...this._phone!, parts: saved.parts };
+    } catch (e) { this._note = t('Could not save: {error}', { error: (e as Error)?.message || String(e) }); }
+    this.requestUpdate();
+  }
+  async _tryPhone() {
+    try {
+      const { sent } = await this.hass.callWS<{ sent: number }>({ type: 'glasshaus/phone/try', language: language() });
+      this._note = sent ? t('Sent: look at your phone.') : t('Your phone could not be reached: open the Home Assistant app on it, then try again.');
+    } catch (e) { this._note = t('Could not send: {error}', { error: (e as Error)?.message || String(e) }); }
+  }
+  /** Important alerts on this person's phones, Home Assistant open or not */
+  _phoneCard() {
+    this._findPhone();
+    const p = this._phone;
+    if (!p) return nothing;
+    const reachable = p.phones.length > 0;
+    return html`
+      <section class="card phone">
+        <h2>${t('Alerts on your phone')}</h2>
+        <p class="h">${t('Sent by Home Assistant itself, even when nothing is open. Only for you, saved at once.')}</p>
+        ${reachable ? nothing : html`<p class="warn">${t('No phone found for your account. Install the Home Assistant app on it, sign in with this account, allow notifications, then reload this page.')}
+          <a class="link" href="https://companion.home-assistant.io/" target="_blank" rel="noopener">${t('Get the app')}</a></p>`}
+        ${this._row(t('Send me the important alerts'), p.phones.join(', '),
+          this._switch(!!p.parts, (v) => this._setPhone(v ? {} : null), t('Send me the important alerts'), !reachable && !p.parts))}
+        ${p.parts ? PHONE_LABELS.map(([part, title, hint]) => this._row(t(title), t(hint),
+          this._switch(p.parts![part], (v) => this._setPhone({ ...p.parts!, [part]: v }), t(title)))) : nothing}
+        ${reachable ? html`<div class="links"><button class="btn" @click=${() => this._tryPhone()}>${t('Send a test')}</button></div>` : nothing}
+      </section>`;
   }
   _setDevice(patch: Partial<DeviceSettings>) { saveDevice({ ...this._device, ...patch }); this._device = deviceSettings(); }
   /** Wall tablet mode: this screen only, saved at once (tablet.ts) */

@@ -17,13 +17,13 @@ const tell = () => listeners.forEach((fn) => fn());
 export const followReminders = (hass: Hass): void => {
   if (!hass.connection || asked === hass.connection) return;
   asked = hass.connection;
-  hass.connection.subscribeMessage<{ entities?: string[] }>((msg) => {
+  hass.connection.subscribeMessage<{ entities?: string[]; all?: boolean }>((msg) => {
     if (!Array.isArray(msg?.entities)) return;
-    available = true; waiting = new Set(msg.entities); tell();
+    available = !msg.all; waiting = new Set(msg.entities); tell();
   }, { type: 'glasshaus/reminders/subscribe' }).catch(() => { available = false; });
 };
 export const onReminders = (fn: () => void): (() => void) => { listeners.add(fn); return () => listeners.delete(fn); };
-/** Can reminders be asked for? (the integration answered) */
+/** Can reminders be asked for? (the integration answered, and this person isn't already told of every machine: panel, For me) */
 export const remindersAvailable = (): boolean => available;
 export const isWaiting = (a: Appliance): boolean => waiting.has(mainEntity(a));
 
