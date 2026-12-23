@@ -23,6 +23,7 @@ and what to do when it's red. To propose a change step by step, see [CONTRIBUTIN
 
 - **Blocking:** it's a rule, not a lock. We don't merge while a check is red.
 - **Summary:** each workflow writes what it did and its result at the top of its run page (*Actions* tab).
+- **Release notes only:** a PR that changes only `docs/releases` and `docs/images/releases` runs no test: *Build and tests* and *Real Home Assistant* are skipped, and the HACS and Integration checks don't start.
 - **New push on a PR:** the running check is cancelled and started again on the new code (never on `main`).
 - **Running by hand:** *Actions › (the workflow) › Run workflow*: available for *Checks*, *HACS rules*, *Integration*, *README images*, *Release notes* and *Home Assistant beta*.
 - **Files:** workflows in [.github/workflows](../.github/workflows), shared setup (Node, dependencies, browser) in [.github/actions/setup](../.github/actions/setup/action.yml), long scripts in [.github/scripts](../.github/scripts).
