@@ -13,6 +13,8 @@ days: 3
 images:                 # optional: your own photos for each condition
   sunny: /local/weather/sunny.jpg
   sunny-night: /local/weather/night.jpg`,
+  notes: `\`compact: true\` keeps the weather in two lines, or a single one on a wide card: the current weather, then the next hours.
+With \`show_hourly: false\`, the next days take their place (\`show_daily: true\`), or nothing at all.`,
   images: [{
     file: 'weather', caption: 'Weather', width: 420, tagline: 'A landscape that changes with the weather and the time of day, plus the forecast.',
     example: `type: custom:glasshaus-weather-card

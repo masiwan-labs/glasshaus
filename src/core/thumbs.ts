@@ -21,7 +21,8 @@ export const THUMBS: Record<string, SVGTemplateResult> = {
   'weather-full': svg`${card(14, 2, 68, 56)}${dot(26, 13, 5, true)}${bar(36, 10, 18, 6)}${line('M20 32 C30 24 40 30 48 26 S66 22 76 28')}${bar(20, 40, 56, 3)}${bar(20, 46, 56, 3)}${bar(20, 52, 56, 3)}`,
   'weather-today': svg`${card(14, 8, 68, 44)}${dot(26, 19, 5, true)}${bar(36, 16, 18, 6)}${line('M20 40 C30 32 40 38 48 34 S66 30 76 36')}`,
   'weather-week': svg`${card(14, 4, 68, 52)}${dot(26, 15, 5, true)}${bar(36, 12, 18, 6)}${[26, 32, 38, 44, 50].map((y) => svg`${bar(20, y, 14, 3)}${fill(40, y, 36 - (y % 3) * 6, 3, 1.5)}`)}`,
-  'weather-compact': svg`${card(14, 18, 68, 24)}${dot(26, 30, 5, true)}${bar(36, 26, 18, 5)}${bar(36, 33, 12, 3)}${bar(62, 28, 14, 4)}`,
+  'weather-compact': svg`${card(14, 15, 68, 30)}${dot(25, 25, 4.5, true)}${bar(34, 22, 12, 6)}${bar(51, 21, 22, 3)}${bar(51, 26, 15, 3)}${[20, 35, 50, 65].map((x) => bar(x, 37, 11, 3))}`,
+  'weather-line': svg`${card(14, 21, 68, 18)}${dot(25, 30, 4.5, true)}${bar(34, 27, 12, 6)}${bar(51, 26, 22, 3)}${bar(51, 31, 15, 3)}`,
   /* Media */
   'media-standard': svg`${card(14, 10, 68, 40)}${fill(20, 16, 18, 18, 4)}${bar(44, 18, 28)}${bar(44, 25, 18, 3)}${dot(36, 42, 3)}${dot(48, 42, 4, true)}${dot(60, 42, 3)}`,
   'media-video': svg`${card(14, 6, 68, 48)}${fill(14, 6, 68, 48, 8)}${bar(20, 28, 36)}${bar(20, 35, 56, 2)}${dot(24, 45, 3)}${dot(35, 45, 4, true)}${dot(46, 45, 3)}`,

@@ -75,7 +75,7 @@ export class GlassWeatherCard extends GlassBase {
     /* Shade behind the white text: a light sky (snow, fog) or a tall card, where the sky's light part sits under the text, stays readable */
     .scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,18,34,.34) 0,rgba(10,18,34,.24) 45%,rgba(10,18,34,0) 80%)}
     .z{position:relative}.loc{font-size:13px;font-weight:600}
-    .temp{font-size:${this._config.compact ? 56 : 68}px;font-weight:800;line-height:1;letter-spacing:-2px}
+    .temp{font-size:68px;font-weight:800;line-height:1;letter-spacing:-2px}
     .cond{font-size:14px;font-weight:600}
     .bottom{display:flex;gap:20px;align-items:flex-end}
     .hours{flex:1;min-width:0;position:relative}
@@ -96,7 +96,35 @@ export class GlassWeatherCard extends GlassBase {
     @keyframes gh-rain{from{transform:translate(3px,-24px);opacity:0}25%{opacity:1}to{transform:translate(-5px,36px);opacity:0}}
     @keyframes gh-snow{from{transform:translate(0,-18px);opacity:0}15%{opacity:1}50%{transform:translate(6px,18px)}to{transform:translate(-2px,52px);opacity:0}}
     @keyframes gh-twinkle{50%{opacity:.15}}@keyframes gh-halo{50%{transform:scale(1.08);opacity:.28}}
-    @keyframes gh-flash{0%,93%,100%{opacity:0}94%{opacity:.35}95%{opacity:0}96%{opacity:.2}}`;
+    @keyframes gh-flash{0%,93%,100%{opacity:0}94%{opacity:.35}95%{opacity:0}96%{opacity:.2}}${this._config.compact ? this.compactCss() : ''}`;
+  }
+  /* Compact: one line, or two on a narrow card. What doesn't fit in the forecast line wraps out of sight, never cut in half. */
+  compactCss() {
+    return `.card.mini{min-height:0;padding:calc(12px * var(--ghs-pad, 1)) calc(16px * var(--ghs-pad, 1));flex-direction:row;align-items:center;justify-content:flex-start;gap:8px 28px}
+    .mini .scrim{background:rgba(10,18,34,.34)}
+    .now{display:flex;align-items:center;gap:10px;min-width:0}.now>ha-icon{--mdc-icon-size:30px;flex:none}
+    .mini .temp{font-size:34px;letter-spacing:-1px;flex:none}
+    .txt{min-width:0}.txt>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txt .cond{line-height:1.3}
+    .sub{font-size:12px;font-weight:600;line-height:1.3;opacity:.9}
+    .next{flex:1;min-width:0;height:22px;overflow:hidden;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px}
+    .n{height:22px;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;white-space:nowrap}
+    .n ha-icon{--mdc-icon-size:17px}.n .t{font-weight:600;opacity:.9}
+    @container (max-width:520px){.card.mini{flex-direction:column;align-items:stretch;justify-content:center}.next{flex:none}}
+    @container (max-width:220px){.now .txt{display:none}}`;
+  }
+  compact(bg: unknown, name: string, cond: string, hourly: any[], daily: any[]) {
+    const c = this._config;
+    const a = this.st(c.entity)!.attributes;
+    const forecastIcon = (f) => icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy');
+    /* The current hour and today are already on the first line */
+    const next = c.show_hourly !== false
+      ? hourly.slice(1).map((f) => html`<div class="n"><span class="t">${hourText(f.datetime)}</span>${forecastIcon(f)}<span>${num(f.temperature, 0)}°</span></div>`)
+      : c.show_daily ? daily.slice(1, (c.days || 3) + 1).map((f) => html`<div class="n"><span class="t">${new Date(f.datetime).toLocaleDateString(locale(), { weekday: 'short' })}</span>${forecastIcon(f)}<span>${num(f.temperature, 0)}° / ${num(f.templow, 0)}°</span></div>`) : [];
+    const hilo = daily[0] ? ` · ${num(daily[0].temperature, 0)}° / ${num(daily[0].templow, 0)}°` : '';
+    return html`<div class="cq"><div class="card mini press" tabindex="0" role="button" ${this.press(c.entity, c.tap_action, c.hold_action, { action: 'more-info' })}>${bg}<div class="scrim"></div>
+      <div class="z now">${icon(WEATHER_ICON[cond] || 'mdi:weather-partly-cloudy')}<div class="temp">${num(a.temperature, 0)}°</div>
+        <div class="txt"><div class="cond">${weatherText(cond)}</div><div class="sub">${name}${hilo}</div></div></div>
+      ${next.length ? html`<div class="z next">${next}</div>` : ''}</div></div>`;
   }
   template() {
     const c = this._config;
@@ -111,6 +139,8 @@ export class GlassWeatherCard extends GlassBase {
     const today = daily[0];
     const img = c.images && (c.images[night ? `${cond}-night` : cond] || c.images[cond] || c.images.default);
     const bg = img ? html`<img class="img" src=${img} alt="">` : unsafeHTML(weatherArt(cond, night));
+    const name = c.name || a.friendly_name || t('Weather');
+    if (c.compact) return this.compact(bg, name, cond, hourly, daily);
     const hilo = today ? ` · ${num(today.temperature, 0)}° / ${num(today.templow, 0)}°` : '';
     let curve = html``;
     if (hourly.length > 1 && c.show_curve !== false) {
@@ -126,11 +156,11 @@ export class GlassWeatherCard extends GlassBase {
       </div>` : '';
     const days = c.show_daily && daily.length ? html`<div class="days ${hours ? '' : 'solo'}">${daily.slice(0, c.days || 3).map((f, i) => html`<div class="d"><span>${i === 0 ? t('Today') : new Date(f.datetime).toLocaleDateString(locale(), { weekday: 'short' })}</span>${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span>${num(f.temperature, 0)}°</span><div class="bar"></div><span>${num(f.templow, 0)}°</span></div>`)}</div>` : '';
     return html`<div class="cq"><div class="card press" tabindex="0" role="button" ${this.press(c.entity, c.tap_action, c.hold_action, { action: 'more-info' })}>${bg}<div class="scrim"></div>
-      <div class="z"><div class="loc">${c.name || a.friendly_name || t('Weather')}</div>
+      <div class="z"><div class="loc">${name}</div>
         <div class="temp">${num(a.temperature, 0)}°</div>
         <div class="cond">${weatherText(cond)}${hilo}</div></div>
       <div class="z bottom">${hours}${days}</div></div></div>`;
   }
-  getCardSize() { return 4; }
+  getCardSize() { return this._config.compact ? 2 : 4; }
 }
 
