@@ -2,6 +2,7 @@ import { GlassBase } from '../../core/base.ts';
 import { html, nothing, type PropertyValues } from 'lit';
 import { icon, stateLabel } from '../../core/utils.ts';
 import { pct, t } from '../../core/i18n.ts';
+import { appIcon } from '../../core/media-apps.ts';
 import { clock, nowPlaying, playerCan, playerIds, progressOf } from '../../core/media.ts';
 /* ------------------------------------------------------------------ */
 /* 4. Media                                                            */
@@ -26,7 +27,10 @@ export class GlassMediaCard extends GlassBase {
     .glow{position:absolute;right:-30px;top:-30px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,var(--_glow),transparent 70%);pointer-events:none}
     .top{display:flex;gap:12px;align-items:center;position:relative}.top .ic{border-radius:14px;width:48px;height:48px}
     .t{flex:1;min-width:0}.title{font-size:20px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .t .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .line{display:flex;align-items:center;gap:8px}.sub{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    /* The app open on the TV, on the line above the title */
+    .app{display:inline-flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0;max-width:60%;margin-left:auto;padding:3px 9px 3px 7px;border-radius:999px;background:var(--_chip);color:var(--_text);font-size:11px;font-weight:700}
+    .app ha-icon{--mdc-icon-size:14px;flex:none}.app span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .disc{width:${disc}px;height:${disc}px;border-radius:50%;border:6px solid rgba(0,0,0,.45);flex:none;
       background:conic-gradient(from 40deg,#6b4c8a,#d58a5a,#3a5f8a,#6b4c8a);background-size:cover;background-position:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
     .disc.spin{animation:spin 18s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
@@ -58,7 +62,7 @@ export class GlassMediaCard extends GlassBase {
       min-height:min(56.25cqw,340px)}
     .art{position:absolute;inset:0;background-size:cover;background-position:center}
     .art::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(8,10,18,.55),rgba(8,10,18,.25) 30%,rgba(8,10,18,.5) 55%,rgba(8,10,18,.86))}
-    .video.pic .ic{background:rgba(8,10,18,.5)}.video.pic .grp{background:rgba(8,10,18,.45)}.video.pic .title{text-shadow:0 1px 8px rgba(0,0,0,.45)}
+    .video.pic .ic,.video.pic .app{background:rgba(8,10,18,.5)}.video.pic .grp{background:rgba(8,10,18,.45)}.video.pic .title{text-shadow:0 1px 8px rgba(0,0,0,.45)}
     .video.pic .bottom{gap:6px}
     @container (max-width:280px){.top .ic{display:none}}`;
   }
@@ -97,8 +101,10 @@ export class GlassMediaCard extends GlassBase {
     const now = nowPlaying(this._hass, st, c.title_entity);
     const playing = now.playing;
     const video = c.media_layout === 'video' || (c.media_layout !== 'music' && a.device_class === 'tv');
-    const title = now.title || (st.state === 'off' ? t('Off') : t('Nothing playing'));
-    const sub = [c.name || a.friendly_name, now.artist || stateLabel(this._hass, st)].filter(Boolean).join(' · ');
+    /* Without a title, the open app says more than "Nothing playing" */
+    const title = now.title || (st.state === 'off' ? t('Off') : now.app || t('Nothing playing'));
+    const app = now.title ? now.app : undefined;
+    const sub = [c.name || a.friendly_name, now.artist || (app ? !video && app : stateLabel(this._hass, st))].filter(Boolean).join(' · ');
     const pic = now.picture;
 
     /* Only the buttons this player knows. When the state comes from the other player of the TV, this one can't tell play from pause */
@@ -130,7 +136,7 @@ export class GlassMediaCard extends GlassBase {
 
     return html`<div class="card ${video ? 'video' : ''} ${video && pic ? 'pic' : ''}">${video && pic ? html`<div class="art" style=${`background-image:url('${pic}')`}></div>` : html`<div class="glow"></div>`}
       <div class="top press" ${this.press(id, c.tap_action, c.hold_action, { action: 'more-info' })}><div class="ic">${icon(c.icon || (a.device_class === 'tv' ? 'mdi:television' : 'mdi:music'))}</div>
-        <div class="t"><div class="lbl m">${playing ? html`<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>` : ''}${sub}</div><div class="title">${title}</div></div>
+        <div class="t"><div class="lbl m line"><span class="sub">${playing ? html`<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>` : ''}${sub}</span>${video && app ? html`<span class="app">${icon(appIcon(app))}<span>${app}</span></span>` : ''}</div><div class="title">${title}</div></div>
         ${video ? '' : html`<div class="disc ${playing ? 'spin' : ''}" style=${pic ? `background-image:url('${pic}')` : nothing}></div>`}</div>
       ${progress || buttons.length || volume ? html`<div class="bottom">${progress}${buttons.length || volume ? html`<div class="ctl">${buttons.length ? html`<div class="grp">${buttons}</div>` : ''}${volume}</div>` : ''}</div>` : ''}</div>`;
   }
