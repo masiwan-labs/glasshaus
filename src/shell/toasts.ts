@@ -1,6 +1,7 @@
 import { css, html, LitElement, nothing, unsafeCSS } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
-import { houseAlerts } from '../core/alerts.ts';
+import { adviceHint, adviceIcon, adviceTitle, airAlert, airCardOnScreen, houseAir, measureText, type AdviceKind } from '../core/air.ts';
+import { houseAlerts, toldByBanner } from '../core/alerts.ts';
 import { plain } from '../core/appliances.ts';
 import { domainOf } from '../core/domain.ts';
 import { setLanguage, t } from '../core/i18n.ts';
@@ -14,7 +15,7 @@ import type { Hass } from '../types.ts';
 /* Glass notifications                                                  */
 /* ------------------------------------------------------------------ */
 /* A message slides in at the top of the screen, on every page of Home Assistant and over the wall tablet's clock:
-   - by itself: a machine or a timer that ends, the doorbell, a leak or smoke (house settings, "notify");
+   - by itself: a machine or a timer that ends, the doorbell, a leak or smoke, a room to air (house settings, "notify");
    - from the user's automations: the action glasshaus.notify (custom_components/glasshaus/notifications.py).
    Touching it opens the details of its entity; a swipe or the cross removes it; a critical one stays until then.
    Each device can turn them off (device settings). */
@@ -182,6 +183,35 @@ export const isDoorbell = (id: string, attributes: Record<string, any>): boolean
 
 const bells = new Map<string, string>();
 let critical: Set<string> | null = null;
+/* What was last said of the air of each room */
+const aired = new Map<string, AdviceKind>();
+const lookAtAir = (hass: Hass, first: boolean) => {
+  const { rooms, out } = houseAir(hass);
+  /* Already in front of the person: on the Air quality card or in the Alerts one, unless the tablet's clock covers them */
+  const covered = !!document.getElementById('glasshaus-saver');
+  for (const x of rooms) {
+    const id = `air:${x.room.id}`, before = aired.get(id), kind = x.advice?.kind;
+    const a = airAlert(x);
+    if (a) {
+      if (before === kind) continue;
+      aired.set(id, a.kind);
+      /* A leave is a critical alert, shown with the leaks and smoke */
+      const entity_id = a.device || a.because!.entity;
+      if (first || a.kind === 'leave' || !houseSettings().notify.air || (!covered && (airCardOnScreen() || toldByBanner(entity_id)))) continue;
+      toast({ id, title: `${x.room.name}${t(': ')}${adviceTitle(a.kind).replace(/^./, (l) => l.toLocaleLowerCase())}`,
+        message: [measureText(a.because!), adviceHint(a.kind, out)].filter(Boolean).join(' · '), icon: adviceIcon(a.kind), level: 'warning', duration: 30, entity_id });
+    } else if (before) {
+      /* Being dealt with: the request leaves. Aired: one word to close, in the cold */
+      if (kind === 'opened' || kind === 'purifying' || kind === 'close') host?.dismiss(id);
+      if (kind === 'opened') aired.set(id, 'opened');
+      else if (kind === 'close') {
+        if (before === 'opened' && houseSettings().notify.air && (covered || !airCardOnScreen())) toast({ id, title: x.room.name, message: adviceTitle('close'), icon: adviceIcon('close'), level: 'success', duration: 20, entity_id: x.worst!.entity });
+        aired.set(id, 'close');
+      } else if (x.level === 0 || kind === 'purifying') { host?.dismiss(id); aired.delete(id); }
+      /* Hovering around the limit: not said again until the air has been good, or the window opened */
+    }
+  }
+};
 const looked = { states: undefined as unknown };
 
 const look = (hass: Hass) => {
@@ -198,6 +228,7 @@ const look = (hass: Hass) => {
     if (/motion|person/.test(String(st.attributes.event_type || ''))) continue;
     if (wanted.doorbell) toast({ id: st.entity_id, title: t('Someone is at the door'), message: st.attributes.friendly_name || st.entity_id, icon: 'mdi:bell-ring-outline', level: 'warning', duration: 30, entity_id: st.entity_id });
   }
+  lookAtAir(hass, critical === null);
   const now = houseAlerts(hass, { batteries: false }).filter((a) => a.sev === 'critical' && !hass.entities?.[a.id]?.hidden);
   const first = critical === null;
   const before = critical ?? new Set<string>();

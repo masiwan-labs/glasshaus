@@ -2,6 +2,7 @@ import type { CardConfig, Hass } from '../types.ts';
 import { group, inColumns, title as heading, type Block } from '../cards/setup/arrange.ts';
 import { deviceCount, detectRooms, generateDashboard, roomCard } from '../cards/setup/generator.ts';
 import { domainOf } from '../core/domain.ts';
+import { airCardFor, hasAir } from '../core/air.ts';
 import { findThermostats } from '../core/heating.ts';
 import { t } from '../core/i18n.ts';
 /* ------------------------------------------------------------------ */
@@ -49,7 +50,9 @@ export const automaticDashboard = (whole: Hass, options: AutomaticOptions = {}, 
   const rooms = [...areas, withoutRoom].filter((p) => deviceCount(p));
   const wanted = PAGES.filter((p) => !options.pages || options.pages.includes(p));
   /* Home keeps a few rooms when there is a page for all of them: the others are one tap away */
-  const made = generateDashboard(hass, { title: name, url, rooms: rooms.map((p) => p.id), homeRooms: wanted.includes('rooms') ? HOME_ROOMS : undefined });
+  /* The card finds its rooms by itself, except when some are hidden here */
+  const airCard: CardConfig = hass === whole ? { type: 'custom:glasshaus-air-quality-card' } : airCardFor(hass);
+  const made = generateDashboard(hass, { airCard, title: name, url, rooms: rooms.map((p) => p.id), homeRooms: wanted.includes('rooms') ? HOME_ROOMS : undefined });
   const [home, ...roomViews] = made.views as View[];
   const pathOf = new Map(rooms.map((p, i) => [p.id, roomViews[i].path]));
   const header = (page: Page, badges: unknown[] = []): CardConfig => ({
@@ -74,6 +77,7 @@ export const automaticDashboard = (whole: Hass, options: AutomaticOptions = {}, 
       const shutters = rooms.flatMap((p) => p.covers);
       return [
         ...(together.size ? [block({ type: 'custom:glasshaus-heating-card', thermostats: all })] : []),
+        ...(hasAir(hass) ? [block(airCard)] : []),
         ...comfort,
         ...(temps.length ? [group(heading(t('Temperatures')), temps.map((p) => tile(p.temperature, { name: p.name })))] : []),
         ...(shutters.length ? [group(heading(t('Shutters')), shutters.map((id) => tile(id)))] : []),

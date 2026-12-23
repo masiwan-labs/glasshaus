@@ -94,7 +94,7 @@ Une alerte ne s'affiche qu'à un seul endroit à la fois : la pilule la laisse �
 
 Un message glisse en haut de toutes les pages Home Assistant ouvertes, même par-dessus l'horloge de la tablette murale :
 
-- tout seul : une machine ou un minuteur qui se termine, la sonnette, une fuite, de la fumée ou du gaz (à choisir dans *Glasshaus › Home Assistant › Notifications en verre*) ;
+- tout seul : une machine ou un minuteur qui se termine, la sonnette, une fuite, de la fumée ou du gaz, une pièce à aérer (à choisir dans *Glasshaus › Home Assistant › Notifications en verre*) ;
 - depuis vos automatisations, avec l'action **Afficher une notification en verre** :
 
 ```yaml
@@ -153,6 +153,7 @@ Deux façons : un tableau de bord qui se construit tout seul et suit toujours vo
 - Il est reconstruit à chaque ouverture : un nouvel appareil apparaît tout seul, dans la pièce que vous lui avez donnée ; un appareil enlevé disparaît.
 - Avec plusieurs thermostats, la page Climat les réunit sur la card Chauffage de la maison : un mode pour toute la maison (confort, éco, absent), tout éteint d'un toucher.
 - Un aspirateur robot a sa propre card sur l'accueil. Pour nettoyer une pièce à la fois, associez les pièces de son plan aux vôtres : ouvrez le robot dans Home Assistant, puis ses paramètres.
+- Avec un capteur de CO₂, de particules ou de COV, la card Qualité de l'air rejoint l'accueil et la page Climat. Elle dit quand ouvrir les fenêtres, quand les fermer et quand lancer le purificateur : donnez la bonne pièce aux capteurs, aux contacts de fenêtre et au purificateur dans Home Assistant, et elle les associe. La card Alertes reprend ses conseils (*Signaler une pièce à aérer*, dans son éditeur, l'enlève).
 - Ses options (titre, pages, pièces et entités à laisser de côté) sont derrière le crayon, en haut à droite du tableau de bord.
 - Home Assistant peut en faire un tableau de bord ordinaire (*Prendre le contrôle*) si un jour vous voulez placer chaque card vous-même ; il ne suit alors plus la maison.
 - À la main, dans l'éditeur YAML d'un tableau de bord vide, c'est une ligne sous `strategy` :

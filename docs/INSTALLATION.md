@@ -94,7 +94,7 @@ An alert is told in one place at a time: the pill leaves it to the page's Alerts
 
 A message slides in at the top of every open Home Assistant page, over the wall tablet's clock too:
 
-- by itself: a machine or a timer that ends, the doorbell, a leak, smoke or gas (choose in *Glasshaus › Home Assistant › Glass notifications*);
+- by itself: a machine or a timer that ends, the doorbell, a leak, smoke or gas, a room to air (choose in *Glasshaus › Home Assistant › Glass notifications*);
 - from your automations, with the action **Show a glass notification**:
 
 ```yaml
@@ -153,6 +153,7 @@ Two ways: a dashboard that builds itself and always follows your house, or one t
 - It is built again each time it opens: a new device appears by itself, in the room you gave it; a removed one leaves.
 - With several thermostats, the Climate page puts them on the Home heating card: one mode for the whole house (comfort, eco, away), everything off in one tap.
 - A robot vacuum gets its own card on the home page. To clean one room at a time, link the rooms of its map to your areas: open the robot in Home Assistant, then its settings.
+- With a CO₂, particle or VOC sensor, the Air quality card joins the home page and the Climate page. It says when to open the windows, when to close them, and when to run the purifier: give the sensors, the window contacts and the purifier the right area in Home Assistant, and it matches them. The Alerts card repeats its advice (*Say when a room needs air*, in its editor, turns that off).
 - Its options (title, pages, rooms and entities to leave out) are behind the pencil, at the top right of the dashboard.
 - Home Assistant can turn it into an ordinary dashboard (*Take control*) if one day you want to place each card yourself; it then stops following the house.
 - By hand, in any empty dashboard's YAML editor, it is one line under `strategy`:

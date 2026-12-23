@@ -1,6 +1,7 @@
 import type { CardConfig, Hass, HassEntityRegistryEntry } from '../../types.ts';
 import { domainOf } from '../../core/domain.ts';
 import { findAppliances } from '../../core/appliances.ts';
+import { hasAir } from '../../core/air.ts';
 import { findThermostats } from '../../core/heating.ts';
 import { locale, plural, t } from '../../core/i18n.ts';
 import { byTheme, DOMAIN_TITLES, fullWidth, inColumns, shortType, title } from './arrange.ts';
@@ -189,7 +190,8 @@ export const roomCard = (p, path: string): CardConfig => ({
   ...(p.motionList ? { active_entity: p.motionList } : {}),
 });
 
-/* Builds the dashboard. choice = { title, url, rooms: [ids in order], homeRooms: how many rooms the home page shows (all by default) }.
+/* Builds the dashboard. choice = { title, url, rooms: [ids in order], homeRooms: how many rooms the home page shows (all by default),
+   airCard: the Air quality card, if not the plain one }.
    No theme on the views: the theme is chosen for the whole page (profile, or the Glasshaus panel) */
 export const generateDashboard = (hass, choice) => {
   const { rooms: allOnes, withoutRoom } = detectRooms(hass);
@@ -234,6 +236,7 @@ export const generateDashboard = (hass, choice) => {
   mediaList.slice(0, 3).forEach((entity, i) => home.push({ type: 'custom:glasshaus-media-card', entity, ...(i ? { one_line: true } : {}) }));
   if (lockList.length) home.push(...lockList.slice(0, 2).map(tile));
   if (findThermostats(hass).length > 1) home.push({ type: 'custom:glasshaus-heating-card' });
+  if (hasAir(hass)) home.push(choice.airCard || { type: 'custom:glasshaus-air-quality-card' });
   if (findAppliances(hass).length) home.push({ type: 'custom:glasshaus-appliances-card' });
   ofDomain('vacuum').filter((id) => !hass.entities?.[id]?.hidden).slice(0, 2).forEach((entity) => home.push({ type: 'custom:glasshaus-vacuum-card', entity }));
   const powerEnt = statesMap.find((id) => domainOf(id) === 'sensor' && hass.states[id].attributes.device_class === 'power');

@@ -133,7 +133,7 @@ At the top of the dashboards, a small **live pill** shows what is going on: the 
 
 <p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/pill.webp" alt="The live pill at the top of a dashboard, open on the dishwasher: 42 minutes left, a progress bar and a button to be told when it is done" width="99%"></p>
 
-**Glass notifications** slide in at the top of every open screen, wall tablets included: a machine has finished, someone rings, a leak. Your automations can show their own with the action `glasshaus.notify`.
+**Glass notifications** slide in at the top of every open screen, wall tablets included: a machine has finished, someone rings, a leak, a room to air. Your automations can show their own with the action `glasshaus.notify`.
 
 <p align="center">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel.webp" alt="The Glasshaus panel, Appearance tab: accent colour, corners, blur, density, animations and a live preview, beside Home Assistant's sidebar in glass" width="49%">

@@ -412,6 +412,7 @@
 
   /* Fake entities specific to some cards ("demo" field of their info file), added by scripts/build-demo.ts */
   (window.GLASSHAUS_DEMO_ENTITIES || []).forEach(([id, stateObj, attributeMap]) => { if (!S[id]) add(id, stateObj, attributeMap); });
+  Object.assign(entities, registry()); // …with their room
   let H = hass();
   /* The live pill at the top (in Home Assistant, src/shell/shell.ts puts it on the dashboards). Not in the embedded demo,
      nor in the documentation's screenshots, which have no toolbar. */

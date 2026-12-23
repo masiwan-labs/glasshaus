@@ -22,7 +22,7 @@ alerts:                   # your own rules
       perform_action: climate.set_hvac_mode
       target: { entity_id: climate.bedroom }
       data: { hvac_mode: "off" }`,
-  notes: 'The button of a custom alert is written `action: { label, action, … }` in YAML; the visual editor shows it as two fields (label and action).\n\n`one_line: true` gathers the alerts on one line, which a tap unfolds. A critical alert (leak, smoke) keeps its own words on that line.',
+  notes: '**A room that needs air** is an alert too, when a CO₂, particle or VOC sensor says so (see the Air quality card); `air: false` turns it off.\n\nThe button of a custom alert is written `action: { label, action, … }` in YAML; the visual editor shows it as two fields (label and action).\n\n`one_line: true` gathers the alerts on one line, which a tap unfolds. A critical alert (leak, smoke) keeps its own words on that line.',
   images: [{
     file: 'alerts', caption: 'Alerts', width: 420, tagline: 'Leaks, smoke, doors left open, low batteries, your own rules.',
     example: `type: custom:glasshaus-alerts-card

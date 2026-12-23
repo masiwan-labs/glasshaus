@@ -17,6 +17,8 @@ export interface HassEntityRegistryEntry {
   device_id?: string | null;
   hidden?: boolean;
   entity_category?: string | null;
+  /** The integration it comes from */
+  platform?: string;
   /** The name its integration gives this kind of entity, the same in every language */
   translation_key?: string | null;
   name?: string | null;

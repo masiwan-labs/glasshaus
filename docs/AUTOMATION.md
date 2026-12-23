@@ -106,6 +106,7 @@ The checks run in this Home Assistant (Docker image `stable`, in English):
 | Dashboard settings | view tabs in each mode (like each view, icons, text, both) and a person's choice over the house's; the three densities (gaps and card padding); wall tablet: no header or sidebar on a dashboard but kept in Settings, clock screen whose waking touch does nothing else, `?glasshaus_tablet=off` |
 | Appliances and reminders | a washing machine on a smart plug and a connected dishwasher found by themselves; "Notify me when it's done" sent once, for both |
 | Heating | one tap puts every thermostat in eco (by its preset, or by its temperature), except the air conditioner that is cooling; + changes one room; everything off, then back on as it was |
+| Air quality | the advice for a room follows its sensor and its window; the notification to open, then to close; its button turns the purifier on |
 | Robot vacuum | rooms linked to areas in the robot's settings show up by themselves; a tap cleans one, and several can be cleaned together |
 | Live pill | not there when nothing is going on; in the header when there is room, below it on a phone, nothing covered; its buttons act on a timer; a green tick when the timer ends; a leak comes first and can be put aside; turned off in the panel |
 | Readability | contrast of each text (cards, dialogs, menus, settings, editor) against what is really behind it, in 7 themes (Glasshaus, plus Home Assistant's own light and dark), mobile and PC. Below 1.5: unreadable, the check fails. Below 3: "to watch". |

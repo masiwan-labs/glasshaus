@@ -48,6 +48,7 @@ const NOTIFY_LABELS: Record<NotifyPart, [string, string]> = {
   appliances: ['A machine has finished', 'Washing machine, dryer, dishwasher'],
   timers: ['A timer has ended', 'Home Assistant\'s timers'],
   doorbell: ['Someone rings the doorbell', 'A doorbell connected to Home Assistant'],
+  air: ['A room needs air', 'Open or close the windows, turn on the purifier. Not over an Air quality or Alerts card, which says it'],
   alerts: ['Leak, smoke, gas', 'Stays on screen until someone touches it'],
 };
 /** How the dashboard's view tabs show (house and personal setting "tabs", applied by shell.ts) */

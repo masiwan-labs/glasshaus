@@ -39,8 +39,8 @@ export interface HouseSettings {
 export type ShellPart = 'sidebar' | 'header' | 'dialogs' | 'menus' | 'fields' | 'settings' | 'edit';
 export const SHELL_PARTS: ShellPart[] = ['sidebar', 'header', 'dialogs', 'menus', 'fields', 'settings', 'edit'];
 export type PillPart = 'appliances' | 'timers' | 'media' | 'alerts';
-export type NotifyPart = 'appliances' | 'timers' | 'doorbell' | 'alerts';
-export const NOTIFY_PARTS: NotifyPart[] = ['appliances', 'timers', 'doorbell', 'alerts'];
+export type NotifyPart = 'appliances' | 'timers' | 'doorbell' | 'air' | 'alerts';
+export const NOTIFY_PARTS: NotifyPart[] = ['appliances', 'timers', 'doorbell', 'air', 'alerts'];
 export const PILL_PARTS: PillPart[] = ['appliances', 'timers', 'media', 'alerts'];
 export interface PersonalSettings {
   /** 'auto' follows Home Assistant's language */
@@ -72,7 +72,7 @@ export interface DeviceSettings {
 export const HOUSE_DEFAULTS: HouseSettings = {
   accent: '', shape: 'round', blur: false, motion: 'on', tabs: 'auto', density: 'normal',
   pill: { appliances: true, timers: true, media: true, alerts: true },
-  notify: { appliances: true, timers: true, doorbell: true, alerts: true },
+  notify: { appliances: true, timers: true, doorbell: true, air: true, alerts: true },
   shell: { sidebar: true, header: true, dialogs: true, menus: true, fields: true, settings: true, edit: true },
 };
 export const PERSONAL_DEFAULTS: PersonalSettings = { language: 'auto', motion: 'house', tabs: 'house', density: 'house' };
