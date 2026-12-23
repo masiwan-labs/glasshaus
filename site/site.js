@@ -107,6 +107,13 @@ if (document.getElementById('gallery')) {
     document.querySelectorAll('iframe').forEach((f) => f.contentWindow?.postMessage(demoTheme(), '*'));
   }));
 
+  // From morning to evening: the line follows the slider
+  const dayNight = document.querySelector('.day-night');
+  const hourRange = dayNight.querySelector('input');
+  const moveLine = () => dayNight.style.setProperty('--at', `${hourRange.value}%`);
+  hourRange.addEventListener('input', moveLine);
+  moveLine(); // the browser may restore the position after a reload
+
   // Demo at a real phone's size: 390 px wide, scaled to the frame
   const screen = frame.parentElement;
   const adjust = new ResizeObserver(() => {

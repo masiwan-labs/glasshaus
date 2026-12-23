@@ -171,6 +171,21 @@ body::after {
 .theme-picker.looks { margin-top: 8px; }
 .caption { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
 
+/* From morning to evening: two pictures, a line to drag. The range input covers them, invisible, so a finger, a mouse or the arrow keys move it */
+.day-night { --at: 55%; position: relative; overflow: hidden; border-radius: var(--radius); box-shadow: 0 40px 80px rgba(0, 0, 0, .45), 0 0 0 1px var(--line); }
+.day-night picture, .day-night img { display: block; width: 100%; height: auto; }
+.day-night .day { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.day-night .line { position: absolute; inset: 0 auto 0 var(--at); width: 3px; margin-left: -1.5px; background: #fff6e6; box-shadow: 0 0 14px rgba(255, 236, 200, .8); }
+.day-night .line::after {
+  content: '‹ ›'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  background: #fff6e6; color: #4a3219; font-size: 22px; font-weight: 800; line-height: 1; padding-bottom: 3px; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+}
+.day-night input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.day-night:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; }
+.whole-house { margin: 40px 0 0; }
+.whole-house img { display: block; width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--line); }
+.whole-house figcaption { color: var(--muted); font-size: 15px; margin-top: 12px; }
+
 /* Sections */
 .block { max-width: 1180px; margin: 0 auto; padding: clamp(56px, 9vw, 110px) 24px 0; }
 .lead { color: var(--muted); font-size: 18px; max-width: 40em; margin: 16px 0 40px; }
@@ -396,6 +411,7 @@ body::after {
   .dots { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
   .dots span { width: 6px; height: 6px; border-radius: 9px; background: var(--line); transition: width .3s, background .3s; }
   .dots span.on { width: 18px; background: var(--text); }
+  .day-night { max-width: 390px; margin-inline: auto; }
   .bento, .steps, .interface-shots { grid-template-columns: minmax(0, 1fr); }
   .themes-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bento .big, .bento .large, .bento article:last-child { grid-row: auto; grid-column: auto; }

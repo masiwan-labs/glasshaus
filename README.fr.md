@@ -19,7 +19,8 @@ Un seul téléchargement, sans dépendance : les cards, douze thèmes assortis e
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/"><img align="absmiddle" alt="Découvrir le site" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website-fr.png" height="46"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr"><img align="absmiddle" alt="Essayer la démo en ligne" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo-fr.png" height="46"></a>
 
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="L'accueil sur ordinateur, le salon et l'énergie sur deux téléphones, dans les thèmes Midnight et Pastel" width="100%">
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/#day-night"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/showcase/day-night.webp" alt="Le même tableau de bord d'un matin ensoleillé jusqu'au soir : les lampes s'allument, les pièces prennent leur couleur et la batterie prend le relais du soleil" width="100%"></a>
+<sub>Un seul tableau de bord, matin et soir. <a href="https://glasshaus.masiwan-labs.workers.dev/fr/#day-night">Faites glisser la ligne vous-même sur le site</a>.</sub>
 
 </div>
 
@@ -91,6 +92,8 @@ Et aussi :
 
 Douze palettes, chacune avec une version claire et une version sombre qui suit le mode de l’appareil.
 
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-themes.png" alt="Un ordinateur, une tablette murale et un téléphone, chacun avec son tableau de bord, dans les thèmes Midnight, Sage et Dune" width="99%"></p>
+
 <p align="center">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-midnight-fr.png" alt="Glasshaus Midnight : bleu et ambre, jour clair ou nuit profonde" width="49%">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/themes/theme-graphite-fr.png" alt="Glasshaus Graphite : noir, blanc et rien d’autre" width="49%">
@@ -123,6 +126,8 @@ Choisissez-en un pour tous les appareils dans *Glasshaus › Home Assistant › 
 Avec un thème Glasshaus, Home Assistant lui-même prend le même style : une barre latérale en verre flottante, un en-tête sans bandeau avec des onglets soulignés, des boîtes de dialogue et des menus en verre, des champs et des boutons plus ronds.
 Le panneau **Glasshaus**, dans la barre latérale, règle tout pour la maison : couleur d'accent, coins, flou, densité, animations, thème pour tout le monde, onglets des tableaux de bord en icônes ou en texte, et les parties de Home Assistant qui passent en verre.
 Dans *Pour moi*, chaque personne choisit sa langue, ses animations, sa densité et ses onglets, et une tablette murale a un mode plein écran avec horloge et écran assombri la nuit.
+
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/showcase/wall.webp" alt="Une tablette sur un mur vert sauge, près d'une lampe de chevet et d'une tasse de café : la météo, quatre pièces, la musique et quelques réglages" width="80%"></p>
 
 En haut des tableaux de bord, une petite **pilule « en cours »** montre ce qui se passe : le lave-linge et son temps restant, un minuteur, la musique, une porte restée ouverte. Un appui l'ouvre avec ses boutons, un glissement passe à la suite, et elle disparaît quand il ne se passe rien.
 

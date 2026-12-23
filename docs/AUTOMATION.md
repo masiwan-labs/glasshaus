@@ -192,7 +192,8 @@ A new card shows up in the gallery, with its screenshot, right after its PR is m
 
 **What it does:**
 
-1. opens the demo in Chrome and retakes each screenshot, and each card's thumbnail in English and French (animated when it has a gesture);
+1. opens the demo in Chrome and retakes each screenshot, and each card's thumbnail in English and French (animated when it has a gesture),
+   then the showcase images: a made-up house on every screen and from morning to evening ([showcase.ts](../scripts/lib/showcase.ts));
 2. regenerates the card mosaic of both READMEs from their info files (thumbnails grouped by use, links to the website pages);
 3. compares with the repository image by image: one that only differs by rendering noise (font smoothing, compression, animation timing) is put back, so only visible changes remain; if none, it stops;
 4. otherwise, proposes the new images and gallery in a PR.

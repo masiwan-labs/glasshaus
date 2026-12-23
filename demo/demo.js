@@ -517,6 +517,13 @@
     navigate(p) { this.path = p; assistant = false; syncAssistant(); render(); window.dispatchEvent(new CustomEvent('location-changed')); },
     // A card placed outside the views (README screenshots) also receives state changes
     follow(el) { el.hass = H; renderedEls.push(el); },
+    // Another house and another dashboard (showcase images): states by entity, then the home view
+    show(view, states) {
+      Object.entries(states).forEach(([id, [state, attributes]]) => set(id, { state, attributes }));
+      DASH = { ...DASH, views: [view, ...DASH.views.slice(1)] };
+      push();
+      this.navigate('/my-home/home');
+    },
   };
 
   // Each theme has a light and a dark look; the look stays when the theme changes

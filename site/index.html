@@ -82,6 +82,18 @@
     </figure>
   </section>
 
+  <section id="day-night" class="block">
+    <h2>From sunrise to lights on.</h2>
+    <p class="lead">The same dashboard, morning and evening. The sun charges the battery, then the lamps come on and colour their rooms. <strong>Drag the line</strong> to move through the day.</p>
+    <div class="day-night">
+      <picture class="night"><source media="(max-width: 700px)" srcset="images/showcase/night-phone.webp" width="780" height="1688"><img src="images/showcase/night.webp" alt="The same dashboard in the evening, in the dark look: lamps on, rooms in their colour, the house on battery" width="2000" height="1262" draggable="false"></picture>
+      <picture class="day"><source media="(max-width: 700px)" srcset="images/showcase/day-phone.webp" width="780" height="1688"><img src="images/showcase/day.webp" alt="The dashboard on a sunny morning, in the light look of the Dune theme: lights off, solar panels at work" width="2000" height="1262" draggable="false"></picture>
+      <span class="line" aria-hidden="true"></span>
+      <input type="range" min="0" max="100" value="55" step="any" aria-label="Move from evening to morning">
+    </div>
+    <figure class="whole-house reveal"><img src="images/showcase/home.webp" alt="A dashboard in three columns: weather and heating, two rooms with the calendar and the appliances, energy flow and robot vacuum" width="2000" height="1312" loading="lazy"><figcaption><strong>Everything at a glance:</strong> the weather, the heating, what is coming up, the appliances, the energy and the robot vacuum. In the Midnight theme, with the airy density of the Glasshaus panel.</figcaption></figure>
+  </section>
+
   <section id="features" class="block">
     <h2>Made for fingers, not for mice.</h2>
     <p class="lead">Every card responds like a native app: a short tap acts, a long press shows details, a slide adjusts.</p>
@@ -167,7 +179,7 @@
   <section id="themes" class="block">
     <h2>Twelve moods, the same glass.</h2>
     <p class="lead">Matching Home Assistant themes, for everyone in the Glasshaus panel or for one device in its profile. Each one has a <strong>light</strong> and a <strong>dark</strong> look, and follows the device.</p>
-    <img class="themes-image reveal" src="images/preview-themes.png" alt="The home view on a computer and the living room and energy views on two phones, in the Midnight and Pastel themes" width="1920" height="1020" loading="lazy">
+    <img class="themes-image reveal" src="images/preview-themes.png" alt="A computer, a wall tablet and a phone, each with its own dashboard, in the Midnight, Sage and Dune themes" width="1920" height="1050" loading="lazy">
     <div class="themes-list">
       <div class="reveal"><span class="swatch midnight"></span><h3>Glasshaus Midnight</h3><p>Blue and amber: bright day, deep night.</p></div>
       <div class="reveal"><span class="swatch graphite"></span><h3>Glasshaus Graphite</h3><p>Black, white and nothing else.</p></div>
@@ -192,6 +204,7 @@
       <figure class="reveal"><img src="images/ha/panel-interface.webp" alt="The Glasshaus panel, Home Assistant tab: the theme for everyone, the dashboard tabs and what the live pill shows" width="1440" height="900" loading="lazy"><figcaption><strong>Home Assistant</strong>: the theme for everyone, the dashboard tabs, what the live pill and the notifications say, and which parts of the interface take the glass look.</figcaption></figure>
       <figure class="reveal"><img src="images/ha/automatic.webp" alt="The Rooms page of the automatic dashboard: one card per room, sorted by floor, each with its lights and devices" width="1440" height="900" loading="lazy"><figcaption><strong>Automatic dashboard</strong>: your rooms, lights, climate and energy, built from your house each time it opens. A new device appears by itself.</figcaption></figure>
       <figure class="reveal"><img src="images/ha/tablet.webp" alt="The clock screen of a wall tablet: the time, the date and the weather outside" width="1440" height="900" loading="lazy"><figcaption><strong>Wall tablet</strong>: full screen, then a clock after a few minutes without a touch. Darker at night.</figcaption></figure>
+      <figure class="reveal wide"><img src="images/showcase/wall.webp" alt="A tablet on a sage green wall, above a bedside lamp and a cup of coffee: the weather, four rooms, the music and a few controls" width="1600" height="1000" loading="lazy"><figcaption><strong>On the wall</strong>: a tablet with only what matters. The weather, the rooms, the music.</figcaption></figure>
       <figure class="reveal wide"><img src="images/ha/pill.webp" alt="The live pill at the top of a dashboard, open on the dishwasher: 42 minutes left, a progress bar and a button to be told when it is done" width="1440" height="438" loading="lazy"><figcaption><strong>Live pill</strong>: what is going on right now, at the top of the dashboards. The machine, a timer, the music, a door left open. Gone when nothing is.</figcaption></figure>
       <figure class="reveal wide"><img src="images/ha/notifications.webp" alt="Two glass notifications at the top of a dashboard: the washing machine has finished, someone is at the door" width="1440" height="348" loading="lazy"><figcaption><strong>Glass notifications</strong>: on every open screen, wall tablets included. A machine has finished, someone rings, a leak, or a message from your own automations.</figcaption></figure>
     </div>

@@ -19,6 +19,7 @@ on:
       - 'scripts/lib/docs-fr.ts'
       - 'scripts/lib/page-demo.ts'
       - 'scripts/lib/showcase.ts'
+      - 'scripts/lib/showcase-images.ts'
   workflow_dispatch:
 
 permissions:
