@@ -11,5 +11,6 @@ export default [
   { name: 'no sun at night', config: { entity: 'sensor.solar_power' }, contains: ['0'] },
   { name: 'gauge turned off', config: { entity: 'sensor.home_battery', gauge: 'none' }, contains: ['62'] },
   { name: 'gauge picked by hand', config: { entity: 'sensor.water_today', gauge: 'water', gauge_max: 400 }, contains: ['186'] },
+  { name: 'low tile keeps its value', config: { entity: 'light.tv_strip', height: 100 }, contains: ['TV strip', '35'] },
   { name: 'no entity', config: {}, error: 'entity' },
 ] satisfies TestCase[];
