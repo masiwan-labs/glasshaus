@@ -14,7 +14,8 @@ import showcase, { type Screen } from './showcase.ts';
 const png = (buf: Buffer) => `data:image/png;base64,${buf.toString('base64')}`;
 const PHONE = { width: 390, height: 844 };
 
-/* One dashboard, at its size or on a phone. The columns must end together on a large screen: an error says which don't. */
+/* One dashboard, at its size or on a phone. The columns end together on a large screen:
+   the last card of each moves down by up to 8 px for that, beyond it an error says which columns don't. */
 async function capture(browser: Browser, name: string, screen: Screen, phone = false): Promise<Buffer> {
   const time = new Date(HOUR);
   const [h, m] = screen.time.split(':').map(Number);
@@ -29,8 +30,14 @@ async function capture(browser: Browser, name: string, screen: Screen, phone = f
     await page.evaluate(([view, s]) => window.__glasshausDemo.show(view, s), [screen.view, states] as const);
     await page.waitForTimeout(1000);
     if (!phone) {
-      const ends = await page.evaluate(() => [...document.querySelectorAll('.sec')].slice(1).map((s) => Math.round(s.lastElementChild!.getBoundingClientRect().bottom)));
-      if (Math.max(...ends) - Math.min(...ends) > 2) throw new Error(`Showcase "${name}": the columns end at ${ends.join(', ')} px, adjust the heights in scripts/lib/showcase.ts`);
+      const ends = await page.evaluate(() => {
+        const last = [...document.querySelectorAll('.sec')].slice(1).map((s) => s.lastElementChild as HTMLElement);
+        const found = last.map((c) => Math.round(c.getBoundingClientRect().bottom));
+        const end = Math.max(...last.map((c) => c.getBoundingClientRect().bottom));
+        for (const c of last) c.style.transform = `translateY(${end - c.getBoundingClientRect().bottom}px)`;
+        return found;
+      });
+      if (Math.max(...ends) - Math.min(...ends) > 8) throw new Error(`Showcase "${name}": the columns end at ${ends.join(', ')} px, adjust the heights in scripts/lib/showcase.ts`);
     }
     return await page.screenshot();
   } finally { await context.close(); }
@@ -116,7 +123,7 @@ export async function showcaseImages(browser: Browser, output: URL): Promise<voi
     <div class="screen" style="left:250px;top:40px;width:1040px"><img src="${png(home)}"></div>
     <div class="screen" style="left:50px;top:390px;width:570px;border-radius:24px"><img src="${png(wall)}"></div>
     <div class="phone" style="right:90px;top:200px;width:270px"><img src="${png(dayPhone)}"></div>
-    ${tag(845, 604, 'Midnight', 'dark', 'linear-gradient(135deg,#4d7fd0,#0b111e)')}${tag(335, 736, 'Sage', 'dark', 'linear-gradient(135deg,#8fb07f,#2a3b25)')}
+    ${tag(845, 706, 'Midnight', 'dark', 'linear-gradient(135deg,#4d7fd0,#0b111e)')}${tag(335, 736, 'Sage', 'dark', 'linear-gradient(135deg,#8fb07f,#2a3b25)')}
     ${tag(1240, 756, 'Dune', 'light', 'linear-gradient(135deg,#fff3dd,#dcb27c)')}</body>`, 1500, 820, 1.28));
 
   /* From morning to evening: a slanted line sweeps the screen, waits, then comes back */

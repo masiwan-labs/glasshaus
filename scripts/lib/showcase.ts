@@ -33,12 +33,12 @@ const lamp = tile('light.living_room_lamp', { icon: 'mdi:floor-lamp-outline' });
 const thermostat = tile('climate.living_room', { name: 'Thermostat' });
 const battery = { label: 'Storage', name: 'Battery' };
 
-/* The whole house on one screen, with room to breathe */
+/* The whole house on one screen: the cards the wall tablet does not show, with room to breathe */
 const home = view(
-  section(3, header([LIGHTS, PEOPLE, SHUTTERS])),
-  section(1, full('weather', { entity: 'weather.home', height: 264 }), full('calendar', { title: 'Coming up', content: 'calendar', max_events: 3 })),
-  section(1, ...[living, kitchen, bedroom, bathroom].map((c) => wide(6, c)), music({ large_art: true })),
-  section(1, energyFlow, { ...thermostat, height: 178 }, tile('lock.entrance', { height: 178 })),
+  section(3, header([LIGHTS, PEOPLE, SHUTTERS, MEDIA])),
+  section(1, full('weather', { entity: 'weather.home', height: 279 }), full('heating')),
+  section(1, wide(6, living), wide(6, kitchen), full('calendar', { title: 'Coming up', content: 'calendar', max_events: 3 }), full('appliances', { compact: true, appliances: [{ entity: 'sensor.washing_machine', name: 'Washer' }, 'sensor.dryer', 'sensor.dishwasher'] })),
+  section(1, energyFlow, full('vacuum', { entity: 'vacuum.robot', rooms: ['living_room', 'kitchen', 'bedroom'] })),
 );
 /* The same dashboard, morning and evening */
 const moments = view(
@@ -75,11 +75,13 @@ const evening: States = { ...always,
   'cover.patio_door': ['closed', { current_position: 0 }], 'person.sam': ['home'],
   'sensor.pv_power': ['0'], 'sensor.power': ['1120'], 'sensor.grid_power': ['0'], 'sensor.battery_power': ['1120'], 'sensor.home_battery': ['88'],
 };
+const busy: States = { ...evening, 'vacuum.robot': ['cleaning'], 'sensor.robot_cleaning_area': ['18'], 'sensor.robot_cleaning_time': ['24'], 'sensor.robot_cleaning_progress': ['62'],
+  'sensor.robot_filter_left': ['58'], 'sensor.sam_phone_battery_level': ['68'] };
 const sunset: States = { ...evening, 'sun.sun': ['above_horizon'], 'weather.home': ['partlycloudy', { temperature: 19 }], 'sensor.outdoor_temperature': ['19'] };
 
 export interface Screen { view: object; states: States; theme: string; look: 'light' | 'dark'; time: string; size: { width: number; height: number }; airy?: boolean }
 export default {
-  home: { view: home, states: evening, theme: 'Glasshaus Midnight', look: 'dark', time: '20:42', size: { width: 1440, height: 810 }, airy: true },
+  home: { view: home, states: busy, theme: 'Glasshaus Midnight', look: 'dark', time: '20:42', size: { width: 1440, height: 944 }, airy: true },
   day: { view: moments, states: morning, theme: 'Glasshaus Dune', look: 'light', time: '10:30', size: { width: 1440, height: 909 } },
   night: { view: moments, states: evening, theme: 'Glasshaus Dune', look: 'dark', time: '21:12', size: { width: 1440, height: 909 } },
   wall: { view: wall, states: sunset, theme: 'Glasshaus Sage', look: 'dark', time: '18:36', size: { width: 1280, height: 800 } },
