@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/masiwan-labs/glasshaus/compare/v0.10.0...v0.11.0) (2026-12-23)
+
+
+### Features
+
+* dashboards sorted by theme, denser, and rearranged in one tap ([#144](https://github.com/masiwan-labs/glasshaus/issues/144)) ([c944945](https://github.com/masiwan-labs/glasshaus/commit/c9449459ecbbd48090c56e0c77fffed54cc53018))
+
 ## [0.10.0](https://github.com/masiwan-labs/glasshaus/compare/v0.9.1...v0.10.0) (2026-12-23)
 
 
