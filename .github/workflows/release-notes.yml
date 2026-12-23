@@ -1,0 +1,28 @@
+name: Release notes
+
+# Starts the Claude scheduled task that writes the illustrated notes of the latest version and opens a PR with them.
+# Called by "Release" right after a version is published; by hand: Actions › Release notes › Run workflow.
+# The task does nothing when the notes already exist.
+on:
+  workflow_call:
+    secrets:
+      RELEASE_NOTES_TOKEN:
+        required: false   # its absence is explained by the script
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  start:
+    name: Start the writing
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Start the scheduled task
+        shell: bash
+        env:
+          TOKEN: ${{ secrets.RELEASE_NOTES_TOKEN }}
+        run: bash .github/scripts/start-release-notes.sh | tee -a "$GITHUB_STEP_SUMMARY"

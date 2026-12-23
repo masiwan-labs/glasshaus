@@ -202,7 +202,7 @@ number worked out from the PR titles, `CHANGELOG.md`, and the number in `package
 **Merging the release PR publishes the version**: tag `vx.y.z`, GitHub release, and the files to install attached
 (`glasshaus.zip`, `glasshaus.js`, `glasshaus-themes.yaml`, `glasshaus-dashboard.yaml`, `entities.txt`, `glasshaus-demo.html`). Only merge it on a ✅.
 
-**Release notes:** the release first goes out with the automatic list of PR titles. A Claude scheduled task (set up outside this repository) follows,
+**Release notes:** the release first goes out with the automatic list of PR titles. The *Release* workflow then starts a Claude scheduled task,
 which writes `docs/releases/x.y.z.md` and opens a `chore:` PR to read. Merging that PR replaces the list on the GitHub release. By hand, the steps are the same. `CHANGELOG.md` is always automatic. Follow [0.8.0](docs/releases/0.8.0.md):
 
 - one or two sentences on what the version brings, then **On upgrade**: what to do, and what changes without being asked;
