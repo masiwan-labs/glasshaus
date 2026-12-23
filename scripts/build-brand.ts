@@ -5,7 +5,6 @@
 // and the README buttons button-*.png (scripts/lib/buttons.ts).
 import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { openDemo } from './lib/page-demo.ts';
 import { BUTTONS, renderButtons } from './lib/buttons.ts';
 import { THEME_CARDS, renderThemeCards } from './lib/theme-cards.ts';
 
@@ -21,16 +20,9 @@ for (const size of [32, 180, 512]) {
   await page.close();
 }
 
-/* 2. Social preview (1280×640): name, tagline and the home view on a phone in three looks */
-const shots: string[] = [];
-for (const [theme, look] of [['Glasshaus Midnight', 'dark'], ['Glasshaus Midnight', 'light'], ['Glasshaus Pastel', 'light']]) {
-  const { page, context } = await openDemo(browser, { width: 390, height: 820 }, { theme, look });
-  await page.evaluate(() => (window as any).__glasshausDemo.navigate('/my-home/home'));
-  await page.waitForTimeout(700);
-  shots.push(`data:image/png;base64,${(await page.screenshot()).toString('base64')}`);
-  await context.close();
-}
-const phone = (src: string, style: string) => `<div class="phone" style="${style}"><img src="${src}"></div>`;
+/* 2. Social preview (1280×640): name, tagline and a dashboard on a computer and on a phone.
+   The two pictures come from docs/images/showcase/ (npm run images) */
+const shot = (name: string) => `data:image/webp;base64,${readFileSync(new URL(`../docs/images/showcase/${name}.webp`, import.meta.url)).toString('base64')}`;
 const page = await browser.newPage({ viewport: { width: 1280, height: 640 } });
 await page.setContent(`<!doctype html><html><head><style>
 body{margin:0;width:1280px;height:640px;overflow:hidden;position:relative;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:#eef2fa;
@@ -43,16 +35,17 @@ h1{margin:0;font-size:68px;font-weight:700;letter-spacing:-1.5px;line-height:1}
 .sub{margin:12px 0 0;font-size:18px;opacity:.62;line-height:1.5}
 .pills{margin-top:28px;display:flex;gap:10px}
 .pill{padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);font-size:17px;font-weight:600}
-.phone{position:absolute;width:300px;height:640px;border-radius:42px;padding:8px;background:#05070c;box-shadow:0 30px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.14)}
-.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:34px;display:block}
+.device{position:absolute;background:#05070c;box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.16)}
+.device img{display:block;width:100%}
+.desktop{left:566px;top:62px;width:780px;padding:9px;border-radius:24px}.desktop img{border-radius:16px}
+.phone{left:1016px;top:150px;width:226px;padding:6px;border-radius:34px}.phone img{border-radius:28px}
 </style></head><body>
 <div class="text"><div class="title">${logo}<h1>Glasshaus</h1></div><p class="ha">for Home Assistant</p>
 <p class="tag">The complete glass interface:<br>cards, themes, dashboards.</p>
 <p class="sub">English &amp; French · install from the Marketplace</p>
 <div class="pills"><span class="pill">12 themes</span><span class="pill">Light and dark</span></div></div>
-${phone(shots[2], 'left:950px;top:110px;transform:rotate(6deg)')}
-${phone(shots[0], 'left:600px;top:110px;transform:rotate(-6deg)')}
-${phone(shots[1], 'left:775px;top:60px;z-index:2')}
+<div class="device desktop"><img src="${shot('home')}"></div>
+<div class="device phone"><img src="${shot('day-phone')}"></div>
 </body></html>`);
 await page.waitForTimeout(400);
 await page.screenshot({ path: new URL('social-preview.png', brand).pathname });
