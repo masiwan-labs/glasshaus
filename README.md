@@ -83,7 +83,7 @@ And also:
 - **Visual editor:** *Add card › Glasshaus · …* sets every option, lists included, offers layouts as thumbnails, and fills in what it can: picking the area of a Room card fills in its sensors and buttons
 - **Glass lit by your lights:** a Room card takes the real colour of the lights that are on in the room, as strongly as they are bright; a light's tile takes its own colour too
 - **Animated gauges:** the tile of a humidity, battery or solar power sensor shows its level on the glass: water, a battery that fills up, a sun
-- **Rearranging:** the dashboards made by the wizard are Home Assistant sections views: drag a card to move it, the *Layout* tab sets its width
+- **Rearranging:** the dashboards made by the wizard are Home Assistant sections views: drag a card to move it, the *Layout* tab sets its width. A dashboard full of holes? *Glasshaus › Dashboards › **Rearrange*** sorts it by theme and lines it up in one tap, with Undo
 - **Actions:** `tap_action` and `hold_action` accept Home Assistant's actions: `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`
 - **Example dashboard:** `glasshaus-dashboard.yaml`, attached to every [release](https://github.com/masiwan-labs/glasshaus/releases/latest): 7 views ready to connect to your devices
 

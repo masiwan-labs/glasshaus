@@ -69,7 +69,7 @@ L'intégration ajoute aussi **Glasshaus** dans la barre latérale :
 
 - **Apparence** : la couleur d'accent, les coins des cards, le flou derrière elles, la densité (compacte, normale ou aérée) et les animations, avec un aperçu en direct ;
 - **Home Assistant** : le thème pour tout le monde, les onglets des tableaux de bord (comme chaque vue, icônes, texte, ou icône et texte), ce que montre la pilule « en cours » et ce qui est notifié (ci-dessous), et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
-- **Tableaux de bord** : l'assistant de démarrage (étape 4) ;
+- **Tableaux de bord** : le tableau de bord automatique et l'assistant de démarrage (étape 4), et **Réarranger** pour un tableau de bord que vous avez déjà ;
 - **Pour moi** : la langue des cards, les animations, la densité et les onglets, rien que pour vous ; et *Cet appareil*, le mode tablette murale (ci-dessous) ;
 - **À propos** : ce qui est installé, et les réglages enregistrés dans un fichier ou relus.
 
@@ -191,7 +191,10 @@ Une entité absente affiche « Introuvable » sans rien casser ; supprimez le bl
 
 ### Réorganiser
 
-Chaque page est une **vue en sections**. En mode modification (crayon) :
+**En un toucher :** *Glasshaus › Tableaux de bord › Réarranger un tableau de bord › **Réarranger***. Les cards sont triées par thème (Météo, Ma journée, Pièces, Lumières, Confort, Sécurité, Médias, Ménage, Énergie), chacun sous son titre, et alignées en colonnes équilibrées. Les tuiles sans hauteur choisie prennent la présentation *Compact* (les thermostats et les lecteurs gardent la leur), et les pastilles rejoignent l'en-tête, sur sa ligne quand il y a la place. Les autres réglages restent les mêmes, et un groupe sous un titre que vous avez écrit vous-même reste ensemble.
+**Annuler**, au même endroit et sur le même appareil, remet la disposition d'avant, tant que le tableau de bord n'a pas été modifié depuis. Une page avec quelque chose qui ne peut pas suivre (une section avec son propre fond, par exemple) reste telle quelle.
+
+**À la main :** chaque page est une **vue en sections**. En mode modification (crayon) :
 
 - **déplacer** une card : la glisser, même vers une autre section ;
 - **la modifier** : la toucher, l'éditeur visuel Glasshaus s'ouvre : les vignettes en haut choisissent une mise en page d'un geste (Tuile, Météo, Média, Navigation, Flux d'énergie, Personnes), les options sont rangées dans des sections repliables et les listes se réordonnent en glissant leur poignée ;

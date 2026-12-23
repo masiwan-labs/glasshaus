@@ -10,7 +10,10 @@ export default {
 title: My home
 badges:
   - domain: lock            # number of unlocked locks (hidden when 0)
-    icon: mdi:lock-open-variant`,
+    icon: mdi:lock-open-variant
+chips:                      # optional: status chips, beside the title when there is room
+  - domain: light
+  - domain: person`,
   images: [{ file: 'header', caption: 'Header', width: 400, tagline: 'Greeting for the time of day, title and alert badges.' }],
   // Showcase site configurator: offered settings and starting values (see site/configurator.js)
   configurator: ({ txt }) => ({ position: 9, init: { title: 'My home' }, fields: [

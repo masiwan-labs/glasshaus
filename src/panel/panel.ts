@@ -10,6 +10,7 @@ import { shellStatus } from '../shell/shell.ts';
 import { toast } from '../shell/toasts.ts';
 import { VERSION } from '../version.ts';
 import type { Hass } from '../types.ts';
+import { isOurs, isUntidy, rearrange, type Dashboard } from '../cards/setup/rearrange.ts';
 import { THEMES } from '../core/theme-list.ts';
 /* ------------------------------------------------------------------ */
 /* The Glasshaus panel (sidebar › Glasshaus)                            */
@@ -62,6 +63,8 @@ export class GlasshausPanel extends LitElement {
   declare _tab: Tab;
   _auto: string | null | undefined = undefined;
   _autoTaken: string[] = [];
+  /** The dashboards "Rearrange" can tidy up (undefined before knowing) */
+  _ours: { url: string | null; title: string; untidy: boolean; undo: boolean }[] | undefined = undefined;
   /** What is shown and edited: starts from what is saved */
   declare _house: HouseSettings;
   declare _personal: PersonalSettings;
@@ -251,7 +254,8 @@ export class GlasshausPanel extends LitElement {
     }
     if (this._wizard) (this._wizard as any).hass = this.hass;
     this._findAuto();
-    return html`${this._autoCard()}<p class="h lead">${t('Create a complete dashboard from your rooms and devices, or convert an older one.')}</p>${this._wizard || nothing}`;
+    this._findOurs();
+    return html`${this._autoCard()}${this._rearrangeCard()}<p class="h lead">${t('Create a complete dashboard from your rooms and devices, or convert an older one.')}</p>${this._wizard || nothing}`;
   }
 
   /** The automatic dashboard (src/strategy/): its address once it exists, null when there is none, undefined before knowing */
@@ -286,6 +290,59 @@ export class GlasshausPanel extends LitElement {
       <p class="h">${t('Home, Rooms, Lights, Climate and Energy, built from your house each time it opens. A new device appears by itself, and there is nothing to arrange. To place each card yourself, use the wizard below.')}</p>
       <div class="links">${this._auto ? html`<button class="btn main" @click=${() => navigate(`/${this._auto}`)}>${t('Open it')}</button>`
         : html`<button class="btn main" ?disabled=${!this._admin} @click=${() => this._createAuto()}>${t('Create it')}</button>`}</div>
+    </section>`;
+  }
+
+  /** "Rearrange": every dashboard with Glasshaus cards, tidied up in one tap; the one before is kept on this device, for Undo */
+  async _findOurs() {
+    if (this._ours !== undefined || !this.hass || !this._admin) return;
+    this._ours = [];
+    try {
+      const list = await this.hass.callWS<{ url_path: string; title?: string; mode?: string }[]>({ type: 'lovelace/dashboards/list' });
+      const all = [...(list.some((d) => d.url_path === 'lovelace') ? [] : [{ url_path: null, title: t('Overview') }]), ...list.filter((d) => !d.mode || d.mode === 'storage')];
+      const found = await Promise.all(all.map(async (d) => {
+        const config = await this._readDashboard(d.url_path);
+        return config && isOurs(config) ? [{ url: d.url_path, title: d.title || d.url_path || '', untidy: isUntidy(config, this._classOf), undo: !!this._before(d.url_path, config) }] : [];
+      }));
+      this._ours = found.flat();
+    } catch { /* no list: nothing to offer */ }
+    this.requestUpdate();
+  }
+  _classOf = (id: string): string | undefined => this.hass.states[id]?.attributes.device_class;
+  _readDashboard(url: string | null) { return this.hass.callWS<Dashboard>({ type: 'lovelace/config', url_path: url }).catch(() => null); }
+  /** The dashboard as it was before "Rearrange", unless it was edited since: Undo must not lose that work */
+  _before(url: string | null, now: Dashboard): Dashboard | null {
+    try {
+      const kept = JSON.parse(localStorage.getItem(`glasshaus-before-${url || 'lovelace'}`) || 'null');
+      return kept && same(kept.after, now) ? kept.before : null;
+    } catch { return null; }
+  }
+  async _rearrange(url: string | null, undo: boolean) {
+    const key = `glasshaus-before-${url || 'lovelace'}`;
+    try {
+      const now = await this._readDashboard(url);
+      const next = now && (undo ? this._before(url, now) : rearrange(now, this._classOf));
+      if (!next) { this._note = t('This dashboard was edited since: it is left as it is.'); this._ours = undefined; this.requestUpdate(); return; }
+      if (!undo) {
+        try { localStorage.setItem(key, JSON.stringify({ before: now, after: next })); }
+        catch { this._note = t('No room left in this browser to keep the current layout: nothing was changed.'); return; }
+      }
+      await this.hass.callWS({ type: 'lovelace/config/save', url_path: url, config: next });
+      if (undo) localStorage.removeItem(key);
+      this._note = undo ? t('Back to the layout before.') : t('Rearranged. Not to your taste? Undo brings the layout before back.');
+    } catch (e) { this._note = t('Could not save: {error}', { error: (e as Error)?.message || String(e) }); }
+    this._ours = undefined;
+    this.requestUpdate();
+  }
+  _rearrangeCard() {
+    if (!this._ours?.length) return nothing;
+    return html`<section class="card">
+      <h2>${t('Rearrange a dashboard')}</h2>
+      <p class="h">${t('Holes, narrow cards, everything mixed up? One tap sorts your cards by theme (rooms, comfort, security, media…) and lines them up in even columns, with compact tiles. Your other settings stay the same.')}</p>
+      ${this._ours.map((d) => this._row(d.title, d.untidy ? '' : t('Well arranged'), html`<div class="links in">
+        <button class="btn" @click=${() => navigate(`/${d.url || 'lovelace'}`)}>${t('Open it')}</button>
+        ${d.undo ? html`<button class="btn" data-undo=${d.url || 'lovelace'} @click=${() => this._rearrange(d.url, true)}>${t('Undo')}</button>` : nothing}
+        ${d.untidy ? html`<button class="btn main" data-rearrange=${d.url || 'lovelace'} @click=${() => this._rearrange(d.url, false)}>${t('Rearrange')}</button>` : nothing}</div>`))}
     </section>`;
   }
 
@@ -448,7 +505,7 @@ export class GlasshausPanel extends LitElement {
     .h.looks{margin-top:14px}
     .theme-opt{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);border-radius:999px;padding:9px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
     .theme-opt[aria-pressed=true]{background:var(--_accent);color:var(--_accentT);border-color:transparent}
-    .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.links.in{margin:0}
     .link{color:var(--_accent);font-weight:600;text-decoration:none;font-size:14px}
     .ok{color:var(--success-color,#43a047);font-weight:700}.bad{color:var(--error-color,#db4437);font-weight:700}
     .btn{display:inline-flex;align-items:center;border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);border-radius:999px;padding:9px 18px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}

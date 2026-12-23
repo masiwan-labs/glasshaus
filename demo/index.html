@@ -44,13 +44,13 @@ body[data-bar="hidden"] #toast{top:40px}
 body[data-layout="mobile"] .view{max-width:430px}
 body[data-single] .view{padding:20px 16px}
 .view{container-type:inline-size}
-.sv{--cols:4;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:24px 16px;padding:16px;grid-auto-flow:row dense;max-width:1400px;margin:0 auto;box-sizing:border-box}
-.sec{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-content:start;grid-column:span min(var(--cols),var(--cs,1))}
-.sec[data-cs="2"]{--cs:2}.sec[data-cs="3"]{--cs:3}.sec[data-cs="4"]{--cs:4}
+.sv{--fit:4;--cols:min(var(--fit),var(--max,4));display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:24px 16px;padding:16px;grid-auto-flow:row dense;max-width:min(1400px,var(--max,4)*466px);margin:0 auto;box-sizing:border-box}
+/* Like Home Assistant: a section has 12 columns per column it spans */
+.sec{--span:min(var(--cols),var(--cs,1));--n:calc(12*var(--span));display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;align-content:start;grid-column:span var(--span)}
 .sec>*{min-width:0}
 .sec .hd{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--secondary-text-color,var(--primary-text-color));padding:14px 4px 2px}
-@container (max-width:1100px){.sv{--cols:2}}
-@container (max-width:640px){.sv{--cols:1}}
+@container (max-width:1100px){.sv{--fit:2}}
+@container (max-width:640px){.sv{--fit:1}}
 .pied{position:sticky;bottom:8px;max-width:600px;margin:0 auto;padding:8px 0 max(8px,env(safe-area-inset-bottom));z-index:4}
 #toast{position:fixed;left:50%;top:76px;transform:translate(-50%,-10px);opacity:0;transition:.25s;background:rgba(10,14,24,.85);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:20;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
