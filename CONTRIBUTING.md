@@ -213,7 +213,7 @@ which writes `docs/releases/x.y.z.md` and opens a `chore:` PR to read. Merging t
 - **Also in this release** for the fixes. A fix that can be seen gets a before / after image.
 
 Images and links are relative (`../images/…`), so they show on GitHub; when published, links are pinned to the version's tag
-and images to the commit that brings the notes. An image made for the notes goes in `docs/images/releases/`, in the same PR.
+and images to the commit that brings the notes. An image made for the notes goes in `docs/images/releases/`, in the same PR. In the notes, show each screenshot with `width="60%"` (never `100%`: a full-width image is far too big on a release page); a grid of small images can use `32%`.
 Correcting the file later corrects the published release too.
 
 ## Documentation
