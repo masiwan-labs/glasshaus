@@ -13,7 +13,7 @@ entity: media_player.living_room_speaker`,
   // Paused for a while: it stays out of the live pill, and its position doesn't move
   demo: [['media_player.projector', 'paused', { friendly_name: 'Projector', device_class: 'tv', app_name: 'YouTube', media_title: 'Building a cabin by the lake, from the first plank to the last', media_artist: 'Slow Living',
     media_duration: 1458, media_position: 512, volume_level: 0.35, is_volume_muted: false, supported_features: 1 | 2 | 4 | 8 | 16 | 32 | 16384, entity_picture: PICTURE }]],
-  notes: 'A TV often has two players in Home Assistant: one only knows the open app, the other (Google Cast…) the title of the video. The card, the tile and the details panel read the title and the artwork from the second when both belong to the same device; otherwise, name it in `title_entity`.',
+  notes: 'A TV often has two players in Home Assistant: one only knows the open app, the other (Google Cast…) the title of the video. The card, the tile and the details panel read the title and the artwork from the second when both belong to the same device; otherwise, name it in `title_entity`.\n\n`one_line: true` keeps the artwork, the title and play/pause on one line.',
   images: [
     { file: 'media', caption: 'Media', width: 420, gesture: { type: 'tap', x: 0.208, y: 0.756 }, tagline: 'Title, artwork, controls and volume of the player.' },
     {
@@ -27,5 +27,5 @@ media_layout: video   # video, music or auto (video for a TV)`,
   ],
   // Showcase site configurator: offered settings and starting values (see site/configurator.js)
   configurator: ({ ent, txt, yes }) => ({ position: 4, init: { entity: 'media_player.living_room_speaker' }, fields: [
-    ent('entity', 'Player', ['media_player']), txt('name', 'Name'), { n: 'media_layout', label: 'Music or video', k: 'select', opts: [['', 'Automatic'], ['music', 'Music'], ['video', 'Video']] }, yes('large_art', 'Large artwork')] }),
+    ent('entity', 'Player', ['media_player']), txt('name', 'Name'), { n: 'media_layout', label: 'Music or video', k: 'select', opts: [['', 'Automatic'], ['music', 'Music'], ['video', 'Video']] }, yes('large_art', 'Large artwork'), yes('one_line', 'One line')] }),
 } satisfies CardInfo;

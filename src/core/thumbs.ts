@@ -26,6 +26,7 @@ export const THUMBS: Record<string, SVGTemplateResult> = {
   /* Media */
   'media-standard': svg`${card(14, 10, 68, 40)}${fill(20, 16, 18, 18, 4)}${bar(44, 18, 28)}${bar(44, 25, 18, 3)}${dot(36, 42, 3)}${dot(48, 42, 4, true)}${dot(60, 42, 3)}`,
   'media-video': svg`${card(14, 6, 68, 48)}${fill(14, 6, 68, 48, 8)}${bar(20, 28, 36)}${bar(20, 35, 56, 2)}${dot(24, 45, 3)}${dot(35, 45, 4, true)}${dot(46, 45, 3)}`,
+  'media-line': svg`${card(14, 21, 68, 18)}${fill(18, 24.5, 11, 11, 3)}${bar(34, 26, 26)}${bar(34, 32, 17, 3)}${dot(73, 30, 4.5, true)}`,
   'media-large': svg`${card(22, 2, 52, 56)}${fill(28, 8, 40, 30, 5)}${bar(30, 42, 26)}${dot(36, 51, 3)}${dot(48, 51, 4, true)}${dot(60, 51, 3)}`,
   /* Navigation */
   'nav-floating': svg`${card(6, 2, 84, 56, 6)}${bar(14, 10, 40)}${bar(14, 18, 60, 3)}${card(20, 42, 56, 11, 5.5)}${dot(30, 47.5, 2.5, true)}${dot(43, 47.5, 2.5)}${dot(56, 47.5, 2.5)}${dot(68, 47.5, 2.5)}`,

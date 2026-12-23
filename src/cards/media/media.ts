@@ -60,7 +60,11 @@ export class GlassMediaCard extends GlassBase {
     .art::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(8,10,18,.55),rgba(8,10,18,.25) 30%,rgba(8,10,18,.5) 55%,rgba(8,10,18,.86))}
     .video.pic .ic{background:rgba(8,10,18,.5)}.video.pic .grp{background:rgba(8,10,18,.45)}.video.pic .title{text-shadow:0 1px 8px rgba(0,0,0,.45)}
     .video.pic .bottom{gap:6px}
-    @container (max-width:280px){.top .ic{display:none}}`;
+    @container (max-width:280px){.top .ic{display:none}}
+    /* One line: the artwork, the title and play/pause */
+    .card.one{flex-direction:row;align-items:center;gap:10px;height:auto;min-height:60px;padding:8px 10px;border-radius:calc(var(--_r) - 6px)}
+    .one .top{flex:1;min-width:0;gap:10px}.one .top .ic{display:flex;width:44px;height:44px;border-radius:12px;background-size:cover;background-position:center}
+    .one .title{font-size:15px}.one .rb{position:relative;flex:none;width:42px;height:42px}`;
   }
 
   /** A bar to drag, or to move with the arrow keys. set: absent when the player can't do it */
@@ -110,6 +114,13 @@ export class GlassMediaCard extends GlassBase {
       can(playing ? 'pause' : 'play') ? button('play', playing ? t('Pause') : t('Play'), playing ? 'mdi:pause' : 'mdi:play', playPause) : '',
       can('next') ? button('next', t('Next'), 'mdi:skip-next', () => call('media_next_track')) : ''].filter(Boolean);
 
+    if (c.one_line) {
+      return html`<div class="card one"><div class="top press" ${this.press(id, c.tap_action, c.hold_action, { action: 'more-info' })}>
+        <div class="ic" style=${pic ? `background-image:url('${pic}')` : nothing}>${pic ? '' : icon(c.icon || (a.device_class === 'tv' ? 'mdi:television' : 'mdi:music'))}</div>
+        <div class="t"><div class="title">${title}</div><div class="lbl m">${playing ? html`<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>` : ''}${sub}</div></div></div>
+        ${st.state !== 'off' && can(playing ? 'pause' : 'play') ? html`<button class="rb" id="play" aria-label=${playing ? t('Pause') : t('Play')} @click=${playPause}>${icon(playing ? 'mdi:pause' : 'mdi:play')}</button>` : ''}</div>`;
+    }
+
     const vol = a.volume_level != null ? Math.round(a.volume_level * 100) : null;
     const muted = !!a.is_volume_muted;
     const volNow = this._held?.bar === 'vol' ? this._held.v : vol;
@@ -139,9 +150,9 @@ export class GlassMediaCard extends GlassBase {
     super.updated(changed);
     const st = this.st(this._config.entity);
     const from = st && nowPlaying(this._hass, st, this._config.title_entity).from;
-    const moving = !!from && from.state === 'playing' && !!progressOf(from);
+    const moving = !this._config.one_line && !!from && from.state === 'playing' && !!progressOf(from);
     if (moving && this.isConnected) this._tick ||= setInterval(() => { if (!this.classList.contains('off') && !document.hidden) this.redraw(); }, 1000);
     else { clearInterval(this._tick); this._tick = undefined; }
   }
-  getCardSize() { return 3; }
+  getCardSize() { return this._config.one_line ? 1 : 3; }
 }

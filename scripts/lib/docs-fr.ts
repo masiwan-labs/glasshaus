@@ -56,8 +56,8 @@ export const DOCS_FR: Record<string, string> = {
   "A grid of cards: 2 columns on mobile, 4 on a large screen.": "Une grille de cards : 2 colonnes sur mobile, 4 sur grand écran.",
   "Player": "Lecteur",
   "Large artwork": "Grande pochette",
-  "A TV often has two players in Home Assistant: one only knows the open app, the other (Google Cast…) the title of the video. The card, the tile and the details panel read the title and the artwork from the second when both belong to the same device; otherwise, name it in `title_entity`.":
-    "Une TV a souvent deux lecteurs dans Home Assistant : l’un ne connaît que l’application ouverte, l’autre (Google Cast…) le titre de la vidéo. La card, la tuile et le panneau de détails lisent le titre et l’image sur le second quand les deux appartiennent au même appareil ; sinon, indique-le dans `title_entity`.",
+  "A TV often has two players in Home Assistant: one only knows the open app, the other (Google Cast…) the title of the video. The card, the tile and the details panel read the title and the artwork from the second when both belong to the same device; otherwise, name it in `title_entity`.\n\n`one_line: true` keeps the artwork, the title and play/pause on one line.":
+    "Une TV a souvent deux lecteurs dans Home Assistant : l’un ne connaît que l’application ouverte, l’autre (Google Cast…) le titre de la vidéo. La card, la tuile et le panneau de détails lisent le titre et l’image sur le second quand les deux appartiennent au même appareil ; sinon, indique-le dans `title_entity`.\n\n`one_line: true` garde la pochette, le titre et lecture/pause sur une ligne.",
   "Media player: title, artwork, position, controls, volume. Only the buttons the player knows are shown": "Lecteur multimédia : titre, pochette, position, commandes, volume. Seuls les boutons que le lecteur connaît sont affichés",
   "Media · video": "Média · vidéo",
   "For a TV: the picture fills the card, the title and the position over it.": "Pour une TV : l’image remplit la card, avec le titre et la position par-dessus.",
@@ -117,6 +117,7 @@ export const DOCS_FR: Record<string, string> = {
   "Temperature curve": "Courbe de température",
   "Forecast for several days": "Prévisions sur plusieurs jours",
   "Compact version": "Version compacte",
+  "One line": "Une ligne",
   "Illustrated weather (a landscape that changes with the weather and the time of day), forecasts": "Météo illustrée (paysage qui change selon le temps et l'heure), prévisions",
   "Weather": "Météo",
   "`compact: true` keeps the weather in two lines, or a single one on a wide card: the current weather, then the next hours.\nWith `show_hourly: false`, the next days take their place (`show_daily: true`), or nothing at all.":

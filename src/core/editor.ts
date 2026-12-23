@@ -51,7 +51,7 @@ export const LABELS: Record<string, string> = {
   gauge: 'Animated gauge', gauge_max: 'Value of a full gauge (100, or 3000 W for the sun)',
   controls: '+ / − buttons', step: 'Setpoint step (°C)',
   show_hourly: 'Hourly forecast', show_daily: 'Daily forecast', days: 'Number of days', hours: 'Number of hours',
-  show_curve: 'Temperature curve', compact: 'Compact version', large_art: 'Large artwork',
+  show_curve: 'Temperature curve', compact: 'Compact version', one_line: 'One line', large_art: 'Large artwork',
   area: 'Home Assistant area (fills in the rest)', temperature: 'Temperature sensor', humidity: 'Humidity sensor',
   active_entity: 'Entity that tints the card (presence…)', navigation_path: 'Room view (e.g. /home/living-room)', buttons: 'Quick buttons',
   light_glow: 'The glass takes the colour of the lights that are on', lights: 'Lights to follow (the buttons\' and the area\'s if empty)',
@@ -216,11 +216,12 @@ export const EDITORS: Record<string, EditorDef> = {
   },
   'glasshaus-media-card': {
     presets: [
-      { id: 'media-standard', label: 'Standard', config: { media_layout: 'auto', large_art: false } },
-      { id: 'media-large', label: 'Large artwork', config: { media_layout: 'music', large_art: true } },
-      { id: 'media-video', label: 'media|Video', config: { media_layout: 'video', large_art: false } },
+      { id: 'media-standard', label: 'Standard', config: { media_layout: 'auto', large_art: false, one_line: false } },
+      { id: 'media-large', label: 'Large artwork', config: { media_layout: 'music', large_art: true, one_line: false } },
+      { id: 'media-video', label: 'media|Video', config: { media_layout: 'video', large_art: false, one_line: false } },
+      { id: 'media-line', label: 'One line', config: { media_layout: 'auto', large_art: false, one_line: true } },
     ],
-    schema: [E('entity', 'media_player'), X('content', 'Name and icon', [G([T('name'), I('icon')]), sel('media_layout', SELECT(MEDIA_LAYOUT_OPTS)), B('large_art')], 'mdi:text-short', true), X('player', 'Media player', [E('title_entity', 'media_player')], 'mdi:television-play'), X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
+    schema: [E('entity', 'media_player'), X('content', 'Name and icon', [G([T('name'), I('icon')]), sel('media_layout', SELECT(MEDIA_LAYOUT_OPTS)), G([B('large_art'), B('one_line')])], 'mdi:text-short', true), X('player', 'Media player', [E('title_entity', 'media_player')], 'mdi:television-play'), X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
   },
   'glasshaus-tile-card': {
     presets: [
