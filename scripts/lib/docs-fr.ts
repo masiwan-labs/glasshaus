@@ -60,7 +60,7 @@ export const DOCS_FR: Record<string, string> = {
     "Une TV a souvent deux lecteurs dans Home Assistant : l’un ne connaît que l’application ouverte, l’autre (Google Cast…) le titre de la vidéo. La card, la tuile et le panneau de détails lisent le titre et l’image sur le second quand les deux appartiennent au même appareil ; sinon, indique-le dans `title_entity`.",
   "Media player: title, artwork, position, controls, volume. Only the buttons the player knows are shown": "Lecteur multimédia : titre, pochette, position, commandes, volume. Seuls les boutons que le lecteur connaît sont affichés",
   "Media · video": "Média · vidéo",
-  "For a TV: the picture fills the card, the title and the position over it.": "Pour une TV : l’image remplit la card, avec le titre et la position par-dessus.",
+  "For a TV: the picture first, with the title, the app and one button. The volume is in the details panel.": "Pour une TV : l’image d’abord, avec le titre, l’application et un seul bouton. Le volume est dans le panneau de détails.",
   "Music or video": "Musique ou vidéo",
   "Music": "Musique",
   "Video": "Vidéo",

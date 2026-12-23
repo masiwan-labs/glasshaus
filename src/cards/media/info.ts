@@ -19,7 +19,7 @@ entity: media_player.living_room_speaker`,
     {
       file: 'media-video', caption: 'Media · video', width: 420,
       config: { type: 'custom:glasshaus-media-card', entity: 'media_player.projector' },
-      tagline: 'For a TV: the picture fills the card, the title and the position over it.',
+      tagline: 'For a TV: the picture first, with the title, the app and one button. The volume is in the details panel.',
       example: `type: custom:glasshaus-media-card
 entity: media_player.projector
 media_layout: video   # video, music or auto (video for a TV)`,
