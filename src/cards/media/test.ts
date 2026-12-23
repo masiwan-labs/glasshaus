@@ -17,6 +17,7 @@ export default [
   { name: 'live stream without a position', config: { entity: 'media_player.kitchen_radio' }, contains: ['Morning Show'], excludes: [':'] },
   { name: 'only what the player can do', config: { entity: 'media_player.my_tv' }, states: [
     ['media_player.my_tv', 'playing', { friendly_name: 'My TV', device_class: 'tv', media_title: 'News', supported_features: 1 | 8 | 1024 }, 'tv']], contains: ['News'], excludes: ['%'] },
+  { name: 'one line', config: { entity: 'media_player.projector', one_line: true }, contains: ['Building a cabin', 'Projector · YouTube'], excludes: ['8:32', '%'] },
   { name: 'app given by its identifier', config: { entity: 'media_player.my_tv' }, states: [
     ['media_player.my_tv', 'on', { friendly_name: 'My TV', device_class: 'tv', app_name: 'com.netflix.ninja' }, 'tv']], contains: ['Netflix'], excludes: ['ninja', 'Nothing'] },
   { name: 'home screen of the TV', config: { entity: 'media_player.my_tv' }, states: [

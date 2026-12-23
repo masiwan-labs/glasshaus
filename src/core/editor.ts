@@ -216,11 +216,12 @@ export const EDITORS: Record<string, EditorDef> = {
   },
   'glasshaus-media-card': {
     presets: [
-      { id: 'media-standard', label: 'Standard', config: { media_layout: 'auto', large_art: false } },
-      { id: 'media-large', label: 'Large artwork', config: { media_layout: 'music', large_art: true } },
-      { id: 'media-video', label: 'media|Video', config: { media_layout: 'video', large_art: false } },
+      { id: 'media-standard', label: 'Standard', config: { media_layout: 'auto', large_art: false, one_line: false } },
+      { id: 'media-large', label: 'Large artwork', config: { media_layout: 'music', large_art: true, one_line: false } },
+      { id: 'media-video', label: 'media|Video', config: { media_layout: 'video', large_art: false, one_line: false } },
+      { id: 'media-line', label: 'One line', config: { media_layout: 'auto', large_art: false, one_line: true } },
     ],
-    schema: [E('entity', 'media_player'), X('content', 'Name and icon', [G([T('name'), I('icon')]), sel('media_layout', SELECT(MEDIA_LAYOUT_OPTS)), B('large_art')], 'mdi:text-short', true), X('player', 'Media player', [E('title_entity', 'media_player')], 'mdi:television-play'), X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
+    schema: [E('entity', 'media_player'), X('content', 'Name and icon', [G([T('name'), I('icon')]), sel('media_layout', SELECT(MEDIA_LAYOUT_OPTS)), G([B('large_art'), B('one_line')])], 'mdi:text-short', true), X('player', 'Media player', [E('title_entity', 'media_player')], 'mdi:television-play'), X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
   },
   'glasshaus-tile-card': {
     presets: [

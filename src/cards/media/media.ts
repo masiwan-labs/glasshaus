@@ -63,7 +63,11 @@ export class GlassMediaCard extends GlassBase {
     .round{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;transition:transform .15s}
     .round:active{transform:scale(.94)}.round:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}.round ha-icon{--mdc-icon-size:24px}
     .thin{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(var(--_fg),.14)}.thin div{height:100%;background:var(--_accent)}
-    @container (max-width:280px){.top .ic,.foot .ic,.thumb{display:none}.video .foot{gap:8px}.round{width:40px;height:40px}}`;
+    @container (max-width:280px){.top .ic,.foot .ic,.thumb{display:none}.video .foot{gap:8px}.round{width:40px;height:40px}}
+    /* One line: the artwork, the title and play/pause */
+    .card.one{flex-direction:row;align-items:center;gap:10px;height:auto;min-height:60px;padding:8px 10px;border-radius:calc(var(--_r) - 6px)}
+    .one .top{flex:1;min-width:0;gap:10px}.one .top .ic{display:flex;width:44px;height:44px;border-radius:12px;background-size:cover;background-position:center}
+    .one .title{font-size:15px}.one .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.one .rb{position:relative;flex:none;width:42px;height:42px}`;
   }
 
   /** A bar to drag, or to move with the arrow keys. set: absent when the player can't do it */
@@ -104,7 +108,8 @@ export class GlassMediaCard extends GlassBase {
     /* Without a title, the open app says more than "Nothing playing" */
     const title = now.title || (st.state === 'off' ? t('Off') : now.app || t('Nothing playing'));
     const app = now.title ? now.app : undefined;
-    const sub = [c.name || a.friendly_name, (video && app) || now.artist || app || stateLabel(this._hass, st)].filter(Boolean).join(' · ');
+    const sub = c.one_line ? [c.name || a.friendly_name, app, now.artist || (app ? '' : stateLabel(this._hass, st))].filter(Boolean).join(' · ')
+      : [c.name || a.friendly_name, (video && app) || now.artist || app || stateLabel(this._hass, st)].filter(Boolean).join(' · ');
 
     /* Only the buttons this player knows. When the state comes from the other player of the TV, this one can't tell play from pause */
     const can = (what: Parameters<typeof playerCan>[1]) => playerCan(st, what);
@@ -114,6 +119,15 @@ export class GlassMediaCard extends GlassBase {
       can('previous') ? button('prev', t('Previous'), 'mdi:skip-previous', () => call('media_previous_track')) : '',
       can(playing ? 'pause' : 'play') ? button('play', playing ? t('Pause') : t('Play'), playing ? 'mdi:pause' : 'mdi:play', playPause) : '',
       can('next') ? button('next', t('Next'), 'mdi:skip-next', () => call('media_next_track')) : ''].filter(Boolean);
+
+    /* The TV may not say if it plays: the button then shows both */
+    const unsure = !playing && st.state === 'on' && now.from === st;
+    if (c.one_line) {
+      return html`<div class="card one"><div class="top press" ${this.press(id, c.tap_action, c.hold_action, { action: 'more-info' })}>
+        <div class="ic" style=${pic ? `background-image:url('${pic}')` : nothing}>${pic ? '' : icon(c.icon || (a.device_class === 'tv' ? 'mdi:television' : 'mdi:music'))}</div>
+        <div class="t"><div class="title">${title}</div><div class="lbl m">${playing ? html`<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>` : ''}${sub}</div></div></div>
+        ${st.state !== 'off' && can(playing ? 'pause' : 'play') ? html`<button class="rb" id="play" aria-label=${unsure ? t('Play or pause') : playing ? t('Pause') : t('Play')} @click=${playPause}>${icon(unsure ? 'mdi:play-pause' : playing ? 'mdi:pause' : 'mdi:play')}</button>` : ''}</div>`;
+    }
 
     const vol = a.volume_level != null ? Math.round(a.volume_level * 100) : null;
     const muted = !!a.is_volume_muted;
@@ -135,8 +149,6 @@ export class GlassMediaCard extends GlassBase {
 
     const texts = html`<span class="sub">${playing ? html`<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>` : ''}${sub}</span>`;
     if (video) {
-      /* The TV may not say if it plays: the button then shows both */
-      const unsure = !playing && st.state === 'on' && now.from === st;
       const main = st.state !== 'off' && can(playing ? 'pause' : 'play')
         ? html`<button class="round" id="play" aria-label=${unsure ? t('Play or pause') : playing ? t('Pause') : t('Play')} ${stopEvents()} @click=${playPause}>${icon(unsure ? 'mdi:play-pause' : playing ? 'mdi:pause' : 'mdi:play')}</button>` : '';
       return html`<div class="card video press" tabindex="0" role="button" aria-label=${title} ${this.press(id, c.tap_action, c.hold_action, { action: 'more-info' })}>
@@ -156,9 +168,9 @@ export class GlassMediaCard extends GlassBase {
     super.updated(changed);
     const st = this.st(this._config.entity);
     const from = st && nowPlaying(this._hass, st, this._config.title_entity).from;
-    const moving = !!from && from.state === 'playing' && !!progressOf(from);
+    const moving = !this._config.one_line && !!from && from.state === 'playing' && !!progressOf(from);
     if (moving && this.isConnected) this._tick ||= setInterval(() => { if (!this.classList.contains('off') && !document.hidden) this.redraw(); }, 1000);
     else { clearInterval(this._tick); this._tick = undefined; }
   }
-  getCardSize() { return 3; }
+  getCardSize() { return this._config.one_line ? 1 : 3; }
 }

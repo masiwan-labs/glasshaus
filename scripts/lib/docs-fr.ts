@@ -56,8 +56,8 @@ export const DOCS_FR: Record<string, string> = {
   "A grid of cards: 2 columns on mobile, 4 on a large screen.": "Une grille de cards : 2 colonnes sur mobile, 4 sur grand écran.",
   "Player": "Lecteur",
   "Large artwork": "Grande pochette",
-  "A TV often has two players in Home Assistant: one only knows the open app, the other (Google Cast…) the title of the video. The card, the tile and the details panel read the title and the artwork from the second when both belong to the same device; otherwise, name it in `title_entity`.":
-    "Une TV a souvent deux lecteurs dans Home Assistant : l’un ne connaît que l’application ouverte, l’autre (Google Cast…) le titre de la vidéo. La card, la tuile et le panneau de détails lisent le titre et l’image sur le second quand les deux appartiennent au même appareil ; sinon, indique-le dans `title_entity`.",
+  "A TV often has two players in Home Assistant: one only knows the open app, the other (Google Cast…) the title of the video. The card, the tile and the details panel read the title and the artwork from the second when both belong to the same device; otherwise, name it in `title_entity`.\n\n`one_line: true` keeps the artwork, the title and play/pause on one line.":
+    "Une TV a souvent deux lecteurs dans Home Assistant : l’un ne connaît que l’application ouverte, l’autre (Google Cast…) le titre de la vidéo. La card, la tuile et le panneau de détails lisent le titre et l’image sur le second quand les deux appartiennent au même appareil ; sinon, indique-le dans `title_entity`.\n\n`one_line: true` garde la pochette, le titre et lecture/pause sur une ligne.",
   "Media player: title, artwork, position, controls, volume. Only the buttons the player knows are shown": "Lecteur multimédia : titre, pochette, position, commandes, volume. Seuls les boutons que le lecteur connaît sont affichés",
   "Media · video": "Média · vidéo",
   "For a TV: the picture, the title, the app and one button on a single row. The volume is in the details panel.": "Pour une TV : l’image, le titre, l’application et un seul bouton sur une ligne. Le volume est dans le panneau de détails.",
