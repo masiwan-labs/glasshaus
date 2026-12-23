@@ -388,6 +388,7 @@ export const FR: Record<string, string> = {
   "media|Music": "Musique",
   "media|Video": "Vidéo",
   "Mute": "Couper le son",
+  "Play or pause": "Lecture ou pause",
   "Unmute": "Remettre le son",
   "Volume down": "Baisser le volume",
   "Volume up": "Monter le volume",

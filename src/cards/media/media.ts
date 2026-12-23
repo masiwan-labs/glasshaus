@@ -2,6 +2,7 @@ import { GlassBase } from '../../core/base.ts';
 import { html, nothing, type PropertyValues } from 'lit';
 import { icon, stateLabel } from '../../core/utils.ts';
 import { pct, t } from '../../core/i18n.ts';
+import { stopEvents } from '../../core/lit.ts';
 import { appIcon } from '../../core/media-apps.ts';
 import { clock, nowPlaying, playerCan, playerIds, progressOf } from '../../core/media.ts';
 /* ------------------------------------------------------------------ */
@@ -28,8 +29,8 @@ export class GlassMediaCard extends GlassBase {
     .top{display:flex;gap:12px;align-items:center;position:relative}.top .ic{border-radius:14px;width:48px;height:48px}
     .t{flex:1;min-width:0}.title{font-size:20px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .line{display:flex;align-items:center;gap:8px}.sub{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    /* The app open on the TV, on the line above the title */
-    .app{display:inline-flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0;max-width:60%;margin-left:auto;padding:3px 9px 3px 7px;border-radius:999px;background:var(--_chip);color:var(--_text);font-size:11px;font-weight:700}
+    /* The app open on the TV */
+    .app{display:inline-flex;align-items:center;gap:4px;min-width:0;padding:3px 9px 3px 7px;border-radius:999px;background:var(--_chip);color:var(--_text);font-size:11px;font-weight:700}
     .app ha-icon{--mdc-icon-size:14px;flex:none}.app span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .disc{width:${disc}px;height:${disc}px;border-radius:50%;border:6px solid rgba(0,0,0,.45);flex:none;
       background:conic-gradient(from 40deg,#6b4c8a,#d58a5a,#3a5f8a,#6b4c8a);background-size:cover;background-position:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
@@ -56,15 +57,21 @@ export class GlassMediaCard extends GlassBase {
     .eq i{width:2px;height:100%;border-radius:1px;background:var(--_accent);transform-origin:bottom;animation:gh-eq 1.2s ease-in-out infinite}
     .eq i:nth-child(2){animation-delay:-.4s}.eq i:nth-child(3){animation-delay:-.8s}
     @keyframes gh-eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
-    /* Video: the picture fills the card, the texts stay light on a dark veil whatever the theme */
-    .video .title{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-    .video.pic{--_text:#fff;--_muted:rgba(255,255,255,.82);--_chip:rgba(255,255,255,.24);--_stroke:rgba(255,255,255,.2);
-      min-height:min(56.25cqw,340px)}
+    /* Video: the picture first. The app in a corner, the title at the bottom, one button; the rest is in the details panel */
+    .card.video{cursor:pointer;justify-content:flex-end}
+    .video .foot{display:flex;align-items:center;gap:14px;position:relative}
+    .video .title{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:18px;margin-top:2px}
+    .video .app{position:absolute;top:14px;left:14px;max-width:calc(100% - 28px)}
+    .video .foot .ic{border-radius:14px;width:48px;height:48px}
+    .round{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+    .round:active{transform:scale(.94)}.round:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}.round ha-icon{--mdc-icon-size:24px}
+    .thin{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(var(--_fg),.14)}.thin div{height:100%;background:var(--_accent)}
+    /* On the picture the texts are light, whatever the theme; the veil only covers the bottom */
+    .video.pic{--_text:#fff;--_muted:rgba(255,255,255,.85);--_chip:rgba(255,255,255,.2);--_stroke:rgba(255,255,255,.22);min-height:min(56.25cqw,340px)}
     .art{position:absolute;inset:0;background-size:cover;background-position:center}
-    .art::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(8,10,18,.55),rgba(8,10,18,.25) 30%,rgba(8,10,18,.5) 55%,rgba(8,10,18,.86))}
-    .video.pic .ic,.video.pic .app{background:rgba(8,10,18,.5)}.video.pic .grp{background:rgba(8,10,18,.45)}.video.pic .title{text-shadow:0 1px 8px rgba(0,0,0,.45)}
-    .video.pic .bottom{gap:6px}
-    @container (max-width:280px){.top .ic{display:none}}
+    .art::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(8,10,18,.55) 65%,rgba(8,10,18,.88))}
+    .video.pic .app{background:rgba(8,10,18,.6)}.video.pic .title{text-shadow:0 1px 8px rgba(0,0,0,.5)}.video.pic .thin{background:rgba(255,255,255,.28)}
+    @container (max-width:280px){.top .ic,.foot .ic{display:none}}
     /* One line: the artwork, the title and play/pause */
     .card.one{flex-direction:row;align-items:center;gap:10px;height:auto;min-height:60px;padding:8px 10px;border-radius:calc(var(--_r) - 6px)}
     .one .top{flex:1;min-width:0;gap:10px}.one .top .ic{display:flex;width:44px;height:44px;border-radius:12px;background-size:cover;background-position:center}
@@ -105,12 +112,12 @@ export class GlassMediaCard extends GlassBase {
     const now = nowPlaying(this._hass, st, c.title_entity);
     const playing = now.playing;
     const video = c.media_layout === 'video' || (c.media_layout !== 'music' && a.device_class === 'tv');
+    const pic = now.picture;
     /* Without a title, the open app says more than "Nothing playing" */
     const title = now.title || (st.state === 'off' ? t('Off') : now.app || t('Nothing playing'));
     const app = now.title ? now.app : undefined;
     const sub = c.one_line ? [c.name || a.friendly_name, app, now.artist || (app ? '' : stateLabel(this._hass, st))].filter(Boolean).join(' · ')
-      : [c.name || a.friendly_name, now.artist || (app ? !video && app : stateLabel(this._hass, st))].filter(Boolean).join(' · ');
-    const pic = now.picture;
+      : [c.name || a.friendly_name, now.artist || (app ? !(video && pic) && app : stateLabel(this._hass, st))].filter(Boolean).join(' · ');
 
     /* Only the buttons this player knows. When the state comes from the other player of the TV, this one can't tell play from pause */
     const can = (what: Parameters<typeof playerCan>[1]) => playerCan(st, what);
@@ -146,10 +153,23 @@ export class GlassMediaCard extends GlassBase {
         playerCan(now.from, 'seek') ? (v) => call('media_seek', { seek_position: Math.round((v / 100) * run.duration) }, now.from.entity_id) : undefined)}
       <span class="time m">-${clock(run.duration - at!)}</span></div>` : '';
 
-    return html`<div class="card ${video ? 'video' : ''} ${video && pic ? 'pic' : ''}">${video && pic ? html`<div class="art" style=${`background-image:url('${pic}')`}></div>` : html`<div class="glow"></div>`}
+    const texts = html`<span class="sub">${playing ? html`<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>` : ''}${sub}</span>`;
+    if (video) {
+      const badge = app ? html`<span class="app">${icon(appIcon(app))}<span>${app}</span></span>` : '';
+      /* The TV may not say if it plays: the button then shows both */
+      const unsure = !playing && st.state === 'on' && now.from === st;
+      const main = st.state !== 'off' && can(playing ? 'pause' : 'play')
+        ? html`<button class="round" id="play" aria-label=${unsure ? t('Play or pause') : playing ? t('Pause') : t('Play')} ${stopEvents()} @click=${playPause}>${icon(unsure ? 'mdi:play-pause' : playing ? 'mdi:pause' : 'mdi:play')}</button>` : '';
+      return html`<div class="card video press ${pic ? 'pic' : ''}" tabindex="0" role="button" aria-label=${title} ${this.press(id, c.tap_action, c.hold_action, { action: 'more-info' })}>
+        ${pic ? html`<div class="art" style=${`background-image:url('${pic}')`}></div>${badge}` : html`<div class="glow"></div>`}
+        <div class="foot">${pic ? '' : html`<div class="ic">${icon(c.icon || (now.app && appIcon(now.app) !== 'mdi:apps' ? appIcon(now.app) : 'mdi:television'))}</div>`}
+          <div class="t"><div class="lbl m line">${texts}</div><div class="title">${title}</div></div>${main}</div>
+        ${run ? html`<div class="thin" role="progressbar" aria-label=${t('Position')} aria-valuenow=${Math.round((run.position / run.duration) * 100)}><div style="width:${(run.position / run.duration) * 100}%"></div></div>` : ''}</div>`;
+    }
+    return html`<div class="card"><div class="glow"></div>
       <div class="top press" ${this.press(id, c.tap_action, c.hold_action, { action: 'more-info' })}><div class="ic">${icon(c.icon || (a.device_class === 'tv' ? 'mdi:television' : 'mdi:music'))}</div>
-        <div class="t"><div class="lbl m line"><span class="sub">${playing ? html`<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>` : ''}${sub}</span>${video && app ? html`<span class="app">${icon(appIcon(app))}<span>${app}</span></span>` : ''}</div><div class="title">${title}</div></div>
-        ${video ? '' : html`<div class="disc ${playing ? 'spin' : ''}" style=${pic ? `background-image:url('${pic}')` : nothing}></div>`}</div>
+        <div class="t"><div class="lbl m line">${texts}</div><div class="title">${title}</div></div>
+        <div class="disc ${playing ? 'spin' : ''}" style=${pic ? `background-image:url('${pic}')` : nothing}></div></div>
       ${progress || buttons.length || volume ? html`<div class="bottom">${progress}${buttons.length || volume ? html`<div class="ctl">${buttons.length ? html`<div class="grp">${buttons}</div>` : ''}${volume}</div>` : ''}</div>` : ''}</div>`;
   }
 
