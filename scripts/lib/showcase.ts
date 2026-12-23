@@ -36,9 +36,9 @@ const battery = { label: 'Storage', name: 'Battery' };
 /* The whole house on one screen: the cards the wall tablet does not show, with room to breathe */
 const home = view(
   section(3, header([LIGHTS, PEOPLE, SHUTTERS, MEDIA])),
-  section(1, full('weather', { entity: 'weather.home', height: 323 }), full('appliances', { one_line: true, appliances: [{ entity: 'sensor.washing_machine', name: 'Washer' }, 'sensor.dryer', 'sensor.dishwasher'] }), full('vacuum', { entity: 'vacuum.robot', rooms: ['living_room', 'kitchen', 'bedroom'] })),
-  section(1, wide(6, living), wide(6, kitchen), full('heating'), tile('cover.bedroom_shutter', { height: 116 }), tile('switch.air_purifier', { height: 116 })),
-  section(1, full('calendar', { title: 'Coming up', content: 'calendar', max_events: 3 }), energyFlow),
+  section(1, full('weather', { entity: 'weather.home', height: 279 }), full('heating')),
+  section(1, wide(6, living), wide(6, kitchen), full('calendar', { title: 'Coming up', content: 'calendar', max_events: 3 }), full('appliances', { compact: true, appliances: [{ entity: 'sensor.washing_machine', name: 'Washer' }, 'sensor.dryer', 'sensor.dishwasher'] })),
+  section(1, energyFlow, full('vacuum', { entity: 'vacuum.robot', rooms: ['living_room', 'kitchen', 'bedroom'] })),
 );
 /* The same dashboard, morning and evening */
 const moments = view(
