@@ -25,7 +25,7 @@ After two cycles, the time left is estimated from the usual length of the last o
 tapped it (Companion app), even with the page closed. Without a phone, it becomes a Home Assistant notification.
 
 \`hide_idle: true\` only shows the machines that are running or just finished, \`compact: true\` puts them side by side,
-and \`image\` replaces the drawing with your own picture.`,
+\`one_line: true\` keeps the machines that are running or done on one line, with their time left, and \`image\` replaces the drawing with your own picture.`,
   images: [{
     file: 'appliances', caption: 'Appliances', width: 420,
     tagline: 'Time left, program, and a notification when the machine is done.',
@@ -41,7 +41,7 @@ appliances:
     position: 5,
     init: { title: 'Appliances', appliances: ['sensor.dishwasher', 'sensor.washing_machine', 'sensor.dryer'] },
     fields: [txt('title', 'Title'), multi('appliances', 'Appliances (found automatically if empty)', ['sensor']),
-      yes('compact', 'Side by side'), yes('hide_idle', 'Hide the ones that are off')],
+      yes('compact', 'Side by side'), yes('one_line', 'One line'), yes('hide_idle', 'Hide the ones that are off')],
   }),
   // Fake entities added to the demo for this card: [entity_id, state, attributes]
   demo: [

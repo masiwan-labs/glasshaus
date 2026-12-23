@@ -42,6 +42,10 @@ export const THUMBS: Record<string, SVGTemplateResult> = {
   /* Appliances */
   'appliances-list': svg`${card(14, 4, 68, 52)}${[17, 41].map((y, i) => svg`${dot(26, y, 6, i === 0)}${bar(38, y - 6, 26)}${bar(38, y, 18, 3)}${fill(38, y + 5, i ? 12 : 24, 3, 1.5)}`)}`,
   'appliances-compact': svg`${[10, 50].map((x, i) => svg`${card(x, 8, 36, 44)}${dot(x + 18, 21, 7, i === 0)}${bar(x + 8, 34, 20)}${fill(x + 6, 43, i ? 10 : 18, 3, 1.5)}`)}`,
+  'appliances-line': svg`${card(12, 20, 72, 20)}${[20, 43, 66].map((x, i) => svg`${dot(x + 1, 30, 4, i === 0)}${bar(x + 7, 26, 9, 3)}${bar(x + 7, 31, 6, 3)}`)}`,
+  /* Alerts */
+  'alerts-list': svg`${[5, 23, 41].map((y, i) => svg`${card(14, y, 68, 15, 6)}${dot(23, y + 7.5, 4, i === 0)}${bar(32, y + 4, 28, 3)}${bar(32, y + 9, 18, 3)}`)}`,
+  'alerts-line': svg`${card(14, 21, 68, 18)}${dot(25, 30, 5, true)}${bar(35, 26, 16)}${bar(35, 32, 30, 3)}${line('M71 28.5 L74 31.5 L77 28.5')}`,
   /* Robot vacuum */
   'vacuum-full': svg`${card(18, 2, 60, 56)}${dot(30, 14, 6, true)}${bar(42, 9, 24)}${bar(42, 16, 16, 3)}${fill(24, 25, 48, 8, 4)}${[24, 41, 58].map((x) => bar(x, 39, 14, 14))}`,
   'vacuum-compact': svg`${card(14, 12, 68, 36)}${dot(26, 23, 5, true)}${bar(36, 19, 20)}${bar(36, 25, 14, 3)}${dot(72, 23, 5, true)}${[20, 40, 60].map((x) => bar(x, 36, 16, 6))}`,
