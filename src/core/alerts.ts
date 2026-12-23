@@ -1,11 +1,12 @@
 import { since } from '../details/history.ts';
 import type { Hass, HassEntity } from '../types.ts';
+import { adviceHint, adviceIcon, adviceTitle, airAlert, houseAir, measureText } from './air.ts';
 import { pct, t } from './i18n.ts';
 import { defaultIcon, domainOf, num } from './utils.ts';
 /* ------------------------------------------------------------------ */
 /* What needs attention in the house                                    */
 /* ------------------------------------------------------------------ */
-/* Leaks, smoke, openings left open, unlocked or jammed locks, low batteries: found from the entities themselves.
+/* Leaks, smoke, openings left open, unlocked or jammed locks, low batteries, a room to air: found from the entities themselves.
    Used by the Alerts card, the live pill and the glass notifications. */
 export type Severity = 'critical' | 'warning' | 'info';
 export interface HouseAlert {
@@ -13,7 +14,7 @@ export interface HouseAlert {
   /** What puts it right: a service called on the entity */
   action?: { label: string; svc: [string, string] } | null;
 }
-export interface AlertOptions { exclude?: string[]; open_minutes?: number; batteries?: boolean; battery_threshold?: number; battery_exclude?: string[] }
+export interface AlertOptions { exclude?: string[]; open_minutes?: number; batteries?: boolean; air?: boolean; battery_threshold?: number; battery_exclude?: string[] }
 export const ALERT_BIN: Record<string, [Severity, string, string]> = {
   moisture: ['critical', 'Water leak detected', 'mdi:water-alert'], smoke: ['critical', 'Smoke detected', 'mdi:smoke-detector-alert'],
   gas: ['critical', 'Gas detected', 'mdi:gas-cylinder'], carbon_monoxide: ['critical', 'Carbon monoxide detected', 'mdi:molecule-co'],
@@ -61,5 +62,15 @@ export const houseAlerts = (h: Hass, c: AlertOptions = {}): HouseAlert[] => {
       out.push({ id, sev: 'info', icon: 'mdi:battery-alert-variant-outline', title: `${t('Low battery')} · ${pct(num(st.state, 0))}`, sub: name(st) });
     }
   });
+  if (c.air !== false) {
+    const { rooms, out: outside } = houseAir(h);
+    rooms.forEach((x) => {
+      const a = airAlert(x); if (!a) return;
+      const because = a.because!.entity, id = a.device || because;
+      if (excl.has(id) || excl.has(because)) return;
+      out.push({ id, sev: a.kind === 'leave' ? 'critical' : 'warning', icon: adviceIcon(a.kind), title: `${x.room.name}${t(': ')}${adviceTitle(a.kind).replace(/^./, (l) => l.toLocaleLowerCase())}`,
+        sub: [measureText(a.because!), adviceHint(a.kind, outside)].filter(Boolean).join(' · '), action: a.device ? { label: t('Turn on'), svc: ['homeassistant', 'turn_on'] } : null });
+    });
+  }
   return out;
 };

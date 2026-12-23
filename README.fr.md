@@ -133,7 +133,7 @@ En haut des tableaux de bord, une petite **pilule « en cours »** montre ce qui
 
 <p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/pill-fr.webp" alt="La pilule « en cours » en haut d'un tableau de bord, ouverte sur le lave-vaisselle : encore 42 minutes, une barre de progression et un bouton pour être prévenu à la fin" width="99%"></p>
 
-Des **notifications en verre** glissent en haut de tous les écrans ouverts, tablettes murales comprises : une machine a fini, quelqu'un sonne, une fuite. Vos automatisations peuvent afficher les leurs avec l'action `glasshaus.notify`.
+Des **notifications en verre** glissent en haut de tous les écrans ouverts, tablettes murales comprises : une machine a fini, quelqu'un sonne, une fuite, une pièce à aérer. Vos automatisations peuvent afficher les leurs avec l'action `glasshaus.notify`.
 
 <p align="center">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-fr.webp" alt="Le panneau Glasshaus, onglet Apparence : couleur d'accent, coins, flou, densité, animations et aperçu en direct, à côté de la barre latérale de Home Assistant en verre" width="49%">

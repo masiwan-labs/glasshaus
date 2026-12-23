@@ -30,6 +30,7 @@ import { testNotifications } from './lib/real-ha/notifications.ts';
 import { testPill } from './lib/real-ha/pill.ts';
 import { testSettings } from './lib/real-ha/settings.ts';
 import { THEMES as THEME_LIST } from '../src/core/theme-list.ts';
+import { testAir } from './lib/real-ha/air.ts';
 import { testVacuum } from './lib/real-ha/vacuum.ts';
 
 const ROOT = new URL('../', import.meta.url).pathname;
@@ -325,6 +326,11 @@ try {
     for (const id of entityList) await ws({ type: 'config/entity_registry/update', entity_id: id, area_id: zone.area_id }).catch(() => {});
   }
 
+  // The demo integration has 54 ppm of carbon monoxide: a real alert, which would sit on every page
+  for (const e of (await ws({ type: 'config/entity_registry/list' })).filter((x) => x.platform === 'demo' && /carbon_monoxide/.test(x.entity_id))) {
+    await ws({ type: 'config/entity_registry/update', entity_id: e.entity_id, hidden_by: 'user' });
+  }
+
   // Departure sensors, like those of the "Île-de-France Mobilités" integration (missing from the demo integration)
   for (const [i, min] of [3, 7, 12, 18].entries()) {
     await api(`/api/states/sensor.idfm_gare_de_lyon_saint_denis_pleyel_${i}`, { method: 'POST', headers: auth, body: JSON.stringify({
@@ -393,6 +399,9 @@ try {
   // Heating: a mode for every thermostat, then everything off and back on
   step('Heating of the house');
   for (const [n, o, d] of await testHeating({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
+
+  // Air quality: advice, notification, purifier
+  for (const [n, o, d] of await testAir({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
 
   // 4. Screenshots and readability
   const photograph = async (themeId, labelText, format, screen, screenName) => {

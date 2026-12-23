@@ -26,7 +26,7 @@ export class GlassAlertsCard extends GlassBase {
   alerts() {
     const c = this._config; const h = this._hass; const out = [];
     const name = (st) => st.attributes.friendly_name || st.entity_id;
-    if (c.auto !== false) out.push(...houseAlerts(h, { exclude: c.exclude, open_minutes: c.open_minutes, batteries: c.batteries, battery_threshold: c.battery_threshold, battery_exclude: c.battery_exclude }));
+    if (c.auto !== false) out.push(...houseAlerts(h, { exclude: c.exclude, open_minutes: c.open_minutes, batteries: c.batteries, air: c.air, battery_threshold: c.battery_threshold, battery_exclude: c.battery_exclude }));
     (c.alerts || []).forEach((r) => {
       const st = h.states[r.entity]; if (!st) return;
       let hit = r.state != null ? [].concat(r.state).map(String).includes(st.state) : true;

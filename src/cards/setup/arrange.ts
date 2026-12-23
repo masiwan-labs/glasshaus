@@ -63,7 +63,7 @@ export const lay = (cards: CardConfig[]): CardConfig[] => {
    has a single row of sections, one per column, and its blocks (a heading and its cards) are shared out between them. */
 export interface Block { cards: CardConfig[]; height: number; /** One card that already says what its heading says */ plain?: boolean }
 /* Usual heights, in pixels: only to even out the columns */
-const HEIGHT: Record<string, number> = { weather: 396, calendar: 480, media: 208, room: 150, tile: 150, heating: 353, appliances: 125, vacuum: 200, graph: 155, 'energy-flow': 300, transport: 273, people: 240 };
+const HEIGHT: Record<string, number> = { weather: 396, calendar: 480, media: 208, room: 150, tile: 150, heating: 353, 'air-quality': 280, appliances: 125, vacuum: 200, graph: 155, 'energy-flow': 300, transport: 273, people: 240 };
 const GAP = 8, HEADING = 32, MAX_COLUMNS = 3;
 const heightOf = (c: CardConfig) => (c.type === 'heading' ? HEADING - GAP : c.one_line ? 70 : isLow(c) ? LOW : HEIGHT[shortType(c).replace(/^glasshaus-|-card$/g, '')] || 150);
 /** Cards that stay together, under a heading or not */
@@ -129,7 +129,7 @@ const BY_CARD: Record<string, Theme> = {
   'glasshaus-weather-card': 'weather', 'weather-forecast': 'weather',
   'glasshaus-room-card': 'rooms', area: 'rooms',
   'glasshaus-calendar-card': 'day', 'glasshaus-transport-card': 'day', 'glasshaus-people-card': 'day', calendar: 'day', 'todo-list': 'day', 'shopping-list': 'day', clock: 'day', map: 'day',
-  'glasshaus-heating-card': 'comfort', thermostat: 'comfort', humidifier: 'comfort',
+  'glasshaus-heating-card': 'comfort', 'glasshaus-air-quality-card': 'comfort', thermostat: 'comfort', humidifier: 'comfort',
   'glasshaus-appliances-card': 'household', 'glasshaus-vacuum-card': 'household',
   'glasshaus-media-card': 'media', 'media-control': 'media',
   'glasshaus-energy-flow-card': 'energy', 'alarm-panel': 'security',
@@ -141,7 +141,7 @@ const BY_DOMAIN: Record<string, Theme> = {
   vacuum: 'household', lawn_mower: 'household', media_player: 'media', remote: 'media',
 };
 const ENERGY_CLASS = new Set(['power', 'energy', 'gas', 'water', 'current', 'voltage', 'monetary', 'energy_storage', 'apparent_power', 'reactive_power', 'power_factor']);
-const COMFORT_CLASS = new Set(['temperature', 'humidity', 'co2', 'carbon_dioxide', 'pm25', 'pm10', 'aqi', 'volatile_organic_compounds', 'atmospheric_pressure', 'illuminance']);
+const COMFORT_CLASS = new Set(['temperature', 'humidity', 'co2', 'carbon_dioxide', 'pm25', 'pm10', 'aqi', 'volatile_organic_compounds', 'volatile_organic_compounds_parts', 'nitrogen_dioxide', 'carbon_monoxide', 'radon', 'atmospheric_pressure', 'illuminance']);
 export const themeOf = (c: CardConfig, classOf: ClassOf): Theme => {
   const type = shortType(c);
   if (BY_CARD[type]) return BY_CARD[type];
@@ -162,7 +162,7 @@ const OURS = new Set([...Object.values(DOMAIN_TITLES), 'Rooms', 'Devices', ...OR
 export const isOurHeading = (c: CardConfig): boolean => c.type === 'heading' && !c.tap_action && !c.badges && (!c.heading || OURS.has(String(c.heading)));
 
 /* Large cards that carry their own name */
-const NAMED = /^glasshaus-(weather|calendar|transport|heating|vacuum|media|energy-flow|graph)-card$/;
+const NAMED = /^glasshaus-(weather|calendar|transport|heating|air-quality|vacuum|media|energy-flow|graph)-card$/;
 const isNamed = (c: CardConfig) => NAMED.test(shortType(c)) && !isSmall(c);
 
 /** Cards under a heading (none: null), as a page has them */

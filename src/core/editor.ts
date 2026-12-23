@@ -1,6 +1,7 @@
 import { LitElement, html, nothing } from 'lit';
 import { domainOf } from './utils.ts';
 import { language, setLanguage, t } from './i18n.ts';
+import { AIR_CLASSES } from './air.ts';
 import { thumb } from './thumbs.ts';
 import type { CardConfig, Hass, HassArea, HassDevice, HassEntityRegistryEntry } from '../types.ts';
 /* ------------------------------------------------------------------ */
@@ -58,7 +59,7 @@ export const LABELS: Record<string, string> = {
   info: 'Extra info', secondary_entity: 'Secondary entity', secondary_name: 'Secondary name', bars: 'Number of bars',
   graph_height: 'Graph height (px)', chips: 'Chips', scroll: 'Horizontal scrolling', badges: 'Badges',
   auto: 'Automatic detection', open_minutes: 'Open alert after (min)', battery_threshold: 'Low battery threshold (%)',
-  batteries: 'Watch batteries', battery_exclude: 'Batteries to ignore', show_empty: 'Show "All is well" when there is no alert',
+  batteries: 'Watch batteries', air: 'Say when a room needs air', battery_exclude: 'Batteries to ignore', show_empty: 'Show "All is well" when there is no alert',
   empty_message: 'Message when all is well', max: 'Alerts shown before "+ others"', exclude: 'Entities to ignore', alerts: 'Custom alerts',
   tap_action: 'Tap action', hold_action: 'Long press action', floating: 'Floating bar', items: 'Navigation buttons',
   lines: 'Lines', walk_minutes: 'Walking time to the stop', count: 'Departures shown per line',
@@ -171,6 +172,7 @@ export const suggestCard = (hass: Hass, id: string): Suggestion | Suggestion[] |
   if (d === 'weather') return { config: { type: 'custom:glasshaus-weather-card', entity: id } };
   if (d === 'media_player') return [{ label: t('Player'), config: { type: 'custom:glasshaus-media-card', entity: id } }, { label: t('Tile'), config: { type: 'custom:glasshaus-tile-card', entity: id } }];
   if (d === 'vacuum') return [{ label: t('Robot vacuum'), config: { type: 'custom:glasshaus-vacuum-card', entity: id } }, { label: t('Tile'), config: { type: 'custom:glasshaus-tile-card', entity: id } }];
+  if (d === 'sensor' && AIR_CLASSES.includes(dc) && dc !== 'humidity') return [{ label: t('Air quality'), config: { type: 'custom:glasshaus-air-quality-card' } }, { label: t('Tile'), config: { type: 'custom:glasshaus-tile-card', entity: id } }];
   if (['light', 'switch', 'fan', 'cover', 'lock', 'climate', 'input_boolean'].includes(d)) return { config: { type: 'custom:glasshaus-tile-card', entity: id } };
   if (d === 'sensor' && /^sensor\.idfm_.*_\d+$/.test(id)) return { config: { type: 'custom:glasshaus-transport-card', lines: [{ entity: id }] } };
   if (d === 'sensor' && ['power', 'energy', 'temperature', 'humidity', 'carbon_dioxide', 'water', 'gas'].includes(dc)) {
@@ -278,7 +280,7 @@ export const EDITORS: Record<string, EditorDef> = {
       { id: 'alerts-list', label: 'List', config: { one_line: false } },
       { id: 'alerts-line', label: 'One line', config: { one_line: true } },
     ],
-    schema: [B('one_line'), G([B('auto'), B('batteries')]), G([N('open_minutes', 0, 240, 1, 'min'), N('battery_threshold', 5, 50, 5, '%')]),
+    schema: [B('one_line'), G([B('auto'), B('batteries'), B('air')]), G([N('open_minutes', 0, 240, 1, 'min'), N('battery_threshold', 5, 50, 5, '%')]),
       G([B('show_empty'), N('max', 1, 10)]), T('empty_message'),
       sel('exclude', { entity: { multiple: true } }),
       sel('battery_exclude', { entity: { multiple: true, domain: 'sensor', device_class: 'battery' } }),
@@ -353,11 +355,12 @@ export const DEFAULTS: Record<string, CardConfig> = {
   'glasshaus-tile-card': { slider: true, controls: true, light_glow: true, height: 150, gauge: 'auto' },
   'glasshaus-room-card': { light_glow: true },
   'glasshaus-graph-card': { hours: 24, bars: 24 },
-  'glasshaus-alerts-card': { auto: true, batteries: true, open_minutes: 10, battery_threshold: 20, max: 3 },
+  'glasshaus-alerts-card': { auto: true, batteries: true, air: true, open_minutes: 10, battery_threshold: 20, max: 3 },
   'glasshaus-transport-card': { count: 3 },
   'glasshaus-nav-card': { floating: true },
   'glasshaus-calendar-card': { view: 'list', content: 'all', days: 7, max_events: 6, max_items: 6, bin_day: true, add_items: true },
   'glasshaus-heating-card': { all_off: true },
+  'glasshaus-air-quality-card': { show_outside: true },
   'glasshaus-energy-flow-card': { show_self_sufficiency: true },
   'glasshaus-appliances-card': { notify: true },
   'glasshaus-vacuum-card': { show_rooms: true, show_map: true, show_care: true },
