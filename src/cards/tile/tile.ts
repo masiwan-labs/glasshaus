@@ -30,7 +30,11 @@ export class GlassTileCard extends GlassBase {
     .lamp{position:absolute;inset:0;background:var(--_warm);pointer-events:none;opacity:.45}.lamp~.z .lbl{color:var(--_text)}
     .card.sl{touch-action:pan-y}.card.sliding .fill{transition:none}
     .hint{position:absolute;left:14px;right:14px;bottom:8px;height:3px;border-radius:2px;background:var(--_chip);opacity:0;transition:opacity .2s}
-    .card.sliding .hint{opacity:1}${GAUGE_CSS}`;
+    .card.sliding .hint{opacity:1}
+    /* Low tile: no room for the value under the name, it goes beside the icon */
+    .low .row{align-items:center;gap:6px}.low .ic{width:34px;height:34px}.low .ic ha-icon{--mdc-icon-size:19px}
+    .low .big{flex:1;min-width:0;margin:0;font-size:18px;text-align:right}.low .big.xl{font-size:16px;letter-spacing:-.3px}.low .big.now{display:block;white-space:nowrap;font-size:14px}.low .step{gap:4px}.low .step .rb{width:28px;height:28px}
+    .low .lbl,.low .name{line-height:1.25}${GAUGE_CSS}`;
   }
   look(st) {
     const d = domainOf(st.entity_id);
@@ -113,14 +117,16 @@ export class GlassTileCard extends GlassBase {
     const fw = sl && !sl.vol ? sl.v : lk.fill != null && lk.bg ? lk.fill : 0;
     const f = showFill ? this.fillW('t', fw) : null;
     const fill = f ? html`<div class="fill" style="width:${f.from}%;background:${lk.bg || sl.bg}" data-w="${f.w}%"></div>` : '';
-    return html`<div class="card press ${sl ? 'sl' : ''}" tabindex="0" role="button" style=${lamp} aria-label=${c.name || a.friendly_name}
+    const low = (c.height || 150) < 145;
+    const value = html`<div class="big ${xl ? 'xl' : title ? 'now' : ''}" .textContent=${live(big)}></div>`;
+    return html`<div class="card press ${sl ? 'sl' : ''}${low ? ' low' : ''}" tabindex="0" role="button" style=${lamp} aria-label=${c.name || a.friendly_name}
       ${this.press(c.entity, c.tap_action, c.hold_action)} @pointerdown=${sl ? (e: PointerEvent) => this.dragStart(e, sl) : null}
       @pointermove=${sl ? (e: PointerEvent) => this.drag(e, sl) : null} @pointerup=${sl ? () => this.dragFinish(sl) : null} @pointercancel=${sl ? () => this.dragFinish(sl) : null}
       >${lamp ? html`<div class="lamp"></div>` : ''}${gauge ? drawGauge(gauge) : ''}${fill}${sl ? html`<div class="hint"><div class="fill" style="border-radius:2px;background:var(--_text)"></div></div>` : ''}
       ${c.image ? html`<img class="img" src=${c.image} alt="">` : ''}
-      <div class="z row"><div class="ic ${gauge ? gaugeIcon(gauge) : lk.ic || ''}${this.anim(c.entity)}">${entIcon(st, c.icon || (gauge?.kind === 'sun' && !a.icon ? 'mdi:solar-power-variant' : undefined))}</div>${extra}</div>
+      <div class="z row"><div class="ic ${gauge ? gaugeIcon(gauge) : lk.ic || ''}${this.anim(c.entity)}">${entIcon(st, c.icon || (gauge?.kind === 'sun' && !a.icon ? 'mdi:solar-power-variant' : undefined))}</div>${low ? value : ''}${extra}</div>
       <div class="z"><div class="lbl m">${label}</div><div class="name">${c.name || a.friendly_name || c.entity}</div>
-      <div class="big ${xl ? 'xl' : title ? 'now' : ''}" .textContent=${live(big)}></div></div></div>`;
+      ${low ? '' : value}</div></div>`;
   }
 
   /* Dragging a finger on the tile sets the brightness, position, speed or volume */

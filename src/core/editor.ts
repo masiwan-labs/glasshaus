@@ -271,7 +271,11 @@ export const EDITORS: Record<string, EditorDef> = {
       B('scroll'), SPAN],
   },
   'glasshaus-alerts-card': {
-    schema: [G([B('auto'), B('batteries')]), G([N('open_minutes', 0, 240, 1, 'min'), N('battery_threshold', 5, 50, 5, '%')]),
+    presets: [
+      { id: 'alerts-list', label: 'List', config: { one_line: false } },
+      { id: 'alerts-line', label: 'One line', config: { one_line: true } },
+    ],
+    schema: [B('one_line'), G([B('auto'), B('batteries')]), G([N('open_minutes', 0, 240, 1, 'min'), N('battery_threshold', 5, 50, 5, '%')]),
       G([B('show_empty'), N('max', 1, 10)]), T('empty_message'),
       sel('exclude', { entity: { multiple: true } }),
       sel('battery_exclude', { entity: { multiple: true, domain: 'sensor', device_class: 'battery' } }),

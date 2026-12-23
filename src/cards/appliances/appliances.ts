@@ -36,21 +36,32 @@ export const statusText = (s: ApplianceStatus, now = Date.now()): string => {
   return s.phase === 'idle' ? t('appliance|Off') : t('Unavailable');
 };
 
+/** The same in one or two words, for the one-line layout: "42 min", "Done" */
+const shortText = (s: ApplianceStatus): string => {
+  if (s.phase === 'running' && s.remaining) return `${s.estimated ? '~ ' : ''}${durationText(s.remaining)}`;
+  if (s.phase === 'paused') return t('Paused');
+  if (s.phase === 'done') return t('appliance|Done');
+  return statusText(s);
+};
+
 export class GlasshausAppliancesCard extends GlassBase {
   declare _tick: ReturnType<typeof setInterval>;
   declare _unremind: (() => void) | undefined;
   /* Configuration offered when the card is added from Home Assistant: every appliance found */
   static getStubConfig(): CardConfig { return {}; }
   static columnCount = 6;
+  /* One line needs the whole width of its section */
+  getGridOptions() { return { columns: this._config?.one_line ? 12 : 6 }; }
 
   /* Visual editor */
   static get editor(): EditorDef {
     return {
       presets: [
-        { id: 'appliances-list', label: 'List', config: { compact: false } },
-        { id: 'appliances-compact', label: 'Side by side', config: { compact: true } },
+        { id: 'appliances-list', label: 'List', config: { compact: false, one_line: false } },
+        { id: 'appliances-compact', label: 'Side by side', config: { compact: true, one_line: false } },
+        { id: 'appliances-line', label: 'One line', config: { compact: false, one_line: true } },
       ],
-      schema: [T('title'), G([B('compact'), B('hide_idle')]), B('notify'),
+      schema: [T('title'), G([B('compact'), B('one_line')]), B('hide_idle'), B('notify'),
         LIST('appliances', {
           entity: F('State of the appliance, or power of its smart plug', { entity: { domain: ['sensor', 'binary_sensor'] } }, { required: true }),
           name: F('Name', { text: {} }),
@@ -124,7 +135,11 @@ export class GlasshausAppliancesCard extends GlassBase {
     .p .t{width:100%;flex:none}.p .name{font-size:14px}
     .p .l{justify-content:center}.p .st{white-space:normal;text-wrap:balance}.p .end{display:none}
     .p .bell{position:absolute;top:8px;right:8px;width:34px;height:34px}.p .bell ha-icon{--mdc-icon-size:17px}
-    .empty{padding:8px 2px 6px}`;
+    .empty{padding:8px 2px 6px}
+    .card.one{padding:9px 14px;min-height:60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));align-items:center;gap:8px 12px}
+    .q{display:flex;align-items:center;gap:9px;min-width:0}.q .pic{width:32px;height:35px}.q .t>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .q .pic .ok{width:15px;height:15px;right:-5px;bottom:-2px}.q .pic .ok ha-icon{--mdc-icon-size:10px}.q .bar{height:3px;margin-top:4px}
+    .one .empty{display:flex;align-items:center;gap:10px;padding:0;grid-column:1/-1}.one .empty ha-icon{--mdc-icon-size:20px}`;
   }
 
   /* One appliance: its picture, what it does, the bar under the time left, the bell */
@@ -142,6 +157,11 @@ export class GlasshausAppliancesCard extends GlassBase {
       ${s.phase === 'done' ? html`<span class="ok${justDone ? ' pop' : ''}">${icon('mdi:check')}</span>` : ''}</div>`;
     const bell = canRemind ? html`<button class="rb bell${waits ? ' on' : ''}" aria-pressed=${String(waits)} title=${t('Notify me when it\'s done')} aria-label=${`${a.name}: ${t('Notify me when it\'s done')}`}
       ${stopEvents()} @click=${() => setReminder(this._hass, a, !waits)}>${icon(waits ? 'mdi:bell-ring' : 'mdi:bell-outline')}</button>` : '';
+    if (c.one_line) {
+      return html`<div class="q press ${s.phase}" tabindex="0" role="button" aria-label=${`${a.name}, ${text}`} ${press(tap, hold)}>${pic}
+        <div class="t"><div class="lbl m">${a.name}</div><div class="st">${shortText(s)}</div>
+          ${bar ? html`<div class="bar"><i style="width:${Math.max(3, s.progress! * 100)}%"></i></div>` : ''}</div></div>`;
+    }
     return html`<div class="${c.compact ? 'p' : 'row'} press ${s.phase}" tabindex="0" role="button" aria-label=${`${a.name}, ${text}`} ${press(tap, hold)}>
       ${pic}<div class="t"><div class="name">${a.name}</div>
         <div class="l"><span class="st">${text}</span>${s.endsAt && s.phase === 'running' && s.remaining! > 1 ? html`<span class="end">${t('ends at {time}', { time: clockText(s.endsAt) })}</span>` : ''}</div>
@@ -155,6 +175,11 @@ export class GlasshausAppliancesCard extends GlassBase {
     const changed = () => this.redraw();
     const all = this.rows().map((a) => ({ a, s: statusOf(this._hass, a, changed) }));
     const shown = c.hide_idle ? all.filter(({ s }) => s.phase !== 'idle' && s.phase !== 'unknown') : all;
+    if (c.one_line) {
+      /* Only the machines that matter now: running, waiting to start, or just finished */
+      const now = all.filter(({ s }) => s.phase !== 'idle' && s.phase !== 'unknown');
+      return html`<div class="card one">${now.length ? now.map(({ a, s }) => this.row(a, s)) : html`<div class="lbl m empty">${icon('mdi:washing-machine')}${all.length ? t('All the machines are off.') : t('No appliance found. Pick the state of a machine, or the power of its smart plug, in the card\'s editor.')}</div>`}</div>`;
+    }
     const running = all.filter(({ s }) => isBusy(s)).length;
     const title = c.title ?? t('Appliances');
     const summary = running ? t('{n} running', { n: running }) : all.length ? t('Nothing running') : '';
@@ -162,5 +187,5 @@ export class GlasshausAppliancesCard extends GlassBase {
       ${shown.length ? html`<div class=${c.compact ? 'grid' : 'list'}>${shown.map(({ a, s }) => this.row(a, s))}</div>`
         : html`<div class="lbl m empty">${all.length ? t('All the machines are off.') : t('No appliance found. Pick the state of a machine, or the power of its smart plug, in the card\'s editor.')}</div>`}</div>`;
   }
-  getCardSize() { return this._config.compact ? 4 : 1 + 2 * Math.max(1, this._hass ? this.rows().length : 2); }
+  getCardSize() { return this._config.one_line ? 1 : this._config.compact ? 4 : 1 + 2 * Math.max(1, this._hass ? this.rows().length : 2); }
 }

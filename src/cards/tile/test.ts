@@ -15,5 +15,8 @@ export default [
     ['media_player.my_tv', 'on', { friendly_name: 'My TV', device_class: 'tv', app_name: 'YouTube' }, 'tv'],
     ['media_player.my_tv_cast', 'playing', { friendly_name: 'My TV Cast', app_name: 'YouTube', media_title: 'Building a tiny house' }, 'tv']] },
   { name: 'paused player', config: { entity: 'media_player.kitchen_radio' }, contains: ['Paused'], excludes: ['Morning Show'] },
+  { name: 'low tile keeps its value', config: { entity: 'light.tv_strip', height: 100 }, contains: ['TV strip', '35'] },
+  { name: 'title on a low tile', config: { entity: 'media_player.kitchen_radio', height: 100 }, contains: ['Lo-fi Radio'], states: [
+    ['media_player.kitchen_radio', 'playing', { friendly_name: 'Kitchen radio', media_title: 'Lo-fi Radio' }]] },
   { name: 'no entity', config: {}, error: 'entity' },
 ] satisfies TestCase[];
