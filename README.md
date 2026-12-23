@@ -2,16 +2,16 @@
 
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/logo-180.png" alt="" width="96">
 
-# Glasshaus for Home Assistant
+# Glasshaus
 
-**Frosted-glass cards: elegant, minimal, ready to use.**<br>
-One download with no dependencies: the cards, twelve matching themes and a complete dashboard.
+**The complete glass interface for Home Assistant.**<br>
+Cards, themes, automatic dashboards and settings, in one install.
 
 **English** · [Français](https://github.com/masiwan-labs/glasshaus/blob/main/README.fr.md)
 
 [![Latest release](https://img.shields.io/github/v/release/masiwan-labs/glasshaus?label=release&color=7cc4ff)](https://github.com/masiwan-labs/glasshaus/releases/latest)
 [![Checks](https://github.com/masiwan-labs/glasshaus/actions/workflows/checks.yml/badge.svg)](https://github.com/masiwan-labs/glasshaus/actions/workflows/checks.yml)
-![Home Assistant](https://img.shields.io/badge/Home%20Assistant-cards-41bdf5?logo=homeassistant&logoColor=white)
+![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.9%2B-41bdf5?logo=homeassistant&logoColor=white)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-success)
 ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Fran%C3%A7ais-7cc4ff)
 
@@ -23,6 +23,16 @@ One download with no dependencies: the cards, twelve matching themes and a compl
 <sub>One dashboard, morning and evening. <a href="https://glasshaus.masiwan-labs.workers.dev/#day-night">Drag the line yourself on the website</a>.</sub>
 
 </div>
+
+## One install, the whole interface
+
+- **[Cards](#the-cards)** for the lights, the heating, the music, the energy, the calendar… all set in a visual editor.
+- **[Dashboards](#dashboards)** made from your rooms and devices, by a wizard or automatically.
+- **[Themes](#themes):** twelve palettes, light and dark.
+- **[Home Assistant itself](#home-assistant-in-glass)** in glass: sidebar, tabs, dialogs, notifications, and a mode for wall tablets.
+- **One panel** in the sidebar to set it all, for the whole house or just for you.
+
+Take it all, or only the cards: they also work with your current theme and dashboards.
 
 ## In action
 
@@ -84,9 +94,20 @@ And also:
 - **Visual editor:** *Add card › Glasshaus · …* sets every option, lists included, offers layouts as thumbnails, and fills in what it can: picking the area of a Room card fills in its sensors and buttons
 - **Glass lit by your lights:** a Room card takes the real colour of the lights that are on in the room, as strongly as they are bright; a light's tile takes its own colour too
 - **Animated gauges:** the tile of a humidity, battery or solar power sensor shows its level on the glass: water, a battery that fills up, a sun
-- **Rearranging:** the dashboards made by the wizard are Home Assistant sections views: drag a card to move it, the *Layout* tab sets its width. A dashboard full of holes? *Glasshaus › Dashboards › **Rearrange*** sorts it by theme and lines it up in one tap, with Undo
 - **Actions:** `tap_action` and `hold_action` accept Home Assistant's actions: `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`
-- **Example dashboard:** `glasshaus-dashboard.yaml`, attached to every [release](https://github.com/masiwan-labs/glasshaus/releases/latest): 7 views ready to connect to your devices
+
+## Dashboards
+
+A complete dashboard without writing YAML:
+
+- **Setup wizard:** it finds your rooms and devices, then creates a home page and one page per room. The result is yours to edit.
+- **Automatic dashboard:** Home, Rooms, Lights, Climate and Energy, built from your house each time it opens. A new device appears by itself.
+- **Rearrange:** a dashboard full of holes? *Glasshaus › Dashboards › **Rearrange*** sorts it by theme and lines it up in one tap, with Undo.
+
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/automatic.webp" alt="The Rooms page of the automatic dashboard: one card per room, sorted by floor, each with its lights and devices" width="80%"></p>
+
+The wizard's dashboards are Home Assistant sections views: drag a card to move it, the *Layout* tab sets its width.
+Prefer YAML? `glasshaus-dashboard.yaml`, attached to every [release](https://github.com/masiwan-labs/glasshaus/releases/latest), has 7 views ready to connect to your devices.
 
 ## Themes
 
@@ -138,13 +159,12 @@ At the top of the dashboards, a small **live pill** shows what is going on: the 
 <p align="center">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel.webp" alt="The Glasshaus panel, Appearance tab: accent colour, corners, blur, density, animations and a live preview, beside Home Assistant's sidebar in glass" width="49%">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/panel-interface.webp" alt="The Glasshaus panel, Home Assistant tab: the theme for everyone, the dashboard tabs and what the live pill shows" width="49%">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/automatic.webp" alt="The Rooms page of the automatic dashboard: one card per room, sorted by floor, each with its lights and devices" width="49%">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/tablet.webp" alt="The clock screen of a wall tablet: the time, the date and the weather outside" width="49%">
 </p>
 
 ## Installation
 
-The button opens Glasshaus in the Marketplace of your Home Assistant: one download brings the cards and the themes.
+The button opens Glasshaus in the Marketplace of your Home Assistant: one download brings the whole interface.
 
 <p><a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=integration"><img align="absmiddle" alt="Install Glasshaus" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install.png" height="46"></a></p>
 

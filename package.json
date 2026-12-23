@@ -2,7 +2,7 @@
   "name": "glasshaus",
   "version": "0.11.0",
   "private": true,
-  "description": "Frosted-glass custom cards for Home Assistant, with matching themes",
+  "description": "The complete glass interface for Home Assistant: cards, themes, automatic dashboards and settings",
   "type": "module",
   "scripts": {
     "build": "node scripts/build-cards.ts && node scripts/build-themes.ts && node scripts/build-integration.ts && node scripts/build-dashboard.ts && node scripts/build-demo.ts",

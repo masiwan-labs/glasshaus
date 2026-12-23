@@ -47,7 +47,7 @@ h1{margin:0;font-size:68px;font-weight:700;letter-spacing:-1.5px;line-height:1}
 .phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:34px;display:block}
 </style></head><body>
 <div class="text"><div class="title">${logo}<h1>Glasshaus</h1></div><p class="ha">for Home Assistant</p>
-<p class="tag">Frosted-glass cards and themes.<br>Elegant, minimal, ready to use.</p>
+<p class="tag">The complete glass interface:<br>cards, themes, dashboards.</p>
 <p class="sub">English &amp; French · install from the Marketplace</p>
 <div class="pills"><span class="pill">12 themes</span><span class="pill">Light and dark</span></div></div>
 ${phone(shots[2], 'left:950px;top:110px;transform:rotate(6deg)')}

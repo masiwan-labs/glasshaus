@@ -6,7 +6,7 @@
 - **Il faut :** Home Assistant 2026.9 ou plus récent, avec le *Marketplace* (intégré depuis 2026.11) ou HACS
 - **Étapes :** 1 et 2 pour installer ; 5 pour mettre à jour ; 6 et 7 facultatives
 
-Glasshaus est **une intégration** : un seul téléchargement apporte les cards et les thèmes. En l'ajoutant,
+Glasshaus est **une intégration** : un seul téléchargement apporte toute l'interface. En l'ajoutant,
 les cards arrivent dans les ressources de vos tableaux de bord et les thèmes dans la liste des thèmes, tout seuls.
 
 **Le chemin court.** Le bouton ouvre Glasshaus dans votre Home Assistant (*My Home Assistant* ; la première fois, il demande l'adresse de votre instance) :
