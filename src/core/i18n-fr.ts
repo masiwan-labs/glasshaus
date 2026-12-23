@@ -757,6 +757,7 @@ export const FR: Record<string, string> = {
   "Full": "Complète",
   "Week": "Semaine",
   "Compact": "Compacte",
+  "One line": "Une ligne",
   "Standard": "Standard",
   "Tall": "Haute",
   "Button": "Bouton",

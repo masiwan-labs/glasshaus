@@ -113,6 +113,8 @@ export const DOCS_FR: Record<string, string> = {
   "Compact version": "Version compacte",
   "Illustrated weather (a landscape that changes with the weather and the time of day), forecasts": "Météo illustrée (paysage qui change selon le temps et l'heure), prévisions",
   "Weather": "Météo",
+  "`compact: true` keeps the weather in two lines, or a single one on a wide card: the current weather, then the next hours.\nWith `show_hourly: false`, the next days take their place (`show_daily: true`), or nothing at all.":
+    "`compact: true` fait tenir la météo sur deux lignes, ou une seule sur une card large : le temps actuel, puis les prochaines heures.\nAvec `show_hourly: false`, les prochains jours prennent leur place (`show_daily: true`), ou rien du tout.",
   "A landscape that changes with the weather and the time of day, plus the forecast.": "Un paysage qui change avec le temps et l’heure, et les prévisions.",
   // Energy flow card
   "Live power between solar panels, grid, battery and home, with slowly flowing dots and self-sufficiency": "La puissance en direct entre panneaux solaires, réseau, batterie et maison, avec des points qui circulent lentement et l'autonomie",
