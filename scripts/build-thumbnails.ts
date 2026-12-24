@@ -30,6 +30,7 @@ for (const lang of ['en', 'fr']) for (const c of catalog) {
   await page.evaluate(() => (window as any).__glasshausDemo.navigate('/my-home/home'));
   await page.waitForTimeout(400);
   await placeCard(page, cfg, i.width || 420);
+  await page.waitForTimeout(400); // data that arrives after the card (weather forecast) makes it taller: measure it complete
   // The thumbnail: theme background, rounded corners, card shrunk if needed to fit, name and tagline
   await page.evaluate(({ w, h, name, tagline }) => {
     const style = document.createElement('style');
