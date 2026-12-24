@@ -118,11 +118,18 @@ export const DOCS_FR: Record<string, string> = {
   "Forecast for several days": "Prévisions sur plusieurs jours",
   "Compact version": "Version compacte",
   "One line": "Une ligne",
-  "Illustrated weather (a landscape that changes with the weather and the time of day), forecasts": "Météo illustrée (paysage qui change selon le temps et l'heure), prévisions",
+  "Background": "Fond",
+  "Sky": "Ciel",
+  "Mountains": "Montagnes",
+  "Glass house": "Maison de verre",
+  "Seaside": "Bord de mer",
+  "Forest": "Forêt",
+  "City": "Ville",
+  "Illustrated weather (six backgrounds that change with the weather and the time of day), forecasts": "Météo illustrée (six fonds qui changent selon le temps et l'heure), prévisions",
   "Weather": "Météo",
-  "`compact: true` keeps the weather in two lines, or a single one on a wide card: the current weather, then the next hours.\nWith `show_hourly: false`, the next days take their place (`show_daily: true`), or nothing at all.":
-    "`compact: true` fait tenir la météo sur deux lignes, ou une seule sur une card large : le temps actuel, puis les prochaines heures.\nAvec `show_hourly: false`, les prochains jours prennent leur place (`show_daily: true`), ou rien du tout.",
-  "A landscape that changes with the weather and the time of day, plus the forecast.": "Un paysage qui change avec le temps et l’heure, et les prévisions.",
+  "Six drawn backgrounds (`scene`): `sky` (the default), `mountains`, `house` (a glass house that lights up in the evening and in the rain), `sea`, `forest` and `city`.\nEach one follows the weather, from fog to snow, and the sun: dawn, day, dusk and night. Your own photos (`images`) come first.\n\n`compact: true` keeps the weather in two lines, or a single one on a wide card: the current weather, then the next hours.\nWith `show_hourly: false`, the next days take their place (`show_daily: true`), or nothing at all.":
+    "Six fonds dessinés (`scene`) : `sky` (ciel, par défaut), `mountains` (montagnes), `house` (une maison de verre qui s'allume le soir et sous la pluie), `sea` (bord de mer), `forest` (forêt) et `city` (ville).\nChacun suit le temps, du brouillard à la neige, et le soleil : aube, jour, crépuscule et nuit. Vos propres photos (`images`) passent avant.\n\n`compact: true` fait tenir la météo sur deux lignes, ou une seule sur une card large : le temps actuel, puis les prochaines heures.\nAvec `show_hourly: false`, les prochains jours prennent leur place (`show_daily: true`), ou rien du tout.",
+  "Six backgrounds that change with the weather and the time of day, plus the forecast.": "Six fonds qui changent avec le temps et l’heure, et les prévisions.",
   // Energy flow card
   "Live power between solar panels, grid, battery and home, with slowly flowing dots and self-sufficiency": "La puissance en direct entre panneaux solaires, réseau, batterie et maison, avec des points qui circulent lentement et l'autonomie",
   "Signs follow Home Assistant's energy dashboard. Your inverter counts the other way round? `invert_grid: true` or `invert_battery: true`.\nOne sensor per direction? Use `grid_import` / `grid_export` and `battery_discharge` / `battery_charge` instead of `grid` and `battery`.\nWithout solar or battery, their bubble and lines disappear. Flows under 10 W are ignored (`idle_below`).\nTapping a bubble opens the details panel of its sensor, with its history.": "Les signes suivent le tableau de bord Énergie de Home Assistant. Votre onduleur compte dans l'autre sens ? `invert_grid: true` ou `invert_battery: true`.\nUn capteur par sens ? Utilisez `grid_import` / `grid_export` et `battery_discharge` / `battery_charge` à la place de `grid` et `battery`.\nSans solaire ou sans batterie, leur bulle et leurs lignes disparaissent. Les flux sous 10 W sont ignorés (`idle_below`).\nUn appui sur une bulle ouvre le panneau de détails de son capteur, avec son historique.",

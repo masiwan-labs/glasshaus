@@ -12,8 +12,8 @@
   const yes = (n, label, def = false) => ({ n, label: tr(label), k: 'bool', def });
   const num = (n, label, min, max, extra = {}) => ({ n, label: tr(label), k: 'num', min, max, ...extra });
   const multi = (n, label, dom, extra = {}) => ({ n, label: tr(label), k: 'multi', dom, full: true, ...extra });
-  // Labels of choice lists ("select" and "checks" fields)
-  const translated = (settings) => ({ ...settings, fields: settings.fields.map((f) => (f.opts ? { ...f, opts: f.opts.map(([v, label, ...rest]) => [v, tr(label), ...rest]) } : f)) });
+  // Choice lists ("select" and "checks" fields): their label and those of their options
+  const translated = (settings) => ({ ...settings, fields: settings.fields.map((f) => (f.opts ? { ...f, label: tr(f.label), opts: f.opts.map(([v, label, ...rest]) => [v, tr(label), ...rest]) } : f)) });
   const helpers = { ent, txt, yes, num, multi };
   // Display order: each info's "position", then the other cards
   window.GLASSHAUS_CONFIGURATOR = (window.GLASSHAUS_CONFIGURATOR_CARDS || [])

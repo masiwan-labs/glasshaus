@@ -237,6 +237,8 @@ In the mobile app, if nothing changes: *App settings › Troubleshooting › Res
 ## 6. Finishing touches (optional)
 
 - **Full screen without the top bar**: built in, on one screen, with the [wall tablet mode](#wall-tablet). To choose it per dashboard instead: the *kiosk-mode* card (through HACS), with `kiosk_mode: { hide_header: true }` at the top of the configuration.
+- **Weather background**: six drawings (sky, mountains, glass house, seaside, forest, city) that follow the weather and the sun,
+  chosen in the weather card's editor (*Background*) or with `scene: house`.
 - **Your own weather pictures**: photos in `/config/www/weather/`, then in the weather card
   `images: { sunny: /local/weather/sunny.jpg, sunny-night: /local/weather/night.jpg, rainy: /local/weather/rainy.jpg }`.
 - **Device pictures** on tiles: `image: /local/devices/lamp.png` (PNG with a transparent background).

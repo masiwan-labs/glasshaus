@@ -52,7 +52,7 @@ export const LABELS: Record<string, string> = {
   gauge: 'Animated gauge', gauge_max: 'Value of a full gauge (100, or 3000 W for the sun)',
   controls: '+ / − buttons', step: 'Setpoint step (°C)',
   show_hourly: 'Hourly forecast', show_daily: 'Daily forecast', days: 'Number of days', hours: 'Number of hours',
-  show_curve: 'Temperature curve', compact: 'Compact version', one_line: 'One line', large_art: 'Large artwork',
+  show_curve: 'Temperature curve', scene: 'Background', compact: 'Compact version', one_line: 'One line', large_art: 'Large artwork',
   area: 'Home Assistant area (fills in the rest)', temperature: 'Temperature sensor', humidity: 'Humidity sensor',
   active_entity: 'Entity that tints the card (presence…)', navigation_path: 'Room view (e.g. /home/living-room)', buttons: 'Quick buttons',
   light_glow: 'The glass takes the colour of the lights that are on', lights: 'Lights to follow (the buttons\' and the area\'s if empty)',
@@ -91,6 +91,7 @@ export const SEV_OPTS = opts([['critical', 'Critical (red)'], ['warning', 'Warni
 export const BADGE_COLOR_OPTS = opts([['warn', 'Orange (alert)'], ['ok', 'Green']]);
 export const GAUGE_OPTS = opts([['auto', 'Automatic'], ['water', 'gauge|Water'], ['battery', 'gauge|Battery'], ['sun', 'gauge|Sun'], ['none', 'gauge|None']]);
 export const MEDIA_LAYOUT_OPTS = opts([['auto', 'Automatic (video for a TV)'], ['music', 'media|Music'], ['video', 'media|Video']]);
+export const SCENE_OPTS = opts([['sky', 'scene|Sky'], ['mountains', 'scene|Mountains'], ['house', 'scene|Glass house'], ['sea', 'scene|Seaside'], ['forest', 'scene|Forest'], ['city', 'scene|City']]);
 export const WEATHER_IMAGES = ['sunny', 'sunny-night', 'partlycloudy', 'partlycloudy-night', 'cloudy', 'rainy', 'pouring', 'snowy', 'fog', 'lightning', 'windy', 'default'];
 export const BUTTON_DOMAINS = ['light', 'fan', 'media_player', 'cover', 'switch', 'lock', 'climate', 'vacuum', 'input_boolean', 'scene', 'script'];
 
@@ -220,7 +221,7 @@ export const EDITORS: Record<string, EditorDef> = {
       { id: 'weather-compact', label: 'Compact', config: { show_hourly: true, show_daily: false, compact: true } },
       { id: 'weather-line', label: 'One line', config: { show_hourly: false, show_daily: false, compact: true } },
     ],
-    schema: [E('entity', 'weather'),
+    schema: [E('entity', 'weather'), sel('scene', SELECT(SCENE_OPTS)),
       X('forecast', 'Forecast', [G([B('show_hourly'), B('show_curve'), B('show_daily'), B('compact')]), G([N('hours', 2, 12), N('days', 1, 7)])], 'mdi:weather-partly-cloudy', true),
       X('content', 'Name and size', [G([T('name'), N('height', 150, 600, 10, 'px')])], 'mdi:text-short'),
       { type: 'expandable', name: 'images', title: 'Your own photos per weather (URL, e.g. /local/weather/sunny.jpg)', icon: 'mdi:image-outline', schema: [G(WEATHER_IMAGES.map(T))] },
@@ -351,7 +352,7 @@ export const EDITORS: Record<string, EditorDef> = {
 /* Card defaults: shown in the form (switches ticked, numbers filled in),
    but removed from the YAML as long as they are not changed. */
 export const DEFAULTS: Record<string, CardConfig> = {
-  'glasshaus-weather-card': { show_hourly: true, show_curve: true, hours: 6, days: 3 },
+  'glasshaus-weather-card': { scene: 'sky', show_hourly: true, show_curve: true, hours: 6, days: 3 },
   'glasshaus-tile-card': { slider: true, controls: true, light_glow: true, height: 150, gauge: 'auto' },
   'glasshaus-room-card': { light_glow: true },
   'glasshaus-graph-card': { hours: 24, bars: 24 },

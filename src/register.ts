@@ -1,4 +1,3 @@
-import { weatherArt } from './cards/weather/weather.ts';
 import { openPopup } from './details/popup.ts';
 import { EDITORS, LABELS, suggestCard, type EditorDef } from './core/editor.ts';
 import { stateLabel } from './core/utils.ts';
@@ -42,6 +41,6 @@ export const register = (CARDS: CardEntry[]) => {
     };
     if (!window.customCards.some((c) => c.type === tag)) window.customCards.push({ type: tag, name, description, preview, getEntitySuggestion });
   });
-  window.Glasshaus = Object.assign(window.Glasshaus || {}, { VERSION, weatherArt, stateLabel, openPopup });
+  window.Glasshaus = Object.assign(window.Glasshaus || {}, { VERSION, stateLabel, openPopup });
   console.info(`%c GLASSHAUS %c v${VERSION} `, 'background:#7cc4ff;color:#0c1322;font-weight:700;border-radius:4px 0 0 4px;padding:2px 4px', 'background:#1b2233;color:#fff;border-radius:0 4px 4px 0;padding:2px 4px');
 };

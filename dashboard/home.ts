@@ -21,7 +21,7 @@ export default {
         icon: 'mdi:radiator-off', message: 'Bedroom window open while the heating is on',
         action: { label: 'Turn off', action: 'perform-action', perform_action: 'climate.set_hvac_mode', target: { entity_id: 'climate.bedroom' }, data: { hvac_mode: 'off' } } }] })),
     section(2,
-      full('weather', { entity: 'weather.home', height: 395, show_daily: true, days: 4, hours: 7 }),
+      full('weather', { entity: 'weather.home', scene: 'house', height: 395, show_daily: true, days: 4, hours: 7 }),
       room('living_room', 'Living room', 'mdi:sofa-outline', [{ entity: 'light.living_room_ceiling', icon: 'mdi:ceiling-light-outline' }, { entity: 'light.living_room_lamp', icon: 'mdi:floor-lamp-outline' }, 'media_player.living_room_tv', 'cover.patio_door'],
         { active_entity: 'binary_sensor.living_room_motion' }),
       room('kitchen', 'Kitchen', 'mdi:silverware-fork-knife', ['light.kitchen', { entity: 'light.kitchen_island', icon: 'mdi:light-recessed' }, { entity: 'switch.coffee_maker', icon: 'mdi:coffee-maker-outline' }]),
