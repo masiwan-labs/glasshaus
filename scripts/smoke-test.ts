@@ -114,6 +114,18 @@ for (const [format, viewport] of FORMATS) {
   if (popup) {
     if (!(await swipe(25))) errors.push(`${format}: a short drag on the details handle closes the panel`);
     else if (await swipe(220)) errors.push(`${format}: swiping the details handle down does not close the panel`);
+    // Thermostat: − and + stay in place when the number gets longer (21° then 21.5°)
+    await page.evaluate(() => window.Glasshaus.openPopup([...document.querySelectorAll('.view *')].map((el: any) => el._hass).find(Boolean), 'climate.living_room', document.body));
+    await page.waitForTimeout(600);
+    const steps = page.locator('glasshaus-popup .bigrow .rb'), number = page.locator('glasshaus-popup .bigrow .big');
+    const measure = async () => ({ text: await number.innerText(), at: (await Promise.all([steps.first().boundingBox(), steps.last().boundingBox()])).map((b) => Math.round(b.x)).join(' and ') });
+    const short = await measure();
+    await steps.last().click();
+    await page.waitForTimeout(300);
+    const long = await measure();
+    if (long.text.length <= short.text.length) errors.push(`${format}: the thermostat's + button does not go from 21° to 21.5° (${short.text}, ${long.text})`);
+    if (long.at !== short.at) errors.push(`${format}: the thermostat's − and + buttons move with the number (${short.text}: ${short.at}, ${long.text}: ${long.at})`);
+    await steps.first().click();
     await page.evaluate(() => {
       const hass = document.querySelector('.view > *').hass;
       window.Glasshaus.openPopup(hass, 'light.living_room_lamp', document.body);
