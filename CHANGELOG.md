@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.13.0](https://github.com/masiwan-labs/glasshaus/compare/v0.12.0...v0.13.0) (2026-12-24)
+
+
+### Features
+
+* security card, German and Spanish, calmer demo and shorter site ([#160](https://github.com/masiwan-labs/glasshaus/issues/160)) ([384b3a4](https://github.com/masiwan-labs/glasshaus/commit/384b3a488b286b706d58874a8a1ddd0c0c50f3b0))
+* six backgrounds for the weather card ([#162](https://github.com/masiwan-labs/glasshaus/issues/162)) ([f7e06ac](https://github.com/masiwan-labs/glasshaus/commit/f7e06acf22d863f3e11cbc1a71d873ac618e86cc))
+
+
+### Documentation
+
+* show release images at 60% width ([#158](https://github.com/masiwan-labs/glasshaus/issues/158)) ([030ddb6](https://github.com/masiwan-labs/glasshaus/commit/030ddb6d15e87abc03681a38bc548e8135b02a3d))
+
 ## [0.12.0](https://github.com/masiwan-labs/glasshaus/compare/v0.11.0...v0.12.0) (2026-12-23)
 
 
