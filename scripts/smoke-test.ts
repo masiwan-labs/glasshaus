@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { THEMES as THEME_LIST } from '../src/core/theme-list.ts';
 
-const demo = new URL('../demo/glasshaus-demo.html', import.meta.url).href;
+const demo = new URL('../demo/glasshaus-demo.html?test', import.meta.url).href;
 const screenshots = process.env.SCREENSHOTS;
 if (screenshots) mkdirSync(screenshots, { recursive: true });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
@@ -192,10 +192,10 @@ let editors = 0;
   await page.close();
 }
 // The Glasshaus panel on phones, in English and in French (longer texts): no choice, switch or button leaves its card
-for (const lang of ['en', 'fr']) {
+for (const lang of ['en', 'fr', 'de', 'es']) {
   const page = await browser.newPage({ viewport: { width: 360, height: 800 } });
   page.on('pageerror', (e) => errors.push(`panel ${lang}: ${e.message}`));
-  await page.goto(`${demo}?lang=${lang}`);
+  await page.goto(`${demo}&lang=${lang}`);
   await page.waitForTimeout(400);
   for (const width of [320, 360, 412]) {
     await page.setViewportSize({ width, height: 800 });

@@ -44,7 +44,7 @@ export const NOTIFY_PARTS: NotifyPart[] = ['appliances', 'timers', 'doorbell', '
 export const PILL_PARTS: PillPart[] = ['appliances', 'timers', 'media', 'alerts'];
 export interface PersonalSettings {
   /** 'auto' follows Home Assistant's language */
-  language: 'auto' | 'en' | 'fr';
+  language: 'auto' | 'en' | 'fr' | 'de' | 'es';
   /** 'house' follows the house's choice */
   motion: 'house' | Motion;
   /** 'house' follows the house's choice */
@@ -114,7 +114,7 @@ export const parseHouse = (raw: unknown): HouseSettings => {
 export const parsePersonal = (raw: unknown): PersonalSettings => {
   const r = isObject(raw) ? raw : {};
   return {
-    language: oneOf(r.language, ['auto', 'en', 'fr'] as const, 'auto'),
+    language: oneOf(r.language, ['auto', 'en', 'fr', 'de', 'es'] as const, 'auto'),
     motion: oneOf(r.motion, ['house', 'on', 'off'] as const, 'house'),
     tabs: oneOf(r.tabs, ['house', ...TAB_MODES], 'house'),
     density: oneOf(r.density, ['house', ...DENSITIES], 'house'),

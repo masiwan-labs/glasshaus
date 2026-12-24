@@ -58,9 +58,9 @@ const DONE_FOR = 3 * 3600e3;
 export const plain = (s: unknown): string => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9%]+/g, ' ').trim();
 
 const KINDS: [ApplianceKind, RegExp, RegExp?][] = [
-  ['dishwasher', /\b(dish ?washer|lave ?vaisselle|geschirrspuler|spulmaschine|vaatwasser)/],
-  ['washer', /\b(washing machine|washer|lave ?linge|machine a laver|waschmaschine|wasmachine)/, /pressure|window|car washer/],
-  ['dryer', /\b(tumble dryer|clothes dryer|dryer|seche ?linge|trockner|waschetrockner|wasdroger)/, /hair|towel|hand|cheveux|serviette/],
+  ['dishwasher', /\b(dish ?washer|lave ?vaisselle|geschirrspuler|spulmaschine|vaatwasser|lavavajillas|lavaplatos)/],
+  ['washer', /\b(washing machine|washer|lave ?linge|machine a laver|waschmaschine|wasmachine|lavadora)/, /pressure|window|car washer/],
+  ['dryer', /\b(tumble dryer|clothes dryer|dryer|seche ?linge|trockner|waschetrockner|wasdroger|secadora)/, /hair|towel|hand|cheveux|serviette|haar|pelo/],
 ];
 export const kindOf = (text: string): ApplianceKind | undefined => {
   const p = plain(text);

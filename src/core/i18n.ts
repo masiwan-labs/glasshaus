@@ -1,20 +1,24 @@
+import { DE } from './i18n-de.ts';
+import { ES } from './i18n-es.ts';
 import { FR } from './i18n-fr.ts';
 import type { Hass } from '../types.ts';
 import { personalSettings } from './settings.ts';
 /* ------------------------------------------------------------------ */
 /* Languages                                                           */
 /* ------------------------------------------------------------------ */
-/* The cards speak English, and French when Home Assistant is in French.
-   Texts are written in English in the code; FR (i18n-fr.ts) gives their French version.
+/* The cards speak English, and French, German or Spanish when Home Assistant does.
+   Texts are written in English in the code; FR, DE and ES (i18n-fr.ts…) give their other versions.
    A key can carry a context before "|" when one English word has two translations
    ("door|Open" shows "Open" in English, "Ouverte" in French). See CONTRIBUTING.md to add a language. */
-export type Language = 'en' | 'fr';
-const DICTIONARIES: Partial<Record<Language, Record<string, string>>> = { fr: FR };
+export const LANGUAGES = ['en', 'fr', 'de', 'es'] as const;
+export type Language = (typeof LANGUAGES)[number];
+export const DICTIONARIES: Partial<Record<Language, Record<string, string>>> = { fr: FR, de: DE, es: ES };
+const LOCALES: Record<Language, string> = { en: 'en-GB', fr: 'fr-FR', de: 'de-DE', es: 'es-ES' };
 
 const pick = (code: string | undefined | null): Language | undefined => {
   if (!code) return undefined;
   const short = String(code).toLowerCase().split(/[-_]/)[0];
-  return short === 'fr' ? 'fr' : 'en';
+  return (LANGUAGES as readonly string[]).includes(short) ? short as Language : 'en';
 };
 /* Before Home Assistant hands over its state (card picker, first render): the language chosen in
    Home Assistant on this device, otherwise the browser's. */
@@ -35,7 +39,7 @@ export const setLanguage = (hass: Hass | undefined): void => {
 };
 export const language = (): Language => current;
 /** Locale for dates and numbers */
-export const locale = (): string => (current === 'fr' ? 'fr-FR' : 'en-GB');
+export const locale = (): string => LOCALES[current];
 
 /** Translates an English text; {name} placeholders are filled from vars */
 export const t = (text: string, vars?: Record<string, string | number>): string => {
@@ -43,8 +47,8 @@ export const t = (text: string, vars?: Record<string, string | number>): string 
   if (s === text) { const bar = s.indexOf('|'); if (bar >= 0) s = s.slice(bar + 1); }
   return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? String(vars[k]) : m)) : s;
 };
-/** Percentage with the language's typography: "40%" or "40 %" */
-export const pct = (n: number | string): string => (current === 'fr' ? `${n} %` : `${n}%`);
+/** Percentage with the language's typography: "40%" in English, "40 %" in the others */
+export const pct = (n: number | string): string => (current === 'en' ? `${n}%` : `${n} %`);
 /** Plural: one or many (French counts 0 and 1 as singular) */
 export const plural = (n: number, one: string, many: string, vars: Record<string, string | number> = {}): string =>
   t(n === 1 || (current === 'fr' && n === 0) ? one : many, { n, ...vars });

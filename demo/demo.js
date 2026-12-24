@@ -3,6 +3,7 @@
   // Embedding in the showcase site: ?embed hides the toolbar, ?theme=Dune picks the theme (see src/core/theme-list.ts), ?look=light its light look.
   const params = new URLSearchParams(location.search);
   const embed = params.has('embed');
+  if (params.has('test')) document.body.dataset.test = '1';
   const now = Date.now();
   const S = {};
   const ago = (min) => new Date(now - min * 60e3).toISOString();
@@ -240,10 +241,10 @@
     const day = (n) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
     const date = (n) => { const d = day(n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
     const at = (n, h, m = 0) => { const d = day(n); d.setHours(h, m); return d.toISOString(); };
-    const timed = (n, h, m, minutes, summary, more = {}) => ({ summary, start: { dateTime: at(n, h, m) }, end: { dateTime: new Date(+new Date(at(n, h, m)) + minutes * 60e3).toISOString() }, ...more });
-    const whole = (n, days, summary, more = {}) => ({ summary, start: { date: date(n) }, end: { date: date(n + days) }, ...more });
+    const timed = (n, h, m, minutes, summary, more = {}) => ({ summary: named(summary), start: { dateTime: at(n, h, m) }, end: { dateTime: new Date(+new Date(at(n, h, m)) + minutes * 60e3).toISOString() }, ...more });
+    const whole = (n, days, summary, more = {}) => ({ summary: named(summary), start: { date: date(n) }, end: { date: date(n + days) }, ...more });
     if (id === 'calendar.family') {
-      return [timed(0, 18, 30, 60, 'Swimming lesson', { location: 'City pool, 12 River Street', description: 'Towel, goggles and a snack.' }), timed(1, 20, 0, 150, 'Dinner with Sam and Jordan', { location: 'At home' }),
+      return [timed(0, 18, 30, 60, 'Swimming lesson', { location: 'City pool, 12 River Street', description: 'Towel, goggles and a snack.' }), timed(1, 20, 0, 150, 'Dinner with Sam and Jordan', { location: named('At home') }),
         timed(4, 9, 15, 30, 'Dentist', { location: 'Dr Martin' }), whole(6, 3, 'Weekend by the sea'), timed(12, 14, 0, 120, 'Birthday party'), timed(-3, 10, 0, 60, 'Haircut'), timed(17, 19, 0, 120, 'Concert')];
     }
     if (id === 'calendar.work') return [timed(2, 10, 0, 60, 'Project review'), timed(2, 14, 0, 45, 'Call with the agency'), timed(5, 9, 0, 480, 'Training day'), timed(9, 11, 0, 60, 'Team meeting'), timed(16, 10, 0, 60, 'Project review')];
@@ -274,6 +275,7 @@
     areas, floors, devices, entities,
     callService(domain, service, data = {}, target = {}) {
       const id = data.entity_id;
+      if (Array.isArray(id)) return Promise.all(id.map((entity_id) => this.callService(domain, service, { ...data, entity_id }, target)));
       if (domain === 'todo') {
         const list = target.entity_id || id; const items = TODO[list] || (TODO[list] = []);
         if (service === 'add_item') items.push(todoItem(data.item));
@@ -318,6 +320,13 @@
             }, 150);
           }
         } else set(id, { state: (a.current_position ?? 0) > 0 ? 'open' : 'closed' });
+      } else if (domain === 'alarm_control_panel') {
+        if (service === 'alarm_disarm' && data.code !== '1234') { toast('The demo’s code is 1234'); return Promise.reject(new Error('Invalid code')); }
+        if (service === 'alarm_disarm') set(id, { state: 'disarmed' });
+        else {
+          set(id, { state: 'arming' });
+          setTimeout(() => { if (S[id].state === 'arming') { set(id, { state: service.replace('alarm_arm_', 'armed_') }); push(); } }, 1800);
+        }
       } else if (domain === 'climate') {
         if (service === 'set_temperature') set(id, { attributes: { temperature: data.temperature, hvac_action: st.state === 'off' ? 'off' : data.temperature > a.current_temperature ? 'heating' : 'idle' } });
         if (service === 'set_hvac_mode') set(id, { state: data.hvac_mode, attributes: { hvac_action: data.hvac_mode === 'off' ? 'off' : a.temperature > a.current_temperature ? 'heating' : 'idle' } });
@@ -413,6 +422,37 @@
   /* Fake entities specific to some cards ("demo" field of their info file), added by scripts/build-demo.ts */
   (window.GLASSHAUS_DEMO_ENTITIES || []).forEach(([id, stateObj, attributeMap]) => { if (!S[id]) add(id, stateObj, attributeMap); });
   Object.assign(entities, registry()); // …with their room
+
+  /* The house speaks the visitor's language: names of the rooms and devices, titles of the pages (demo/names.js). Not in the tests, which read the English names */
+  const nameIn = ['fr', 'de', 'es'].indexOf(params.get('lang'));
+  const named = (x) => (nameIn >= 0 && !params.has('test') && window.GLASSHAUS_DEMO_NAMES?.[x]?.[nameIn]) || x;
+  Object.keys(S).forEach((id) => { S[id].attributes.friendly_name = named(S[id].attributes.friendly_name); });
+  [areas, floors, devices].forEach((list) => Object.values(list).forEach((x) => { x.name = named(x.name); }));
+  Object.keys(S).filter((id) => id.endsWith('_program')).forEach((id) => { S[id].state = named(S[id].state); });
+
+  /* What a visitor sees: a calm evening, everything in order (?calm: in the scripts too). The scripts (tests, images: ?test) and the single card of the
+     configurator (?card) keep the busier house above, where every kind of alert can be seen. */
+  const calm = params.has('calm') || (!params.has('test') && !params.has('card'));
+  if (calm) {
+    /* A drawn sunset over dunes, in place of an album cover */
+    const cover = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#283a72"/><stop offset=".55" stop-color="#d9856c"/><stop offset="1" stop-color="#f7cf95"/></linearGradient></defs><path fill="url(#a)" d="M0 0h300v300H0z"/><circle cx="150" cy="150" r="58" fill="#ffe7bd"/><path fill="#a5566a" d="M0 190q80-45 160-10t140-20v140H0z"/><path fill="#5d3a63" d="M0 225q90-35 170 0t130-10v85H0z"/><path fill="#2a2348" d="M0 262q110-32 300-4v42H0z"/></svg>';
+    Object.entries({
+      'weather.home': ['clear-night', { temperature: 17, humidity: 58 }], 'sensor.outdoor_temperature': ['17.2'], 'sensor.outdoor_humidity': ['58'], 'sensor.rain': ['0'],
+      'lock.garage': ['locked'], 'sensor.office_co2': ['720'], 'sensor.living_room_motion_battery': ['81'], 'sensor.sam_phone_battery_level': ['68'], 'sensor.robot_filter_left': ['58'],
+      'light.living_room_lamp': ['on', { brightness: 190, rgb_color: [255, 176, 96] }], 'light.kitchen_island': ['on', { brightness: 210, supported_color_modes: ['hs'], rgb_color: [255, 200, 130] }], 'light.hallway': ['on', { brightness: 90 }],
+      'cover.patio_door': ['closed', { current_position: 0 }], 'person.guest': ['not_home'],
+      'sensor.pv_power': ['0'], 'sensor.power': ['1120'], 'sensor.grid_power': ['0'], 'sensor.battery_power': ['1120'], 'sensor.home_battery': ['88'],
+      'media_player.living_room_speaker': ['playing', { media_title: 'Golden Hour', media_artist: 'Slow Dunes', entity_picture: `data:image/svg+xml,${encodeURIComponent(cover).replace(/\(/g, '%28').replace(/\)/g, '%29')}`, media_duration: 254, media_position: 96, media_position_updated_at: new Date().toISOString() }],
+    }).forEach(([id, [state, attributes]]) => { if (S[id]) S[id] = { ...S[id], state, attributes: { ...S[id].attributes, ...attributes } }; });
+    /* Then a single alert arrives, with its button: one tap and the house is calm again */
+    const forgotten = () => {
+      if (document.hidden) { document.addEventListener('visibilitychange', () => setTimeout(forgotten, 4000), { once: true }); return; }
+      if (S['lock.garage'].state !== 'locked') return;
+      S['lock.garage'] = { ...S['lock.garage'], state: 'unlocked', last_changed: ago(11) };
+      push();
+    };
+    if (!params.has('test')) setTimeout(forgotten, 7000);
+  }
   let H = hass();
   /* The live pill at the top (in Home Assistant, src/shell/shell.ts puts it on the dashboards). Not in the embedded demo,
      nor in the documentation's screenshots, which have no toolbar. */
@@ -424,7 +464,7 @@
     const r = view.getBoundingClientRect();
     window.Glasshaus.toasts?.follow(H, () => !!pill);
     pill.hass = H; pill.anchor = document.body;
-    pill.place({ top: document.body.dataset.bar === 'hidden' ? 36 : bar.getBoundingClientRect().bottom + 8, centre: r.left + r.width / 2, narrow: r.width < 600 });
+    pill.place({ top: document.body.dataset.bar === 'hidden' ? 44 : bar.getBoundingClientRect().bottom + 8, centre: r.left + r.width / 2, narrow: r.width < 600 });
     view.style.borderTop = `${pill.busy ? 72 : 0}px solid transparent`;
   };
   const push = () => {
@@ -435,7 +475,8 @@
   };
 
   /* Navigation between views */
-  let DASH = window.GLASSHAUS_DASHBOARD;
+  const TEXTS = new Set(['name', 'title', 'heading', 'label', 'subtitle', 'secondary_name']);
+  let DASH = nameIn < 0 ? window.GLASSHAUS_DASHBOARD : JSON.parse(JSON.stringify(window.GLASSHAUS_DASHBOARD), (k, v) => (TEXTS.has(k) && typeof v === 'string' ? named(v) : v));
   let renderedEls = []; // cards shown, to keep updated
   const createCard = (cfg) => {
     let el;
@@ -520,7 +561,7 @@
     follow(el) { el.hass = H; renderedEls.push(el); },
     // Another house and another dashboard (showcase images): states by entity, then the home view
     show(view, states) {
-      Object.entries(states).forEach(([id, [state, attributes]]) => set(id, { state, attributes }));
+      Object.entries(states).forEach(([id, [state, attributes]]) => (S[id] ? set(id, { state, attributes }) : add(id, state, attributes)));
       DASH = { ...DASH, views: [view, ...DASH.views.slice(1)] };
       push();
       this.navigate('/my-home/home');
@@ -547,10 +588,13 @@
   document.querySelectorAll('[data-look]').forEach((b) => b.addEventListener('click', () => {
     applyTheme(document.querySelector('[data-theme][aria-pressed="true"]').dataset.theme, b.dataset.look);
   }));
-  document.querySelectorAll('[data-layout]').forEach((b) => b.addEventListener('click', () => {
-    document.body.dataset.layout = b.dataset.layout;
-    document.querySelectorAll('[data-layout]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-  }));
+  const setLayout = (layout) => {
+    document.body.dataset.layout = layout;
+    document.querySelectorAll('button[data-layout]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.layout === layout)));
+  };
+  document.querySelectorAll('button[data-layout]').forEach((b) => b.addEventListener('click', () => { setLayout(b.dataset.layout); showPill(); }));
+  setLayout(!params.has('test') && innerWidth > 700 ? 'desktop' : 'mobile'); // the layout of the visitor's screen
+  document.getElementById('cond').value = S['weather.home'].state;
   document.getElementById('cond').addEventListener('change', (e) => { set('weather.home', { state: e.target.value }); push(); });
   document.getElementById('leak').addEventListener('change', (e) => { set('binary_sensor.kitchen_leak', { state: e.target.checked ? 'on' : 'off' }); push(); });
   document.getElementById('window').addEventListener('change', (e) => { set('binary_sensor.bedroom_window', { state: e.target.checked ? 'on' : 'off' }); push(); });
@@ -567,7 +611,7 @@
   window.addEventListener('resize', showPill);
   setTimeout(showPill);
 
-  if (embed) { document.querySelector('.bar')?.remove(); document.getElementById('bar-toggle')?.remove(); }
+  if (embed) { document.documentElement.style.scrollbarWidth = 'none'; document.querySelector('.bar')?.remove(); document.getElementById('bar-toggle')?.remove(); }
   // Hide / show the toolbar (remembered for the next visit)
   const bar = document.querySelector('.bar');
   const barToggle = document.getElementById('bar-toggle');
@@ -578,12 +622,13 @@
     const showBar = (visible) => {
       document.body.dataset.bar = visible ? 'shown' : 'hidden';
       bar.inert = !visible;
-      const label = visible ? 'Hide the settings' : 'Show the settings';
+      const label = visible ? 'Hide the settings' : { fr: 'Thèmes et réglages', de: 'Themes und Einstellungen', es: 'Temas y ajustes' }[params.get('lang')] || 'Themes and settings';
+      barToggle.querySelector('span').textContent = visible ? '' : label;
       barToggle.setAttribute('aria-expanded', String(visible));
       barToggle.setAttribute('aria-label', label);
       barToggle.title = label;
     };
-    showBar(store.get() !== 'hidden');
+    showBar(params.has('test') || store.get() === 'shown'); // folded at first: the dashboard comes first
     barToggle.addEventListener('click', () => {
       const visible = document.body.dataset.bar === 'hidden';
       showBar(visible);

@@ -42,6 +42,7 @@ inline('themes.js', read('demo/themes.js'));
 inline('../dist/glasshaus.js', read('dist/glasshaus.js'));
 inline('dashboard.js', read('demo/dashboard.js'));
 inline('entities-cards.js', read('demo/entities-cards.js'));
+inline('names.js', read('demo/names.js'));
 inline('demo.js', read('demo/demo.js'));
 writeFileSync(new URL('demo/glasshaus-demo.html', root), html);
 // Visual editor simulation, also in a single file

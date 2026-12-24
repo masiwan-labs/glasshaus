@@ -15,31 +15,82 @@ from dataclasses import dataclass, field
 from typing import Any, Final
 
 # Every sentence sent, in English and in French: the same as on the pages (src/core/i18n-fr.ts)
-TEXTS: Final[dict[str, str]] = {
-    "Water leak detected": "Fuite d'eau détectée",
-    "Smoke detected": "Fumée détectée",
-    "Gas detected": "Gaz détecté",
-    "Carbon monoxide detected": "Monoxyde de carbone détecté",
-    "Safety problem": "Problème de sécurité",
-    "{name} is jammed": "{name} bloquée",
-    "{name} is open": "{name} ouverte",
-    "garage|{name} is open": "{name} ouvert",
-    "{name} is unlocked": "{name} déverrouillée",
-    "for {n} min": "depuis {n} min",
-    "Someone is at the door": "Quelqu'un sonne à la porte",
-    "Carbon monoxide, open the windows and get out": "Monoxyde de carbone, ouvrez les fenêtres et sortez",
-    "Open the window": "Ouvrez la fenêtre",
-    "Open the window, 5 minutes at most": "Ouvrez la fenêtre, 5 minutes au plus",
-    "Close the window, the air outside is polluted": "Fermez la fenêtre, l'air dehors est pollué",
-    "Turn on the air purifier": "Allumez le purificateur d'air",
-    "the air outside is polluted too": "l'air dehors est pollué aussi",
-    "5 minutes are enough in this cold": "5 minutes suffisent par ce froid",
-    "10 minutes are enough": "10 minutes suffisent",
-    "{name}: it's done.": "{name} : c'est fini.",
-    # The message of the panel's "Send a test"
-    "It works": "Ça marche",
-    "Important alerts from your home will arrive here.": "Les alertes importantes de la maison arriveront ici.",
+TEXTS: Final[dict[str, dict[str, str]]] = {
+    "fr": {
+        "Water leak detected": "Fuite d'eau détectée",
+        "Smoke detected": "Fumée détectée",
+        "Gas detected": "Gaz détecté",
+        "Carbon monoxide detected": "Monoxyde de carbone détecté",
+        "Safety problem": "Problème de sécurité",
+        "{name} is jammed": "{name} bloquée",
+        "{name} is open": "{name} ouverte",
+        "garage|{name} is open": "{name} ouvert",
+        "{name} is unlocked": "{name} déverrouillée",
+        "for {n} min": "depuis {n} min",
+        "Someone is at the door": "Quelqu'un sonne à la porte",
+        "Carbon monoxide, open the windows and get out": "Monoxyde de carbone, ouvrez les fenêtres et sortez",
+        "Open the window": "Ouvrez la fenêtre",
+        "Open the window, 5 minutes at most": "Ouvrez la fenêtre, 5 minutes au plus",
+        "Close the window, the air outside is polluted": "Fermez la fenêtre, l'air dehors est pollué",
+        "Turn on the air purifier": "Allumez le purificateur d'air",
+        "the air outside is polluted too": "l'air dehors est pollué aussi",
+        "5 minutes are enough in this cold": "5 minutes suffisent par ce froid",
+        "10 minutes are enough": "10 minutes suffisent",
+        "{name}: it's done.": "{name} : c'est fini.",
+        # The message of the panel's "Send a test"
+        "It works": "Ça marche",
+        "Important alerts from your home will arrive here.": "Les alertes importantes de la maison arriveront ici.",
+    },
+    "de": {
+        "Water leak detected": "Wasserleck erkannt",
+        "Smoke detected": "Rauch erkannt",
+        "Gas detected": "Gas erkannt",
+        "Carbon monoxide detected": "Kohlenmonoxid erkannt",
+        "Safety problem": "Sicherheitsproblem",
+        "{name} is jammed": "{name} ist blockiert",
+        "{name} is open": "{name} ist offen",
+        "garage|{name} is open": "{name} ist offen",
+        "{name} is unlocked": "{name} ist entriegelt",
+        "for {n} min": "seit {n} min",
+        "Someone is at the door": "Jemand ist an der Tür",
+        "Carbon monoxide, open the windows and get out": "Kohlenmonoxid: Fenster öffnen und nach draußen gehen",
+        "Open the window": "Fenster öffnen",
+        "Open the window, 5 minutes at most": "Fenster öffnen, höchstens 5 Minuten",
+        "Close the window, the air outside is polluted": "Fenster schließen, die Luft draußen ist belastet",
+        "Turn on the air purifier": "Luftreiniger einschalten",
+        "the air outside is polluted too": "auch die Luft draußen ist belastet",
+        "5 minutes are enough in this cold": "bei dieser Kälte reichen 5 Minuten",
+        "10 minutes are enough": "10 Minuten reichen",
+        "{name}: it's done.": "{name}: fertig.",
+        "It works": "Es funktioniert",
+        "Important alerts from your home will arrive here.": "Wichtige Warnungen aus deinem Zuhause kommen hier an.",
+    },
+    "es": {
+        "Water leak detected": "Fuga de agua detectada",
+        "Smoke detected": "Humo detectado",
+        "Gas detected": "Gas detectado",
+        "Carbon monoxide detected": "Monóxido de carbono detectado",
+        "Safety problem": "Problema de seguridad",
+        "{name} is jammed": "Cerradura atascada: {name}",
+        "{name} is open": "Abierto: {name}",
+        "garage|{name} is open": "Abierto: {name}",
+        "{name} is unlocked": "Sin bloquear: {name}",
+        "for {n} min": "desde hace {n} min",
+        "Someone is at the door": "Hay alguien en la puerta",
+        "Carbon monoxide, open the windows and get out": "Monóxido de carbono: abre las ventanas y sal",
+        "Open the window": "Abre la ventana",
+        "Open the window, 5 minutes at most": "Abre la ventana, 5 minutos como máximo",
+        "Close the window, the air outside is polluted": "Cierra la ventana, el aire de fuera está contaminado",
+        "Turn on the air purifier": "Enciende el purificador",
+        "the air outside is polluted too": "el aire de fuera también está contaminado",
+        "5 minutes are enough in this cold": "con este frío bastan 5 minutos",
+        "10 minutes are enough": "bastan 10 minutos",
+        "{name}: it's done.": "{name}: ha terminado.",
+        "It works": "Funciona",
+        "Important alerts from your home will arrive here.": "Las alertas importantes de tu casa llegarán aquí.",
+    },
 }
+LANGUAGES: Final = ("en", *TEXTS)
 
 
 @dataclass(frozen=True, slots=True)
@@ -183,7 +234,7 @@ AIR: Final[dict[str, tuple[str, tuple[float, float, float], str]]] = {
     "no2": ("NO₂", (25, 50, 120), "µg/m³"),
     "radon": ("Radon", (100, 300, 1000), "Bq/m³"),
 }
-NAMES_FR: Final = {"VOC": "COV"}
+NAMES: Final = {"fr": {"VOC": "COV"}, "de": {"PM2.5": "PM2,5"}, "es": {"VOC": "COV", "PM2.5": "PM2,5", "Radon": "Radón"}}
 CLASSES: Final = {
     "carbon_monoxide": "co",
     "carbon_dioxide": "co2",
@@ -374,14 +425,16 @@ def air_of(
 
 def say(text: str, language: str, **values: Any) -> str:
     """A sentence in the person's language."""
-    return (TEXTS[text] if language == "fr" else text.split("|")[-1]).format(**values)
+    return (TEXTS[language][text] if language in TEXTS else text.split("|")[-1]).format(**values)
 
 
 def measure_text(found: Measure, language: str) -> str:
     """"CO₂ 1,240 ppm"."""
     name = AIR[found.kind][0]
     number = f"{found.value:,.0f}" if abs(found.value) >= 20 else f"{found.value:,.1f}".removesuffix(".0")
-    if language == "fr":
-        name = NAMES_FR.get(name, name)
-        number = number.replace(",", "\u202f").replace(".", ",")
+    if language in TEXTS:
+        name = NAMES.get(language, {}).get(name, name)
+        # Thousands: a thin space in French, a point in German, nothing below 10,000 in Spanish
+        thousands = {"fr": "\u202f", "de": ".", "es": "." if abs(found.value) >= 10000 else ""}[language]
+        number = thousands.join(part.replace(".", ",") for part in number.split(","))
     return f"{name} {number} {found.unit}"

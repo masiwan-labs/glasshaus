@@ -29,6 +29,7 @@ import { testAppliances } from './lib/real-ha/appliances.ts';
 import { testNotifications } from './lib/real-ha/notifications.ts';
 import { phoneTimes, testPhone } from './lib/real-ha/phone.ts';
 import { testPill } from './lib/real-ha/pill.ts';
+import { testSecurity } from './lib/real-ha/security.ts';
 import { testSettings } from './lib/real-ha/settings.ts';
 import { THEMES as THEME_LIST } from '../src/core/theme-list.ts';
 import { testAir } from './lib/real-ha/air.ts';
@@ -401,6 +402,9 @@ try {
   // Heating: a mode for every thermostat, then everything off and back on
   step('Heating of the house');
   for (const [n, o, d] of await testHeating({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
+
+  // Security: a door locked, the alarm on and off with its code, German and Spanish
+  for (const [n, o, d] of await testSecurity({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
 
   // Air quality: advice, notification, purifier
   for (const [n, o, d] of await testAir({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);

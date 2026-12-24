@@ -42,6 +42,9 @@ export const THUMBS: Record<string, SVGTemplateResult> = {
   /* Air quality */
   'air-rooms': svg`${card(16, 2, 64, 56)}${fill(22, 8, 52, 11, 4)}${[27, 38, 49].map((y, i) => svg`${dot(26, y, 3.5, i === 0)}${bar(34, y - 2, 18 - i * 2)}${bar(60, y - 1.5, 14, 3)}`)}`,
   'air-details': svg`${card(16, 2, 64, 56)}${fill(22, 8, 52, 11, 4)}${[27, 38, 49].map((y, i) => svg`${bar(22, y - 3, 16, 3)}${bar(22, y + 2, 52, 3)}${dot(34 + i * 12, y + 3.5, 2.5, true)}`)}`,
+  /* Security */
+  'security-full': svg`${card(16, 2, 64, 56)}${dot(27, 12, 5, true)}${bar(36, 8, 22)}${bar(36, 14, 14, 3)}${bar(22, 22, 52, 8)}${fill(23, 23, 13, 6)}${[38, 50].map((y) => svg`${dot(26, y, 3.5)}${bar(34, y - 2, 20)}${bar(62, y - 3, 12, 6)}`)}`,
+  'security-compact': svg`${card(14, 14, 68, 32)}${dot(25, 25, 5, true)}${bar(34, 21, 22)}${bar(34, 27, 14, 3)}${bar(20, 35, 56, 7)}${fill(21, 36, 13, 5, 2.5)}`,
   /* Energy flow */
   'energy-ring': svg`${card(14, 2, 68, 56)}${dot(30, 16, 6, true)}${dot(66, 16, 6)}${dot(30, 44, 6)}${dot(66, 44, 6)}${line('M36 16 H60 M30 22 V38 M36 44 H60 M66 22 V38')}${svg`<circle class="l" cx="48" cy="30" r="7"/>`}`,
   'energy-flows': svg`${card(14, 2, 68, 56)}${dot(30, 16, 6, true)}${dot(66, 16, 6)}${dot(30, 44, 6)}${dot(66, 44, 6)}${line('M36 16 H60 M30 22 V38 M36 44 H60 M66 22 V38')}`,
