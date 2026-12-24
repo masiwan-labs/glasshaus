@@ -104,9 +104,12 @@ A complete dashboard without writing YAML:
 
 - **Setup wizard:** it finds your rooms and devices, then creates a home page and one page per room. The result is yours to edit.
 - **Automatic dashboard:** Home, Rooms, Lights, Climate and Energy, built from your house each time it opens. A new device appears by itself.
-- **Rearrange:** a dashboard full of holes? *Glasshaus › Dashboards › **Rearrange*** sorts it by theme and lines it up in one tap, with Undo.
 
-<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/automatic.webp" alt="The Rooms page of the automatic dashboard: one card per room, sorted by floor, each with its lights and devices" width="80%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/wizard.webp" alt="The setup wizard lists the rooms it found, each with a switch; beside it, the home page it creates: weather, calendar, rooms, heating, locks, media and vacuum" width="99%"></p>
+
+**Rearrange:** a dashboard full of holes? *Glasshaus › Dashboards › **Rearrange*** sorts it by theme and lines it up in one tap, with Undo.
+
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/rearrange.webp" alt="Animation: a dashboard full of holes; a tap on Rearrange and the cards glide into three columns, sorted by theme" width="80%"></p>
 
 The wizard's dashboards are Home Assistant sections views: drag a card to move it, the *Layout* tab sets its width.
 Prefer YAML? `glasshaus-dashboard.yaml`, attached to every [release](https://github.com/masiwan-labs/glasshaus/releases/latest), has 7 views ready to connect to your devices.

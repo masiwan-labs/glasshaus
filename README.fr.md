@@ -104,9 +104,12 @@ Un tableau de bord complet, sans écrire de YAML :
 
 - **Assistant de démarrage :** il détecte vos pièces et vos appareils, puis crée un accueil et une page par pièce. Le résultat est à vous, modifiable.
 - **Tableau de bord automatique :** Accueil, Pièces, Lumières, Climat et Énergie, construits d'après votre maison à chaque ouverture. Un nouvel appareil apparaît tout seul.
-- **Réarranger :** un tableau de bord plein de trous ? *Glasshaus › Tableaux de bord › **Réarranger*** le trie par thème et l'aligne d'un toucher, avec Annuler.
 
-<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/automatic-fr.webp" alt="La page Pièces du tableau de bord automatique : une card par pièce, rangées par étage, chacune avec ses lumières et ses appareils" width="80%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/wizard-fr.webp" alt="L'assistant de démarrage liste les pièces trouvées, chacune avec un interrupteur ; à côté, l'accueil qu'il crée : météo, agenda, pièces, chauffage, serrures, médias et aspirateur" width="99%"></p>
+
+**Réarranger :** un tableau de bord plein de trous ? *Glasshaus › Tableaux de bord › **Réarranger*** le trie par thème et l'aligne d'un toucher, avec Annuler.
+
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/rearrange-fr.webp" alt="Animation : un tableau de bord plein de trous ; un appui sur Réarranger et les cards glissent dans trois colonnes, triées par thème" width="80%"></p>
 
 Les tableaux de bord de l'assistant sont des vues en sections de Home Assistant : on glisse une card pour la déplacer, l'onglet *Disposition* règle sa largeur.
 Vous préférez le YAML ? `glasshaus-dashboard.yaml`, joint à chaque [release](https://github.com/masiwan-labs/glasshaus/releases/latest), contient 7 vues prêtes à brancher sur vos appareils.
