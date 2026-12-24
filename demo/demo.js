@@ -423,11 +423,12 @@
   (window.GLASSHAUS_DEMO_ENTITIES || []).forEach(([id, stateObj, attributeMap]) => { if (!S[id]) add(id, stateObj, attributeMap); });
   Object.assign(entities, registry()); // …with their room
 
-  /* The house speaks the visitor's language: names of the rooms and devices, titles of the pages (demo/names.js). Not in the tests, which read the English names */
+  /* The house speaks the visitor's language: names of the rooms and devices, titles of the pages (demo/names.js). Not in the tests, which read the English names, unless they ask for it (&names) */
   const nameIn = ['fr', 'de', 'es'].indexOf(params.get('lang'));
-  const named = (x) => (nameIn >= 0 && !params.has('test') && window.GLASSHAUS_DEMO_NAMES?.[x]?.[nameIn]) || x;
+  const named = (x) => (nameIn >= 0 && (!params.has('test') || params.has('names')) && window.GLASSHAUS_DEMO_NAMES?.[x]?.[nameIn]) || x;
   Object.keys(S).forEach((id) => { S[id].attributes.friendly_name = named(S[id].attributes.friendly_name); });
   [areas, floors, devices].forEach((list) => Object.values(list).forEach((x) => { x.name = named(x.name); }));
+  Object.values(TODO).flat().forEach((x) => { x.summary = named(x.summary); });
   Object.keys(S).filter((id) => id.endsWith('_program')).forEach((id) => { S[id].state = named(S[id].state); });
 
   /* What a visitor sees: a calm evening, everything in order (?calm: in the scripts too). The scripts (tests, images: ?test) and the single card of the

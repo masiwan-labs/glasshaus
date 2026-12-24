@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 import { showcaseImages as cardImages } from './lib/docs.ts';
 import { imageConfig, openDemo, placeCard } from './lib/page-demo.ts';
 import { showcaseImages } from './lib/showcase-images.ts';
-import { automaticImages } from './lib/automatic-image.ts';
+import { dashboardImages } from './lib/dashboard-images.ts';
 import { filmGestures } from './lib/gesture-film.ts';
 
 const root = new URL('../', import.meta.url);
@@ -40,8 +40,8 @@ const png = (buf) => `data:image/png;base64,${buf.toString('base64')}`;
    to evening, the whole house, the wall tablet */
 await showcaseImages(browser, output);
 
-/* 2 bis. The Rooms page of the automatic dashboard, for a larger house */
-await automaticImages(browser, output);
+/* 2 bis. The "Dashboards" section of the READMEs: from the wizard to its dashboard, and "Rearrange" */
+await dashboardImages(browser, output);
 
 /* 3. "In action" animation (scripts/lib/gesture-film.ts): a phone on the night background with a glass caption,
    a tour of the home view, the living room opened from its card, the four README gestures, then back home */

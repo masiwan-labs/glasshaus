@@ -7,13 +7,13 @@ export const HOUR = new Date('2026-06-20T10:30:00');
 export const EVENING = new Date('2026-06-20T21:42:00'); // calm: the visitors' house, in the evening
 
 export async function openDemo(browser: Browser, viewport: { width: number; height: number },
-  { format = 'mobile', theme = 'Glasshaus Midnight', look = 'dark', animations = false, scale = 0, lang = 'en', weather = '', calm = false, time = calm ? EVENING : HOUR } = {}) {
+  { format = 'mobile', theme = 'Glasshaus Midnight', look = 'dark', animations = false, scale = 0, lang = 'en', weather = '', calm = false, names = false, time = calm ? EVENING : HOUR } = {}) {
   const context = await browser.newContext({
     viewport, deviceScaleFactor: scale || (animations ? 1 : 2), reducedMotion: animations ? 'no-preference' : 'reduce',
   });
   const page = await context.newPage();
   await page.clock.install({ time });
-  await page.goto(`${demo}${calm ? '&calm' : ''}${lang === 'en' ? '' : `&lang=${lang}`}`);
+  await page.goto(`${demo}${calm ? '&calm' : ''}${lang === 'en' ? '' : `&lang=${lang}`}${names ? '&names' : ''}`);
   await page.click(`button[data-layout="${format}"]`);
   await page.click(`button[data-theme="${theme}"]`);
   await page.click(`button[data-look="${look}"]`);
