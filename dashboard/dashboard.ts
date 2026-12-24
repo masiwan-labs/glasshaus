@@ -141,6 +141,10 @@ export default {
       tile('switch.sprinklers', { icon: 'mdi:sprinkler-variant', label: 'Sprinklers' }),
       tile('sensor.garden_soil', { icon: 'mdi:sprout-outline', label: 'Soil moisture' }),
       tile('sensor.mailbox', { icon: 'mdi:mailbox-outline', label: 'Mailbox' }),
+      { type: 'custom:glasshaus-transport-card', span: 4, mobile_span: 2, title: 'Gare de Lyon', walk_minutes: 4, lines: [
+        { line: '14', entity: 'sensor.idfm_gare_de_lyon_saint_denis_pleyel_0', traffic: 'binary_sensor.idfm_14_gare_de_lyon' },
+        { line: 'A', entity: 'sensor.idfm_gare_de_lyon_marne_la_vallee_chessy_0' },
+        { line: '87', entity: 'sensor.idfm_gare_de_lyon_diderot_champ_de_mars_0', stop: 'Diderot' }] },
       graph('sensor.outdoor_temperature', { name: 'Outdoor temperature', icon: 'mdi:thermometer' }),
       graph('sensor.rain', { name: 'Rain (24 h)', icon: 'mdi:weather-pouring' }),
     ]),

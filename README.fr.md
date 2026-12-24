@@ -13,7 +13,7 @@ Cards, thèmes, tableaux de bord automatiques et réglages, en une seule install
 [![Vérifications](https://github.com/masiwan-labs/glasshaus/actions/workflows/checks.yml/badge.svg)](https://github.com/masiwan-labs/glasshaus/actions/workflows/checks.yml)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.9%2B-41bdf5?logo=homeassistant&logoColor=white)
 ![Sans dépendance](https://img.shields.io/badge/d%C3%A9pendances-aucune-success)
-![Langues](https://img.shields.io/badge/langues-English%20%C2%B7%20Fran%C3%A7ais-7cc4ff)
+![Langues](https://img.shields.io/badge/langues-English%20%C2%B7%20Deutsch%20%C2%B7%20Espa%C3%B1ol%20%C2%B7%20Fran%C3%A7ais-7cc4ff)
 
 <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=masiwan-labs&amp;repository=glasshaus&amp;category=integration"><img align="absmiddle" alt="Installer Glasshaus" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-install-fr.png" height="46"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/"><img align="absmiddle" alt="Découvrir le site" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website-fr.png" height="46"></a>
@@ -36,8 +36,8 @@ Prenez tout, ou seulement les cards : elles marchent aussi avec votre thème et 
 
 ## En action
 
-<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions-fr.webp" alt="Un tour de l'accueil, le salon ouvert depuis sa card, un appui sur le plafonnier, un glissé sur le lampadaire, un appui long qui ouvre son panneau de détails où l'on règle finement l'intensité, puis retour à l'accueil" width="32.01%">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="Le tableau de bord sur ordinateur" width="64.99%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions-fr.webp" alt="Un tour de l'accueil, le salon ouvert depuis sa card, un appui sur le plafonnier, un glissé sur le lampadaire, un appui long qui ouvre son panneau de détails où l'on règle finement l'intensité, puis retour à l'accueil" width="32.15%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="Le tableau de bord sur ordinateur" width="64.85%"></p>
 <p align="center"><sub>L'animation sur téléphone, et la même vue sur grand écran, en quatre colonnes.</sub></p>
 
 L'animation commence par un tour de l'accueil, puis ouvre le salon depuis sa card. Ensuite, au doigt, directement sur les cards :
@@ -67,6 +67,7 @@ Touchez une card pour voir sa page : exemple YAML, toutes les options et configu
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/weather/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/weather.webp" alt="Météo: Météo illustrée (paysage qui change selon le temps et l'heure), prévisions" title="Météo" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/heating/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/heating.webp" alt="Chauffage de la maison: Tous les thermostats de la maison sur une card : confort, éco ou absent pour tous, la température de chaque pièce, et tout éteint d'un toucher" title="Chauffage de la maison" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/air-quality/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/air-quality.webp" alt="Qualité de l'air: L'air de chaque pièce, et quoi faire : ouvrir la fenêtre, la fermer, allumer le purificateur" title="Qualité de l'air" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/security/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/security.webp" alt="Sécurité: L'alarme et ses modes, et ce qui est encore ouvert : portes, fenêtres, serrures et garage" title="Sécurité" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/energy-flow/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/energy-flow.webp" alt="Flux d'énergie: La puissance en direct entre panneaux solaires, réseau, batterie et maison, avec des points qui circulent lentement et l'autonomie" title="Flux d'énergie" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/appliances/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/appliances.webp" alt="Électroménager: Lave-linge, sèche-linge et lave-vaisselle : temps restant, programme, et une notification quand c'est fini" title="Électroménager" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/alerts/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/alerts.webp" alt="Alertes: Bandeau d'alertes : fuites, fumée, portes ouvertes trop longtemps, serrures, batteries faibles, règles perso" title="Alertes" width="32%"></a>
@@ -180,7 +181,7 @@ Le [guide d'installation](https://github.com/masiwan-labs/glasshaus/blob/main/do
 
 ## Langues
 
-Les cards suivent la langue de Home Assistant : **anglais** par défaut, **français** quand Home Assistant est en français.
+Les cards, le panneau de réglages et les alertes sur le téléphone suivent la langue de Home Assistant : **français**, **anglais**, **allemand** ou **espagnol** (anglais pour toute autre langue).
 Cela vaut pour les cards, leur éditeur visuel, le panneau de détails et l'assistant de démarrage.
 Chacun peut aussi choisir la langue des cards pour lui-même dans *Glasshaus › Pour moi*.
 Une autre langue ? Voir [ajouter une langue](https://github.com/masiwan-labs/glasshaus/blob/main/CONTRIBUTING.md#languages) (en anglais).

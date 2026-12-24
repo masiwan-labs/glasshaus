@@ -1,0 +1,87 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Glasshaus",
+        "description": "Añade las tarjetas Glasshaus a tus paneles y los temas Glasshaus a Home Assistant. No hay nada que configurar."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Glasshaus ya está añadido."
+    }
+  },
+  "issues": {
+    "resources_yaml": {
+      "title": "Añade a mano el recurso de Glasshaus",
+      "description": "Los recursos de tus paneles están escritos en YAML, así que Glasshaus no puede añadir el suyo. Añade esta línea bajo `lovelace: resources:` en `configuration.yaml` y reinicia:\n\n`- url: {url}`\n`  type: module`\n\nLa dirección cambia con cada versión de Glasshaus: actualízala después de cada actualización."
+    },
+    "themes_not_loaded": {
+      "title": "Home Assistant no lee los temas Glasshaus",
+      "description": "Glasshaus ha escrito sus temas en `themes/glasshaus/`, pero Home Assistant no lee esa carpeta. Añade estas líneas a `configuration.yaml` y reinicia:\n\n`frontend:`\n`  themes: !include_dir_merge_named themes`"
+    },
+    "old_plugin": {
+      "title": "Elimina la descarga anterior de Glasshaus",
+      "description": "Ahora las tarjetas las instala la integración Glasshaus. Una descarga anterior de las tarjetas sigue en `{folder}`: en HACS, abre la entrada Glasshaus de tipo Dashboard y elige Eliminar. Tus paneles siguen funcionando."
+    },
+    "old_theme_file": {
+      "title": "Elimina los temas Glasshaus anteriores",
+      "description": "Ahora los temas los instala la integración Glasshaus, en `themes/glasshaus/`. Todavía hay una copia anterior ({files}): si venía de HACS, elimina allí la descarga Glasshaus Themes; si no, borra el archivo. Hasta entonces, Home Assistant puede mostrar los temas dos veces o usar los colores antiguos."
+    }
+  },
+  "services": {
+    "notify": {
+      "name": "Mostrar una notificación de cristal",
+      "description": "Muestra un mensaje en la parte superior de todas las páginas abiertas de Home Assistant, incluidas las tabletas de pared.",
+      "fields": {
+        "message": {
+          "name": "Mensaje",
+          "description": "El texto de la notificación."
+        },
+        "title": {
+          "name": "Título",
+          "description": "Un título corto, en negrita."
+        },
+        "level": {
+          "name": "Nivel",
+          "description": "Su color y cuánto permanece: una notificación crítica se queda hasta que alguien la toca."
+        },
+        "icon": {
+          "name": "Icono",
+          "description": "El icono de la izquierda. Si no se indica, el del nivel."
+        },
+        "duration": {
+          "name": "Duración",
+          "description": "Segundos en pantalla. 0: hasta que alguien la toca."
+        },
+        "entity_id": {
+          "name": "Entidad",
+          "description": "Tocar la notificación abre los detalles de esta entidad."
+        },
+        "tag": {
+          "name": "Etiqueta",
+          "description": "Una notificación con la misma etiqueta sustituye a la que está en pantalla."
+        }
+      }
+    },
+    "dismiss": {
+      "name": "Quitar las notificaciones de cristal",
+      "description": "Retira las notificaciones de todas las pantallas.",
+      "fields": {
+        "tag": {
+          "name": "Etiqueta",
+          "description": "Solo la notificación con esta etiqueta. Si no se indica, todas."
+        }
+      }
+    }
+  },
+  "selector": {
+    "level": {
+      "options": {
+        "info": "Información",
+        "success": "Éxito",
+        "warning": "Aviso",
+        "critical": "Crítica"
+      }
+    }
+  }
+}

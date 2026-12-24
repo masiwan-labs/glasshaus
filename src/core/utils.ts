@@ -50,6 +50,8 @@ export const STATE_TEXT: Record<string, string> = {
   buffering: 'Buffering…', home: 'Home', not_home: 'Away', unavailable: 'Unavailable', unknown: 'Unknown',
   heat: 'Heat', cool: 'Cool', heat_cool: 'Auto', auto: 'Auto', dry: 'Dry',
   fan_only: 'Fan only', cleaning: 'Cleaning', docked: 'Docked', returning: 'Returning to dock',
+  disarmed: 'alarm|Disarmed', armed_home: 'Armed, someone home', armed_night: 'Armed for the night', armed_away: 'Armed, nobody home',
+  armed_vacation: 'Armed for the vacation', arming: 'Arming…', triggered: 'Alarm triggered!',
   above_horizon: 'Day', below_horizon: 'Night',
 };
 /** Translated state text, or undefined if the state has none */
@@ -117,6 +119,7 @@ export const defaultIcon = (st: HassEntity | undefined): string => {
     case 'lock': return st.state === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant';
     case 'cover': return dc === 'garage' ? (on ? 'mdi:garage-open' : 'mdi:garage') : dc === 'curtain' ? (on ? 'mdi:curtains' : 'mdi:curtains-closed') : (on ? 'mdi:window-shutter-open' : 'mdi:window-shutter');
     case 'climate': return 'mdi:thermostat';
+    case 'alarm_control_panel': return st.state === 'triggered' ? 'mdi:shield-alert' : st.state === 'disarmed' ? 'mdi:shield-off-outline' : 'mdi:shield-lock';
     case 'media_player': return dc === 'tv' ? 'mdi:television' : 'mdi:speaker';
     case 'person': return 'mdi:account';
     case 'scene': return 'mdi:palette-outline';

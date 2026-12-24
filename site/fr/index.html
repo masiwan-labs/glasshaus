@@ -85,7 +85,7 @@
 
   <section id="everything" class="block">
     <h2>Une installation, toute l’interface.</h2>
-    <p class="lead">Prenez tout, ou seulement les cards : elles marchent aussi avec votre thème et vos tableaux de bord actuels.</p>
+    <p class="lead">Prenez tout, ou seulement les cards : elles marchent aussi avec votre thème et vos tableaux de bord actuels. En français, anglais, allemand et espagnol.</p>
     <div class="overview">
       <a class="glass-panel" href="#cards"><i data-i="swipe" class="ico"></i><h3>Cards</h3><p>{{NB_CARDS}} cards pour les lumières, le chauffage, la musique, l’énergie ou l’agenda, toutes réglées dans un éditeur visuel.</p></a>
       <a class="glass-panel" href="#dashboards"><i data-i="dashboard" class="ico"></i><h3>Tableaux de bord</h3><p>Créés à partir de vos pièces et appareils, par un assistant ou automatiquement.</p></a>
@@ -142,37 +142,27 @@
         <p>Chaque option se règle dans un formulaire, listes comprises : plus besoin de YAML. Choisir une pièce remplit tout seul son nom, ses capteurs et ses boutons.</p>
         <div class="mini"><img class="mini-shot tall" src="../images/site/editor.png" alt="L’éditeur visuel d’une tuile : entité, nom, icône, hauteur et interrupteurs" width="562" height="651" loading="lazy"></div>
       </article>
-      <article class="glass-panel large reveal">
-        <div>
-          <i data-i="screens" class="ico"></i>
-          <h3>Du téléphone au grand écran</h3>
-          <p>Une colonne sur mobile, jusqu’à quatre sur ordinateur ou tablette murale. Pour tout réorganiser, glissez une card, touchez-la pour la modifier, réglez sa largeur dans Disposition.</p>
-        </div>
-        <img src="../images/preview-desktop.png" alt="Le tableau de bord sur ordinateur, en quatre colonnes" width="1440" height="900" loading="lazy">
-      </article>
-      <article class="glass-panel reveal">
-        <i data-i="code" class="ico"></i>
-        <h3>Léger et autonome</h3>
-        <p>Un seul fichier, aucune dépendance, aucune autre card à installer. Les actions habituelles de Home Assistant fonctionnent partout.</p>
-        <div class="mini"><div class="mini-file"><i data-i="code"></i><span><strong>glasshaus.js</strong><small>{{SIZE_KB}} ko · compressé, tout compris</small></span></div></div>
-      </article>
     </div>
   </section>
 
   <section id="cards" class="block">
     <h2>Une card pour chaque pièce.</h2>
     <p class="lead">Lumières, chauffage, volets, musique, météo, transports : tout partage le même verre. Touchez « YAML » pour voir la configuration.</p>
+    <div id="cards-more" class="foldable">
     <div class="gallery" id="gallery"></div>
     <div class="all-cards" id="all-cards">
       <h3>Chaque card a sa page, avec toutes ses options</h3>
       <ul class="card-list" id="card-list"></ul>
     </div>
+    </div>
+    <p class="see-all"><button type="button" class="btn glass" data-unfold="cards-more" aria-controls="cards-more" aria-expanded="false" data-less="Réduire"><span>Voir les {{NB_CARDS}} cards</span><i data-i="chevron"></i></button></p>
   </section>
 
   <section id="configurator" class="block">
     <h2>Composez votre card, copiez le YAML.</h2>
     <p class="lead">Choisissez une card et ses réglages : l’aperçu réagit en direct, avec de fausses entités, et le YAML est prêt à coller dans Home Assistant.</p>
-    <div class="config">
+    <p class="see-all"><button type="button" class="btn glass" data-unfold="config" aria-controls="config" aria-expanded="false" data-less="Réduire"><span>Ouvrir le configurateur</span><i data-i="chevron"></i></button></p>
+    <div class="config foldable whole" id="config">
       <div class="glass-panel config-form">
         <div class="card-types" id="card-types" role="group" aria-label="Card à composer"></div>
         <form id="fields" autocomplete="off"></form>
@@ -193,33 +183,34 @@
     <p class="lead">Des thèmes Home Assistant assortis, pour tout le monde dans le panneau Glasshaus ou pour un appareil dans son profil. Chacun a une version <strong>claire</strong> et une version <strong>sombre</strong>, et suit l’appareil.</p>
     <img class="themes-image reveal" src="../images/preview-themes.png" alt="Un ordinateur, une tablette murale et un téléphone, chacun avec son tableau de bord, dans les thèmes Midnight, Sage et Dune" width="1920" height="1050" loading="lazy">
     <div class="themes-list">
-      <div class="reveal"><span class="swatch midnight"></span><h3>Glasshaus Midnight</h3><p>Bleu et ambre, jour clair ou nuit profonde.</p></div>
-      <div class="reveal"><span class="swatch graphite"></span><h3>Glasshaus Graphite</h3><p>Noir, blanc et rien d’autre.</p></div>
-      <div class="reveal"><span class="swatch aurora"></span><h3>Glasshaus Aurora</h3><p>Aurore boréale, vert et violet.</p></div>
-      <div class="reveal"><span class="swatch dune"></span><h3>Glasshaus Dune</h3><p>Sable chaud, lumière de fin de journée.</p></div>
-      <div class="reveal"><span class="swatch sage"></span><h3>Glasshaus Sage</h3><p>Vert végétal apaisé.</p></div>
-      <div class="reveal"><span class="swatch pastel"></span><h3>Glasshaus Pastel</h3><p>Lavande douce.</p></div>
-      <div class="reveal"><span class="swatch blossom"></span><h3>Glasshaus Blossom</h3><p>Rose poudré.</p></div>
-      <div class="reveal"><span class="swatch sky"></span><h3>Glasshaus Sky</h3><p>Bleu poudré.</p></div>
-      <div class="reveal"><span class="swatch mint"></span><h3>Glasshaus Mint</h3><p>Vert menthe frais.</p></div>
-      <div class="reveal"><span class="swatch coral"></span><h3>Glasshaus Coral</h3><p>Corail et rose vifs.</p></div>
-      <div class="reveal"><span class="swatch electric"></span><h3>Glasshaus Electric</h3><p>Bleu et violet vifs.</p></div>
-      <div class="reveal"><span class="swatch citrus"></span><h3>Glasshaus Citrus</h3><p>Citron et citron vert vifs.</p></div>
+      <div class="reveal"><span class="swatch midnight"></span><h3>Midnight</h3><p>Bleu et ambre, jour clair ou nuit profonde.</p></div>
+      <div class="reveal"><span class="swatch graphite"></span><h3>Graphite</h3><p>Noir, blanc et rien d’autre.</p></div>
+      <div class="reveal"><span class="swatch aurora"></span><h3>Aurora</h3><p>Aurore boréale, vert et violet.</p></div>
+      <div class="reveal"><span class="swatch dune"></span><h3>Dune</h3><p>Sable chaud, lumière de fin de journée.</p></div>
+      <div class="reveal"><span class="swatch sage"></span><h3>Sage</h3><p>Vert végétal apaisé.</p></div>
+      <div class="reveal"><span class="swatch pastel"></span><h3>Pastel</h3><p>Lavande douce.</p></div>
+      <div class="reveal"><span class="swatch blossom"></span><h3>Blossom</h3><p>Rose poudré.</p></div>
+      <div class="reveal"><span class="swatch sky"></span><h3>Sky</h3><p>Bleu poudré.</p></div>
+      <div class="reveal"><span class="swatch mint"></span><h3>Mint</h3><p>Vert menthe frais.</p></div>
+      <div class="reveal"><span class="swatch coral"></span><h3>Coral</h3><p>Corail et rose vifs.</p></div>
+      <div class="reveal"><span class="swatch electric"></span><h3>Electric</h3><p>Bleu et violet vifs.</p></div>
+      <div class="reveal"><span class="swatch citrus"></span><h3>Citrus</h3><p>Citron et citron vert vifs.</p></div>
     </div>
   </section>
 
   <section id="interface" class="block">
     <h2>Home Assistant en verre, lui aussi.</h2>
     <p class="lead">Avec un thème Glasshaus, Home Assistant lui-même prend le même style : barre latérale flottante, en-tête sans bandeau, boîtes de dialogue et menus en verre. Le panneau <strong>Glasshaus</strong>, dans la barre latérale, règle tout pour la maison : onglets en icônes ou en texte, densité, et un mode tablette murale avec écran horloge.</p>
-    <div class="interface-shots">
+    <div class="interface-shots foldable" id="shots">
       <figure class="reveal"><img src="../images/ha/panel-fr.webp" alt="Le panneau Glasshaus, onglet Apparence : couleur d’accent, coins, flou, densité, animations et aperçu en direct, à côté de la barre latérale de Home Assistant en verre" width="1440" height="900" loading="lazy"><figcaption><strong>Apparence</strong> : couleur d’accent, coins, flou, densité et animations, avec un aperçu en direct.</figcaption></figure>
-      <figure class="reveal"><img src="../images/ha/panel-interface-fr.webp" alt="Le panneau Glasshaus, onglet Home Assistant : le thème pour tout le monde, les onglets des tableaux de bord et ce que montre la pilule « en cours »" width="1440" height="900" loading="lazy"><figcaption><strong>Home Assistant</strong> : le thème pour tout le monde, les onglets des tableaux de bord, ce que disent la pilule et les notifications, et les parties de l’interface qui passent en verre.</figcaption></figure>
       <figure class="reveal"><img src="../images/ha/automatic-fr.webp" alt="La page Pièces du tableau de bord automatique : une card par pièce, rangées par étage, chacune avec ses lumières et ses appareils" width="1440" height="900" loading="lazy"><figcaption><strong>Tableau de bord automatique</strong> : vos pièces, lumières, climat et énergie, construits d’après votre maison à chaque ouverture. Un nouvel appareil apparaît tout seul.</figcaption></figure>
-      <figure class="reveal"><img src="../images/ha/tablet-fr.webp" alt="L’écran horloge d’une tablette murale : l’heure, la date et la météo dehors" width="1440" height="900" loading="lazy"><figcaption><strong>Tablette murale</strong> : plein écran, puis une horloge après quelques minutes sans toucher. Plus sombre la nuit.</figcaption></figure>
       <figure class="reveal wide"><img src="../images/showcase/wall.webp" alt="Une tablette sur un mur vert sauge, près d’une lampe de chevet et d’une tasse de café : la météo, quatre pièces, la musique et quelques réglages" width="1600" height="1000" loading="lazy"><figcaption><strong>Au mur</strong> : une tablette avec seulement l’essentiel. La météo, les pièces, la musique.</figcaption></figure>
-      <figure class="reveal wide"><img src="../images/ha/pill-fr.webp" alt="La pilule « en cours » en haut d’un tableau de bord, ouverte sur le lave-vaisselle : encore 42 minutes, une barre de progression et un bouton pour être prévenu à la fin" width="1440" height="438" loading="lazy"><figcaption><strong>Pilule « en cours »</strong> : ce qui se passe en ce moment, en haut des tableaux de bord. La machine, un minuteur, la musique, une porte restée ouverte. Elle disparaît quand il ne se passe rien.</figcaption></figure>
-      <figure class="reveal wide"><img src="../images/ha/notifications-fr.webp" alt="Deux notifications en verre en haut d’un tableau de bord : le lave-linge a fini, quelqu’un sonne à la porte" width="1440" height="348" loading="lazy"><figcaption><strong>Notifications en verre</strong> : sur tous les écrans ouverts, tablettes murales comprises. Une machine a fini, quelqu’un sonne, une fuite, ou un message de vos propres automatisations. Les alertes importantes peuvent aussi arriver sur votre téléphone, même quand Home Assistant n’est ouvert nulle part.</figcaption></figure>
+      <figure class="extra reveal"><img src="../images/ha/panel-interface-fr.webp" alt="Le panneau Glasshaus, onglet Home Assistant : le thème pour tout le monde, les onglets des tableaux de bord et ce que montre la pilule « en cours »" width="1440" height="900" loading="lazy"><figcaption><strong>Home Assistant</strong> : le thème pour tout le monde, les onglets des tableaux de bord, ce que disent la pilule et les notifications, et les parties de l’interface qui passent en verre.</figcaption></figure>
+      <figure class="extra reveal"><img src="../images/ha/tablet-fr.webp" alt="L’écran horloge d’une tablette murale : l’heure, la date et la météo dehors" width="1440" height="900" loading="lazy"><figcaption><strong>Tablette murale</strong> : plein écran, puis une horloge après quelques minutes sans toucher. Plus sombre la nuit.</figcaption></figure>
+      <figure class="extra reveal wide"><img src="../images/ha/pill-fr.webp" alt="La pilule « en cours » en haut d’un tableau de bord, ouverte sur le lave-vaisselle : encore 42 minutes, une barre de progression et un bouton pour être prévenu à la fin" width="1440" height="438" loading="lazy"><figcaption><strong>Pilule « en cours »</strong> : ce qui se passe en ce moment, en haut des tableaux de bord. La machine, un minuteur, la musique, une porte restée ouverte. Elle disparaît quand il ne se passe rien.</figcaption></figure>
+      <figure class="extra reveal wide"><img src="../images/ha/notifications-fr.webp" alt="Deux notifications en verre en haut d’un tableau de bord : le lave-linge a fini, quelqu’un sonne à la porte" width="1440" height="348" loading="lazy"><figcaption><strong>Notifications en verre</strong> : sur tous les écrans ouverts, tablettes murales comprises. Une machine a fini, quelqu’un sonne, une fuite, ou un message de vos propres automatisations. Les alertes importantes peuvent aussi arriver sur votre téléphone, même quand Home Assistant n’est ouvert nulle part.</figcaption></figure>
     </div>
+    <p class="see-all"><button type="button" class="btn glass" data-unfold="shots" aria-controls="shots" aria-expanded="false" data-less="Réduire"><span>Voir tout le reste</span><i data-i="chevron"></i></button></p>
   </section>
 
   <section id="dashboards" class="block dashboard-block">

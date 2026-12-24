@@ -1,4 +1,3 @@
-// The "In action" animation (README and website, docs/images/demo-interactions.webp and -fr.webp): a phone on the Glasshaus night background, a caption in a glass pill
 // above it, and a finger (white dot) that tours the home view, opens the living room and performs the four README
 // gestures: tap, slide, long press, brightness in the details panel. It ends back on the home view, so the GIF loops.
 // The demo runs in an iframe inside a "stage" page; every frame is a screenshot of the stage, taken once with the
@@ -6,10 +5,10 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import type { Browser, Frame } from 'playwright';
-import { HOUR } from './page-demo.ts';
+import { EVENING } from './page-demo.ts';
 import { manropeStyle } from './font.ts';
 
-const demo = new URL('../../demo/glasshaus-demo.html', import.meta.url).href;
+const demo = new URL('../../demo/glasshaus-demo.html?test', import.meta.url).href;
 const logo = readFileSync(new URL('../../docs/brand/logo.svg', import.meta.url), 'utf8');
 
 // Captions: [English, French] title and hint
@@ -61,18 +60,16 @@ iframe{position:absolute;left:${SCREEN.x}px;top:${SCREEN.y}px;width:${SCREEN.wid
 @keyframes ring{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(2.2)}}
 </style></head><body>
 <div class="caps lang show" id="en">${pill(0)}</div><div class="caps lang" id="fr">${pill(1)}</div>
-<div class="phone"></div><iframe src="${demo}"></iframe><div id="ring"></div><div id="finger"></div>
+<div class="phone"></div><iframe src="${demo}&calm"></iframe><div id="ring"></div><div id="finger"></div>
 </body></html>`);
 
   const context = await browser.newContext({ viewport: { width: 470, height: 900 }, deviceScaleFactor: 1, reducedMotion: 'no-preference' });
-  await context.clock.install({ time: HOUR });
+  await context.clock.install({ time: EVENING });
   const page = await context.newPage();
   await page.goto(new URL('stage.html', tmp).href);
   const frame: Frame = page.frames().find((f) => f.url().startsWith(demo))!;
   await frame.waitForSelector('button[data-layout="mobile"]');
   await frame.click('button[data-layout="mobile"]');
-  await frame.click('button[data-theme="Glasshaus Midnight"]');
-  if (await frame.isChecked('#night')) await frame.click('#night');
   await frame.evaluate(() => {
     document.querySelector('.bar')?.remove();
     document.getElementById('bar-toggle')?.remove();

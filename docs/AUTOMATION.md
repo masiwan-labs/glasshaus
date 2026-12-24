@@ -68,7 +68,7 @@ One step per check. They all run, even when one fails, to show every problem at 
 | Step | What it checks |
 |---|---|
 | Build | `glasshaus.js`, the themes, the integration (`glasshaus.zip`), the dashboard, the demo and the website build |
-| Syntax, modules and version | the bundle and the website and demo scripts are valid; the bundle carries the right version number; every card text has its French version |
+| Syntax, modules and version | the bundle and the website and demo scripts are valid; the bundle carries the right version number; every card text has its French, German and Spanish version |
 | TypeScript types | `tsc` finds no type error |
 | Docs ↔ code consistency | every card has its info file and editor; examples and configurator only use options that exist; every info text has its French version; screenshots and links are valid; card and view counts are right; the words that say what an appliance is doing are the same in the cards and in the integration. Locally: `npm run consistency`. |
 | Demo in Chrome | every view on mobile and desktop in Midnight dark, without JavaScript errors or empty cards; a quick check of every other theme, light and dark (its colours are applied, the home view renders); a details panel, the wizard and every visual editor open |

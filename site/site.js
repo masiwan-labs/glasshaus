@@ -31,7 +31,10 @@
 /* ---------------- Home page only ---------------- */
 if (document.getElementById('gallery')) {
   // Gallery and card list: generated from the cards' info by scripts/build-site.ts (catalog.js)
-  const CARDS = window.GLASSHAUS_CATALOG.gallery;
+  // The most telling cards come first; the others wait behind "See all"
+  const FIRST = ['weather', 'room', 'energy-flow', 'media', 'security', 'heating'];
+  const rank = (c) => { const i = FIRST.indexOf(c.img); return i < 0 ? FIRST.length : i; };
+  const CARDS = [...window.GLASSHAUS_CATALOG.gallery].sort((a, b) => rank(a) - rank(b));
   // English site at the root, French site in fr/ (same script, texts below)
   const FR = document.documentElement.lang === 'fr';
   const ROOT = FR ? '../' : '';
@@ -44,7 +47,7 @@ if (document.getElementById('gallery')) {
   const block = (code) => `<div class="code"><button type="button" class="copy" aria-label="${TEXT.copy}">${icon('copy')}</button><pre><code>${esc(code)}</code></pre></div>`;
 
   document.getElementById('gallery').innerHTML = CARDS.map((c, i) => `
-    <article class="gallery-card glass-panel reveal">
+    <article class="gallery-card glass-panel reveal${rank(c) < FIRST.length ? '' : ' extra'}">
       <div class="visual${c.narrow ? ' narrow' : ''}"><img src="${ROOT}images/cards/${c.img}.png" alt="${esc(c.name)}" loading="lazy"></div>
       <header><h3>${esc(c.name)}</h3><code>${c.tag}</code></header>
       <p>${esc(c.text)}</p>
@@ -59,7 +62,7 @@ if (document.getElementById('gallery')) {
   const dots = document.createElement('div');
   dots.className = 'dots';
   dots.setAttribute('aria-hidden', 'true');
-  dots.innerHTML = CARDS.map((c, i) => `<span${i ? '' : ' class="on"'}></span>`).join('');
+  dots.innerHTML = CARDS.map((c, i) => `<span class="${i ? '' : 'on '}${rank(c) < FIRST.length ? '' : 'extra'}"></span>`).join('');
   gallery.after(dots);
   gallery.addEventListener('scroll', () => {
     const step = gallery.children[0].offsetWidth + 12;
@@ -70,6 +73,23 @@ if (document.getElementById('gallery')) {
   const thumbs = `${ROOT}images/thumbnails/${FR ? 'fr/' : ''}`;
   document.getElementById('card-list').innerHTML = window.GLASSHAUS_CATALOG.cardCfgs.map((c) => `
     <li><a href="${c.page}" title="${esc(c.text)}"><img src="${thumbs}${c.page.split('/')[1]}.webp" alt="" width="30" height="30" loading="lazy"><strong>${esc(c.name)}</strong></a></li>`).join('');
+
+  /* "See all": the rest of a section, unfolded in place. The configurator also opens from its menu link */
+  const unfold = (id, open) => {
+    const b = document.querySelector(`[data-unfold="${id}"]`), part = document.getElementById(id);
+    const label = b.querySelector('span');
+    b.dataset.more ||= label.textContent;
+    part.classList.toggle('open', open);
+    b.setAttribute('aria-expanded', String(open));
+    label.textContent = open ? b.dataset.less : b.dataset.more;
+  };
+  document.querySelectorAll('[data-unfold]').forEach((b) => b.addEventListener('click', () => {
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    unfold(b.dataset.unfold, open);
+    if (!open) b.closest('section').scrollIntoView();
+  }));
+  const fromMenu = () => { if (location.hash === '#configurator') unfold('config', true); };
+  window.addEventListener('hashchange', fromMenu); fromMenu();
 
   // The section on screen is highlighted in the menu
   const sectionLinks = [...document.querySelectorAll('.nav nav a[href^="#"]')];

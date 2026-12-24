@@ -5,6 +5,7 @@ import { adviceHint, airAlert, houseAir, measureText } from '../src/core/air.ts'
 import { houseAlerts, isDoorbell } from '../src/core/alerts.ts';
 import { findAppliances, forgetCycles, isBusy, mainEntity, statusOf } from '../src/core/appliances.ts';
 import { FR } from '../src/core/i18n-fr.ts';
+import { DICTIONARIES, LANGUAGES, type Language } from '../src/core/i18n.ts';
 import { setLanguage } from '../src/core/i18n.ts';
 import type { Hass } from '../src/types.ts';
 import { cold, co2, house, humidity, pm, purifier, sensor, weather, window, type Entity } from './lib/made-up-houses.ts';
@@ -45,15 +46,18 @@ const python = spawnSync('python3', [new URL('lib/phone-rules.py', import.meta.u
 if (python.error || python.status !== 0) { console.error(`✗ Phone alerts: python3 could not read the houses\n${python.error?.message || python.stderr}`); process.exit(1); }
 const { houses, texts } = JSON.parse(python.stdout);
 
-setLanguage({ language: 'fr', locale: { language: 'fr' } } as unknown as Hass);
+const speak = (language: Language) => setLanguage({ language, locale: { language } } as unknown as Hass);
+/** The same text in every language */
+const inEach = (text: () => string) => { const out = Object.fromEntries(LANGUAGES.map((l) => { speak(l); return [l, text().replace(/\s/g, ' ')]; })); speak('fr'); return out; };
+speak('fr');
 let failed = 0;
 const same = (what: string, phone: unknown, page: unknown) => { if (JSON.stringify(phone) !== JSON.stringify(page)) { failed += 1; console.error(`✗ ${what}: the phone says ${JSON.stringify(phone)}, the page ${JSON.stringify(page)}`); } };
 const spaces = (s: string) => s.replace(/\s/g, ' ');
 Object.entries(HOUSES).forEach(([name, list], i) => {
   const h = { ...house(...list), devices: DEVICES } as unknown as Hass, { rooms, out } = houseAir(h);
   const asked = rooms.flatMap((x) => { const a = airAlert(x); return a ? [{ x, a }] : []; });
-  const air = asked.map(({ x, a }) => [x.room.id, a.kind, a.because!.entity, a.device ?? null, spaces(measureText(a.because!))]).sort();
-  same(`${name}, air`, houses[i].air.map((r: string[]) => [...r.slice(0, 4), spaces(r[4])]), air);
+  const air = asked.map(({ x, a }) => [x.room.id, a.kind, a.because!.entity, a.device ?? null, inEach(() => measureText(a.because!))]).sort();
+  same(`${name}, air`, houses[i].air.map((r: string[]) => [...r.slice(0, 4), Object.fromEntries(Object.entries(r[4]).map(([l, s]) => [l, spaces(s)]))]), air);
   const open = asked.find(({ a }) => a.kind === 'open');
   same(`${name}, how long`, houses[i].how_long && FR[houses[i].how_long], open ? adviceHint('open', out) : null);
   const alerts = houseAlerts(h, { air: false, open_minutes: 0 });
@@ -67,7 +71,10 @@ Object.entries(HOUSES).forEach(([name, list], i) => {
   same(`${name}, machines`, houses[i].machines, machines);
   same(`${name}, doorbells`, houses[i].bells, Object.values(h.states).filter((s) => isDoorbell(s.entity_id, s.attributes)).map((s) => s.entity_id).sort());
 });
-for (const [en, fr] of Object.entries(texts)) if (FR[en] !== undefined) same(`French of "${en}"`, fr, FR[en]);
+for (const [lang, words] of Object.entries(texts as Record<string, Record<string, string>>)) {
+  const page = DICTIONARIES[lang as Language]!;
+  for (const [en, said] of Object.entries(words)) if (page[en] !== undefined) same(`"${en}" in ${lang}`, said, page[en]);
+}
 
 if (failed) { console.error(`✗ Phone alerts: ${failed} differences with the pages`); process.exit(1); }
 console.log(`✓ Phone alerts: the same as on the pages in ${Object.keys(HOUSES).length} houses`);

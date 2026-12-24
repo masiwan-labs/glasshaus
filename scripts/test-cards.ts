@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 import catalog from '../src/catalog.ts';
 
 const root = new URL('../', import.meta.url);
-const demo = new URL('demo/glasshaus-demo.html', root).href;
+const demo = new URL('demo/glasshaus-demo.html?test', root).href;
 const filterFn = process.env.CARDS_TO_TEST ? process.env.CARDS_TO_TEST.split(',') : null;
 const screenshots = process.env.SCREENSHOTS;
 if (screenshots) mkdirSync(screenshots, { recursive: true });
@@ -24,7 +24,7 @@ const page = await browser.newPage({ viewport: { width: 430, height: 900 } });
 const jsErrors = [];
 page.on('pageerror', (e) => jsErrors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') jsErrors.push(m.text()); });
-await page.goto(`${demo}?lang=en`); // cards in English (the smoke test covers French)
+await page.goto(`${demo}&lang=en`); // cards in English (the smoke test covers French)
 await page.waitForTimeout(300);
 
 /* Renders a single card in place of the view; returns its text, or the configuration error */

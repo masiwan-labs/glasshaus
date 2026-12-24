@@ -7,7 +7,7 @@
 <link rel="icon" href="../docs/brand/logo.svg" type="image/svg+xml">
 <meta name="claude:search" content="Interactive demo of a frosted-glass (glassmorphism) Home Assistant card library. Switch between twelve themes (Midnight, Graphite, Aurora, Dune, Sage, Pastel, Blossom, Sky, Mint, Coral, Electric, Citrus), each light and dark, and a mobile or desktop layout, and tap the cards to turn on lights, lock a door or set the thermostat, with made-up data.">
 <style>
-html{background:var(--primary-background-color,#0c1322)}
+html{background:var(--primary-background-color,#0c1322);scrollbar-width:thin;scrollbar-color:#8888 var(--primary-background-color,#0c1322)}
 body{margin:0;min-height:100vh;background:var(--lovelace-background);background-attachment:fixed;font-family:Manrope,'Segoe UI',system-ui,sans-serif;color:var(--primary-text-color)}
 .bar{position:sticky;top:0;z-index:10;display:flex;transition:margin-top .35s cubic-bezier(.2,.8,.2,1),opacity .25s;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;padding:12px 16px;background:rgba(10,14,24,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#f4f6fb;font-size:13px}
 .bar strong{display:flex;align-items:center;gap:8px;font-size:14px;letter-spacing:.2px}
@@ -32,9 +32,10 @@ body[data-bar="hidden"] .bar{margin-top:calc(-1 * var(--bar-h,64px));opacity:0;p
 #bar-toggle{position:fixed;top:14px;right:14px;z-index:11;display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.08);color:#f4f6fb;cursor:pointer;transition:background .2s,box-shadow .2s,opacity .2s}
 #bar-toggle:hover{background:rgba(255,255,255,.16)}
 #bar-toggle svg{width:20px;height:20px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-body[data-bar="hidden"] #bar-toggle{top:6px;right:auto;left:50%;transform:translateX(-50%);width:56px;height:24px;border-radius:999px;background:rgba(10,14,24,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 4px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.14);opacity:.7}
+body[data-bar="hidden"] #bar-toggle{top:6px;right:auto;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:4px;width:auto;height:30px;padding:0 8px 0 14px;font:600 12px Manrope,'Segoe UI',system-ui,sans-serif;white-space:nowrap;border-radius:999px;background:rgba(10,14,24,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 4px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.14);opacity:.85}
 body[data-bar="hidden"] #bar-toggle svg{transform:rotate(180deg)}
-body[data-bar="hidden"] .view{padding-top:22px}
+body[data-bar="hidden"] .view{padding-top:28px}
+@media (max-width:700px){body:not([data-test]) .grp:has([data-layout]){display:none}}
 body[data-bar="hidden"] #bar-toggle:hover,body[data-bar="hidden"] #bar-toggle:focus-visible{opacity:1}
 #bar-toggle:focus-visible{outline:2px solid #7cc4ff;outline-offset:2px}
 body[data-bar="hidden"] #toast{top:40px}
@@ -87,6 +88,7 @@ body[data-single] .view{padding:20px 16px}
   </div>
   <label>Weather
     <select id="cond">
+      <option value="clear-night">Clear night</option>
       <option value="sunny">Sunny</option>
       <option value="partlycloudy" selected>Partly cloudy</option>
       <option value="cloudy">Cloudy</option>
@@ -103,7 +105,7 @@ body[data-single] .view{padding:20px 16px}
   <label><input type="checkbox" id="traffic"> Metro 14 disruption</label>
 </div>
 <button type="button" id="bar-toggle" aria-controls="demo-bar" aria-expanded="true" aria-label="Hide the settings" title="Hide the settings">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.41,15.41L12,10.83L16.59,15.41L18,14L12,8L6,14L7.41,15.41Z"/></svg>
+  <span></span>  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.41,15.41L12,10.83L16.59,15.41L18,14L12,8L6,14L7.41,15.41Z"/></svg>
 </button>
 <div class="view"></div>
 <div id="toast" role="status"></div>
@@ -112,6 +114,7 @@ body[data-single] .view{padding:20px 16px}
 <script src="../dist/glasshaus.js"></script>
 <script src="dashboard.js"></script>
 <script src="entities-cards.js"></script>
+<script src="names.js"></script>
 <script src="demo.js"></script>
 </body>
 </html>

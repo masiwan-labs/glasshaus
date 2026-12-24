@@ -34,7 +34,7 @@ def read(made_up: dict) -> dict:
     rooms, how_long = house.air_of(things, areas)
     asked = [r for r in rooms if r.advice in house.ADVICE]
     return {
-        "air": sorted([r.id, r.advice, r.because.entity, r.device, house.measure_text(r.because, "fr")] for r in asked),
+        "air": sorted([r.id, r.advice, r.because.entity, r.device, {lang: house.measure_text(r.because, lang) for lang in house.LANGUAGES}] for r in asked),
         "how_long": how_long if any(r.advice == "open" for r in asked) else None,
         "dangers": sorted(id_ for id_, x in things.items() if x.known and house.can_be_danger(x) and house.danger_of(x)),
         "open": sorted(id_ for id_, x in things.items() if house.opening_of(x)),

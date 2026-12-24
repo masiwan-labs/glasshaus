@@ -40,7 +40,7 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | a details panel | `src/details/popup.ts` |
 | shared styles, animations | `src/core/styles.ts` |
 | the shared visual editor | `src/core/editor.ts` (layouts offered as thumbnails: `presets` of a card's editor, drawings in `src/core/thumbs.ts`) |
-| the card texts in French | `src/core/i18n-fr.ts` |
+| the card texts in French, German, Spanish | `src/core/i18n-fr.ts`, `i18n-de.ts`, `i18n-es.ts` |
 | the Glasshaus panel (sidebar) and its settings | `src/panel/panel.ts`, `src/core/settings.ts` |
 | the restyle of Home Assistant's own interface (sidebar, header, dialogs…) | `src/shell/shell.ts` (loaded on every page by `custom_components/glasshaus/shell.py`) |
 | the live pill at the top of the dashboards | `src/shell/pill.ts` (how it looks), `src/core/ongoing.ts` (what it shows) |
@@ -57,8 +57,8 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | the glass notifications | `src/shell/toasts.ts` (how they look, what is notified), `custom_components/glasshaus/notifications.py` (the `glasshaus.notify` action) |
 | the alerts sent to phones | `custom_components/glasshaus/phone.py` (who receives what, and when), `house.py` and `machines.py` (the rules, the same as the pages': `scripts/test-phone.ts` compares them; its French sentences are those of `src/core/i18n-fr.ts`) |
 | theme colours | `scripts/build-themes.ts` |
-| the "My home" example dashboard | `dashboard/dashboard.ts` |
-| the demo's made-up data | `demo/demo.js`, or the `demo` field of an info file |
+| the "My home" example dashboard | `dashboard/dashboard.ts` (`dashboard/home.ts`: its home page, also the demo's) |
+| the demo's made-up data | `demo/demo.js`, or the `demo` field of an info file (`?test`: the busier house of the tests and images) |
 | the website | `site/` in English, `site/fr/` in French (`card.html`: template of the card pages) |
 
 **Built files are never committed** (`dist/`, themes, YAML dashboard, one-file demo, card pages):
@@ -112,13 +112,13 @@ TypeScript + [Lit](https://lit.dev), extending `GlassBase` (`src/core/base.ts`).
 
 ### Languages
 
-The cards speak English, and French when Home Assistant is set to French.
+The cards speak English, French, German and Spanish, like Home Assistant.
 
 - Every text is written in English in the code, through `t('…')` (and `plural(n, '…', '…')` for a count) from `src/core/i18n.ts`.
-- Its French version goes into `src/core/i18n-fr.ts`. `npm test` reports any text without one.
+- Its translations go into `src/core/i18n-fr.ts`, `i18n-de.ts` and `i18n-es.ts`. `npm test` reports any text without one.
 - When an English word has two translations, the key carries a context: `'door|Open'` shows "Open" in English and "Ouverte" in French.
-- To try it: the demo in English by default, in French with `?lang=fr`.
-- **Adding a language:** create `src/core/i18n-<code>.ts` modelled on the French one, then add it to `DICTIONARIES` and `pick()` in `src/core/i18n.ts`.
+- To try it: the demo in English by default, in another language with `?lang=fr`, `?lang=de` or `?lang=es` (names of its rooms and devices: `demo/names.js`).
+- **Adding a language:** create `src/core/i18n-<code>.ts` modelled on the French one, then add it to `LANGUAGES`, `DICTIONARIES` and `LOCALES` in `src/core/i18n.ts`, to the choices of the panel (`src/panel/panel.ts`), to `TEXTS` in `custom_components/glasshaus/house.py` and to `custom_components/glasshaus/translations/`.
   The French README and website also use `scripts/lib/docs-fr.ts`; a new language for the docs is welcome too, but optional.
 - **README, guide and website** exist in English and French: `README.md` / `README.fr.md`, `docs/INSTALLATION.md` / `docs/INSTALLATION.fr.md`,
   `site/` / `site/fr/` (served at `/fr/`). Change both versions together; `npm run consistency` checks that both site pages have the same sections.
@@ -228,6 +228,6 @@ the READMEs (English and French), `docs/INSTALLATION.md` and its French version,
 - **Subtle animations**, on a state change, never a showy loop; switched off by `prefers-reduced-motion`.
 - **All the themes**: check every theme in its light and dark looks (`src/core/theme-list.ts`); `--gh-*` variables, never a hard-coded colour.
 - **Mobile first**: readable and usable with a finger.
-- **Every text translated**: English in the code, French in the dictionaries.
+- **Every text translated**: English in the code, French, German and Spanish in the dictionaries.
 - **Nothing extra to install**: `glasshaus.js` stays one standalone file.
 - **No camera card.**

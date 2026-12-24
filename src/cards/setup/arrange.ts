@@ -1,7 +1,6 @@
 import type { CardConfig } from '../../types.ts';
 import { domainOf } from '../../core/domain.ts';
-import { FR } from '../../core/i18n-fr.ts';
-import { t } from '../../core/i18n.ts';
+import { DICTIONARIES, t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* Smart layout: cards grouped by theme, themes shared out in columns   */
 /* ------------------------------------------------------------------ */
@@ -132,7 +131,7 @@ const BY_CARD: Record<string, Theme> = {
   'glasshaus-heating-card': 'comfort', 'glasshaus-air-quality-card': 'comfort', thermostat: 'comfort', humidifier: 'comfort',
   'glasshaus-appliances-card': 'household', 'glasshaus-vacuum-card': 'household',
   'glasshaus-media-card': 'media', 'media-control': 'media',
-  'glasshaus-energy-flow-card': 'energy', 'alarm-panel': 'security',
+  'glasshaus-energy-flow-card': 'energy', 'alarm-panel': 'security', 'glasshaus-security-card': 'security',
 };
 const BY_DOMAIN: Record<string, Theme> = {
   weather: 'weather', sun: 'weather', person: 'day', device_tracker: 'day', calendar: 'day', todo: 'day', light: 'lights',
@@ -158,11 +157,11 @@ export const DOMAIN_TITLES: Record<string, string> = {
   lock: 'Locks', vacuum: 'Vacuums', media_player: 'Media players', binary_sensor: 'Sensors', sensor: 'Sensors',
 };
 const plain = (k: string) => k.replace(/^.*\|/, '');
-const OURS = new Set([...Object.values(DOMAIN_TITLES), 'Rooms', 'Devices', ...ORDER.map((k) => THEMES[k][0])].flatMap((k) => [plain(k), FR[k]]));
+const OURS = new Set([...Object.values(DOMAIN_TITLES), 'Rooms', 'Devices', ...ORDER.map((k) => THEMES[k][0])].flatMap((k) => [plain(k), ...Object.values(DICTIONARIES).map((d) => d[k])]));
 export const isOurHeading = (c: CardConfig): boolean => c.type === 'heading' && !c.tap_action && !c.badges && (!c.heading || OURS.has(String(c.heading)));
 
 /* Large cards that carry their own name */
-const NAMED = /^glasshaus-(weather|calendar|transport|heating|air-quality|vacuum|media|energy-flow|graph)-card$/;
+const NAMED = /^glasshaus-(weather|calendar|transport|heating|air-quality|security|vacuum|media|energy-flow|graph)-card$/;
 const isNamed = (c: CardConfig) => NAMED.test(shortType(c)) && !isSmall(c);
 
 /** Cards under a heading (none: null), as a page has them */

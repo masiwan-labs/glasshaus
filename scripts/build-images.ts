@@ -8,6 +8,7 @@ import { chromium } from 'playwright';
 import { showcaseImages as cardImages } from './lib/docs.ts';
 import { imageConfig, openDemo, placeCard } from './lib/page-demo.ts';
 import { showcaseImages } from './lib/showcase-images.ts';
+import { automaticImages } from './lib/automatic-image.ts';
 import { filmGestures } from './lib/gesture-film.ts';
 
 const root = new URL('../', import.meta.url);
@@ -22,7 +23,7 @@ const png = (buf) => `data:image/png;base64,${buf.toString('base64')}`;
 /* 1. Desktop view */
 {
   // The whole view: the window takes the page height, so the background and the navigation bar (in the footer) are in place
-  const { page, context } = await open({ width: 1440, height: 900 }, { format: 'desktop' });
+  const { page, context } = await open({ width: 1440, height: 900 }, { format: 'desktop', calm: true });
   await view(page, 'home');
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   await page.setViewportSize({ width: 1440, height: height });
@@ -38,6 +39,9 @@ const png = (buf) => `data:image/png;base64,${buf.toString('base64')}`;
 /* 2. Showcase images (scripts/lib/showcase-images.ts): every screen in its theme, the same home from morning
    to evening, the whole house, the wall tablet */
 await showcaseImages(browser, output);
+
+/* 2 bis. The Rooms page of the automatic dashboard, for a larger house */
+await automaticImages(browser, output);
 
 /* 3. "In action" animation (scripts/lib/gesture-film.ts): a phone on the night background with a glass caption,
    a tour of the home view, the living room opened from its card, the four README gestures, then back home */

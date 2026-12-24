@@ -1,0 +1,87 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Glasshaus",
+        "description": "Fügt die Glasshaus-Karten deinen Dashboards und die Glasshaus-Themes Home Assistant hinzu. Es gibt nichts einzustellen."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Glasshaus ist bereits hinzugefügt."
+    }
+  },
+  "issues": {
+    "resources_yaml": {
+      "title": "Glasshaus-Ressource von Hand hinzufügen",
+      "description": "Deine Dashboard-Ressourcen sind in YAML geschrieben, deshalb kann Glasshaus seine eigene nicht hinzufügen. Füge diese Zeile unter `lovelace: resources:` in `configuration.yaml` ein und starte neu:\n\n`- url: {url}`\n`  type: module`\n\nDie Adresse ändert sich mit jeder Version von Glasshaus: Passe sie nach jedem Update an."
+    },
+    "themes_not_loaded": {
+      "title": "Home Assistant liest die Glasshaus-Themes nicht",
+      "description": "Glasshaus hat seine Themes in `themes/glasshaus/` abgelegt, aber Home Assistant liest diesen Ordner nicht. Füge diese Zeilen in `configuration.yaml` ein und starte neu:\n\n`frontend:`\n`  themes: !include_dir_merge_named themes`"
+    },
+    "old_plugin": {
+      "title": "Früheren Glasshaus-Download entfernen",
+      "description": "Die Karten werden jetzt von der Glasshaus-Integration installiert. Ein früherer Download der Karten liegt noch in `{folder}`: Öffne in HACS den Glasshaus-Eintrag vom Typ Dashboard und wähle Entfernen. Deine Dashboards funktionieren weiter."
+    },
+    "old_theme_file": {
+      "title": "Frühere Glasshaus-Themes entfernen",
+      "description": "Die Themes werden jetzt von der Glasshaus-Integration in `themes/glasshaus/` installiert. Eine frühere Kopie ist noch vorhanden ({files}): Kam sie aus HACS, entferne dort den Download Glasshaus Themes; sonst lösche die Datei. Bis dahin zeigt Home Assistant die Themes eventuell doppelt oder mit den alten Farben."
+    }
+  },
+  "services": {
+    "notify": {
+      "name": "Glas-Benachrichtigung anzeigen",
+      "description": "Zeigt eine Nachricht oben auf jeder offenen Home-Assistant-Seite, auch auf Wandtablets.",
+      "fields": {
+        "message": {
+          "name": "Nachricht",
+          "description": "Der Text der Benachrichtigung."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Ein kurzer Titel, fett gedruckt."
+        },
+        "level": {
+          "name": "Stufe",
+          "description": "Ihre Farbe und wie lange sie bleibt: Eine kritische Benachrichtigung bleibt, bis jemand sie antippt."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Das Symbol links. Ohne Angabe das der Stufe."
+        },
+        "duration": {
+          "name": "Dauer",
+          "description": "Sekunden auf dem Bildschirm. 0: bis jemand sie antippt."
+        },
+        "entity_id": {
+          "name": "Entität",
+          "description": "Ein Tippen auf die Benachrichtigung öffnet die Details dieser Entität."
+        },
+        "tag": {
+          "name": "Kennung",
+          "description": "Eine Benachrichtigung mit derselben Kennung ersetzt die angezeigte."
+        }
+      }
+    },
+    "dismiss": {
+      "name": "Glas-Benachrichtigungen entfernen",
+      "description": "Nimmt die Benachrichtigungen von allen Bildschirmen.",
+      "fields": {
+        "tag": {
+          "name": "Kennung",
+          "description": "Nur die Benachrichtigung mit dieser Kennung. Ohne Angabe alle."
+        }
+      }
+    }
+  },
+  "selector": {
+    "level": {
+      "options": {
+        "info": "Information",
+        "success": "Erfolg",
+        "warning": "Warnung",
+        "critical": "Kritisch"
+      }
+    }
+  }
+}

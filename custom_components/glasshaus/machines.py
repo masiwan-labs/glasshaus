@@ -30,16 +30,16 @@ STATE_WORDS: Final = (
 THRESHOLD: Final = 5
 
 _KINDS: Final = (
-    ("dishwasher", r"\b(dish ?washer|lave ?vaisselle|geschirrspuler|spulmaschine|vaatwasser)", None),
+    ("dishwasher", r"\b(dish ?washer|lave ?vaisselle|geschirrspuler|spulmaschine|vaatwasser|lavavajillas|lavaplatos)", None),
     (
         "washer",
-        r"\b(washing machine|washer|lave ?linge|machine a laver|waschmaschine|wasmachine)",
+        r"\b(washing machine|washer|lave ?linge|machine a laver|waschmaschine|wasmachine|lavadora)",
         r"pressure|window|car washer",
     ),
     (
         "dryer",
-        r"\b(tumble dryer|clothes dryer|dryer|seche ?linge|trockner|waschetrockner|wasdroger)",
-        r"hair|towel|hand|cheveux|serviette",
+        r"\b(tumble dryer|clothes dryer|dryer|seche ?linge|trockner|waschetrockner|wasdroger|secadora)",
+        r"hair|towel|hand|cheveux|serviette|haar|pelo",
     ),
 )
 _ROLE_WORDS: Final = re.compile(

@@ -366,7 +366,7 @@ export class GlasshausPanel extends LitElement {
         <h2>${t('Your preferences')}</h2>
         <p class="h">${t('Only for you, on every device you sign in to.')}</p>
         ${this._row(t('Language of the cards'), t('Automatic follows your Home Assistant profile.'),
-          this._choices(p.language, [['auto', t('Automatic')], ['en', 'English'], ['fr', 'Français']], (v) => this._setPersonal({ language: v }), t('Language of the cards')))}
+          this._choices(p.language, [['auto', t('Automatic')], ['en', 'English'], ['fr', 'Français'], ['de', 'Deutsch'], ['es', 'Español']], (v) => this._setPersonal({ language: v }), t('Language of the cards')))}
         ${this._row(t('Animations'), '', this._choices(p.motion, [['house', t('Like the house')], ['on', t('motion|On')], ['off', t('motion|Off')]], (v) => this._setPersonal({ motion: v }), t('Animations')))}
         ${this._row(t('Density'), '', this._choices(p.density, [['house', t('Like the house')], ...DENSITY_LABELS()], (v) => this._setPersonal({ density: v }), t('Density')))}
         ${this._row(t('Dashboard tabs'), '', this._choices(p.tabs, [['house', t('Like the house')], ...TAB_LABELS()], (v) => this._setPersonal({ tabs: v }), t('Dashboard tabs')))}

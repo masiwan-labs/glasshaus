@@ -556,7 +556,7 @@ def _thing(state: State, **registries: Any) -> house.Thing:
     return house.Thing(state.entity_id, state.state, {"friendly_name": state.name, **state.attributes}, **registries)
 
 
-LANGUAGE: Final = vol.In(("en", "fr"))
+LANGUAGE: Final = vol.In(house.LANGUAGES)
 
 
 def _alerts(

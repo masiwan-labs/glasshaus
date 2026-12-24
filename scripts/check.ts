@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { bundledModules } from './lib/bundle.ts';
 import { NOT_CODE } from '../src/catalog.ts';
-import { FR } from '../src/core/i18n-fr.ts';
+import { DICTIONARIES } from '../src/core/i18n.ts';
 
 const root = new URL('../', import.meta.url);
 const errors: string[] = [];
@@ -31,7 +31,7 @@ const dist = readFileSync(new URL('dist/glasshaus.js', root), 'utf8');
 const pkg = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
 if (!new RegExp(`VERSION = ["']${pkg.version.replace(/\./g, '\\.')}["']`).test(dist)) errors.push(`The version of dist/glasshaus.js doesn't match package.json (${pkg.version})`);
 
-// Every English text of the cards has its French version: t('…') and plural(n, '…', '…')
+// Every English text of the cards has its version in each language: t('…') and plural(n, '…', '…')
 const quoted = String.raw`'((?:[^'\\\n]|\\.)*)'`;
 const texts = new Set<string>();
 for (const f of listAll('src/').filter((x) => x.endsWith('.ts') && !x.startsWith('core/i18n'))) {
@@ -39,8 +39,11 @@ for (const f of listAll('src/').filter((x) => x.endsWith('.ts') && !x.startsWith
   for (const m of code.matchAll(new RegExp(String.raw`\bt\(` + quoted, 'g'))) texts.add(m[1].replace(/\\'/g, "'"));
   for (const m of code.matchAll(new RegExp(String.raw`\bplural\([^,]+,\s*` + quoted + String.raw`,\s*` + quoted, 'g'))) { texts.add(m[1]); texts.add(m[2]); }
 }
-const untranslated = [...texts].filter((x) => !(x in FR));
-if (untranslated.length) errors.push(`Texts without a French version in src/core/i18n-fr.ts: ${untranslated.map((x) => JSON.stringify(x)).join(', ')}`);
+const everywhere = new Set([...texts, ...Object.values(DICTIONARIES).flatMap((d) => Object.keys(d))]);
+for (const [lang, words] of Object.entries(DICTIONARIES)) {
+  const untranslated = [...everywhere].filter((x) => !(x in words));
+  if (untranslated.length) errors.push(`Texts missing from src/core/i18n-${lang}.ts: ${untranslated.map((x) => JSON.stringify(x)).join(', ')}`);
+}
 
 if (errors.length) { errors.forEach((e) => console.error(`✗ ${e}`)); process.exit(1); }
 console.log(`✓ Syntax, modules and version checked, ${texts.size} texts translated`);

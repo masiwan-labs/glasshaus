@@ -85,7 +85,7 @@
 
   <section id="everything" class="block">
     <h2>One install, the whole interface.</h2>
-    <p class="lead">Take it all, or only the cards: they also work with your current theme and dashboards.</p>
+    <p class="lead">Take it all, or only the cards: they also work with your current theme and dashboards. In English, French, German and Spanish.</p>
     <div class="overview">
       <a class="glass-panel" href="#cards"><i data-i="swipe" class="ico"></i><h3>Cards</h3><p>{{NB_CARDS}} cards for the lights, the heating, the music, the energy or the calendar, all set in a visual editor.</p></a>
       <a class="glass-panel" href="#dashboards"><i data-i="dashboard" class="ico"></i><h3>Dashboards</h3><p>Made from your rooms and devices, by a wizard or automatically.</p></a>
@@ -142,37 +142,27 @@
         <p>Every option is set in a form, lists included: no YAML needed. Picking a room fills in its name, sensors and buttons by itself.</p>
         <div class="mini"><img class="mini-shot tall" src="images/site/editor.png" alt="The visual editor of a tile card: entity, name, icon, height and switches" width="562" height="651" loading="lazy"></div>
       </article>
-      <article class="glass-panel large reveal">
-        <div>
-          <i data-i="screens" class="ico"></i>
-          <h3>From phone to big screen</h3>
-          <p>One column on a phone, up to four on a computer or wall tablet. To rearrange, drag a card, tap it to edit it, set its width in Layout.</p>
-        </div>
-        <img src="images/preview-desktop.png" alt="The dashboard on a computer, in four columns" width="1440" height="900" loading="lazy">
-      </article>
-      <article class="glass-panel reveal">
-        <i data-i="code" class="ico"></i>
-        <h3>Light and self-contained</h3>
-        <p>One file, no dependencies, no other card to install. Home Assistant’s usual actions work everywhere.</p>
-        <div class="mini"><div class="mini-file"><i data-i="code"></i><span><strong>glasshaus.js</strong><small>{{SIZE_KB}} kB · gzipped, everything included</small></span></div></div>
-      </article>
     </div>
   </section>
 
   <section id="cards" class="block">
     <h2>A card for every room.</h2>
     <p class="lead">Lights, heating, shutters, music, weather, transit: everything shares the same glass. Tap “YAML” to see the configuration.</p>
+    <div id="cards-more" class="foldable">
     <div class="gallery" id="gallery"></div>
     <div class="all-cards" id="all-cards">
       <h3>Every card has its own page, with all its options</h3>
       <ul class="card-list" id="card-list"></ul>
     </div>
+    </div>
+    <p class="see-all"><button type="button" class="btn glass" data-unfold="cards-more" aria-controls="cards-more" aria-expanded="false" data-less="Show less"><span>See all {{NB_CARDS}} cards</span><i data-i="chevron"></i></button></p>
   </section>
 
   <section id="configurator" class="block">
     <h2>Build your card, copy the YAML.</h2>
     <p class="lead">Pick a card and its settings: the preview updates live, with fake entities, and the YAML is ready to paste into Home Assistant.</p>
-    <div class="config">
+    <p class="see-all"><button type="button" class="btn glass" data-unfold="config" aria-controls="config" aria-expanded="false" data-less="Show less"><span>Open the configurator</span><i data-i="chevron"></i></button></p>
+    <div class="config foldable whole" id="config">
       <div class="glass-panel config-form">
         <div class="card-types" id="card-types" role="group" aria-label="Card to build"></div>
         <form id="fields" autocomplete="off"></form>
@@ -193,33 +183,34 @@
     <p class="lead">Matching Home Assistant themes, for everyone in the Glasshaus panel or for one device in its profile. Each one has a <strong>light</strong> and a <strong>dark</strong> look, and follows the device.</p>
     <img class="themes-image reveal" src="images/preview-themes.png" alt="A computer, a wall tablet and a phone, each with its own dashboard, in the Midnight, Sage and Dune themes" width="1920" height="1050" loading="lazy">
     <div class="themes-list">
-      <div class="reveal"><span class="swatch midnight"></span><h3>Glasshaus Midnight</h3><p>Blue and amber: bright day, deep night.</p></div>
-      <div class="reveal"><span class="swatch graphite"></span><h3>Glasshaus Graphite</h3><p>Black, white and nothing else.</p></div>
-      <div class="reveal"><span class="swatch aurora"></span><h3>Glasshaus Aurora</h3><p>Northern lights, green and violet.</p></div>
-      <div class="reveal"><span class="swatch dune"></span><h3>Glasshaus Dune</h3><p>Warm sand, late afternoon light.</p></div>
-      <div class="reveal"><span class="swatch sage"></span><h3>Glasshaus Sage</h3><p>Calm plant green.</p></div>
-      <div class="reveal"><span class="swatch pastel"></span><h3>Glasshaus Pastel</h3><p>Soft lavender.</p></div>
-      <div class="reveal"><span class="swatch blossom"></span><h3>Glasshaus Blossom</h3><p>Powder pink.</p></div>
-      <div class="reveal"><span class="swatch sky"></span><h3>Glasshaus Sky</h3><p>Powder blue.</p></div>
-      <div class="reveal"><span class="swatch mint"></span><h3>Glasshaus Mint</h3><p>Fresh mint green.</p></div>
-      <div class="reveal"><span class="swatch coral"></span><h3>Glasshaus Coral</h3><p>Vivid coral and pink.</p></div>
-      <div class="reveal"><span class="swatch electric"></span><h3>Glasshaus Electric</h3><p>Vivid blue and violet.</p></div>
-      <div class="reveal"><span class="swatch citrus"></span><h3>Glasshaus Citrus</h3><p>Vivid lemon and lime.</p></div>
+      <div class="reveal"><span class="swatch midnight"></span><h3>Midnight</h3><p>Blue and amber: bright day, deep night.</p></div>
+      <div class="reveal"><span class="swatch graphite"></span><h3>Graphite</h3><p>Black, white and nothing else.</p></div>
+      <div class="reveal"><span class="swatch aurora"></span><h3>Aurora</h3><p>Northern lights, green and violet.</p></div>
+      <div class="reveal"><span class="swatch dune"></span><h3>Dune</h3><p>Warm sand, late afternoon light.</p></div>
+      <div class="reveal"><span class="swatch sage"></span><h3>Sage</h3><p>Calm plant green.</p></div>
+      <div class="reveal"><span class="swatch pastel"></span><h3>Pastel</h3><p>Soft lavender.</p></div>
+      <div class="reveal"><span class="swatch blossom"></span><h3>Blossom</h3><p>Powder pink.</p></div>
+      <div class="reveal"><span class="swatch sky"></span><h3>Sky</h3><p>Powder blue.</p></div>
+      <div class="reveal"><span class="swatch mint"></span><h3>Mint</h3><p>Fresh mint green.</p></div>
+      <div class="reveal"><span class="swatch coral"></span><h3>Coral</h3><p>Vivid coral and pink.</p></div>
+      <div class="reveal"><span class="swatch electric"></span><h3>Electric</h3><p>Vivid blue and violet.</p></div>
+      <div class="reveal"><span class="swatch citrus"></span><h3>Citrus</h3><p>Vivid lemon and lime.</p></div>
     </div>
   </section>
 
   <section id="interface" class="block">
     <h2>Home Assistant in glass, too.</h2>
     <p class="lead">With a Glasshaus theme on, Home Assistant itself takes the same look: floating sidebar, header with no band, glass dialogs and menus. The <strong>Glasshaus</strong> panel, in the sidebar, sets it all for the whole house: tabs as icons or text, density, and a wall tablet mode with a clock screen.</p>
-    <div class="interface-shots">
+    <div class="interface-shots foldable" id="shots">
       <figure class="reveal"><img src="images/ha/panel.webp" alt="The Glasshaus panel, Appearance tab: accent colour, corners, blur, density, animations and a live preview, beside Home Assistant's sidebar in glass" width="1440" height="900" loading="lazy"><figcaption><strong>Appearance</strong>: accent colour, corners, blur, density and animations, with a live preview.</figcaption></figure>
-      <figure class="reveal"><img src="images/ha/panel-interface.webp" alt="The Glasshaus panel, Home Assistant tab: the theme for everyone, the dashboard tabs and what the live pill shows" width="1440" height="900" loading="lazy"><figcaption><strong>Home Assistant</strong>: the theme for everyone, the dashboard tabs, what the live pill and the notifications say, and which parts of the interface take the glass look.</figcaption></figure>
       <figure class="reveal"><img src="images/ha/automatic.webp" alt="The Rooms page of the automatic dashboard: one card per room, sorted by floor, each with its lights and devices" width="1440" height="900" loading="lazy"><figcaption><strong>Automatic dashboard</strong>: your rooms, lights, climate and energy, built from your house each time it opens. A new device appears by itself.</figcaption></figure>
-      <figure class="reveal"><img src="images/ha/tablet.webp" alt="The clock screen of a wall tablet: the time, the date and the weather outside" width="1440" height="900" loading="lazy"><figcaption><strong>Wall tablet</strong>: full screen, then a clock after a few minutes without a touch. Darker at night.</figcaption></figure>
       <figure class="reveal wide"><img src="images/showcase/wall.webp" alt="A tablet on a sage green wall, above a bedside lamp and a cup of coffee: the weather, four rooms, the music and a few controls" width="1600" height="1000" loading="lazy"><figcaption><strong>On the wall</strong>: a tablet with only what matters. The weather, the rooms, the music.</figcaption></figure>
-      <figure class="reveal wide"><img src="images/ha/pill.webp" alt="The live pill at the top of a dashboard, open on the dishwasher: 42 minutes left, a progress bar and a button to be told when it is done" width="1440" height="438" loading="lazy"><figcaption><strong>Live pill</strong>: what is going on right now, at the top of the dashboards. The machine, a timer, the music, a door left open. Gone when nothing is.</figcaption></figure>
-      <figure class="reveal wide"><img src="images/ha/notifications.webp" alt="Two glass notifications at the top of a dashboard: the washing machine has finished, someone is at the door" width="1440" height="348" loading="lazy"><figcaption><strong>Glass notifications</strong>: on every open screen, wall tablets included. A machine has finished, someone rings, a leak, or a message from your own automations. The important alerts can also reach your phone, even when Home Assistant is open nowhere.</figcaption></figure>
+      <figure class="extra reveal"><img src="images/ha/panel-interface.webp" alt="The Glasshaus panel, Home Assistant tab: the theme for everyone, the dashboard tabs and what the live pill shows" width="1440" height="900" loading="lazy"><figcaption><strong>Home Assistant</strong>: the theme for everyone, the dashboard tabs, what the live pill and the notifications say, and which parts of the interface take the glass look.</figcaption></figure>
+      <figure class="extra reveal"><img src="images/ha/tablet.webp" alt="The clock screen of a wall tablet: the time, the date and the weather outside" width="1440" height="900" loading="lazy"><figcaption><strong>Wall tablet</strong>: full screen, then a clock after a few minutes without a touch. Darker at night.</figcaption></figure>
+      <figure class="extra reveal wide"><img src="images/ha/pill.webp" alt="The live pill at the top of a dashboard, open on the dishwasher: 42 minutes left, a progress bar and a button to be told when it is done" width="1440" height="438" loading="lazy"><figcaption><strong>Live pill</strong>: what is going on right now, at the top of the dashboards. The machine, a timer, the music, a door left open. Gone when nothing is.</figcaption></figure>
+      <figure class="extra reveal wide"><img src="images/ha/notifications.webp" alt="Two glass notifications at the top of a dashboard: the washing machine has finished, someone is at the door" width="1440" height="348" loading="lazy"><figcaption><strong>Glass notifications</strong>: on every open screen, wall tablets included. A machine has finished, someone rings, a leak, or a message from your own automations. The important alerts can also reach your phone, even when Home Assistant is open nowhere.</figcaption></figure>
     </div>
+    <p class="see-all"><button type="button" class="btn glass" data-unfold="shots" aria-controls="shots" aria-expanded="false" data-less="Show less"><span>See everything else</span><i data-i="chevron"></i></button></p>
   </section>
 
   <section id="dashboards" class="block dashboard-block">
