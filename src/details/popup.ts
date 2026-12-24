@@ -51,7 +51,9 @@ const POPUP_CSS = `.wrap{position:fixed;inset:0;z-index:1000;display:flex;align-
     .chip ha-icon{--mdc-icon-size:18px}.chip.on{background:var(--_on);color:var(--_onT);border-color:transparent}
     .sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--_stroke);cursor:pointer}
     .big{font-size:64px;font-weight:800;letter-spacing:-2px;line-height:1;text-align:center}
-    .bigrow{display:flex;align-items:center;justify-content:center;gap:22px;margin:10px 0 6px}
+    /* Fixed middle column: − and + stay in place whatever the number (21° or 20.5°) */
+    .bigrow{display:grid;grid-template-columns:60px minmax(0,186px) 60px;align-items:center;justify-content:center;gap:8px;margin:10px 0 6px}
+    .bigrow .big{font-size:min(64px,17vw);white-space:nowrap}
     .bigrow .rb{width:60px;height:60px}.bigrow .rb ha-icon{--mdc-icon-size:26px}
     .center{text-align:center}.sub{font-size:14px;margin-top:6px}
     .orb{width:150px;height:150px;border-radius:50%;margin:10px auto 8px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--_stroke);
