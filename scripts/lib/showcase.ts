@@ -36,21 +36,21 @@ const battery = { label: 'Storage', name: 'Battery' };
 /* The whole house on one screen: the cards the wall tablet does not show, with room to breathe */
 const home = view(
   section(3, header([LIGHTS, PEOPLE, SHUTTERS, MEDIA])),
-  section(1, full('weather', { entity: 'weather.home', height: 279 }), full('heating')),
+  section(1, full('weather', { entity: 'weather.home', scene: 'house', height: 279 }), full('heating')),
   section(1, wide(6, living), wide(6, kitchen), full('calendar', { title: 'Coming up', content: 'calendar', max_events: 3 }), full('appliances', { compact: true, appliances: [{ entity: 'sensor.washing_machine', name: 'Washer' }, 'sensor.dryer', 'sensor.dishwasher'] })),
   section(1, energyFlow, full('vacuum', { entity: 'vacuum.robot', rooms: ['living_room', 'kitchen', 'bedroom'] })),
 );
 /* The same dashboard, morning and evening */
 const moments = view(
   section(3, header([CLIMATE, LIGHTS, PEOPLE, MEDIA, SHUTTERS])),
-  section(2, full('weather', { entity: 'weather.home', height: 395, show_daily: true, days: 4, hours: 7 }), wide(12, living), wide(12, kitchen),
+  section(2, full('weather', { entity: 'weather.home', scene: 'house', height: 395, show_daily: true, days: 4, hours: 7 }), wide(12, living), wide(12, kitchen),
     lamp, tile('light.kitchen_island', { icon: 'mdi:light-recessed' }), tile('cover.patio_door'), thermostat),
   section(1, energyFlow, music(), tile('sensor.home_battery', { ...battery, height: 100 }), tile('lock.entrance', { height: 100 })),
 );
 /* Wall tablet: only what matters */
 const wall = view(
   section(3, header([LIGHTS, PEOPLE, SHUTTERS])),
-  section(2, full('weather', { entity: 'weather.home', height: 408, show_daily: true, days: 3 }), ...[living, kitchen, bedroom, bathroom].map((c) => wide(6, c))),
+  section(2, full('weather', { entity: 'weather.home', scene: 'house', height: 408, show_daily: true, days: 3 }), ...[living, kitchen, bedroom, bathroom].map((c) => wide(6, c))),
   section(1, music({ large_art: true }), thermostat, lamp, tile('lock.entrance'), tile('sensor.home_battery', battery)),
 );
 
@@ -77,7 +77,7 @@ const evening: States = { ...always,
 };
 const busy: States = { ...evening, 'vacuum.robot': ['cleaning'], 'sensor.robot_cleaning_area': ['18'], 'sensor.robot_cleaning_time': ['24'], 'sensor.robot_cleaning_progress': ['62'],
   'sensor.robot_filter_left': ['58'], 'sensor.sam_phone_battery_level': ['68'] };
-const sunset: States = { ...evening, 'sun.sun': ['above_horizon'], 'weather.home': ['partlycloudy', { temperature: 19 }], 'sensor.outdoor_temperature': ['19'] };
+const sunset: States = { ...evening, 'sun.sun': ['above_horizon', { elevation: 2 }], 'weather.home': ['partlycloudy', { temperature: 19 }], 'sensor.outdoor_temperature': ['19'] };
 
 export interface Screen { view: object; states: States; theme: string; look: 'light' | 'dark'; time: string; size: { width: number; height: number }; airy?: boolean }
 export default {

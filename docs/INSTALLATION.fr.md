@@ -237,6 +237,8 @@ Sur l'app mobile, si rien ne change : *Paramètres de l'app › Débogage › R�
 ## 6. Finitions (facultatif)
 
 - **Plein écran sans la barre du haut** : intégré, sur un écran, avec le [mode tablette murale](#tablette-murale). Pour le choisir plutôt par tableau de bord : card *kiosk-mode* (via HACS), avec `kiosk_mode: { hide_header: true }` en tête de la configuration.
+- **Fond de la météo** : six dessins (ciel, montagnes, maison de verre, bord de mer, forêt, ville) qui suivent le temps et le soleil,
+  à choisir dans l'éditeur de la card météo (*Fond*) ou avec `scene: house`.
 - **Vos images météo** : photos dans `/config/www/weather/`, puis dans la card météo
   `images: { sunny: /local/weather/sunny.jpg, sunny-night: /local/weather/night.jpg, rainy: /local/weather/rainy.jpg }`.
 - **Visuels d'appareils** sur les tuiles : `image: /local/devices/lamp.png` (PNG détouré).

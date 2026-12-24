@@ -93,7 +93,7 @@ const GALLERY = await Promise.all(cardImages().map(async (i) => [i.file, await i
     await page.evaluate(() => {
       const view = document.querySelector('.view');
       view.innerHTML = '<div id="frame" style="width:400px;padding:20px;box-sizing:content-box;display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>';
-      const cards = [{ type: 'glasshaus-weather-card', entity: 'weather.home', wide: true },
+      const cards = [{ type: 'glasshaus-weather-card', entity: 'weather.home', scene: 'house', wide: true },
         { type: 'glasshaus-tile-card', entity: 'fan.living_room', icon: 'mdi:fan' }, { type: 'glasshaus-tile-card', entity: 'cover.bedroom_shutter' }];
       for (const { type, wide, ...cfg } of cards) {
         const el: any = document.createElement(type);

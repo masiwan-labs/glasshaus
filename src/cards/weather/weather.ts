@@ -3,47 +3,11 @@ import { html, svg } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { WEATHER_ICON, icon, num, weatherText } from '../../core/utils.ts';
 import { hourText, locale, t } from '../../core/i18n.ts';
+import { SCENES, sceneArt } from './scenes.ts';
+import type { Moment, Scene } from './scenes.ts';
 /* ------------------------------------------------------------------ */
 /* 3. Weather                                                          */
 /* ------------------------------------------------------------------ */
-/* Landscape drawn from the weather and the time of day (SVG, as text: also used by the demo through window.Glasshaus.weatherArt) */
-export const weatherArt = (cond: string, night: boolean): string => {
-  const sk = {
-    sunny: ['#5f9fe3', '#cfe3f5'], 'clear-night': ['#0e1830', '#3b4272'], partlycloudy: ['#6e9fd6', '#d6e2ee'],
-    cloudy: ['#7d8a9c', '#c8d0da'], fog: ['#a3acb8', '#dde2e8'], rainy: ['#55657a', '#98a5b4'], pouring: ['#465468', '#808d9c'],
-    snowy: ['#a9b8cc', '#eef2f7'], 'snowy-rainy': ['#8e9cb0', '#d4dbe4'], hail: ['#6a7688', '#b3bcc8'],
-    lightning: ['#383f5a', '#6f6e8a'], 'lightning-rainy': ['#333a52', '#666a84'], windy: ['#7aa6d6', '#d4e2ef'], 'windy-variant': ['#7a8fa8', '#cbd4de'],
-  };
-  let [s1, s2] = sk[cond] || sk.partlycloudy;
-  if (night && cond !== 'clear-night') { s1 = '#141d36'; s2 = '#47506e'; }
-  const m1 = night ? '#34406a' : '#7e93a8'; const m2 = night ? '#222c4c' : '#4f6b5c';
-  const w1 = night ? '#22405a' : '#5aa5bd'; const w2 = night ? '#0f1d30' : '#2f6c80';
-  const cloudy = /cloud|rain|pour|snow|hail|light|fog|windy-variant/.test(cond);
-  const orb = night
-    ? '<circle cx="80%" cy="24%" r="16" fill="#f4efe0" opacity=".9"/><circle cx="calc(80% + 7px)" cy="22%" r="14" fill="none"/>'
-    : cond === 'sunny' || cond === 'partlycloudy' || cond === 'windy'
-      ? '<circle cx="80%" cy="24%" r="22" fill="#fff4c9" opacity=".95"/><circle class="halo" cx="80%" cy="24%" r="40" fill="#fff4c9" opacity=".18"/>' : '';
-  const clouds = cloudy || cond === 'partlycloudy'
-    ? `<g fill="#fff" opacity="${night ? 0.18 : 0.55}"><g class="cloud"><ellipse cx="22%" cy="24%" rx="60" ry="16"/><ellipse cx="30%" cy="19%" rx="40" ry="16"/></g>
-       <g class="cloud c2"><ellipse cx="66%" cy="32%" rx="70" ry="15"/><ellipse cx="72%" cy="27%" rx="38" ry="14"/></g></g>` : '';
-  const drops = /rain|pour|light/.test(cond)
-    ? `<g stroke="#dfe9f5" stroke-width="1.4" opacity=".55">${Array.from({ length: 34 }, (_, i) => `<line class="drop" style="animation-delay:-${((i * 0.37) % 1.4).toFixed(2)}s" x1="${(i * 29) % 100}%" y1="${(i * 37) % 55 + 5}%" x2="calc(${(i * 29) % 100}% - 4px)" y2="${(i * 37) % 55 + 12}%"/>`).join('')}</g>` : '';
-  const flakes = /snow|hail/.test(cond)
-    ? `<g fill="#fff" opacity=".8">${Array.from({ length: 40 }, (_, i) => `<circle class="flake" style="animation-delay:-${((i * 0.83) % 9).toFixed(2)}s" cx="${(i * 23) % 100}%" cy="${(i * 41) % 60 + 4}%" r="${1 + (i % 3) * 0.7}"/>`).join('')}</g>` : '';
-  const stars = night && !cloudy
-    ? `<g fill="#fff">${Array.from({ length: 26 }, (_, i) => `<circle ${i % 4 === 0 ? `class="star" style="animation-delay:-${i % 5}s"` : ''} cx="${(i * 37) % 100}%" cy="${(i * 17) % 40 + 3}%" r="${0.6 + (i % 3) * 0.4}" opacity="${0.4 + (i % 4) * 0.15}"/>`).join('')}</g>` : '';
-  return `<svg class="art" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient>
-    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${w1}"/><stop offset="1" stop-color="${w2}"/></linearGradient></defs>
-    <rect width="600" height="300" fill="url(#sky)"/>${stars}${orb}${clouds}
-    <path d="M0 200 L90 120 L150 160 L250 70 L340 165 L410 125 L500 180 L600 130 L600 215 L0 215Z" fill="${m1}"/>
-    <path d="M250 70 L272 92 L262 90 L250 100 L240 88 L232 88Z" fill="#fff" opacity="${night ? 0.25 : 0.7}"/>
-    <path d="M0 220 L70 175 L150 205 L230 160 L330 205 L430 170 L600 205 L600 235 L0 235Z" fill="${m2}"/>
-    <rect y="230" width="600" height="70" fill="url(#lake)"/>${drops}${flakes}
-    ${/lightning/.test(cond) ? '<rect class="flash" width="600" height="300" fill="#fff"/>' : ''}
-    <rect width="600" height="300" fill="var(--gh-art-tint,rgba(8,12,24,.12))"/></svg>`;
-};
-
 export class GlassWeatherCard extends GlassBase {
   declare _fc: any;
   declare _subs: any;
@@ -72,8 +36,12 @@ export class GlassWeatherCard extends GlassBase {
     return `.cq{container-type:inline-size;height:100%}
     .card{min-height:${h}px;height:100%;padding:calc(18px * var(--ghs-pad, 1)) calc(18px * var(--ghs-pad, 1)) calc(14px * var(--ghs-pad, 1));display:flex;flex-direction:column;justify-content:space-between;gap:12px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.25)}
     .art,.img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    /* Shade behind the white text: a light sky (snow, fog) or a tall card, where the sky's light part sits under the text, stays readable */
+    /* On a tall card, the drawing stays at the top, so that the house or the summit is above the forecast */
+    .art{height:min(100%,72cqw);overflow:visible}
+    /* Shade behind the white text: a photo can be light anywhere */
     .scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,18,34,.34) 0,rgba(10,18,34,.24) 45%,rgba(10,18,34,0) 80%)}
+    /* The drawn backgrounds keep their light: shade only behind the temperature and the forecast */
+    .scrim.soft{background:radial-gradient(90% 80% at 0 0,rgba(10,18,34,.42),rgba(10,18,34,0)),linear-gradient(0deg,rgba(10,18,34,.5),rgba(10,18,34,.34) 34%,rgba(10,18,34,0) 62%)}
     .z{position:relative}.loc{font-size:13px;font-weight:600}
     .temp{font-size:68px;font-weight:800;line-height:1;letter-spacing:-2px}
     .cond{font-size:14px;font-weight:600}
@@ -91,6 +59,8 @@ export class GlassWeatherCard extends GlassBase {
     .art .cloud{animation:gh-drift 70s ease-in-out infinite alternate}.art .c2{animation-duration:90s;animation-direction:alternate-reverse}
     .art .drop{animation:gh-rain 1.4s linear infinite}.art .flake{animation:gh-snow 9s linear infinite}
     .art .star{animation:gh-twinkle 5s ease-in-out infinite}.art .halo{transform-box:fill-box;transform-origin:center;animation:gh-halo 8s ease-in-out infinite}
+    .art .boat{animation:gh-bob 6s ease-in-out infinite alternate}.art .beam{transform-origin:439px 108px;animation:gh-beam 8s ease-in-out infinite}.art .bolt{opacity:0;animation:gh-bolt 9s linear infinite}
+    @keyframes gh-bob{from{transform:translate(-3px,.5px)}to{transform:translate(3px,-.8px)}}@keyframes gh-beam{0%,100%{opacity:.35;transform:rotate(5deg)}50%{opacity:1;transform:rotate(-6deg)}}@keyframes gh-bolt{0%,92.500%,98%,100%{opacity:0}93%,95%{opacity:1}}
     .art .flash{opacity:0;animation:gh-flash 9s linear infinite}
     @keyframes gh-drift{from{transform:translateX(-18px)}to{transform:translateX(18px)}}
     @keyframes gh-rain{from{transform:translate(3px,-24px);opacity:0}25%{opacity:1}to{transform:translate(-5px,36px);opacity:0}}
@@ -126,6 +96,12 @@ export class GlassWeatherCard extends GlassBase {
         <div class="txt"><div class="cond">${weatherText(cond)}</div><div class="sub">${name}${hilo}</div></div></div>
       ${next.length ? html`<div class="z next">${next}</div>` : ''}</div></div>`;
   }
+  /* Dawn and dusk: the sun close to the horizon */
+  moment(night: boolean): Moment {
+    const a = this.st('sun.sun')?.attributes || {};
+    if (typeof a.elevation !== 'number' || Math.abs(a.elevation) > 6) return night ? 'night' : 'day';
+    return a.rising ? 'dawn' : 'dusk';
+  }
   template() {
     const c = this._config;
     const st = this.st(c.entity);
@@ -138,7 +114,7 @@ export class GlassWeatherCard extends GlassBase {
     const daily = this._fc.daily || [];
     const today = daily[0];
     const img = c.images && (c.images[night ? `${cond}-night` : cond] || c.images[cond] || c.images.default);
-    const bg = img ? html`<img class="img" src=${img} alt="">` : unsafeHTML(weatherArt(cond, night));
+    const bg = img ? html`<img class="img" src=${img} alt="">` : unsafeHTML(sceneArt(SCENES.includes(c.scene) ? c.scene as Scene : 'sky', cond, this.moment(night)));
     const name = c.name || a.friendly_name || t('Weather');
     if (c.compact) return this.compact(bg, name, cond, hourly, daily);
     const hilo = today ? ` · ${num(today.temperature, 0)}° / ${num(today.templow, 0)}°` : '';
@@ -147,7 +123,7 @@ export class GlassWeatherCard extends GlassBase {
       const ts = hourly.map((f) => Number(f.temperature));
       const lo = Math.min(...ts); const hi = Math.max(...ts); const span = hi - lo || 1;
       const pts = ts.map((t, i) => `${((i + 0.5) / ts.length) * 100},${28 - ((t - lo) / span) * 22}`).join(' ');
-      curve = html`<svg class="curve" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true">${svg`<polyline points=${pts} fill="none" stroke="var(--_accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}</svg>`;
+      curve = html`<svg class="curve" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true">${svg`<polyline points=${pts} fill="none" stroke="color-mix(in srgb, var(--_accent) 60%, #fff)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}</svg>`;
     }
     const hours = hourly.length && c.show_hourly !== false ? html`<div class="hours">
         <div class="hrow">${hourly.map((f) => html`<div class="h">${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span>${num(f.temperature, 0)}°</span></div>`)}</div>
@@ -155,7 +131,7 @@ export class GlassWeatherCard extends GlassBase {
         <div class="hrow">${hourly.map((f, i) => html`<div class="h"><span class="t">${i === 0 ? t('Now') : hourText(f.datetime)}</span></div>`)}</div>
       </div>` : '';
     const days = c.show_daily && daily.length ? html`<div class="days ${hours ? '' : 'solo'}">${daily.slice(0, c.days || 3).map((f, i) => html`<div class="d"><span>${i === 0 ? t('Today') : new Date(f.datetime).toLocaleDateString(locale(), { weekday: 'short' })}</span>${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span>${num(f.temperature, 0)}°</span><div class="bar"></div><span>${num(f.templow, 0)}°</span></div>`)}</div>` : '';
-    return html`<div class="cq"><div class="card press" tabindex="0" role="button" ${this.press(c.entity, c.tap_action, c.hold_action, { action: 'more-info' })}>${bg}<div class="scrim"></div>
+    return html`<div class="cq"><div class="card press" tabindex="0" role="button" ${this.press(c.entity, c.tap_action, c.hold_action, { action: 'more-info' })}>${bg}<div class="scrim ${img ? '' : 'soft'}"></div>
       <div class="z"><div class="loc">${name}</div>
         <div class="temp">${num(a.temperature, 0)}°</div>
         <div class="cond">${weatherText(cond)}${hilo}</div></div>

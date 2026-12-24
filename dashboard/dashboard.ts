@@ -45,7 +45,7 @@ export default {
       ] },
       // On a large screen, sections go in pairs of equal height: weather | transport, media | energy,
       // then rooms | lights | devices (see docs/images/preview-desktop.png)
-      { type: 'custom:glasshaus-weather-card', entity: 'weather.home', span: 2, row_span: 2, show_daily: true, days: 3 },
+      { type: 'custom:glasshaus-weather-card', entity: 'weather.home', scene: 'house', span: 2, row_span: 2, show_daily: true, days: 3 },
       { type: 'custom:glasshaus-transport-card', span: 2, title: 'Gare de Lyon', walk_minutes: 4, lines: [
         { line: '14', entity: 'sensor.idfm_gare_de_lyon_saint_denis_pleyel_0', traffic: 'binary_sensor.idfm_14_gare_de_lyon' },
         { line: 'A', entity: 'sensor.idfm_gare_de_lyon_marne_la_vallee_chessy_0' },
@@ -132,7 +132,7 @@ export default {
 
     view('outside', 'Outside', 'mdi:pine-tree', [
       roomHeader('Outside', 'sensor.outdoor_temperature', 'sensor.outdoor_humidity'),
-      { type: 'custom:glasshaus-weather-card', entity: 'weather.home', span: 4, mobile_span: 2, show_daily: true, days: 5, hours: 8 },
+      { type: 'custom:glasshaus-weather-card', entity: 'weather.home', scene: 'house', span: 4, mobile_span: 2, show_daily: true, days: 5, hours: 8 },
       tile('lock.gate', { icon: 'mdi:gate', label: 'Gate' }),
       tile('cover.garage'),
       tile('lock.garage'),
