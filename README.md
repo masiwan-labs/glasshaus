@@ -161,7 +161,7 @@ At the top of the dashboards, a small **live pill** shows what is going on: the 
 
 **Talk to your home**: touch the microphone beside the navigation bar and say "turn off all the lights" or "is the garage closed?". The bar opens, writes what it heard, shows what changed and offers to undo it. It uses Home Assistant's own voice assistant, and nothing listens until you touch it. [What it needs](docs/INSTALLATION.md#the-voice-command)
 
-<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/voice.webp" alt="The voice command on a phone, in three steps: the microphone beside the navigation bar, the bar that listens, then what changed with an Undo button" width="99%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/voice-film.webp" alt="The voice command on a phone: a touch on the microphone, the bar listens and writes “Turn off all the lights”, the lights go out, then Undo brings them back" width="460"></p>
 
 **Glass notifications** slide in at the top of every open screen, wall tablets included: a machine has finished, someone rings, a leak, a room to air. Your automations can show their own with the action `glasshaus.notify`.
 
