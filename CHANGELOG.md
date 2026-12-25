@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.14.0](https://github.com/masiwan-labs/glasshaus/compare/v0.13.0...v0.14.0) (2026-12-25)
+
+
+### Features
+
+* talk to your home from the dashboards ([#169](https://github.com/masiwan-labs/glasshaus/issues/169)) ([d55781f](https://github.com/masiwan-labs/glasshaus/commit/d55781f47a4e122b36a6447d681464780a7c5f12))
+
+
+### Bug fixes
+
+* keep the thermostat's − and + buttons in place when the temperature changes ([#165](https://github.com/masiwan-labs/glasshaus/issues/165)) ([8cee141](https://github.com/masiwan-labs/glasshaus/commit/8cee14190edc670d166a72e59513784743ff1944))
+
+
+### Documentation
+
+* animate the voice command in the READMEs ([#171](https://github.com/masiwan-labs/glasshaus/issues/171)) ([bd68f3f](https://github.com/masiwan-labs/glasshaus/commit/bd68f3f7e967b48f1d0f60b4b37b7b10087e536c))
+
 ## [0.13.0](https://github.com/masiwan-labs/glasshaus/compare/v0.12.0...v0.13.0) (2026-12-24)
 
 
