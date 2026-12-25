@@ -9,6 +9,7 @@ import { chipIds, chipsCss, chipsRow } from '../chips/chips.ts';
 /* ------------------------------------------------------------------ */
 export class GlassHeaderCard extends GlassBase {
   static getStubConfig() { return { title: t('My home') }; }
+  shows() { return false; }
   watched() {
     return [...(this._config.badges || []).flatMap((b) => (b.entity ? [b.entity] : countMatching(this._hass, b).ids)), ...chipIds(this._hass, this._config.chips)];
   }

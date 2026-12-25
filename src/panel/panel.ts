@@ -8,6 +8,8 @@ import {
 } from '../core/settings.ts';
 import { shellStatus } from '../shell/shell.ts';
 import { toast } from '../shell/toasts.ts';
+import { troubleText } from '../shell/voice.ts';
+import { assist, followAssist, hasAssist, onAssist } from '../core/assist.ts';
 import { VERSION } from '../version.ts';
 import type { Hass } from '../types.ts';
 import { isOurs, isUntidy, rearrange, type Dashboard } from '../cards/setup/rearrange.ts';
@@ -81,6 +83,7 @@ export class GlasshausPanel extends LitElement {
   declare _personal: PersonalSettings;
   declare _saving: boolean;
   declare _note: string;
+  private _offAssist: (() => void) | undefined;
   declare _unfollow: (() => void) | undefined;
   declare _wizard: HTMLElement | undefined;
   /** This device's settings: saved at once, in this browser */
@@ -107,13 +110,14 @@ export class GlasshausPanel extends LitElement {
     super.connectedCallback();
     window.addEventListener('location-changed', this._onLocation);
     /* Saved on another device, or saved here: the form follows, unless something is being edited */
+    this._offAssist = onAssist(() => this.requestUpdate());
     this._unfollow = onSettings(() => {
       if (!this._dirtyHouse) this._house = houseSettings();
       if (!this._dirtyPersonal) this._personal = personalSettings();
       this._device = deviceSettings();
     });
   }
-  disconnectedCallback() { super.disconnectedCallback(); this._unfollow?.(); window.removeEventListener('location-changed', this._onLocation); previewHouse(null); }
+  disconnectedCallback() { super.disconnectedCallback(); this._unfollow?.(); this._offAssist?.(); window.removeEventListener('location-changed', this._onLocation); previewHouse(null); }
   willUpdate() { if (this.hass) { followSettings(this.hass); setLanguage(this.hass); } }
 
   get _admin() { return !!this.hass?.user?.is_admin; }
@@ -230,6 +234,7 @@ export class GlasshausPanel extends LitElement {
         <p class="h">${t('A small glass capsule at the top of the dashboards that shows what is going on, and goes away when nothing is. A tap opens it, a swipe goes to the next thing. Turn everything off to remove it.')}</p>
         ${PILL_PARTS.map((p) => this._row(t(PILL_LABELS[p][0]), t(PILL_LABELS[p][1]), this._switch(h.pill[p], (v) => this._setHouse({ pill: { ...h.pill, [p]: v } }), t(PILL_LABELS[p][0]), locked)))}
       </section>
+      ${this._voiceCard()}
       <section class="card">
         <h2>${t('Glass notifications')}</h2>
         <p class="h">${t('A message slides in at the top of every open screen, wall tablets included. Your automations can show their own with the action "Show a glass notification" (glasshaus.notify).')}</p>
@@ -245,6 +250,20 @@ export class GlasshausPanel extends LitElement {
           this._switch(h.shell[p], (v) => this._setHouse({ shell: { ...h.shell, [p]: v } }), t(SHELL_LABELS[p][0]), locked)))}
       </section>
       ${this._readOnly()}`;
+  }
+  /** The voice command (shell/voice.ts), and whether this device can listen */
+  _voiceCard() {
+    const h = this._house;
+    followAssist(this.hass);
+    const why = this.hass && h.voice && hasAssist(this.hass) ? assist.blocked(this.hass) : '';
+    return html`
+      <section class="card">
+        <h2>${t('Voice command')}</h2>
+        <p class="h">${t('A microphone at the bottom of the dashboards, beside the navigation bar. Touch it and speak: "turn off all the lights", "is the garage closed?". It shows what changed, with a button to undo it. Home Assistant\'s own voice assistant does the work, and nothing listens until you touch it.')}</p>
+        ${this._row(t('Microphone on the dashboards'), '', this._switch(h.voice, (v) => this._setHouse({ voice: v }), t('Microphone on the dashboards'), !this._admin))}
+        ${this.hass && !hasAssist(this.hass) ? html`<p class="warn">${t('Assist, Home Assistant\'s voice assistant, is not on: the microphone does not show.')}</p>` : nothing}
+        ${why ? html`<p class="warn">${t('On this device, requests are written:')} ${troubleText(why)} ${why === 'no-speech' ? html`<a class="link" href="/config/voice-assistants/assistants">${t('Open')}</a>` : nothing}</p>` : nothing}
+      </section>`;
   }
   _tryToast() {
     if (!deviceSettings().toasts) { this._note = t('Notifications are off on this device: see "For me".'); return; }

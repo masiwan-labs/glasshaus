@@ -295,6 +295,7 @@
         if (service === 'turn_off') set(id, { state: 'off' });
         else {
           const p = { state: 'on', attributes: { brightness: a.brightness || 204 } };
+          if (data.brightness != null) p.attributes.brightness = data.brightness;
           if (data.brightness_pct != null) p.attributes.brightness = Math.round(data.brightness_pct * 2.55);
           if (data.color_temp_kelvin) Object.assign(p.attributes, { color_temp_kelvin: data.color_temp_kelvin, rgb_color: null });
           if (data.rgb_color) p.attributes.rgb_color = data.rgb_color;
@@ -468,11 +469,59 @@
     pill.place({ top: document.body.dataset.bar === 'hidden' ? 44 : bar.getBoundingClientRect().bottom + 8, centre: r.left + r.width / 2, narrow: r.width < 600 });
     view.style.borderTop = `${pill.busy ? 72 : 0}px solid transparent`;
   };
+  /* The voice command (src/shell/voice.ts). In the demo nothing listens: the microphone "hears" one sentence after another, in the visitor's language,
+     and the fake house does what it says. A written sentence works too, when it speaks of the lights, the shutter or a film. */
+  const SAID = {
+    en: ['Turn off all the lights', 'The lights are off', 'Is the bedroom shutter closed?', 'Yes, it is closed.', 'No, it is open.', 'Get the living room ready for a film', 'Enjoy the film', "I didn't understand"],
+    fr: ['Éteins toutes les lumières', 'Les lumières sont éteintes', 'Le volet de la chambre est-il fermé ?', 'Oui, il est fermé.', 'Non, il est ouvert.', 'Mets le salon en mode film', 'Bon film !', "Je n'ai pas compris"],
+    de: ['Schalte alle Lichter aus', 'Die Lichter sind aus', 'Ist der Rollladen im Schlafzimmer zu?', 'Ja, er ist zu.', 'Nein, er ist offen.', 'Mach das Wohnzimmer bereit für einen Film', 'Viel Spaß beim Film', 'Das habe ich nicht verstanden'],
+    es: ['Apaga todas las luces', 'Las luces están apagadas', '¿Está cerrada la persiana del dormitorio?', 'Sí, está cerrada.', 'No, está abierta.', 'Prepara el salón para una película', 'Que disfrutes de la película', 'No lo he entendido'],
+  };
+  const heardNow = { n: 0 };
+  const fakeVoice = {
+    blocked: () => '',
+    ask(h, text, to) {
+      const w = SAID[params.get('lang')] || SAID.en;
+      const say = (kind, speech, entities = []) => to.reply({ kind, speech, entities, untouched: kind === 'lost', more: false });
+      const timer = setTimeout(() => {
+        if (/film|movie|pel[ií]cula|cin/i.test(text)) {
+          h.callService('light', 'turn_on', { entity_id: 'light.living_room_lamp', brightness: 51 });
+          h.callService('light', 'turn_off', { entity_id: 'light.living_room_ceiling' });
+          h.callService('media_player', 'turn_on', { entity_id: 'media_player.living_room_tv' });
+          say('done', w[6], ['light.living_room_lamp', 'light.living_room_ceiling', 'media_player.living_room_tv']);
+        } else if (/shutter|volet|rideau|roll|persiana/i.test(text)) say('answer', S['cover.bedroom_shutter'].state === 'closed' ? w[3] : w[4], ['cover.bedroom_shutter']);
+        else if (/light|lumi|licht|luz|luces/i.test(text)) {
+          const on = Object.keys(S).filter((id) => id.startsWith('light.') && S[id].state === 'on');
+          on.forEach((id) => h.callService('light', 'turn_off', { entity_id: id }));
+          say('done', w[1], on);
+        } else say('lost', w[7]);
+      }, 900);
+      return { finish() {}, cancel: () => clearTimeout(timer) };
+    },
+    listen(h, to) {
+      const w = SAID[params.get('lang')] || SAID.en, text = w[[0, 2, 5][heardNow.n++ % 3]];
+      let next, done = false;
+      const noise = setInterval(() => to.level(0.2 + Math.random() * 0.8), 90);
+      const stop = () => { done = true; clearInterval(noise); clearTimeout(end); if (next) next.cancel(); };
+      const finish = () => { if (done) return; done = true; clearInterval(noise); clearTimeout(end); to.quiet(); to.heard(text); next = this.ask(h, text, to); };
+      const end = setTimeout(finish, 2200);
+      return { finish, cancel: stop };
+    },
+  };
+  let mic = null;
+  const showVoice = () => {
+    const bar = document.querySelector('.bar'), view = document.querySelector('.view');
+    if (!bar || params.has('card') || !customElements.get('glasshaus-voice')) { if (mic) { mic.remove(); mic = null; } return; }
+    if (!mic) { mic = document.createElement('glasshaus-voice'); mic.voice = fakeVoice; document.body.append(mic); }
+    const r = view.getBoundingClientRect();
+    mic.hass = H;
+    mic.place({ left: r.left, right: r.right });
+  };
   const push = () => {
     H = hass();
     renderedEls.forEach((el) => { el.hass = H; });
     fcSubs.forEach((f) => f());
-    showPill();
+    showPill(); showVoice();
   };
 
   /* Navigation between views */
@@ -593,7 +642,7 @@
     document.body.dataset.layout = layout;
     document.querySelectorAll('button[data-layout]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.layout === layout)));
   };
-  document.querySelectorAll('button[data-layout]').forEach((b) => b.addEventListener('click', () => { setLayout(b.dataset.layout); showPill(); }));
+  document.querySelectorAll('button[data-layout]').forEach((b) => b.addEventListener('click', () => { setLayout(b.dataset.layout); showPill(); showVoice(); }));
   setLayout(!params.has('test') && innerWidth > 700 ? 'desktop' : 'mobile'); // the layout of the visitor's screen
   document.getElementById('cond').value = S['weather.home'].state;
   document.getElementById('cond').addEventListener('change', (e) => { set('weather.home', { state: e.target.value }); push(); });
@@ -609,8 +658,8 @@
     if (st.state === 'active' && Date.parse(st.attributes.finishes_at) <= Date.now()) { set('timer.pasta', { state: 'idle' }); push(); }
     showPill();
   }, 1000);
-  window.addEventListener('resize', showPill);
-  setTimeout(showPill);
+  window.addEventListener('resize', () => { showPill(); showVoice(); });
+  setTimeout(() => { showPill(); showVoice(); });
 
   if (embed) { document.documentElement.style.scrollbarWidth = 'none'; document.querySelector('.bar')?.remove(); document.getElementById('bar-toggle')?.remove(); }
   // Hide / show the toolbar (remembered for the next visit)

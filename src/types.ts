@@ -8,6 +8,8 @@ export interface HassEntity {
   attributes: Record<string, any>;
   last_changed: string;
   last_updated: string;
+  /** What caused this state: the person, and the script or scene */
+  context?: { id: string; user_id?: string | null; parent_id?: string | null };
 }
 
 /** Home Assistant registries: room and device of each entity */

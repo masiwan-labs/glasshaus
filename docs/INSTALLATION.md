@@ -68,7 +68,7 @@ Before 0.7, the cards and the themes were two separate downloads. The integratio
 Adding the integration also puts **Glasshaus** in the sidebar:
 
 - **Appearance**: the accent colour, the corners of the cards, the blur behind them, the density (compact, normal or airy) and the animations, with a live preview;
-- **Home Assistant**: the theme for everyone, the dashboard tabs (like each view, icons, text, or icon and text), what the live pill shows and what is notified (below), and which parts of Home Assistant's own interface take the glass look;
+- **Home Assistant**: the theme for everyone, the dashboard tabs (like each view, icons, text, or icon and text), what the live pill shows, the voice command and what is notified (below), and which parts of Home Assistant's own interface take the glass look;
 - **Dashboards**: the automatic dashboard and the setup wizard (step 4), and **Rearrange** for a dashboard you already have;
 - **For me**: the language of the cards (English, French, German or Spanish), the animations, the density and the tabs, for you only; the alerts on your phone (below); and *This device*, the wall tablet mode (below);
 - **About**: what is installed, and the settings saved to a file or read back.
@@ -89,6 +89,23 @@ A small glass capsule at the top of the dashboards shows what is going on in the
 Choose what it shows in *Glasshaus › Home Assistant › Live pill*; turn everything off to remove it. An entity hidden in Home Assistant never shows.
 
 An alert is told in one place at a time: the pill leaves it to the page's Alerts card when there is one, and to the notification of a leak or smoke while it is on screen.
+
+### The voice command
+
+A microphone sits beside the navigation bar of the dashboards (at the bottom right when a page has no bar). Touch it and speak; it stops by itself when you have finished.
+
+- **An order** ("turn off the kitchen"): it shows what changed, the cards of these devices light up, and **Undo** puts everything back as it was. A door it has locked is the exception: it is never unlocked for you.
+- **A question** ("is the garage closed?"): the answer, with the action that goes with it.
+- **Not understood**: nothing changes, and you can try again or write the sentence.
+
+Assist, Home Assistant's own voice assistant, does the work: Glasshaus adds no speech engine and no wake word. To speak to it, you need:
+
+1. **Speech-to-text** in your preferred assistant, in *Settings › Voice assistants*: Home Assistant Cloud, or an app that runs at home such as Speech-to-Phrase or Whisper ([Home Assistant's guide](https://www.home-assistant.io/voice_control/)).
+2. **A secure address (https)**: browsers keep the microphone closed on `http://`, except on `localhost`. In the Home Assistant app on a phone, a button opens the app's own voice window instead.
+3. **Your devices shared with Assist**, in *Settings › Voice assistants › Expose*. A name you would say out loud works best.
+
+Without 1 or 2, a touch on the microphone lets you write the sentence, and tells you what is missing. "Movie mode" needs a scene or a script with that name.
+To remove the microphone: *Glasshaus › Home Assistant › Voice command*.
 
 ### Glass notifications
 

@@ -65,6 +65,9 @@ export const BASE_CSS = `
 @keyframes gh-spin{to{transform:rotate(360deg)}}@keyframes gh-bob{50%{transform:translateY(2px)}}
 @keyframes gh-rise{0%{transform:translateY(4px);opacity:.35}60%{opacity:1}100%{transform:translateY(-4px);opacity:.35}}
 @keyframes gh-fall{0%{transform:translateY(-4px);opacity:.35}60%{opacity:1}100%{transform:translateY(4px);opacity:.35}}
+/* Shows a device that a voice command has just changed (lightUp in base.ts) */
+.card{transition:border-color .4s}
+:host(.gh-lit) .card{border-color:var(--_accent);box-shadow:inset 0 0 0 1px var(--_accent),inset 0 1px 0 var(--_hl),0 12px 32px var(--_shadow)}
 /* Off screen: continuous animations wait */
 :host(.off) *{animation-play-state:paused!important}
 :host(.noanim) *,:host(.noanim){animation:none!important;transition:none!important}

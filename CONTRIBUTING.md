@@ -44,6 +44,7 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | the Glasshaus panel (sidebar) and its settings | `src/panel/panel.ts`, `src/core/settings.ts` |
 | the restyle of Home Assistant's own interface (sidebar, header, dialogs…) | `src/shell/shell.ts` (loaded on every page by `custom_components/glasshaus/shell.py`) |
 | the live pill at the top of the dashboards | `src/shell/pill.ts` (how it looks), `src/core/ongoing.ts` (what it shows) |
+| the voice command (the microphone and the bar that opens) | `src/shell/voice.ts` (how it looks), `src/core/assist.ts` (the microphone and Assist), `src/core/undo.ts` (what changed, and undoing it) |
 | the wall tablet mode | `src/shell/tablet.ts` |
 | the automatic dashboard | `src/strategy/automatic.ts` (its pages), `src/strategy/strategy.ts` (its options) |
 | how the dashboards sort the cards by theme and share them out in columns; *Rearrange* | `src/cards/setup/arrange.ts`, `src/cards/setup/rearrange.ts` |

@@ -34,6 +34,7 @@ import { testSettings } from './lib/real-ha/settings.ts';
 import { THEMES as THEME_LIST } from '../src/core/theme-list.ts';
 import { testAir } from './lib/real-ha/air.ts';
 import { testVacuum } from './lib/real-ha/vacuum.ts';
+import { EAR_CONFIG, FAKE_MIC, installEar, testVoice } from './lib/real-ha/voice.ts';
 
 const ROOT = new URL('../', import.meta.url).pathname;
 const SITE = join(ROOT, '_site');
@@ -88,7 +89,8 @@ default_config:
 demo:
 frontend:
   themes: !include_dir_merge_named themes
-`);
+${EAR_CONFIG}`);
+installEar(join(WORK, 'config'));
 cpSync(join(ROOT, 'ha', 'glasshaus.yaml'), join(WORK, 'config', 'packages', 'glasshaus.yaml'));
 
 docker('rm', '-f', CONTAINER);
@@ -187,7 +189,7 @@ try {
 
   // 2. Signed-in browser
   step(`Home Assistant ${haVersion} ready: install with the button`);
-  const chrome = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+  const chrome = await chromium.launch({ args: FAKE_MIC, ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}) });
   const contextInfo = await chrome.newContext({ viewport: FORMATS.mobile, deviceScaleFactor: 2, locale: 'en-GB', timezoneId: TIMEZONE });
   await contextInfo.addInitScript((t) => localStorage.setItem('hassTokens', JSON.stringify({ ...t, hassUrl: location.origin, clientId: `${location.origin}/`, expires: Date.now() + 3600e3 })), tokens);
   const page = await contextInfo.newPage();
@@ -397,6 +399,7 @@ try {
   for (const [n, o, d] of await testAppliances({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
   for (const [n, o, d] of await testVacuum({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
   for (const [n, o, d] of await testPill({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
+  for (const [n, o, d] of await testVoice({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
   for (const [n, o, d] of await testNotifications({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
 
   // Heating: a mode for every thermostat, then everything off and back on
