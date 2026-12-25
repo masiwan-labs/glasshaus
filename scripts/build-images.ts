@@ -9,6 +9,7 @@ import { showcaseImages as cardImages } from './lib/docs.ts';
 import { imageConfig, openDemo, placeCard } from './lib/page-demo.ts';
 import { showcaseImages } from './lib/showcase-images.ts';
 import { dashboardImages } from './lib/dashboard-images.ts';
+import { voiceFilm } from './lib/voice-film.ts';
 import { filmGestures } from './lib/gesture-film.ts';
 
 const root = new URL('../', import.meta.url);
@@ -42,6 +43,9 @@ await showcaseImages(browser, output);
 
 /* 2 bis. The "Dashboards" section of the READMEs: from the wizard to its dashboard, and "Rearrange" */
 await dashboardImages(browser, output);
+
+/* 2 ter. The voice command of the READMEs, animated */
+await voiceFilm(browser, output);
 
 /* 3. "In action" animation (scripts/lib/gesture-film.ts): a phone on the night background with a glass caption,
    a tour of the home view, the living room opened from its card, the four README gestures, then back home */

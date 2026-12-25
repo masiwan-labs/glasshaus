@@ -161,7 +161,7 @@ En haut des tableaux de bord, une petite **pilule « en cours »** montre ce qui
 
 **Parlez à votre maison** : touchez le micro à côté de la barre de navigation et dites « éteins toutes les lumières » ou « le garage est-il fermé ? ». La barre s'ouvre, écrit ce qu'elle a entendu, montre ce qui a changé et propose de l'annuler. Elle utilise l'assistant vocal de Home Assistant, et rien n'écoute avant que vous ne la touchiez. [Ce qu'il faut](docs/INSTALLATION.fr.md#la-commande-vocale)
 
-<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/voice-fr.webp" alt="La commande vocale sur un téléphone, en trois temps : le micro à côté de la barre de navigation, la barre qui écoute, puis ce qui a changé avec un bouton Annuler" width="99%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/voice-film-fr.webp" alt="La commande vocale sur un téléphone : un appui sur le micro, la barre écoute et écrit « Éteins toutes les lumières », les lumières s'éteignent, puis Annuler les rallume" width="460"></p>
 
 Des **notifications en verre** glissent en haut de tous les écrans ouverts, tablettes murales comprises : une machine a fini, quelqu'un sonne, une fuite, une pièce à aérer. Vos automatisations peuvent afficher les leurs avec l'action `glasshaus.notify`.
 
