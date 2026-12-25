@@ -2,23 +2,41 @@
 
 Two runs of `npm run images` never give byte-identical files (font anti-aliasing,
 WebP/GIF encoding, animation timing). For each image under docs/images that git sees
-as modified, compare it with the committed version frame by frame: if fewer than
-0.3% of the pixels differ noticeably (more than 24 levels on a channel), restore the
-committed file. Only real visual changes are left for the "update README images" PR.
+as modified, compare it with the committed version frame by frame. A pixel has really
+changed when its colour is found nowhere around the same spot in the other version:
+text whose edges are smoothed differently passes, an edited digit or a button moved by
+two pixels does not. Images without real changes are restored, so only visible changes
+are left for the "update README images" PR.
 """
 import io
 import subprocess
 import sys
 
-from PIL import Image, ImageChops, ImageSequence
+from PIL import Image, ImageChops, ImageFilter, ImageSequence
 
-THRESHOLD = 24       # per-channel difference that counts as a visible change
-MAX_SHARE = 0.003    # share of changed pixels below which the image is "the same"
+THRESHOLD = 24    # per-channel difference that counts as a visible change
+# Really changed pixels up to which the image is "the same"
+MAX_PIXELS = 20         # screenshots (PNG)
+MAX_PIXELS_WEBP = 400   # WebP compression adds its own specks
+MAX_SHARE = 0.003       # animations: share of each frame, their timing varies too
 
 
 def frames(data):
     img = Image.open(io.BytesIO(data))
     return [f.convert("RGB") for f in ImageSequence.Iterator(img)]
+
+
+def outside(x, y):
+    """How far each pixel of x is from the range of colours of its 3x3 neighbourhood in y."""
+    above = ImageChops.subtract(x, y.filter(ImageFilter.MaxFilter(3)))
+    below = ImageChops.subtract(y.filter(ImageFilter.MinFilter(3)), x)
+    return ImageChops.lighter(above, below)
+
+
+def changed_pixels(x, y):
+    r, g, b = ImageChops.lighter(outside(x, y), outside(y, x)).split()
+    largest = ImageChops.lighter(ImageChops.lighter(r, g), b)
+    return sum(largest.histogram()[THRESHOLD + 1:])
 
 
 def visibly_changed(path):
@@ -28,11 +46,11 @@ def visibly_changed(path):
     a, b = frames(old), frames(new)
     if len(a) != len(b) or any(x.size != y.size for x, y in zip(a, b)):
         return True
-    for x, y in zip(a, b):
-        diff = ImageChops.difference(x, y).convert("L").point(lambda v: 255 if v > THRESHOLD else 0)
-        if diff.histogram()[255] > MAX_SHARE * x.size[0] * x.size[1]:
-            return True
-    return False
+    if len(a) > 1:
+        limit = MAX_SHARE * a[0].size[0] * a[0].size[1]
+    else:
+        limit = MAX_PIXELS if path.endswith(".png") else MAX_PIXELS_WEBP
+    return any(changed_pixels(x, y) > limit for x, y in zip(a, b))
 
 
 changed = subprocess.run(["git", "diff", "--name-only", "--", "docs/images"],
