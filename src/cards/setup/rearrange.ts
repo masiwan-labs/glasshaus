@@ -32,7 +32,7 @@ const inShape = (v: View) => {
   return columns.length === max && columns.every((n) => n === 1);
 };
 /* The chips join their header, which shows them on its line when there is room: only when nothing is lost on the way */
-const oneLine = (top: CardConfig[]): CardConfig[] => {
+export const oneLine = (top: CardConfig[]): CardConfig[] => {
   const headers = top.filter((c) => shortType(c) === 'glasshaus-header-card'), chips = top.filter((c) => shortType(c) === 'glasshaus-chips-card');
   const plain = (c: CardConfig) => Object.keys(c).every((k) => k === 'type' || k === 'chips');
   if (headers.length !== 1 || chips.length !== 1 || headers[0].chips || headers[0].visibility || !plain(chips[0])) return top;

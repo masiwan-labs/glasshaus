@@ -48,6 +48,7 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | the wall tablet mode | `src/shell/tablet.ts` |
 | the automatic dashboard | `src/strategy/automatic.ts` (its pages), `src/strategy/strategy.ts` (its options) |
 | how the dashboards sort the cards by theme and share them out in columns; *Rearrange* | `src/cards/setup/arrange.ts`, `src/cards/setup/rearrange.ts` |
+| what each Mushroom card becomes, in *Coming from Mushroom?* | `src/cards/setup/mushroom.ts` (its situations are tested in `scripts/test-mushroom.ts`) |
 | how appliances are found and followed | `src/core/appliances.ts`; the "Notify me when it's done" reminders: `custom_components/glasshaus/reminders.py` |
 | which thermostats the Home heating card shows, and what comfort, eco and away mean for each | `src/core/heating.ts` |
 | what the Air quality card advises, and from which values | `src/core/air.ts` (its situations are tested in `scripts/test-air.ts`) |

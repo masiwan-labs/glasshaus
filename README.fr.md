@@ -111,6 +111,10 @@ Un tableau de bord complet, sans écrire de YAML :
 
 <p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/rearrange-fr.webp" alt="Animation : un tableau de bord plein de trous ; un appui sur Réarranger et les cards glissent dans trois colonnes, triées par thème" width="80%"></p>
 
+**Vous venez de Mushroom ?** *Glasshaus › Tableaux de bord › **Convertir*** crée une copie Glasshaus de votre tableau de bord, avec les mêmes pages, groupes et actions. L'original reste tel quel, à côté. [Ce que devient chaque card](docs/INSTALLATION.fr.md#venir-de-mushroom)
+
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/mushroom-fr.webp" alt="Le même tableau de bord deux fois : en cards Mushroom, puis en cards Glasshaus, avec les mêmes groupes pièces, confort, famille et médias" width="99%"></p>
+
 Les tableaux de bord de l'assistant sont des vues en sections de Home Assistant : on glisse une card pour la déplacer, l'onglet *Disposition* règle sa largeur.
 Vous préférez le YAML ? `glasshaus-dashboard.yaml`, joint à chaque [release](https://github.com/masiwan-labs/glasshaus/releases/latest), contient 7 vues prêtes à brancher sur vos appareils.
 
