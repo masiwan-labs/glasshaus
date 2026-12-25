@@ -68,7 +68,7 @@ Avant la 0.7, les cards et les thèmes étaient deux téléchargements séparés
 L'intégration ajoute aussi **Glasshaus** dans la barre latérale :
 
 - **Apparence** : la couleur d'accent, les coins des cards, le flou derrière elles, la densité (compacte, normale ou aérée) et les animations, avec un aperçu en direct ;
-- **Home Assistant** : le thème pour tout le monde, les onglets des tableaux de bord (comme chaque vue, icônes, texte, ou icône et texte), ce que montre la pilule « en cours » et ce qui est notifié (ci-dessous), et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
+- **Home Assistant** : le thème pour tout le monde, les onglets des tableaux de bord (comme chaque vue, icônes, texte, ou icône et texte), ce que montre la pilule « en cours », la commande vocale et ce qui est notifié (ci-dessous), et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
 - **Tableaux de bord** : le tableau de bord automatique et l'assistant de démarrage (étape 4), et **Réarranger** pour un tableau de bord que vous avez déjà ;
 - **Pour moi** : la langue des cards (français, anglais, allemand ou espagnol), les animations, la densité et les onglets, rien que pour vous ; les alertes sur votre téléphone (ci-dessous) ; et *Cet appareil*, le mode tablette murale (ci-dessous) ;
 - **À propos** : ce qui est installé, et les réglages enregistrés dans un fichier ou relus.
@@ -89,6 +89,23 @@ Une petite capsule en verre en haut des tableaux de bord montre ce qui se passe 
 Choisissez ce qu'elle montre dans *Glasshaus › Home Assistant › Pilule « en cours »* ; éteignez tout pour l'enlever. Une entité masquée dans Home Assistant n'y apparaît jamais.
 
 Une alerte ne s'affiche qu'à un seul endroit à la fois : la pilule la laisse à la card Alertes de la page s'il y en a une, et à la notification d'une fuite ou de fumée tant qu'elle est à l'écran.
+
+### La commande vocale
+
+Un micro se trouve à côté de la barre de navigation des tableaux de bord (en bas à droite quand la page n'a pas de barre). Touchez-le et parlez ; il s'arrête tout seul quand vous avez fini.
+
+- **Un ordre** (« éteins la cuisine ») : il montre ce qui a changé, les cards de ces appareils s'éclairent, et **Annuler** remet tout comme avant. Seule exception, une porte qu'il vient de verrouiller : il ne la déverrouille jamais à votre place.
+- **Une question** (« le garage est-il fermé ? ») : la réponse, avec l'action qui va avec.
+- **Pas compris** : rien ne change, et vous pouvez réessayer ou écrire la phrase.
+
+C'est Assist, l'assistant vocal de Home Assistant, qui fait le travail : Glasshaus n'ajoute ni moteur vocal ni mot d'activation. Pour lui parler, il faut :
+
+1. **La reconnaissance vocale** dans votre assistant préféré, dans *Paramètres › Assistants vocaux* : Home Assistant Cloud, ou une application qui tourne chez vous comme Speech-to-Phrase ou Whisper ([le guide de Home Assistant](https://www.home-assistant.io/voice_control/), en anglais).
+2. **Une adresse sécurisée (https)** : les navigateurs gardent le micro fermé en `http://`, sauf sur `localhost`. Dans l'application Home Assistant d'un téléphone, un bouton ouvre alors la fenêtre vocale de l'application.
+3. **Vos appareils partagés avec Assist**, dans *Paramètres › Assistants vocaux › Exposer*. Un nom que vous diriez à voix haute fonctionne le mieux.
+
+Sans 1 ou 2, un appui sur le micro permet d'écrire la phrase et dit ce qui manque. Le « mode film » demande une scène ou un script de ce nom.
+Pour enlever le micro : *Glasshaus › Home Assistant › Commande vocale*.
 
 ### Les notifications en verre
 

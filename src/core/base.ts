@@ -8,6 +8,9 @@ import { followSettings, motionOn, onSettings } from './settings.ts';
 
 /* Continuous animations are paused on the cards that are off screen (class off, see styles.ts) */
 let offscreen: IntersectionObserver | undefined;
+/* Cards on the page, to light up those showing a device that a voice command has just changed */
+const onPage = new Set<GlassBase>();
+export const lightUp = (ids: string[]): void => onPage.forEach((c) => c.classList.toggle('gh-lit', !!ids.length && !!c._hass && c.shows(ids)));
 import type { ActionConfig, CardConfig, Hass, HassEntity } from '../types.ts';
 /* ------------------------------------------------------------------ */
 /* Base class of the cards (Lit)                                       */
@@ -42,13 +45,14 @@ export class GlassBase extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
+    onPage.add(this);
     /* A setting changed in the Glasshaus panel (language, animations): redrawn at once */
     this._unfollow = onSettings(() => { this.classList.toggle('noanim', !motionOn()); if (this._hass) { setLanguage(this._hass); this.requestUpdate(); } });
     if (!('IntersectionObserver' in window)) return;
     offscreen = offscreen || new IntersectionObserver((entries) => entries.forEach((e) => (e.target as HTMLElement).classList.toggle('off', !e.isIntersecting)));
     offscreen.observe(this);
   }
-  disconnectedCallback() { super.disconnectedCallback(); offscreen?.unobserve(this); this._unfollow?.(); }
+  disconnectedCallback() { super.disconnectedCallback(); onPage.delete(this); this.classList.remove('gh-lit'); offscreen?.unobserve(this); this._unfollow?.(); }
   setConfig(config: CardConfig) {
     if (!config) throw new Error(t('Missing configuration'));
     this.validate(config);
@@ -68,6 +72,8 @@ export class GlassBase extends LitElement {
   get hass() { return this._hass; }
   hassChanged(_old: Hass | undefined, _hass: Hass): void {}
   watched(): string[] { return []; }
+  /** Is the card about one of these devices? (not the cards that sum up the whole house) */
+  shows(ids: string[]): boolean { return this.watched().some((id) => ids.includes(id)); }
   /** Must the card be redrawn for this new Home Assistant state? */
   needsRedraw(o: Hass, n: Hass): boolean {
     return this.watched().some((id) => o.states[id] !== n.states[id]) || !!(o.themes && n.themes && o.themes.darkMode !== n.themes.darkMode)

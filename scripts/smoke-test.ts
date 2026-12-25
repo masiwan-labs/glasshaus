@@ -90,6 +90,32 @@ for (const [format, viewport] of FORMATS) {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(100);
   if (await pill.locator('.btns').count()) errors.push(`${format}: Escape does not close the live pill`);
+
+  // Voice command: a touch listens, "Undo" turns the lights back on, a question offers its action, a written sentence it does not know says so
+  const voice = page.locator('glasshaus-voice .open .bar'), says = async () => ((await voice.count()) ? (await voice.innerText()).replace(/\s+/g, ' ') : '');
+  const lightsOn = () => page.evaluate(() => Object.values((document.querySelector('glasshaus-voice') as any).hass.states).filter((s: any) => /^light\./.test(s.entity_id) && s.state === 'on').length);
+  const button = (name) => voice.locator('.btns button', { hasText: name });
+  const wasOn = await lightsOn();
+  await page.click('glasshaus-voice .mic');
+  await page.waitForTimeout(300);
+  if (!/listening/.test(await says())) errors.push(`${format}: the voice command does not listen (${await says()})`);
+  await voice.locator('.wave').click(); // finished speaking
+  await button('Undo').waitFor({ timeout: 4000 }).catch(() => errors.push(`${format}: the voice command has nothing to undo`));
+  if (await lightsOn()) errors.push(`${format}: the voice command does not turn the lights off`);
+  await button('Undo').click();
+  await page.waitForTimeout(300);
+  if (await lightsOn() !== wasOn || await says()) errors.push(`${format}: "Undo" does not put the lights back (${await lightsOn()} of ${wasOn})`);
+  await page.click('glasshaus-voice .mic');
+  await voice.locator('.wave').click();
+  await button('Leave it').waitFor({ timeout: 4000 }).catch(() => errors.push(`${format}: the voice command does not answer a question`));
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => (document.querySelector('glasshaus-voice') as any).write());
+  await page.waitForTimeout(400);
+  await page.keyboard.type('purple bicycle');
+  await page.keyboard.press('Enter');
+  await button('Try again').waitFor({ timeout: 4000 }).catch(() => errors.push(`${format}: the voice command does not say that it did not understand`));
+  await page.keyboard.press('Escape');
+
   await page.evaluate(() => {
     window.__glasshausDemo.navigate('/my-home/home');
     const hass = document.querySelector('.view > *').hass;

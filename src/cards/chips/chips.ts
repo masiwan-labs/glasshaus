@@ -62,6 +62,7 @@ export const chipsRow = (host: GlassBase, chips) => html`<div class="wrap">${chi
 export class GlassChipsCard extends GlassBase {
   static getStubConfig() { return { chips: [{ domain: 'light' }, { domain: 'person' }] }; }
   validate(c) { if (!Array.isArray(c.chips)) throw new Error(t('"{option}" must be a list', { option: 'chips' })); }
+  shows() { return false; }
   watched() { return chipIds(this._hass, this._config.chips); }
   css() { return chipsCss(this._config.scroll); }
   template() { return chipsRow(this, this._config.chips); }

@@ -159,6 +159,10 @@ En haut des tableaux de bord, une petite **pilule « en cours »** montre ce qui
 
 <p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/pill-fr.webp" alt="La pilule « en cours » en haut d'un tableau de bord, ouverte sur le lave-vaisselle : encore 42 minutes, une barre de progression et un bouton pour être prévenu à la fin" width="99%"></p>
 
+**Parlez à votre maison** : touchez le micro à côté de la barre de navigation et dites « éteins toutes les lumières » ou « le garage est-il fermé ? ». La barre s'ouvre, écrit ce qu'elle a entendu, montre ce qui a changé et propose de l'annuler. Elle utilise l'assistant vocal de Home Assistant, et rien n'écoute avant que vous ne la touchiez. [Ce qu'il faut](docs/INSTALLATION.fr.md#la-commande-vocale)
+
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/voice-fr.webp" alt="La commande vocale sur un téléphone, en trois temps : le micro à côté de la barre de navigation, la barre qui écoute, puis ce qui a changé avec un bouton Annuler" width="99%"></p>
+
 Des **notifications en verre** glissent en haut de tous les écrans ouverts, tablettes murales comprises : une machine a fini, quelqu'un sonne, une fuite, une pièce à aérer. Vos automatisations peuvent afficher les leurs avec l'action `glasshaus.notify`.
 
 Des **alertes sur votre téléphone**, même quand Home Assistant n'est ouvert nulle part : une fuite, de la fumée ou du gaz, une pièce à aérer, la sonnette, une machine qui a fini, une porte restée ouverte. Chacun [choisit les siennes](docs/INSTALLATION.fr.md#les-alertes-sur-votre-téléphone) dans le panneau Glasshaus.

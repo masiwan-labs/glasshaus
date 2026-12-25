@@ -33,6 +33,8 @@ export interface HouseSettings {
   pill: Record<PillPart, boolean>;
   /** What a glass notification announces by itself on every screen (see shell/toasts.ts); automations add theirs */
   notify: Record<NotifyPart, boolean>;
+  /** The microphone at the bottom of the dashboards (see shell/voice.ts) */
+  voice: boolean;
   /** Parts of Home Assistant's own interface restyled when a Glasshaus theme is on (see shell.ts) */
   shell: Record<ShellPart, boolean>;
 }
@@ -73,6 +75,7 @@ export const HOUSE_DEFAULTS: HouseSettings = {
   accent: '', shape: 'round', blur: false, motion: 'on', tabs: 'auto', density: 'normal',
   pill: { appliances: true, timers: true, media: true, alerts: true },
   notify: { appliances: true, timers: true, doorbell: true, air: true, alerts: true },
+  voice: true,
   shell: { sidebar: true, header: true, dialogs: true, menus: true, fields: true, settings: true, edit: true },
 };
 export const PERSONAL_DEFAULTS: PersonalSettings = { language: 'auto', motion: 'house', tabs: 'house', density: 'house' };
@@ -108,6 +111,7 @@ export const parseHouse = (raw: unknown): HouseSettings => {
     density: oneOf(r.density, DENSITIES, HOUSE_DEFAULTS.density),
     pill: Object.fromEntries(PILL_PARTS.map((p) => [p, pill[p] !== false])) as Record<PillPart, boolean>,
     notify: Object.fromEntries(NOTIFY_PARTS.map((p) => [p, notify[p] !== false])) as Record<NotifyPart, boolean>,
+    voice: r.voice !== false,
     shell: Object.fromEntries(SHELL_PARTS.map((p) => [p, shell[p] !== false])) as Record<ShellPart, boolean>,
   };
 };

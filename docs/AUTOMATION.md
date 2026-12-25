@@ -109,6 +109,7 @@ The checks run in this Home Assistant (Docker image `stable`, in English):
 | Air quality | the advice for a room follows its sensor and its window; the notification to open, then to close; its button turns the purifier on |
 | Robot vacuum | rooms linked to areas in the robot's settings show up by themselves; a tap cleans one, and several can be cleaned together |
 | Live pill | not there when nothing is going on; in the header when there is room, below it on a phone, nothing covered; its buttons act on a timer; a green tick when the timer ends; a leak comes first and can be put aside; turned off in the panel |
+| Voice command | the microphone beside the bar (floating or in the footer) and without one; the browser's sound really reaches a made-up speech-to-text engine through Assist; an order and its "Undo" (brightness, a script's devices); a question and its action; not understood; written; two sentences in French; without speech-to-text or https; gone in edit mode and when turned off |
 | Readability | contrast of each text (cards, dialogs, menus, settings, editor) against what is really behind it, in 7 themes (Glasshaus, plus Home Assistant's own light and dark), mobile and PC. Below 1.5: unreadable, the check fails. Below 3: "to watch". |
 | Calendar and tasks | events, bin day and a to-do list from Home Assistant's own local calendar and list; an item ticked, another added |
 | Real actions | tap, slide, +/−, play/pause, long press, navigation: their effect is checked in Home Assistant |
