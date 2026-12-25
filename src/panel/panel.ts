@@ -10,6 +10,8 @@ import { shellStatus } from '../shell/shell.ts';
 import { toast } from '../shell/toasts.ts';
 import { troubleText } from '../shell/voice.ts';
 import { assist, followAssist, hasAssist, onAssist } from '../core/assist.ts';
+import type { GlasshausCheckup } from './checkup.ts';
+import './checkup.ts';
 import { VERSION } from '../version.ts';
 import type { Hass } from '../types.ts';
 import { isOurs, isUntidy, rearrange, type Dashboard } from '../cards/setup/rearrange.ts';
@@ -17,15 +19,16 @@ import { THEMES } from '../core/theme-list.ts';
 /* ------------------------------------------------------------------ */
 /* The Glasshaus panel (sidebar › Glasshaus)                            */
 /* ------------------------------------------------------------------ */
-/* Registered by the integration (panel_custom). Five tabs: the house's look, Home Assistant's interface,
-   dashboards (the setup wizard), each person's own preferences, and what is installed.
+/* Registered by the integration (panel_custom). Six tabs: the house's look, Home Assistant's interface,
+   dashboards (the setup wizard), the house check-up, each person's own preferences, and what is installed.
    A change shows at once on this page; Save writes it for every device (settings.ts). */
 
-type Tab = 'look' | 'interface' | 'dashboards' | 'personal' | 'about';
+type Tab = 'checkup' | 'look' | 'interface' | 'dashboards' | 'personal' | 'about';
 const TABS: [Tab, string, string][] = [
   ['look', 'Appearance', 'M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8Zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z'],
   ['interface', 'Home Assistant', 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8h5Z'],
   ['dashboards', 'Dashboards', 'M13 3v6h8V3h-8Zm0 18h8V11h-8v10ZM3 21h8v-6H3v6Zm0-8h8V3H3v10Z'],
+  ['checkup', 'Check-up', 'M19 3h-4.18a3 3 0 0 0-5.64 0H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm-2 14-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8Z'],
   ['personal', 'For me', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4Z'],
   ['about', 'About', 'M11 7h2v2h-2V7Zm0 4h2v6h-2v-6Zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z'],
 ];
@@ -378,6 +381,27 @@ export class GlasshausPanel extends LitElement {
     </section>`;
   }
 
+  /** The house check-up (checkup.ts) */
+  _checkup() {
+    const el = this._check ||= Object.assign(document.createElement('glasshaus-checkup') as GlasshausCheckup, { ignore: (ids: string[]) => this._ignore(ids) });
+    if (!el._config) el.setConfig({});
+    el.hass = this.hass;
+    return html`${el}`;
+  }
+  declare _check: GlasshausCheckup | undefined;
+  /** Saved at once, over what is saved: changes not saved yet in the other tabs stay so */
+  async _ignore(ignored: string[]) {
+    await saveHouse(this.hass, { ...houseSettings(), ignored });
+    this._house = { ...this._house, ignored };
+  }
+
+  /** On a phone, the tab that is open stays in sight in the row of tabs */
+  updated(changed: Map<string, unknown>) {
+    if (!changed.has('_tab')) return;
+    const nav = this.shadowRoot?.querySelector('nav'), on = nav?.querySelector<HTMLElement>('[aria-selected=true]');
+    if (nav && on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+  }
+
   _personalTab() {
     const p = this._personal;
     return html`
@@ -514,7 +538,7 @@ export class GlasshausPanel extends LitElement {
   render() {
     if (!this.hass) return nothing;
     const dirty = this._dirtyHouse || this._dirtyPersonal;
-    const body = { look: () => this._look(), interface: () => this._interface(), dashboards: () => this._dashboards(), personal: () => this._personalTab(), about: () => this._about() }[this._tab]?.() ?? this._look();
+    const body = { look: () => this._look(), interface: () => this._interface(), dashboards: () => this._dashboards(), checkup: () => this._checkup(), personal: () => this._personalTab(), about: () => this._about() }[this._tab]?.() ?? this._look();
     return html`
       <header>
         <ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>

@@ -174,7 +174,7 @@
       const t = ROOM_OF.find(([re]) => re.test(id));
       const device_id = /^\w+\.robot_/.test(id) ? 'dev_vacuum_robot' : `dev_${id.replace('.', '_')}`; // the robot, its battery, its map…: one device
       devices[device_id] = devices[device_id] || { id: device_id, area_id: t ? t[1] : null, name: S[id].attributes.friendly_name };
-      entities[id] = { entity_id: id, device_id, area_id: null, hidden: false, entity_category: /(motion|handle)_battery|\.robot_/.test(id) ? 'diagnostic' : null };
+      entities[id] = { entity_id: id, device_id, area_id: null, hidden: false, entity_category: /(motion|handle)_battery|\.robot_/.test(id) ? 'diagnostic' : null, ...(/_phone/.test(id) ? { platform: 'mobile_app' } : {}) };
     });
     return entities;
   };

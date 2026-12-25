@@ -37,6 +37,8 @@ export interface HouseSettings {
   voice: boolean;
   /** Parts of Home Assistant's own interface restyled when a Glasshaus theme is on (see shell.ts) */
   shell: Record<ShellPart, boolean>;
+  /** Devices the check-up leaves alone when they don't answer or have no room (their ids, see core/checkup.ts) */
+  ignored: string[];
 }
 export type ShellPart = 'sidebar' | 'header' | 'dialogs' | 'menus' | 'fields' | 'settings' | 'edit';
 export const SHELL_PARTS: ShellPart[] = ['sidebar', 'header', 'dialogs', 'menus', 'fields', 'settings', 'edit'];
@@ -77,6 +79,7 @@ export const HOUSE_DEFAULTS: HouseSettings = {
   notify: { appliances: true, timers: true, doorbell: true, air: true, alerts: true },
   voice: true,
   shell: { sidebar: true, header: true, dialogs: true, menus: true, fields: true, settings: true, edit: true },
+  ignored: [],
 };
 export const PERSONAL_DEFAULTS: PersonalSettings = { language: 'auto', motion: 'house', tabs: 'house', density: 'house' };
 export const DEVICE_DEFAULTS: DeviceSettings = { tablet: false, kiosk: true, screensaver: 5, night: true, nightFrom: '22:00', nightTo: '07:00', home: 2, toasts: true };
@@ -113,6 +116,7 @@ export const parseHouse = (raw: unknown): HouseSettings => {
     notify: Object.fromEntries(NOTIFY_PARTS.map((p) => [p, notify[p] !== false])) as Record<NotifyPart, boolean>,
     voice: r.voice !== false,
     shell: Object.fromEntries(SHELL_PARTS.map((p) => [p, shell[p] !== false])) as Record<ShellPart, boolean>,
+    ignored: Array.isArray(r.ignored) ? [...new Set(r.ignored.filter((x): x is string => typeof x === 'string'))] : [],
   };
 };
 export const parsePersonal = (raw: unknown): PersonalSettings => {

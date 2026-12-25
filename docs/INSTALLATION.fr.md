@@ -70,11 +70,23 @@ L'intégration ajoute aussi **Glasshaus** dans la barre latérale :
 - **Apparence** : la couleur d'accent, les coins des cards, le flou derrière elles, la densité (compacte, normale ou aérée) et les animations, avec un aperçu en direct ;
 - **Home Assistant** : le thème pour tout le monde, les onglets des tableaux de bord (comme chaque vue, icônes, texte, ou icône et texte), ce que montre la pilule « en cours », la commande vocale et ce qui est notifié (ci-dessous), et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
 - **Tableaux de bord** : le tableau de bord automatique et l'assistant de démarrage (étape 4), et **Réarranger** pour un tableau de bord que vous avez déjà ;
+- **Bilan** : les piles à changer, les appareils qui ne répondent plus et ceux qui n'ont pas de pièce (ci-dessous) ;
 - **Pour moi** : la langue des cards (français, anglais, allemand ou espagnol), les animations, la densité et les onglets, rien que pour vous ; les alertes sur votre téléphone (ci-dessous) ; et *Cet appareil*, le mode tablette murale (ci-dessous) ;
 - **À propos** : ce qui est installé, et les réglages enregistrés dans un fichier ou relus.
 
 Les réglages de la maison sont ceux d'un administrateur ; Home Assistant les garde (donc dans ses sauvegardes) et ils s'appliquent aussitôt sur tous les appareils.
 L'onglet *Tableaux de bord* crée aussi le tableau de bord automatique (étape 4).
+
+### Le bilan de la maison
+
+*Glasshaus › Bilan* réunit ce qui demande un coup de main :
+
+- **Piles à changer** : celles sous 20 %, la plus faible en premier, puis toutes les autres à la demande. Les téléphones, les robots, les voitures et les batteries domestiques n'y sont pas : ils se rechargent ;
+- **Ne répondent plus** : les appareils muets depuis une heure au moins. Les télés et les enceintes n'y sont pas : beaucoup cessent de répondre une fois éteintes. *Ignorer* met de côté ceux que vous débranchez exprès. Après un redémarrage de Home Assistant, la durée affichée repart de zéro ;
+- **Sans pièce** : Glasshaus propose la pièce quand le nom de l'appareil la contient. Un appui l'y range dans Home Assistant, et *Annuler* revient en arrière.
+
+Sur un tableau de bord, la card Alertes signale les deux premiers, sur une ligne chacun ; un appui ouvre le bilan.
+Seul un administrateur peut ignorer un appareil ou lui donner une pièce.
 
 ### La pilule « en cours »
 

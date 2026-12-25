@@ -2,20 +2,24 @@ import { since } from '../details/history.ts';
 import type { Hass, HassEntity } from '../types.ts';
 import { adviceHint, adviceIcon, adviceTitle, airAlert, houseAir, measureText } from './air.ts';
 import { plain } from './appliances.ts';
-import { pct, t } from './i18n.ts';
-import { defaultIcon, domainOf, num } from './utils.ts';
+import { checkup } from './checkup.ts';
+import { pct, plural, t } from './i18n.ts';
+import { houseSettings } from './settings.ts';
+import { defaultIcon, domainOf } from './utils.ts';
 /* ------------------------------------------------------------------ */
 /* What needs attention in the house                                    */
 /* ------------------------------------------------------------------ */
-/* Leaks, smoke, openings left open, unlocked or jammed locks, low batteries, a room to air: found from the entities themselves.
+/* Leaks, smoke, openings left open, unlocked or jammed locks, low batteries, devices that no longer answer, a room to air: found from the entities themselves.
    Used by the Alerts card, the live pill and the glass notifications. */
 export type Severity = 'critical' | 'warning' | 'info';
 export interface HouseAlert {
   id: string; sev: Severity; icon: string; title: string; sub: string;
   /** What puts it right: a service called on the entity */
   action?: { label: string; svc: [string, string] } | null;
+  /** Told whole by the panel's check-up: a tap opens it */
+  checkup?: boolean;
 }
-export interface AlertOptions { exclude?: string[]; open_minutes?: number; batteries?: boolean; air?: boolean; battery_threshold?: number; battery_exclude?: string[] }
+export interface AlertOptions { exclude?: string[]; open_minutes?: number; batteries?: boolean; silent?: boolean; air?: boolean; battery_threshold?: number; battery_exclude?: string[] }
 export const ALERT_BIN: Record<string, [Severity, string, string]> = {
   moisture: ['critical', 'Water leak detected', 'mdi:water-alert'], smoke: ['critical', 'Smoke detected', 'mdi:smoke-detector-alert'],
   gas: ['critical', 'Gas detected', 'mdi:gas-cylinder'], carbon_monoxide: ['critical', 'Carbon monoxide detected', 'mdi:molecule-co'],
@@ -52,7 +56,7 @@ export const isDoorbell = (id: string, attributes: Record<string, any>): boolean
 export const houseAlerts = (h: Hass, c: AlertOptions = {}): HouseAlert[] => {
   const out: HouseAlert[] = [];
   const excl = new Set(c.exclude || []);
-  const mins = c.open_minutes ?? 10; const batt = c.battery_threshold ?? 20;
+  const mins = c.open_minutes ?? 10;
   Object.values(h.states).forEach((st) => {
     const id = st.entity_id; if (excl.has(id)) return;
     const d = domainOf(id); const dc = st.attributes.device_class;
@@ -68,10 +72,21 @@ export const houseAlerts = (h: Hass, c: AlertOptions = {}): HouseAlert[] => {
         action: st.state === 'unlocked' ? { label: t('Lock it'), svc: ['lock', 'lock'] } : null });
     } else if (d === 'cover' && dc === 'garage' && st.state === 'open' && ageOf(st) >= mins) {
       out.push({ id, sev: 'warning', icon: 'mdi:garage-open', title: t('garage|{name} is open', { name: name(st) }), sub: t('for {n} min', { n: Math.round(ageOf(st)) }), action: { label: t('Close'), svc: ['cover', 'close_cover'] } });
-    } else if (d === 'sensor' && dc === 'battery' && c.batteries !== false && Number(st.state) < batt && st.attributes.unit_of_measurement === '%' && !(c.battery_exclude || []).includes(id)) {
-      out.push({ id, sev: 'info', icon: 'mdi:battery-alert-variant-outline', title: `${t('Low battery')} · ${pct(num(st.state, 0))}`, sub: name(st) });
     }
   });
+  if (c.batteries !== false || c.silent !== false) {
+    /* One line for all the batteries, one for all the silent devices: they must not bury a leak or an open door */
+    const { low, silent } = checkup(h, { ...c, ignored: houseSettings().ignored });
+    const names = (list: { name: string }[]) => list.map((x) => x.name).join(', ');
+    if (c.batteries !== false && low.length) {
+      const [first] = low;
+      out.push({ id: first.entity, sev: 'info', icon: 'mdi:battery-alert-variant-outline', sub: names(low), checkup: true,
+        title: low.length > 1 ? plural(low.length, '{n} battery to change', '{n} batteries to change') : [t('Low battery'), first.level === null ? '' : pct(Math.round(first.level))].filter(Boolean).join(' · ') });
+    }
+    if (c.silent !== false && silent.length) {
+      out.push({ id: silent[0].entity, sev: 'info', icon: 'mdi:lan-disconnect', sub: names(silent), checkup: true, title: plural(silent.length, '{n} device no longer answers', '{n} devices no longer answer') });
+    }
+  }
   if (c.air !== false) {
     const { rooms, out: outside } = houseAir(h);
     rooms.forEach((x) => {

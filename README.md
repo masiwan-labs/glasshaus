@@ -165,6 +165,8 @@ At the top of the dashboards, a small **live pill** shows what is going on: the 
 
 **Glass notifications** slide in at the top of every open screen, wall tablets included: a machine has finished, someone rings, a leak, a room to air. Your automations can show their own with the action `glasshaus.notify`.
 
+**A house check-up** in the panel: the batteries to change, the devices that no longer answer, and those without a room, which one tap puts in the right place. On your dashboards, the Alerts card tells you when there is something to look at. [How it works](docs/INSTALLATION.md#the-house-check-up)
+
 **Alerts on your phone**, even when Home Assistant is open nowhere: a leak, smoke or gas, a room to air, the doorbell, a machine that has finished, a door left open. Each person [picks theirs](docs/INSTALLATION.md#alerts-on-your-phone) in the Glasshaus panel.
 
 <p align="center">

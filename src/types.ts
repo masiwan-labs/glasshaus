@@ -26,7 +26,7 @@ export interface HassEntityRegistryEntry {
   name?: string | null;
   icon?: string | null;
 }
-export interface HassDevice { id?: string; area_id?: string | null; name?: string | null; name_by_user?: string | null }
+export interface HassDevice { id?: string; area_id?: string | null; name?: string | null; name_by_user?: string | null; /** 'service': not a thing, an online service or a program */ entry_type?: string | null }
 export interface HassArea {
   area_id: string;
   name: string;

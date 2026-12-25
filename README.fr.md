@@ -165,6 +165,8 @@ En haut des tableaux de bord, une petite **pilule « en cours »** montre ce qui
 
 Des **notifications en verre** glissent en haut de tous les écrans ouverts, tablettes murales comprises : une machine a fini, quelqu'un sonne, une fuite, une pièce à aérer. Vos automatisations peuvent afficher les leurs avec l'action `glasshaus.notify`.
 
+Un **bilan de la maison** dans le panneau : les piles à changer, les appareils qui ne répondent plus, et ceux sans pièce, qu'un appui range au bon endroit. Sur vos tableaux de bord, la card Alertes vous prévient quand il y a quelque chose à voir. [Comment ça marche](docs/INSTALLATION.fr.md#le-bilan-de-la-maison)
+
 Des **alertes sur votre téléphone**, même quand Home Assistant n'est ouvert nulle part : une fuite, de la fumée ou du gaz, une pièce à aérer, la sonnette, une machine qui a fini, une porte restée ouverte. Chacun [choisit les siennes](docs/INSTALLATION.fr.md#les-alertes-sur-votre-téléphone) dans le panneau Glasshaus.
 
 <p align="center">

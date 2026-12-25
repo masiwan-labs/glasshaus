@@ -32,6 +32,7 @@ import { testPill } from './lib/real-ha/pill.ts';
 import { testSecurity } from './lib/real-ha/security.ts';
 import { testSettings } from './lib/real-ha/settings.ts';
 import { THEMES as THEME_LIST } from '../src/core/theme-list.ts';
+import { testCheckup } from './lib/real-ha/checkup.ts';
 import { testAir } from './lib/real-ha/air.ts';
 import { testVacuum } from './lib/real-ha/vacuum.ts';
 import { EAR_CONFIG, FAKE_MIC, installEar, testVoice } from './lib/real-ha/voice.ts';
@@ -259,13 +260,13 @@ try {
   const issueList = (await ws({ type: 'repairs/list_issues' })).issues.filter((i) => i.domain === 'glasshaus').map((i) => i.issue_id);
   test('No Glasshaus repair to make', !issueList.length, issueList.join(', ') || 'none');
 
-  // The Glasshaus panel: in the sidebar, its five tabs, and a house setting saved for every device
+  // The Glasshaus panel: in the sidebar, its six tabs, and a house setting saved for every device
   await page.goto(`${HA}/glasshaus`);
   const tabs = await page.waitForFunction(() => {
     const find = (r) => { for (const el of r.querySelectorAll('*')) { if (el.localName === 'glasshaus-panel') return el; if (el.shadowRoot) { const x = find(el.shadowRoot); if (x) return x; } } return null; };
     return find(document)?.shadowRoot?.querySelectorAll('nav [role=tab]').length;
   }, null, { timeout: 30000 }).then((h) => h.jsonValue(), () => 0);
-  test('Glasshaus panel in the sidebar', tabs === 5, `${tabs} tabs`);
+  test('Glasshaus panel in the sidebar', tabs === 6, `${tabs} tabs`);
   await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: { accent: '#e46fa8', shape: 'square' } });
   await page.waitForTimeout(800);
   const applied = await page.evaluate(() => [getComputedStyle(document.documentElement).getPropertyValue('--ghs-accent').trim(), getComputedStyle(document.documentElement).getPropertyValue('--ghs-radius').trim()]);
@@ -409,6 +410,8 @@ try {
   // Security: a door locked, the alarm on and off with its code, German and Spanish
   for (const [n, o, d] of await testSecurity({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
 
+  // House check-up: batteries, silent devices, rooms
+  for (const [n, o, d] of await testCheckup({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
   // Air quality: advice, notification, purifier
   for (const [n, o, d] of await testAir({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
 
