@@ -113,7 +113,7 @@ A complete dashboard without writing YAML:
 
 **Coming from Mushroom?** *Glasshaus › Dashboards › **Convert*** makes a Glasshaus copy of your dashboard, with the same pages, groups and actions. The original stays as it is, beside it. [What each card becomes](docs/INSTALLATION.md#coming-from-mushroom)
 
-<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/mushroom.webp" alt="The same dashboard twice: in Mushroom cards, then in Glasshaus cards, with the same rooms, comfort, family and media groups" width="99%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/mushroom.webp" alt="The same dashboard twice: in Mushroom cards, then in Glasshaus cards, with the same rooms, lights, comfort, family and media groups" width="99%"></p>
 
 The wizard's dashboards are Home Assistant sections views: drag a card to move it, the *Layout* tab sets its width.
 Prefer YAML? `glasshaus-dashboard.yaml`, attached to every [release](https://github.com/masiwan-labs/glasshaus/releases/latest), has 7 views ready to connect to your devices.
