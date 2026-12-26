@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { showcaseImages as cardImages } from './lib/docs.ts';
-import { imageConfig, openDemo, placeCard } from './lib/page-demo.ts';
+import { HOUR, imageConfig, openDemo, placeCard } from './lib/page-demo.ts';
 import { showcaseImages } from './lib/showcase-images.ts';
 import { dashboardImages } from './lib/dashboard-images.ts';
 import { voiceFilm } from './lib/voice-film.ts';
@@ -55,6 +55,8 @@ await filmGestures(browser, output);
 const GALLERY = await Promise.all(cardImages().map(async (i) => [i.file, await imageConfig(i), i.width || 420]));
 {
   const { page, context } = await open({ width: 900, height: 900 });
+  // Clock stopped 5 s after the page opened: departures and "min ago" must not depend on how long the previous cards took
+  await page.clock.setFixedTime(new Date(+HOUR + 5e3));
   await page.evaluate(() => window.__glasshausDemo.navigate('/my-home/home'));
   for (const [name, cfg, width] of GALLERY) {
     await placeCard(page, cfg, width);
