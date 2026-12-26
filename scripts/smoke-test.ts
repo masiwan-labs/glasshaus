@@ -116,6 +116,36 @@ for (const [format, viewport] of FORMATS) {
   await button('Try again').waitFor({ timeout: 4000 }).catch(() => errors.push(`${format}: the voice command does not say that it did not understand`));
   await page.keyboard.press('Escape');
 
+  // Sensitive actions: unlocking asks first; "Cancel" and Escape change nothing, a double tap is not an answer, locking is immediate
+  await page.evaluate(() => window.__glasshausDemo.navigate('/my-home/home'));
+  await page.waitForTimeout(900); // end of the entrance animations
+  const lockTile = page.locator('glasshaus-tile-card').filter({ has: page.locator('[aria-label="Front door"]') }).locator('.card').first();
+  const lockState = () => page.evaluate(() => [...document.querySelectorAll('.view *')].map((el: any) => el._hass).find(Boolean).states['lock.entrance'].state);
+  const question = page.locator('glasshaus-confirm .box');
+  const expectLock = async (what: string, state: string, asking: boolean) => {
+    await page.waitForTimeout(450);
+    const now = await lockState(), shown = !!(await question.count());
+    if (now !== state || shown !== asking) errors.push(`${format}: ${what}: the door is ${now}, ${shown ? 'a' : 'no'} question on screen`);
+  };
+  await lockTile.evaluate((el) => { el.style.scrollMarginTop = '380px'; el.scrollIntoView({ block: 'center' }); }); // below the demo's settings, above its navigation bar
+  await page.waitForTimeout(300);
+  await lockTile.dblclick({ timeout: 5000 });
+  await expectLock('unlocking, then a double tap', 'locked', true);
+  if (!/Unlock Front door\?/.test(await question.innerText())) errors.push(`${format}: the question does not name the door (${await question.innerText()})`);
+  if (screenshots) await page.screenshot({ path: `${screenshots}/${format}-confirm.png` });
+  await page.keyboard.press('Escape');
+  await expectLock('Escape', 'locked', false);
+  await lockTile.click();
+  await page.waitForTimeout(450);
+  await question.locator('button', { hasText: 'Cancel' }).click();
+  await expectLock('Cancel', 'locked', false);
+  await lockTile.click();
+  await page.waitForTimeout(450);
+  await question.locator('button.main').click();
+  await expectLock('Unlock', 'unlocked', false);
+  await lockTile.click();
+  await expectLock('locking again', 'locked', false);
+
   await page.evaluate(() => {
     window.__glasshausDemo.navigate('/my-home/home');
     const hass = document.querySelector('.view > *').hass;

@@ -39,6 +39,46 @@ export async function testSecurity({ page: main, ws, ha, output }: RealHA) {
     const off = await until(ALARM, ['disarmed']);
     return [/^arm/.test(on) && off === 'disarmed', `${on}, then ${off}`];
   });
+  // Opening asks first: a tile that unlocks, an action with Home Assistant's `confirmation` option, the house's setting
+  const LAMP = 'light.kitchen_lights';
+  await ws({ type: 'lovelace/config/save', url_path: url, config: { views: [{ title: 'Home', path: 'home', cards: [{ type: 'custom:glasshaus-security-card', alarm: ALARM, entities: ['lock.front_door', LOCK] }] },
+    { title: 'Tiles', path: 'tiles', cards: [{ type: 'custom:glasshaus-tile-card', entity: LOCK }, { type: 'custom:glasshaus-tile-card', entity: LAMP, tap_action: { action: 'toggle', confirmation: { text: 'Really?' } } }] }] } });
+  const tile = (n) => page.locator('glasshaus-tile-card').nth(n).locator('.card'), box = page.locator('glasshaus-confirm .box');
+  const answer = async (label) => { await box.waitFor({ timeout: 5000 }); await page.waitForTimeout(500); await box.locator('button', { hasText: label }).click(); await box.waitFor({ state: 'detached', timeout: 5000 }); };
+  await trial('Sensitive actions: unlocking asks first, "Cancel" changes nothing', async () => {
+    await page.goto(`${ha}/${url}/tiles`);
+    await tile(0).click({ timeout: 20000 });
+    await box.waitFor({ timeout: 5000 }); await page.waitForTimeout(500);
+    await page.screenshot({ path: join(output, 'confirm.jpg'), type: 'jpeg', quality: 85 });
+    await answer('Cancel'); await page.waitForTimeout(1500);
+    const kept = await state(LOCK);
+    await tile(0).click(); await answer('Unlock');
+    const s = await until(LOCK, ['unlocked']);
+    await tile(0).click();
+    const back = await until(LOCK, ['locked']);
+    return [kept === 'locked' && s === 'unlocked' && back === 'locked', `cancelled: ${kept}; confirmed: ${s}; locked again without a question: ${back}`];
+  });
+  await trial('Sensitive actions: the "confirmation" option of an action', async () => {
+    const before = await state(LAMP);
+    await tile(1).click(); await box.waitFor({ timeout: 5000 });
+    const text = await box.innerText();
+    await answer('Cancel'); await page.waitForTimeout(1000);
+    const kept = await state(LAMP);
+    await tile(1).click(); await answer('Turn');
+    const s = await until(LAMP, [before === 'on' ? 'off' : 'on']);
+    return [/Really\?/.test(text) && kept === before && s !== before, `${before}, cancelled: ${kept}, confirmed: ${s}`];
+  });
+  await trial('Sensitive actions: turned off for the house, a tap unlocks at once', async () => {
+    const saved = (await ws({ type: 'frontend/get_system_data', key: 'glasshaus' }))?.value ?? null;
+    await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: { ...saved, confirm: false } });
+    await page.waitForTimeout(1000);
+    await tile(0).click();
+    const s = await until(LOCK, ['unlocked']);
+    await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: saved || {} });
+    await ws({ type: 'call_service', domain: 'lock', service: 'lock', service_data: { entity_id: LOCK } });
+    return [s === 'unlocked', s];
+  });
+  await page.goto(`${ha}/${url}/home`);
   for (const [lang, title] of [['de', 'Sicherheit'], ['es', 'Seguridad']]) {
     await trial(`Security: in the language of Home Assistant (${lang})`, async () => {
       await page.evaluate((l) => localStorage.setItem('selectedLanguage', JSON.stringify(l)), lang);

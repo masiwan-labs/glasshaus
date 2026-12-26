@@ -68,7 +68,7 @@ Before 0.7, the cards and the themes were two separate downloads. The integratio
 Adding the integration also puts **Glasshaus** in the sidebar:
 
 - **Appearance**: the accent colour, the corners of the cards, the blur behind them, the density (compact, normal or airy) and the animations, with a live preview;
-- **Home Assistant**: the theme for everyone, the dashboard tabs (like each view, icons, text, or icon and text), what the live pill shows, the voice command and what is notified (below), and which parts of Home Assistant's own interface take the glass look;
+- **Home Assistant**: the theme for everyone, the dashboard tabs (like each view, icons, text, or icon and text), what the live pill shows, the voice command, the question before a sensitive action and what is notified (below), and which parts of Home Assistant's own interface take the glass look;
 - **Dashboards**: the automatic dashboard and the setup wizard (step 4), **Convert** for a dashboard made with Mushroom, and **Rearrange** for one you already have;
 - **Check-up**: the batteries to change, the devices that no longer answer and those without a room (below);
 - **For me**: the language of the cards (English, French, German or Spanish), the animations, the density and the tabs, for you only; the alerts on your phone (below); and *This device*, the wall tablet mode (below);
@@ -118,6 +118,33 @@ Assist, Home Assistant's own voice assistant, does the work: Glasshaus adds no s
 
 Without 1 or 2, a touch on the microphone lets you write the sentence, and tells you what is missing. "Movie mode" needs a scene or a script with that name.
 To remove the microphone: *Glasshaus › Home Assistant › Voice command*.
+
+### Sensitive actions
+
+What opens your home asks first, so that a tap by mistake does nothing: unlocking a door, opening a garage, a gate or a motorised door, turning the alarm off without a code.
+
+<img src="images/ha/confirm.webp" alt="On a phone, the question &quot;Open Garage?&quot; at the bottom of the dashboard, with its state and the buttons Cancel and Open" width="320">
+
+- Locking and closing stay immediate, and so does stopping an alarm that is ringing.
+- The question comes from every Glasshaus card and details panel. Without an answer, it goes away after 30 seconds and nothing happens.
+- A garage is recognised by its type in Home Assistant (the *Show as* setting of its entity: garage, gate or door).
+- Home Assistant's own cards don't ask, and neither does a spoken order: Assist runs it at once. To keep it from opening something, stop sharing that device in *Settings › Voice assistants › Expose*.
+
+To turn it off: *Glasshaus › Home Assistant › Sensitive actions*.
+
+Any other action can ask too, with Home Assistant's `confirmation` option, in the card's code editor:
+
+```yaml
+type: custom:glasshaus-tile-card
+entity: switch.server
+tap_action:
+  action: toggle
+  confirmation: true          # or your own text, below
+  # confirmation:
+  #   text: The backups are on it.
+```
+
+`confirmation: false` does the opposite: this card never asks, even to open the garage.
 
 ### Glass notifications
 

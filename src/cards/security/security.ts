@@ -2,6 +2,7 @@ import { html, nothing } from 'lit';
 import { GlassBase } from '../../core/base.ts';
 import { ACTIONS, ACTION_FIELDS, B, E, F, G, LIST, SPAN, T, X, asCompact, asObjects, opts, sel, type EditorDef } from '../../core/editor.ts';
 import { icon, runAction } from '../../core/utils.ts';
+import { safeCall } from '../../core/confirm.ts';
 import { press, stopEvents } from '../../core/lit.ts';
 import { findAlarm, findAccess, isSafe, isLost, accessIcon, accessText, modesOf, needsCode, type AlarmMode } from '../../core/security.ts';
 import { since } from '../../details/history.ts';
@@ -117,12 +118,15 @@ export class GlasshausSecurityCard extends GlassBase {
   private typed(st: HassEntity, mode: Mode) { return needsCode(st, mode) && !this._defaults?.[st.entity_id]; }
   async send(mode: Mode) {
     const entity_id = this.alarmId()!; const code = this._code;
+    /* Without a code typed, a question first, except while the alarm is ringing: it must stop at once */
+    const asked = mode !== 'disarm' || !!code || this.st(entity_id)?.state === 'triggered';
+    const call = (): Promise<unknown> => safeCall(this._hass, ['alarm_control_panel', mode === 'disarm' ? 'alarm_disarm' : `alarm_arm_${mode}`, { entity_id, ...(code ? { code } : {}) }], asked);
     this._sent = mode; this._wrong = false;
     clearTimeout(this._sentTimer);
     this._sentTimer = setTimeout(() => { this._sent = undefined; this.redraw(); }, GIVE_UP);
     this.redraw();
     try {
-      await this._hass.callService('alarm_control_panel', mode === 'disarm' ? 'alarm_disarm' : `alarm_arm_${mode}`, { entity_id, ...(code ? { code } : {}) });
+      if (await call() === false) { clearTimeout(this._sentTimer); this._sent = undefined; }
       this.close();
     } catch {
       /* Refused: most often a wrong code */

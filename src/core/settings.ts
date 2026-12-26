@@ -35,6 +35,8 @@ export interface HouseSettings {
   notify: Record<NotifyPart, boolean>;
   /** The microphone at the bottom of the dashboards (see shell/voice.ts) */
   voice: boolean;
+  /** Ask before unlocking a door, opening a garage or turning the alarm off (see core/confirm.ts) */
+  confirm: boolean;
   /** Parts of Home Assistant's own interface restyled when a Glasshaus theme is on (see shell.ts) */
   shell: Record<ShellPart, boolean>;
   /** Devices the check-up leaves alone when they don't answer or have no room (their ids, see core/checkup.ts) */
@@ -78,6 +80,7 @@ export const HOUSE_DEFAULTS: HouseSettings = {
   pill: { appliances: true, timers: true, media: true, alerts: true },
   notify: { appliances: true, timers: true, doorbell: true, air: true, alerts: true },
   voice: true,
+  confirm: true,
   shell: { sidebar: true, header: true, dialogs: true, menus: true, fields: true, settings: true, edit: true },
   ignored: [],
 };
@@ -115,6 +118,7 @@ export const parseHouse = (raw: unknown): HouseSettings => {
     pill: Object.fromEntries(PILL_PARTS.map((p) => [p, pill[p] !== false])) as Record<PillPart, boolean>,
     notify: Object.fromEntries(NOTIFY_PARTS.map((p) => [p, notify[p] !== false])) as Record<NotifyPart, boolean>,
     voice: r.voice !== false,
+    confirm: r.confirm !== false,
     shell: Object.fromEntries(SHELL_PARTS.map((p) => [p, shell[p] !== false])) as Record<ShellPart, boolean>,
     ignored: Array.isArray(r.ignored) ? [...new Set(r.ignored.filter((x): x is string => typeof x === 'string'))] : [],
   };
