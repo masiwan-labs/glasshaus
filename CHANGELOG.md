@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.15.0](https://github.com/masiwan-labs/glasshaus/compare/v0.14.0...v0.15.0) (2026-12-26)
+
+
+### Features
+
+* convert a Mushroom dashboard into a Glasshaus one, in one tap ([#176](https://github.com/masiwan-labs/glasshaus/issues/176)) ([22b24c2](https://github.com/masiwan-labs/glasshaus/commit/22b24c26834c60b95700c6e872b66f34d74e0917))
+* glass menus for the panel's choices, and clearer alarm modes ([#181](https://github.com/masiwan-labs/glasshaus/issues/181)) ([a69173a](https://github.com/masiwan-labs/glasshaus/commit/a69173a441b2b1b779be8ea210a8088e2a63f54c))
+* house check-up: batteries to change, silent devices and devices without a room ([#174](https://github.com/masiwan-labs/glasshaus/issues/174)) ([d5d42c7](https://github.com/masiwan-labs/glasshaus/commit/d5d42c7d67619f8668ed8b2db69d0bb2e94f1186))
+
+
+### Bug fixes
+
+* alarm modes no longer cut off on the Security card ([#175](https://github.com/masiwan-labs/glasshaus/issues/175)) ([ebd3672](https://github.com/masiwan-labs/glasshaus/commit/ebd367297edfe3e1b2ffc77452ccff38665d81bd))
+
 ## [0.14.0](https://github.com/masiwan-labs/glasshaus/compare/v0.13.0...v0.14.0) (2026-12-25)
 
 
