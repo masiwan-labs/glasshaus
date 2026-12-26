@@ -146,7 +146,7 @@ export class GlasshausSecurityCard extends GlassBase {
     .mode{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:44px;padding:6px 4px;border-radius:999px;background:none;border:0;color:var(--_text);
       font:inherit;font-size:13px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s,color .25s,transform .15s}
     .mode span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mode ha-icon{--mdc-icon-size:18px;flex:none}
-    .mode.on{background:var(--_accent);color:var(--_accentT)}.mode.off.on{background:var(--_btn);color:var(--_btnT)}
+    .mode.on{background:color-mix(in srgb,var(--_accent) 24%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--_accent) 60%,transparent)}.mode.off.on{background:color-mix(in srgb,var(--_text) 12%,transparent);box-shadow:none}
     .mode.wait{animation:sec-wait 1.1s ease-in-out infinite alternate}@keyframes sec-wait{to{opacity:.55}}
     .mode:active,.act:active,.key:active{transform:scale(.96)}
     button:focus-visible,input:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}

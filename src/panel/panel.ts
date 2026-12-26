@@ -12,6 +12,7 @@ import { troubleText } from '../shell/voice.ts';
 import { assist, followAssist, hasAssist, onAssist } from '../core/assist.ts';
 import type { GlasshausCheckup } from './checkup.ts';
 import './checkup.ts';
+import { choice } from '../core/choice.ts';
 import { VERSION } from '../version.ts';
 import type { Hass } from '../types.ts';
 import { isOurs, isUntidy, rearrange, type Dashboard } from '../cards/setup/rearrange.ts';
@@ -130,7 +131,7 @@ export class GlasshausPanel extends LitElement {
     });
   }
   disconnectedCallback() { super.disconnectedCallback(); this._unfollow?.(); this._offAssist?.(); window.removeEventListener('location-changed', this._onLocation); previewHouse(null); }
-  willUpdate() { if (this.hass) { followSettings(this.hass); setLanguage(this.hass); } }
+  willUpdate() { if (this.hass) { this.toggleAttribute('light', !this.hass.themes?.darkMode); followSettings(this.hass); setLanguage(this.hass); } }
 
   get _admin() { return !!this.hass?.user?.is_admin; }
   get _dirtyHouse() { return !same(this._house, houseSettings()); }
@@ -160,8 +161,7 @@ export class GlasshausPanel extends LitElement {
     return html`<button class="switch" role="switch" aria-checked=${String(on)} aria-label=${label} ?disabled=${disabled} @click=${() => change(!on)}><span></span></button>`;
   }
   _choices<T extends string>(value: T, options: [T, string][], change: (v: T) => void, label: string, disabled = false) {
-    return html`<div class="seg" role="radiogroup" aria-label=${label}>${options.map(([v, text]) => html`
-      <button role="radio" aria-checked=${String(v === value)} ?disabled=${disabled} @click=${() => change(v)}>${text}</button>`)}</div>`;
+    return choice(label, value, options, (v) => change(v as T), disabled);
   }
   _row(title: string, hint: string, control: TemplateResult) {
     return html`<div class="row"><div class="txt"><div class="t">${title}</div>${hint ? html`<div class="h">${hint}</div>` : nothing}</div>${control}</div>`;
@@ -633,11 +633,10 @@ export class GlasshausPanel extends LitElement {
     header{display:flex;align-items:center;gap:4px;height:var(--header-height,56px);padding:0 12px}
     h1{margin:0 0 0 8px;font-size:20px;font-weight:700}
     nav{display:flex;gap:6px;padding:4px 16px 12px;overflow-x:auto;scrollbar-width:none}
-    nav button{display:flex;align-items:center;gap:8px;border:1px solid var(--_stroke);background:var(--_glass);color:var(--_text);
+    nav button{display:flex;align-items:center;gap:8px;border:1px solid transparent;background:none;color:var(--_muted);
       border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
-    nav button[aria-selected=true]{background:var(--_accent);color:var(--_accentT);border-color:transparent}
     nav svg{width:18px;height:18px;fill:currentColor}
-    main{max-width:760px;margin:0 auto;padding:4px 16px;display:grid;gap:16px}
+    main{max-width:760px;margin:0 auto;padding:4px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
     .card{background:var(--_glass);border:1px solid var(--_stroke);border-radius:var(--_r);padding:20px 22px}
     h2{margin:0 0 6px;font-size:16px;font-weight:700}
     .h{margin:0;font-size:13px;line-height:1.45;color:var(--_muted)}
@@ -651,9 +650,8 @@ export class GlasshausPanel extends LitElement {
     .switch span{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--_muted);transition:transform .2s,background .2s}
     .switch[aria-checked=true]{background:var(--_accent);border-color:transparent}
     .switch[aria-checked=true] span{transform:translateX(20px);background:var(--_accentT)}
-    .seg{display:flex;flex:0 1 auto;max-width:100%;padding:3px;border-radius:20px;background:var(--_chip);gap:2px;flex-wrap:wrap}
-    .seg button{flex:1 1 auto;border:0;background:none;color:var(--_text);font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:17px;cursor:pointer}
-    .seg button[aria-checked=true]{background:var(--_accent);color:var(--_accentT)}
+    /* A choice stays beside its text, which wraps instead */
+    .row:has(glasshaus-choice){flex-wrap:nowrap}.row:has(glasshaus-choice) .txt{flex-basis:0}
     button:disabled,label[disabled]{opacity:.55;cursor:default}
     .swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
     .sw{width:38px;height:38px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;position:relative;display:grid;place-items:center;
@@ -666,13 +664,16 @@ export class GlasshausPanel extends LitElement {
     .note{margin:0;padding:0 4px;font-size:13px;color:var(--_muted)}
     .preview .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:12px;
       padding:16px;border-radius:calc(var(--_r) - 6px);background:var(--lovelace-background,var(--primary-background-color))}
-    .night{display:flex;align-items:center;gap:8px;flex:none}
+    .night{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
     .time{border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);border-radius:12px;padding:6px 8px;font:inherit;font-size:13.5px}
     .themes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
     .theme-opt i{flex:none;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(127,127,127,.45)}
     .h.looks{margin-top:14px}
     .theme-opt{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);border-radius:999px;padding:9px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
-    .theme-opt[aria-pressed=true]{background:var(--_accent);color:var(--_accentT);border-color:transparent}
+    .theme-opt[aria-pressed=true]{background:color-mix(in srgb,var(--_accent) 24%,transparent);border-color:color-mix(in srgb,var(--_accent) 60%,transparent)}
+    /* The open tab is a lighter glass; the plain accent stays for the switches and the main buttons */
+    nav button[aria-selected=true]{background:color-mix(in srgb,var(--_text) 16%,transparent);border-color:color-mix(in srgb,var(--_text) 26%,transparent);color:var(--_text)}
+    :host([light]) nav button[aria-selected=true]{background:rgba(255,255,255,.75);border-color:rgba(255,255,255,.9);box-shadow:0 2px 10px rgba(20,30,60,.10)}
     .done{margin:14px 0 6px;padding:14px 16px;border-radius:calc(var(--_r) - 8px);background:var(--_chip)}.done .t{font-size:14.5px;font-weight:600;margin-bottom:4px}
     .done p+p,.done ul+p{margin-top:8px}.done ul{margin:4px 0 0;padding-left:18px}
     .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.links.in{margin:0}
@@ -685,9 +686,7 @@ export class GlasshausPanel extends LitElement {
       border-radius:999px;background:var(--gh-popup-background,var(--card-background-color));border:1px solid var(--_stroke);
       backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);box-shadow:0 12px 32px rgba(0,0,0,.25);
       font-size:14px;font-weight:600;max-width:calc(100% - 32px);z-index:5}
-    @media (max-width:600px){.bar{left:16px;right:16px;transform:none}.seg button{padding:7px 9px}
-      /* Four choices: two rows of two, never three and one alone */
-      .seg:has(>:nth-child(4):last-child){display:grid;grid-template-columns:1fr 1fr}}
+    @media (max-width:600px){.bar{left:16px;right:16px;transform:none}}
     @media (prefers-reduced-motion:reduce){.switch span{transition:none}}
   `;
 }

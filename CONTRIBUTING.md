@@ -39,6 +39,7 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | its options | its visual editor (`static get editor`): their documentation is generated from it |
 | a details panel | `src/details/popup.ts` |
 | shared styles, animations | `src/core/styles.ts` |
+| the glass menu of a choice in the Glasshaus panel | `src/core/choice.ts` |
 | the shared visual editor | `src/core/editor.ts` (layouts offered as thumbnails: `presets` of a card's editor, drawings in `src/core/thumbs.ts`) |
 | the card texts in French, German, Spanish | `src/core/i18n-fr.ts`, `i18n-de.ts`, `i18n-es.ts` |
 | the Glasshaus panel (sidebar) and its settings | `src/panel/panel.ts`, `src/core/settings.ts` |
