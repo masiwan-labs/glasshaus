@@ -58,9 +58,10 @@ It does three things, and undoes them if you delete it:
 
 Before 0.7, the cards and the themes were two separate downloads. The integration replaces both; your dashboards don't change.
 
-1. Download and add the integration (steps 1 and 2). It replaces the old cards' resource by itself.
-2. In the Marketplace, remove the old **Glasshaus** download of type **Dashboard**, and **Glasshaus Themes**.
+1. First, in the Marketplace, remove the old **Glasshaus** download of type **Dashboard**, and **Glasshaus Themes**.
+   It is the same repository: as long as the old one is listed, the install link opens it as a dashboard instead of the integration.
    If you had copied `glasshaus.js` or `glasshaus-themes.yaml` by hand, delete them from `/config/www/` and `/config/themes/`.
+2. Then download and add the integration (steps 1 and 2). It replaces the old cards' resource by itself.
    *Repairs* lists the old Marketplace folder and the old themes file if they are still there; the message goes away at the next restart.
 
 ### The Glasshaus panel
