@@ -1,6 +1,6 @@
 import { navigate } from '../core/utils.ts';
 import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
-import { language, setLanguage, t } from '../core/i18n.ts';
+import { language, plural, setLanguage, t } from '../core/i18n.ts';
 import {
   HOUSE_DEFAULTS, PERSONAL_DEFAULTS, SHELL_PARTS, PILL_PARTS, NOTIFY_PARTS, type NotifyPart, type PillPart, contrastWith, followSettings, houseSettings, onSettings, parseHouse, parsePersonal,
   personalSettings, previewHouse, saveHouse, savePersonal, deviceSettings, saveDevice, SCREENSAVER_MINUTES, HOME_MINUTES,
@@ -15,6 +15,7 @@ import './checkup.ts';
 import { VERSION } from '../version.ts';
 import type { Hass } from '../types.ts';
 import { isOurs, isUntidy, rearrange, type Dashboard } from '../cards/setup/rearrange.ts';
+import { fromMushroom, fromMushroomReport, hasMushroom, type Kept, type Reason, type Report } from '../cards/setup/mushroom.ts';
 import { THEMES } from '../core/theme-list.ts';
 /* ------------------------------------------------------------------ */
 /* The Glasshaus panel (sidebar › Glasshaus)                            */
@@ -70,6 +71,9 @@ interface PhoneState { phones: string[]; parts: Record<PhonePart, boolean> | nul
 const TAB_LABELS = (): [Tabs, string][] => [['auto', t('tabs|Like each view')], ['icons', t('tabs|Icons')], ['text', t('tabs|Text')], ['both', t('tabs|Icon and text')]];
 const DENSITY_LABELS = (): [Density, string][] => [['compact', t('density|Compact')], ['normal', t('density|Normal')], ['airy', t('density|Airy')]];
 const minutesLabel = (n: number) => (n ? t('{n} min', { n }) : t('Never'));
+/** Why a Mushroom card stays as it is when its dashboard is converted */
+const KEPT_LABELS = (): Record<Reason, string> => ({ text: t('a text worked out by a template'), action: t('an action Glasshaus does not have'), other: t('no equivalent') });
+type DashboardEntry = { url_path: string | null; title?: string; mode?: string; icon?: string; show_in_sidebar?: boolean; require_admin?: boolean };
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 export class GlasshausPanel extends LitElement {
@@ -81,6 +85,11 @@ export class GlasshausPanel extends LitElement {
   _autoTaken: string[] = [];
   /** The dashboards "Rearrange" can tidy up (undefined before knowing) */
   _ours: { url: string | null; title: string; untidy: boolean; undo: boolean }[] | undefined = undefined;
+  /** The dashboards made with Mushroom cards, and the one just converted */
+  _mushroom: { entry: DashboardEntry; title: string; report: Report }[] = [];
+  _converted: { url: string; title: string; report: Report; mushroom: boolean } | null = null;
+  _converting = false;
+  _taken: string[] = [];
   /** What is shown and edited: starts from what is saved */
   declare _house: HouseSettings;
   declare _personal: PersonalSettings;
@@ -290,7 +299,7 @@ export class GlasshausPanel extends LitElement {
     if (this._wizard) (this._wizard as any).hass = this.hass;
     this._findAuto();
     this._findOurs();
-    return html`${this._autoCard()}${this._rearrangeCard()}<p class="h lead">${t('Create a complete dashboard from your rooms and devices, or convert an older one.')}</p>${this._wizard || nothing}`;
+    return html`${this._autoCard()}${this._mushroomCard()}${this._rearrangeCard()}<p class="h lead">${t('Create a complete dashboard from your rooms and devices, or convert an older one.')}</p>${this._wizard || nothing}`;
   }
 
   /** The automatic dashboard (src/strategy/): its address once it exists, null when there is none, undefined before knowing */
@@ -333,13 +342,20 @@ export class GlasshausPanel extends LitElement {
     if (this._ours !== undefined || !this.hass || !this._admin) return;
     this._ours = [];
     try {
-      const list = await this.hass.callWS<{ url_path: string; title?: string; mode?: string }[]>({ type: 'lovelace/dashboards/list' });
-      const all = [...(list.some((d) => d.url_path === 'lovelace') ? [] : [{ url_path: null, title: t('Overview') }]), ...list.filter((d) => !d.mode || d.mode === 'storage')];
+      const list = await this.hass.callWS<DashboardEntry[]>({ type: 'lovelace/dashboards/list' });
+      const all: DashboardEntry[] = [...(list.some((d) => d.url_path === 'lovelace') ? [] : [{ url_path: null, title: t('Overview') }]), ...list];
+      const mushroom: GlasshausPanel['_mushroom'] = [];
       const found = await Promise.all(all.map(async (d) => {
-        const config = await this._readDashboard(d.url_path);
-        return config && isOurs(config) ? [{ url: d.url_path, title: d.title || d.url_path || '', untidy: isUntidy(config, this._classOf), undo: !!this._before(d.url_path, config) }] : [];
+        const config = await this._readDashboard(d.url_path), name = d.title || d.url_path || '';
+        const report = fromMushroomReport(config, this.hass);
+        if (report) mushroom.push({ entry: d, title: name, report });
+        /* One written in a YAML file can be read, not changed */
+        if (d.mode && d.mode !== 'storage') return [];
+        return config && isOurs(config) ? [{ url: d.url_path, title: name, untidy: isUntidy(config, this._classOf), undo: !!this._before(d.url_path, config) }] : [];
       }));
       this._ours = found.flat();
+      this._mushroom = mushroom.sort((x, y) => all.indexOf(x.entry) - all.indexOf(y.entry));
+      this._taken = list.map((d) => d.url_path || '');
     } catch { /* no list: nothing to offer */ }
     this.requestUpdate();
   }
@@ -378,6 +394,56 @@ export class GlasshausPanel extends LitElement {
         <button class="btn" @click=${() => navigate(`/${d.url || 'lovelace'}`)}>${t('Open it')}</button>
         ${d.undo ? html`<button class="btn" data-undo=${d.url || 'lovelace'} @click=${() => this._rearrange(d.url, true)}>${t('Undo')}</button>` : nothing}
         ${d.untidy ? html`<button class="btn main" data-rearrange=${d.url || 'lovelace'} @click=${() => this._rearrange(d.url, false)}>${t('Rearrange')}</button>` : nothing}</div>`))}
+    </section>`;
+  }
+
+  /** A Glasshaus copy of a dashboard made with Mushroom cards (src/cards/setup/mushroom.ts). The original is only read */
+  async _convertMushroom(entry: DashboardEntry, name: string) {
+    if (this._converting) return;
+    this._converting = true;
+    this._converted = null;
+    this._note = t('Creating…');
+    let id: string | undefined;
+    try {
+      const now = await this._readDashboard(entry.url_path);
+      if (!now) throw new Error(t('This dashboard can\'t be read.'));
+      const from = entry.url_path || 'lovelace', base = `${entry.url_path || 'home'}-glasshaus`;
+      let url = base;
+      for (let i = 2; this._taken.includes(url); i++) url = `${base}-${i}`;
+      const label = `${name} · Glasshaus`;
+      const { config, report } = fromMushroom(now, this.hass, { from, to: url, title: name });
+      id = (await this.hass.callWS<{ id?: string }>({ type: 'lovelace/dashboards/create', url_path: url, title: label, icon: entry.icon || 'mdi:home-variant-outline',
+        show_in_sidebar: true, require_admin: !!entry.require_admin, mode: 'storage' }))?.id;
+      await this.hass.callWS({ type: 'lovelace/config/save', url_path: url, config });
+      this._converted = { url, title: label, report, mushroom: hasMushroom(config) };
+      this._note = '';
+      this._ours = undefined;
+    } catch (e) {
+      /* No empty dashboard left behind */
+      if (id) await this.hass.callWS({ type: 'lovelace/dashboards/delete', dashboard_id: id }).catch(() => undefined);
+      this._note = t('Could not save: {error}', { error: (e as Error)?.message || String(e) });
+    }
+    this._converting = false;
+    this.requestUpdate();
+    /* The report takes its place above the button that was touched */
+    if (this._converted) { await this.updateComplete; this.shadowRoot?.querySelector('[data-converted]')?.scrollIntoView({ block: 'center' }); }
+  }
+  _mushroomCard() {
+    if (!this._mushroom.length && !this._converted) return nothing;
+    const kept = (k: Kept) => `${k.view}: ${k.name || k.type} (${KEPT_LABELS()[k.reason]})`;
+    const c = this._converted, SHOWN = 8;
+    return html`<section class="card">
+      <h2>${t('Coming from Mushroom?')}</h2>
+      <p class="h">${t('One tap makes a Glasshaus copy of your dashboard, with the same pages, groups and actions. Yours stays as it is, beside it.')}</p>
+      ${c ? html`<div class="done" data-converted=${c.url}>
+        <div class="t">${t('"{title}" is ready, in the sidebar.', { title: c.title })}</div>
+        <p class="h">${plural(c.report.converted, '{n} card converted.', '{n} cards converted.')} ${c.mushroom ? t('Keep Mushroom installed for the cards below.') : t('It no longer needs Mushroom.')}</p>
+        ${c.report.kept.length ? html`<p class="h">${t('Left as they are:')}</p><ul class="h">${c.report.kept.slice(0, SHOWN).map((k) => html`<li>${kept(k)}</li>`)}${c.report.kept.length > SHOWN ? html`<li>${t('and {n} more', { n: c.report.kept.length - SHOWN })}</li>` : nothing}</ul>` : nothing}
+        ${c.report.doubleTaps ? html`<p class="h">${t('Double taps were left out: Glasshaus cards have a tap and a long press.')}</p>` : nothing}
+        ${c.report.buttons ? html`<p class="h">${t('The menu and back buttons were left out: Home Assistant has its own.')}</p>` : nothing}
+        <div class="links"><button class="btn main" data-open-converted @click=${() => navigate(`/${c.url}`)}>${t('Open it')}</button></div></div>` : nothing}
+      ${this._mushroom.map((d) => this._row(d.title, [plural(d.report.converted, '{n} card to convert', '{n} cards to convert'), d.report.kept.length ? plural(d.report.kept.length, '{n} stays as it is', '{n} stay as they are') : ''].filter(Boolean).join(' · '),
+        html`<button class="btn ${c ? '' : 'main'}" data-mushroom=${d.entry.url_path || 'lovelace'} ?disabled=${this._converting} @click=${() => this._convertMushroom(d.entry, d.title)}>${t('Convert')}</button>`))}
     </section>`;
   }
 
@@ -607,6 +673,8 @@ export class GlasshausPanel extends LitElement {
     .h.looks{margin-top:14px}
     .theme-opt{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);border-radius:999px;padding:9px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
     .theme-opt[aria-pressed=true]{background:var(--_accent);color:var(--_accentT);border-color:transparent}
+    .done{margin:14px 0 6px;padding:14px 16px;border-radius:calc(var(--_r) - 8px);background:var(--_chip)}.done .t{font-size:14.5px;font-weight:600;margin-bottom:4px}
+    .done p+p,.done ul+p{margin-top:8px}.done ul{margin:4px 0 0;padding-left:18px}
     .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.links.in{margin:0}
     .link{color:var(--_accent);font-weight:600;text-decoration:none;font-size:14px}
     .ok{color:var(--success-color,#43a047);font-weight:700}.bad{color:var(--error-color,#db4437);font-weight:700}

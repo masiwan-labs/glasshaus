@@ -69,7 +69,7 @@ L'intégration ajoute aussi **Glasshaus** dans la barre latérale :
 
 - **Apparence** : la couleur d'accent, les coins des cards, le flou derrière elles, la densité (compacte, normale ou aérée) et les animations, avec un aperçu en direct ;
 - **Home Assistant** : le thème pour tout le monde, les onglets des tableaux de bord (comme chaque vue, icônes, texte, ou icône et texte), ce que montre la pilule « en cours », la commande vocale et ce qui est notifié (ci-dessous), et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
-- **Tableaux de bord** : le tableau de bord automatique et l'assistant de démarrage (étape 4), et **Réarranger** pour un tableau de bord que vous avez déjà ;
+- **Tableaux de bord** : le tableau de bord automatique et l'assistant de démarrage (étape 4), **Convertir** pour un tableau de bord fait avec Mushroom, et **Réarranger** pour un que vous avez déjà ;
 - **Bilan** : les piles à changer, les appareils qui ne répondent plus et ceux qui n'ont pas de pièce (ci-dessous) ;
 - **Pour moi** : la langue des cards (français, anglais, allemand ou espagnol), les animations, la densité et les onglets, rien que pour vous ; les alertes sur votre téléphone (ci-dessous) ; et *Cet appareil*, le mode tablette murale (ci-dessous) ;
 - **À propos** : ce qui est installé, et les réglages enregistrés dans un fichier ou relus.
@@ -238,6 +238,37 @@ Les 7 vues apparaissent (en anglais) : Home, Living room, Kitchen, Bedroom, Bath
 les noms d'exemple (`light.living_room_ceiling`…) sont listés dans `entities.txt` (release). Pour chacun, renommez votre entité
 (*Paramètres › Appareils et services › Entités*) ou remplacez le nom dans l'éditeur de configuration brute.
 Une entité absente affiche « Introuvable » sans rien casser ; supprimez le bloc de ce que vous n'avez pas.
+
+### Venir de Mushroom
+
+*Glasshaus › Tableaux de bord › Vous venez de Mushroom ? › **Convertir*** crée un second tableau de bord à côté du vôtre, nommé « … · Glasshaus ». Le vôtre est seulement lu, jamais modifié. Si la copie ne vous plaît pas, supprimez-la dans *Paramètres › Tableaux de bord*.
+Il faut être administrateur. Un tableau de bord écrit dans un fichier YAML peut aussi être converti.
+
+**Ce qui est gardé :** les pages et leurs adresses, les groupes sous vos titres et leur ordre, les noms, les icônes, les actions, et ce qui affiche ou masque une card. Les liens entre pages mènent au nouveau tableau de bord. Les cards d'une page sans aucun titre sont triées par thème.
+
+| Mushroom | Devient |
+|---|---|
+| Lumière, volet, ventilateur, climat, serrure, entité | Tuile |
+| Personne | Tuile, ou une seule card Personnes pour plusieurs |
+| Lecteur multimédia | Média avec ses boutons, sinon une tuile |
+| Aspirateur, alarme | Robot aspirateur, Sécurité |
+| Titre | En-tête en haut de la page, sinon un titre de groupe |
+| Chips | Pastilles, dans l'en-tête s'il y a la place |
+| Modèle qui ouvre une page | Pièce, avec les capteurs que lit son texte |
+| Modèle qui affiche une entité | Tuile de cette entité |
+| Nombre, liste, humidificateur, mise à jour | La tuile de Home Assistant, avec ses commandes |
+
+À côté, les cards météo et média de Home Assistant, et une *mini-graph-card* à un seul capteur, deviennent aussi des cards Glasshaus. Les autres cards restent.
+
+**Ce qui reste en Mushroom**, et qui est listé après la conversion :
+
+- un texte calculé par un modèle (`{% if … %}`), sauf les plus courants, qui affichent un état ou comptent les lumières ;
+- une action que Glasshaus n'a pas : la fenêtre d'une autre extension, ou une confirmation demandée avant ;
+- les chips conditionnelles et de recherche, et les cards Mushroom écrites dans les options d'une autre card (*auto-entities*).
+
+Gardez Mushroom installé pour celles-ci. **Ce qui n'est pas repris :** les couleurs des icônes (le thème décide), les doubles appuis, et les boutons menu et retour, que Home Assistant a déjà.
+Une serrure, un lecteur ou un interrupteur qui ouvrait ses détails d'un appui le fait toujours : rien ne se déverrouille parce que la card a changé.
+Un tableau de bord fait par *Mushroom Strategy* n'a pas de cards à convertir : le tableau de bord automatique ci-dessus fait le même travail.
 
 ### Réorganiser
 

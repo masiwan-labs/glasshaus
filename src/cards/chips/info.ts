@@ -11,7 +11,11 @@ chips:
   - temperature: [sensor.living_room_temperature, sensor.bedroom_temperature]
   - domain: light
   - domain: person
-  - entity: sensor.power`,
+  - entity: sensor.power
+  - icon: mdi:movie-open    # a button: an icon, a name if you like, and what a tap does
+    tap_action:
+      action: perform-action
+      perform_action: script.movie_night`,
   images: [{ file: 'chips', caption: 'Chips', width: 420, tagline: 'Everything at a glance: lights on, presence, temperatures.' }],
   // Showcase site configurator: offered settings and starting values (see site/configurator.js)
   configurator: ({ yes, multi }) => ({
