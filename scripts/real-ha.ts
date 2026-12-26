@@ -311,6 +311,27 @@ try {
   test('Sidebar scroll bar: thin, shown while scrolling, then hidden', scrolling.thumb && scrolling.on && !rest.on && scrolling.native === 'none' && scrolling.overflow,
     `while scrolling: ${scrolling.thumb ? (scrolling.on ? 'shown' : 'hidden') : 'no thumb'}; at rest: ${rest.on ? 'shown' : 'hidden'}; browser bar: ${scrolling.native}`);
   await page.setViewportSize(size);
+  // Under a phone's status bar (the companion app draws below it and gives its height): the sidebar's title
+  // must be whole and the settings' title bar below the status bar
+  const underStatusBar = await page.evaluate(async () => {
+    const main = document.querySelector('home-assistant').shadowRoot.querySelector('home-assistant-main');
+    const toggle = () => main.dispatchEvent(new CustomEvent('hass-toggle-menu', { bubbles: true, composed: true }));
+    const find = (r, tag) => { for (const el of r.querySelectorAll('*')) { if (el.localName === tag) return el; const x = el.shadowRoot && find(el.shadowRoot, tag); if (x) return x; } return null; };
+    const root = document.documentElement.style;
+    root.setProperty('--safe-area-inset-top', '68px');
+    toggle();
+    await new Promise((ok) => setTimeout(ok, 1200));
+    const sr = main.shadowRoot.querySelector('ha-sidebar').shadowRoot;
+    const box = (el) => el.getBoundingClientRect();
+    const title = box(sr.querySelector('.title')), menu = box(sr.querySelector('.menu'));
+    const bar = box(find(document, 'hass-tabs-subpage').shadowRoot.querySelector('.toolbar-content'));
+    toggle();
+    root.removeProperty('--safe-area-inset-top');
+    await new Promise((ok) => setTimeout(ok, 800));
+    return { titleTop: Math.round(title.top), titleBottom: Math.round(title.bottom), menuBottom: Math.round(menu.bottom), barTop: Math.round(bar.top) };
+  });
+  test('Sidebar and settings clear of the phone\'s status bar', underStatusBar.titleTop >= 68 && underStatusBar.titleBottom <= underStatusBar.menuBottom && underStatusBar.barTop >= 68,
+    `status bar 68 px; title ${underStatusBar.titleTop} to ${underStatusBar.titleBottom} in a header ending at ${underStatusBar.menuBottom}; settings bar at ${underStatusBar.barTop}`);
   await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: { shell: { sidebar: false } } });
   await page.waitForTimeout(800);
   s = await page.evaluate(() => { window.Glasshaus.shell.refresh(); return window.Glasshaus.shell.status(); });

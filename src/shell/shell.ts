@@ -44,7 +44,7 @@ const GAP = 'var(--gh-shell-gap, 14px)';
 
 /* Settings and other pages with a title bar (Settings, Developer tools, History, Logbook…) */
 const SUBPAGE = `
-  .toolbar { background: none !important; border: 0 !important; height: auto !important; padding: ${GAP} ${GAP} 0 22px !important; }
+  .toolbar { background: none !important; border: 0 !important; height: auto !important; padding: calc(${GAP} + var(--safe-area-inset-top, 0px)) ${GAP} 0 22px !important; }
   :host([narrow]) .toolbar { padding-inline: ${GAP} !important; }
   .toolbar-content { ${GLASS} border-radius: 22px; height: 60px !important; padding: 0 8px !important; box-sizing: border-box; }
   .main-title { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; color: var(--gh-text) !important; }
@@ -68,7 +68,7 @@ export const RULES: Rule[] = [
   { part: 'sidebar', tag: 'ha-sidebar', expect: '.menu', css: `
     :host { border-radius: 28px; ${GLASS} font-family: inherit; }
     :host([narrow]) { margin: 12px; height: calc(100% - 24px); width: calc(100% - 24px); }
-    .menu { border: 0 !important; background: none !important; height: 72px !important; padding-inline: 8px !important; }
+    .menu { border: 0 !important; background: none !important; height: calc(72px + var(--safe-area-inset-top, 0px)) !important; padding-inline: 8px !important; }
     .title { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; color: var(--gh-text); }
     .menu ha-icon-button { color: var(--gh-muted); }
     ha-list-nav { margin-block: 0 !important; padding-inline: 8px; }
@@ -123,7 +123,8 @@ export const RULES: Rule[] = [
 
   /* Settings pages */
   { part: 'settings', tag: 'hass-tabs-subpage', expect: '.toolbar', css: SUBPAGE },
-  { part: 'settings', tag: 'hass-subpage', expect: '.toolbar', css: SUBPAGE },
+  { part: 'settings', tag: 'hass-subpage', expect: '.toolbar', css: `${SUBPAGE}
+  .content { height: calc(100% - 60px - ${GAP} - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px)) !important; }` },
   /* Pages with a plain top bar (Settings' home, the profile…) */
   { part: 'settings', tag: 'ha-top-app-bar-fixed', expect: '.top-app-bar', css: `
     .top-app-bar { background: none !important; box-shadow: none !important; padding: calc(${GAP} + var(--safe-area-inset-top, 0px)) ${GAP} 0 22px !important; }
