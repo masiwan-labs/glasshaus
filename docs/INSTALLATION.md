@@ -69,7 +69,7 @@ Adding the integration also puts **Glasshaus** in the sidebar:
 
 - **Appearance**: the accent colour, the corners of the cards, the blur behind them, the density (compact, normal or airy) and the animations, with a live preview;
 - **Home Assistant**: the theme for everyone, the dashboard tabs (like each view, icons, text, or icon and text), what the live pill shows, the voice command, the question before a sensitive action and what is notified (below), and which parts of Home Assistant's own interface take the glass look;
-- **Dashboards**: the automatic dashboard and the setup wizard (step 4), **Convert** for a dashboard made with Mushroom, and **Rearrange** for one you already have;
+- **Dashboards**: the automatic dashboard and the setup wizard (step 4), **Convert** for a dashboard made with Home Assistant's cards or Mushroom, and **Rearrange** for one you already have;
 - **Check-up**: the batteries to change, the devices that no longer answer and those without a room (below);
 - **For me**: the language of the cards (English, French, German or Spanish), the animations, the density and the tabs, for you only; the alerts on your phone (below); and *This device*, the wall tablet mode (below);
 - **About**: what is installed, and the settings saved to a file or read back.
@@ -266,17 +266,32 @@ the example entity ids (`light.living_room_ceiling`…) are listed in `entities.
 (*Settings › Devices & services › Entities*) or replace the id in the raw configuration editor.
 A missing entity shows "Not found" without breaking anything; delete the block for what you don't have.
 
-### Coming from Mushroom
+<a id="coming-from-mushroom"></a>
 
-*Glasshaus › Dashboards › Coming from Mushroom? › **Convert*** creates a second dashboard beside yours, named "… · Glasshaus". Yours is only read, never changed. If the copy isn't for you, delete it in *Settings › Dashboards*.
+### Converting a dashboard
+
+*Glasshaus › Dashboards › Convert a dashboard › **Convert*** creates a second dashboard beside yours, named "… · Glasshaus". It works for a dashboard made with Home Assistant's own cards, with Mushroom, or with both. Yours is only read, never changed. If the copy isn't for you, delete it in *Settings › Dashboards*.
 You need to be an administrator. A dashboard written in a YAML file can be converted too.
 
-**What is kept:** the pages and their addresses, the groups under your titles and their order, the names, the icons, the actions, and what shows or hides a card. Links between pages lead to the new dashboard. A page without any title has its cards sorted by theme.
+**What is kept:** the pages and their addresses, the groups under your titles and their order, the names, the icons, the actions, and what shows or hides a card. Links between pages lead to the new dashboard. Cards that are under no title are sorted by theme. A page without a title gets a header, with its buttons beside it, and the lists are spread over columns of about the same height.
+
+| Home Assistant | Becomes |
+|---|---|
+| Tile, button, light, entity, gauge, thermostat | Tile |
+| Tile of a person | People, one card for all those of a group |
+| Entities, glance | A heading and one tile per device; its links and buttons become chips |
+| Sensor or history graph with a single curve | Graph |
+| Button that opens the page of a room, area | Room |
+| Button that does something else | Chips |
+| Weather, media control, alarm panel | Weather, Media, Security |
+| Calendar, to-do list | Calendar and tasks |
+| Number, select, humidifier, update | Home Assistant's own tile, with its controls |
+| Stacks, grids, conditional cards | Their cards, laid out by the page |
 
 | Mushroom | Becomes |
 |---|---|
 | Light, cover, fan, climate, lock, entity | Tile |
-| Person | Tile, or one People card for several |
+| Person | People, one card for all those of a group |
 | Media player | Media with its buttons, otherwise a tile |
 | Vacuum, alarm | Robot vacuum, Security |
 | Title | Header at the top of the page, otherwise a heading |
@@ -285,17 +300,19 @@ You need to be an administrator. A dashboard written in a YAML file can be conve
 | Template that shows an entity | Tile of that entity |
 | Number, select, humidifier, update | Home Assistant's own tile, with its controls |
 
-Beside them, Home Assistant's weather and media cards, and a *mini-graph-card* with a single sensor, become Glasshaus cards too. Other cards stay.
+A *mini-graph-card* with a single sensor becomes a Graph too. Cards without an equivalent (map, markdown, picture, camera, several curves, other extensions…) are copied unchanged, with the glass of the theme. A page that has only these stays exactly as it is.
 
-**What stays in Mushroom**, and is listed after the conversion:
+**What stays as it is**, and is listed after the conversion:
 
-- a text worked out by a template (`{% if … %}`), except the usual ones that show a state or count the lights;
-- an action Glasshaus doesn't have: another extension's pop-up, or a confirmation asked first;
-- conditional and quick bar chips, and Mushroom cards written in the options of another card (*auto-entities*).
+- an action Glasshaus doesn't have: another extension's pop-up, the voice assistant;
+- a tile whose icon and card do two different things, or with controls Glasshaus doesn't have;
+- in a list, the rows that only Home Assistant can show (an attribute, another extension's row): they stay together in a smaller list;
+- a text worked out by a Mushroom template (`{% if … %}`), except the usual ones that show a state or count the lights;
+- Mushroom's conditional and quick bar chips, and its cards written in the options of another card (*auto-entities*).
 
-Keep Mushroom installed for these. **What is left out:** icon colours (the theme decides), double taps, and the menu and back buttons, which Home Assistant has already.
-A lock, a player or a switch that opened its details on a tap still does: nothing unlocks because the card changed.
-A dashboard made by *Mushroom Strategy* has no cards of its own to convert: the automatic dashboard above does the same job.
+Keep Mushroom installed if some of its cards are in that list. **What is left out:** colours chosen by hand, a gauge's colour ranges included (the theme decides), the second line of a row, double taps, the switch above a list that turned everything on or off, and Mushroom's menu and back buttons, which Home Assistant has already.
+A light or an outlet still turns on with one tap. A lock, a shutter, a script or a player that opened its details on a tap still does: nothing unlocks because the card changed.
+A dashboard that builds itself (Home Assistant's own, *Mushroom Strategy*…) has no cards to convert: the automatic dashboard above does the same job.
 
 ### Rearranging
 

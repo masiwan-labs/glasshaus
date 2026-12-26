@@ -7,7 +7,7 @@
   "scripts": {
     "build": "node scripts/build-cards.ts && node scripts/build-themes.ts && node scripts/build-integration.ts && node scripts/build-dashboard.ts && node scripts/build-demo.ts",
     "pretest": "npm run build",
-    "test": "node scripts/check.ts && npm run types && node scripts/check-consistency.ts && node scripts/smoke-test.ts && node scripts/test-air.ts && node scripts/test-checkup.ts && node scripts/test-confirm.ts && node scripts/test-phone.ts && node scripts/test-mushroom.ts && node scripts/test-cards.ts && node scripts/test-template.ts",
+    "test": "node scripts/check.ts && npm run types && node scripts/check-consistency.ts && node scripts/smoke-test.ts && node scripts/test-air.ts && node scripts/test-checkup.ts && node scripts/test-confirm.ts && node scripts/test-phone.ts && node scripts/test-convert.ts && node scripts/test-cards.ts && node scripts/test-template.ts",
     "site": "npm run build && node scripts/build-site.ts",
     "consistency": "node scripts/check-consistency.ts",
     "types": "tsc -p . && tsc -p scripts",

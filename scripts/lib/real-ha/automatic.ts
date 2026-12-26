@@ -2,6 +2,7 @@
 // itself, its editor's options. Each test returns [name, ok, detail]; screenshots go to the output folder (automatic-*.jpg).
 import { join } from 'node:path';
 import { mushroomDashboard } from '../mushroom-dashboard.ts';
+import { standardDashboard } from '../standard-dashboard.ts';
 
 const find = `const all = (r, out = []) => { for (const el of r.querySelectorAll('*')) { out.push(el); if (el.shadowRoot) all(el.shadowRoot, out); } return out; };`;
 
@@ -93,24 +94,24 @@ export async function testAutomatic({ page: main, ws, ha, output }: { page: any;
     return [kinds(after) === kinds(before) && row && (wide.gap < 0 || wide.gap > 60) && tidy.gap >= 0 && tidy.gap <= 60 && tidy.header > wide.header * 2 && JSON.stringify(back) === JSON.stringify(before),
       `gap between two cards: ${wide.gap} px, then ${tidy.gap} px; header: ${wide.header} px, then ${tidy.header} px; three compact lights on a row: ${row}; undone: ${JSON.stringify(back) === JSON.stringify(before)}`];
   });
-  await trial('Mushroom dashboard: a Glasshaus copy in one tap, the original untouched', async () => {
+  for (const [kind, dashboard, rooms, tiles] of [['mushroom', mushroomDashboard, 2, 4], ['standard', standardDashboard, 0, 9]] as const) await trial(`${kind === 'mushroom' ? 'Mushroom dashboard' : 'Dashboard with Home Assistant\'s own cards'}: a Glasshaus copy in one tap, the original untouched`, async () => {
     const made = [];
     const create = async (path, title) => { made.push(path); await ws({ type: 'lovelace/dashboards/create', url_path: path, title, mode: 'storage', require_admin: false, show_in_sidebar: true }); };
     try {
       await create('my-house', 'My house');
-      const before = mushroomDashboard('my-house');
+      const before = dashboard('my-house');
       await ws({ type: 'lovelace/config/save', url_path: 'my-house', config: before });
       await page.goto(`${ha}/glasshaus?tab=dashboards`);
-      await page.locator('glasshaus-panel [data-mushroom="my-house"]').click({ timeout: 30000 });
+      await page.locator('glasshaus-panel [data-convert="my-house"]').click({ timeout: 30000 });
       await page.locator('glasshaus-panel [data-converted]').waitFor({ timeout: 15000 });
       made.push('my-house-glasshaus');
-      await shoot('mushroom-panel');
+      await shoot(`${kind}-panel`);
       await page.locator('glasshaus-panel [data-open-converted]').click();
       await page.waitForURL(/my-house-glasshaus/, { timeout: 15000 });
       const s = await seen();
-      await shoot('mushroom-converted');
+      await shoot(`${kind}-converted`);
       const same = JSON.stringify(await ws({ type: 'lovelace/config', url_path: 'my-house' })) === JSON.stringify(before);
-      return [same && !s.broken && s.rooms.length === 2 && s.tiles.length >= 4, `original untouched: ${same}; ${s.rooms.length} rooms, ${s.tiles.length} tiles, ${s.broken} broken cards on the first page`];
+      return [same && !s.broken && s.rooms.length === rooms && s.tiles.length >= tiles, `original untouched: ${same}; ${s.rooms.length} rooms, ${s.tiles.length} tiles, ${s.broken} broken cards on the first page`];
     } finally {
       const list = await ws({ type: 'lovelace/dashboards/list' });
       for (const d of list.filter((x) => made.includes(x.url_path))) await ws({ type: 'lovelace/dashboards/delete', dashboard_id: d.id });

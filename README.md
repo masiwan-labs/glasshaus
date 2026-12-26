@@ -112,7 +112,7 @@ A complete dashboard without writing YAML:
 
 <p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/rearrange.webp" alt="Animation: a dashboard full of holes; a tap on Rearrange and the cards glide into three columns, sorted by theme" width="80%"></p>
 
-**Coming from Mushroom?** *Glasshaus › Dashboards › **Convert*** makes a Glasshaus copy of your dashboard, with the same pages, groups and actions. The original stays as it is, beside it. [What each card becomes](docs/INSTALLATION.md#coming-from-mushroom)
+**Already have a dashboard?** Made with Home Assistant's own cards, with Mushroom, or with both: *Glasshaus › Dashboards › **Convert*** makes a Glasshaus copy of it, with the same pages, groups and actions. The original stays as it is, beside it. [What each card becomes](docs/INSTALLATION.md#converting-a-dashboard)
 
 <p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/mushroom.webp" alt="The same dashboard twice: in Mushroom cards, then in Glasshaus cards, with the same rooms, lights, comfort, family and media groups" width="99%"></p>
 

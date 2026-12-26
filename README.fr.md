@@ -112,7 +112,7 @@ Un tableau de bord complet, sans écrire de YAML :
 
 <p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/rearrange-fr.webp" alt="Animation : un tableau de bord plein de trous ; un appui sur Réarranger et les cards glissent dans trois colonnes, triées par thème" width="80%"></p>
 
-**Vous venez de Mushroom ?** *Glasshaus › Tableaux de bord › **Convertir*** crée une copie Glasshaus de votre tableau de bord, avec les mêmes pages, groupes et actions. L'original reste tel quel, à côté. [Ce que devient chaque card](docs/INSTALLATION.fr.md#venir-de-mushroom)
+**Vous avez déjà un tableau de bord ?** Fait avec les cards de base de Home Assistant, avec Mushroom, ou avec les deux : *Glasshaus › Tableaux de bord › **Convertir*** en crée une copie Glasshaus, avec les mêmes pages, groupes et actions. L'original reste tel quel, à côté. [Ce que devient chaque card](docs/INSTALLATION.fr.md#convertir-un-tableau-de-bord)
 
 <p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/mushroom-fr.webp" alt="Le même tableau de bord deux fois : en cards Mushroom, puis en cards Glasshaus, avec les mêmes groupes pièces, lumières, confort, famille et médias" width="99%"></p>
 

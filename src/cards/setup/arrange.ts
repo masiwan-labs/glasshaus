@@ -63,8 +63,11 @@ export const lay = (cards: CardConfig[]): CardConfig[] => {
 export interface Block { cards: CardConfig[]; height: number; /** One card that already says what its heading says */ plain?: boolean }
 /* Usual heights, in pixels: only to even out the columns */
 const HEIGHT: Record<string, number> = { weather: 396, calendar: 480, media: 208, room: 150, tile: 150, heating: 353, 'air-quality': 280, appliances: 125, vacuum: 200, graph: 155, 'energy-flow': 300, transport: 273, people: 240 };
+const COMPACT: Record<string, number> = { 'glasshaus-people-card': 170, 'glasshaus-security-card': 130, 'glasshaus-vacuum-card': 90 };
 const GAP = 8, HEADING = 32, MAX_COLUMNS = 3;
-const heightOf = (c: CardConfig) => (c.type === 'heading' ? HEADING - GAP : c.one_line ? 70 : isLow(c) ? LOW : HEIGHT[shortType(c).replace(/^glasshaus-|-card$/g, '')] || 150);
+/* The weather without its hours, or on two lines, is much lower */
+const weatherHeight = (c: CardConfig) => (c.compact ? 170 : c.show_hourly === false ? (c.show_daily ? 285 : 230) : HEIGHT.weather);
+const heightOf = (c: CardConfig) => (c.type === 'heading' ? HEADING - GAP : c.one_line ? 70 : shortType(c) === 'glasshaus-weather-card' ? weatherHeight(c) : isLow(c) ? LOW : c.compact && COMPACT[shortType(c)] ? COMPACT[shortType(c)] : HEIGHT[shortType(c).replace(/^glasshaus-|-card$/g, '')] || 150);
 /** Cards that stay together, under a heading or not */
 export const group = (heading: CardConfig | null, cards: CardConfig[]): Block => {
   const laid = lay(cards);
@@ -96,11 +99,36 @@ const withoutRepeats = (column: Block[]): CardConfig[] => {
   const first = column.findIndex((b) => !b.plain);
   return column.flatMap((b, i) => (first < 0 || i < first ? b.cards.slice(1) : b.cards));
 };
-export const inColumns = (top: CardConfig[], blocks: Block[]) => {
+/** Evens out the columns further, by moving a block to another column or by exchanging two: only as long as it is worth it. The first block stays first */
+const even = (columns: Block[][], order: Block[]): Block[][] => {
+  const score = (l: Block[][]) => l.reduce((n, c) => n + c.reduce((m, b) => m + b.height, 0) ** 2, 0);
+  const at = new Map<Block, number>();
+  columns.forEach((c, i) => c.forEach((b) => at.set(b, i)));
+  const shared = (m: Map<Block, number>) => columns.map((_, i) => order.filter((b) => m.get(b) === i));
+  let best = columns;
+  for (let turn = 0; turn < order.length; turn++) {
+    let better: Block[][] | undefined;
+    const attempt = (...moves: [Block, number][]) => {
+      const m = new Map(at); moves.forEach(([b, i]) => m.set(b, i));
+      const next = shared(m);
+      if (next.every((c) => c.length) && score(next) < score(better || best) * (better ? 1 : 0.99)) better = next;
+    };
+    order.slice(1).forEach((b, n, rest) => {
+      columns.forEach((_, i) => { if (i !== at.get(b)) attempt([b, i]); });
+      rest.slice(n + 1).forEach((o) => { if (at.get(o) !== at.get(b)) attempt([b, at.get(o)!], [o, at.get(b)!]); });
+    });
+    if (!better) break;
+    best = better;
+    best.forEach((c, i) => c.forEach((b) => at.set(b, i)));
+  }
+  return best;
+};
+/** `free`: the columns count more than the order of the groups */
+export const inColumns = (top: CardConfig[], blocks: Block[], free = false) => {
   const total = blocks.reduce((n, b) => n + b.height, 0), tallest = Math.max(1, ...blocks.map((b) => b.height));
   /* No more columns than the blocks can fill evenly */
   const count = Math.max(1, Math.min(MAX_COLUMNS, blocks.length, Math.max(2, Math.round(total / tallest))));
-  const columns = split(blocks, count);
+  const inOrder = split(blocks, count), columns = free ? even(inOrder, blocks) : inOrder;
   return { type: 'sections', max_columns: count, sections: [...(top.length ? [{ type: 'grid', column_span: count, cards: top.map(fullWidth) }] : []),
     ...columns.map((l) => ({ type: 'grid', cards: withoutRepeats(l) }))] };
 };
@@ -150,6 +178,8 @@ export const themeOf = (c: CardConfig, classOf: ClassOf): Theme => {
   if (domainOf(id) === 'sensor') { const dc = classOf(id) || ''; return ENERGY_CLASS.has(dc) ? 'energy' : COMFORT_CLASS.has(dc) ? 'comfort' : 'devices'; }
   return BY_DOMAIN[domainOf(id)] || 'devices';
 };
+/** The place of a card's theme on the page */
+export const themeRank = (c: CardConfig, classOf: ClassOf): number => ORDER.indexOf(themeOf(c, classOf));
 
 /* Headings Glasshaus wrote itself: their cards can be sorted again. Any other heading is the person's own */
 export const DOMAIN_TITLES: Record<string, string> = {
