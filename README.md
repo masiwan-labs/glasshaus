@@ -96,7 +96,8 @@ And also:
 - **Visual editor:** *Add card › Glasshaus · …* sets every option, lists included, offers layouts as thumbnails, and fills in what it can: picking the area of a Room card fills in its sensors and buttons
 - **Glass lit by your lights:** a Room card takes the real colour of the lights that are on in the room, as strongly as they are bright; a light's tile takes its own colour too
 - **Animated gauges:** the tile of a humidity, battery or solar power sensor shows its level on the glass: water, a battery that fills up, a sun
-- **Actions:** `tap_action` and `hold_action` accept Home Assistant's actions: `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`
+- **Actions:** `tap_action` and `hold_action` accept Home Assistant's actions: `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`, and its `confirmation` option
+- **No door opened by mistake:** unlocking a door, opening the garage or turning the alarm off without a code [asks first](docs/INSTALLATION.md#sensitive-actions)
 
 ## Dashboards
 

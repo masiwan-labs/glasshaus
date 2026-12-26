@@ -248,6 +248,11 @@ export class GlasshausPanel extends LitElement {
       </section>
       ${this._voiceCard()}
       <section class="card">
+        <h2>${t('Sensitive actions')}</h2>
+        ${this._row(t('Ask before opening the home'), t('Unlocking a door, opening a garage or a gate, turning the alarm off without a code: a question comes first. Locking and closing stay immediate.'),
+          this._switch(h.confirm, (v) => this._setHouse({ confirm: v }), t('Ask before opening the home'), locked))}
+      </section>
+      <section class="card">
         <h2>${t('Glass notifications')}</h2>
         <p class="h">${t('A message slides in at the top of every open screen, wall tablets included. Your automations can show their own with the action "Show a glass notification" (glasshaus.notify).')}</p>
         ${NOTIFY_PARTS.map((p) => this._row(t(NOTIFY_LABELS[p][0]), t(NOTIFY_LABELS[p][1]), this._switch(h.notify[p], (v) => this._setHouse({ notify: { ...h.notify, [p]: v } }), t(NOTIFY_LABELS[p][0]), locked)))}

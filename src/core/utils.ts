@@ -1,5 +1,6 @@
 import { openPopup } from '../details/popup.ts';
 import { html, type TemplateResult } from 'lit';
+import { askAction, confirmMode, riskOf, safeCall, type Call } from './confirm.ts';
 import { locale, pct, t } from './i18n.ts';
 import type { ActionConfig, Hass, HassEntity } from '../types.ts';
 /* ------------------------------------------------------------------ */
@@ -152,24 +153,42 @@ const DOMAIN_TEXT: Record<string, string> = {
 /** What kind of device an entity is (Light, Lock…) */
 export const domainText = (domain: string): string => (DOMAIN_TEXT[domain] ? t(DOMAIN_TEXT[domain]) : '');
 
-export const toggleEntity = (hass: Hass, id: string) => {
+const toggleCall = (hass: Hass, id: string): Call => {
   const d = domainOf(id);
   const st = hass.states[id];
-  if (d === 'lock') return hass.callService('lock', st && st.state === 'locked' ? 'unlock' : 'lock', { entity_id: id });
-  if (d === 'cover') return hass.callService('cover', 'toggle', { entity_id: id });
-  if (d === 'scene' || d === 'script') return hass.callService(d, 'turn_on', { entity_id: id });
-  if (d === 'button' || d === 'input_button') return hass.callService(d, 'press', { entity_id: id });
-  if (d === 'media_player') return hass.callService('media_player', 'media_play_pause', { entity_id: id });
-  if (d === 'vacuum') return hass.callService('vacuum', st && st.state === 'cleaning' ? 'return_to_base' : 'start', { entity_id: id });
-  return hass.callService('homeassistant', 'toggle', { entity_id: id });
+  const call = (service: string, domain = d): Call => [domain, service, { entity_id: id }];
+  if (d === 'lock') return call(st && st.state === 'locked' ? 'unlock' : 'lock');
+  /* What was asked is what runs, even if the garage moved while the question was on screen */
+  if (d === 'cover') return call(st?.state === 'closed' && riskOf(hass, call('toggle')) ? 'open_cover' : 'toggle');
+  if (d === 'scene' || d === 'script') return call('turn_on');
+  if (d === 'button' || d === 'input_button') return call('press');
+  if (d === 'media_player') return call('media_play_pause');
+  if (d === 'vacuum') return call(st && st.state === 'cleaning' ? 'return_to_base' : 'start');
+  return call('toggle', 'homeassistant');
 };
+/** `asked`: already confirmed */
+export const toggleEntity = (hass: Hass, id: string, asked = false) => safeCall(hass, toggleCall(hass, id), asked);
 
 export const TOGGLEABLE = new Set(['light', 'switch', 'fan', 'input_boolean', 'lock', 'cover', 'scene', 'script', 'button', 'input_button', 'media_player', 'vacuum', 'automation']);
 
+const actionCall = (hass: Hass, a: ActionConfig, entityId?: string): Call | null => {
+  if (a.action === 'toggle') return entityId ? toggleCall(hass, a.entity || entityId) : null;
+  const svc = a.action === 'call-service' || a.action === 'perform-action' ? a.perform_action || a.service : '';
+  if (!svc) return null;
+  const [d, s] = svc.split('.');
+  return [d, s, { ...(a.target || {}), ...(a.data || a.service_data || {}) }];
+};
 export const runAction = (node: HTMLElement, hass: Hass, action: ActionConfig | undefined, entityId?: string) => {
   const a = action || { action: TOGGLEABLE.has(domainOf(entityId)) ? 'toggle' : 'more-info' };
+  if (!a.action || a.action === 'none') return;
+  const mode = confirmMode(hass, a.confirmation);
+  if (mode === 'ask') askAction(hass, a, a.entity || entityId, actionCall(hass, a, entityId)).then((yes) => { if (yes) perform(node, hass, a, entityId, true); });
+  else perform(node, hass, a, entityId, mode === 'never');
+};
+const perform = (node: HTMLElement, hass: Hass, a: ActionConfig, entityId: string | undefined, asked: boolean) => {
+  const call = actionCall(hass, a, entityId);
+  if (call) { safeCall(hass, call, asked); return; }
   switch (a.action) {
-    case 'toggle': if (entityId) toggleEntity(hass, a.entity || entityId); break;
     case 'more-info': {
       const id = a.entity || entityId;
       if (!id) break;
@@ -180,14 +199,6 @@ export const runAction = (node: HTMLElement, hass: Hass, action: ActionConfig | 
     case 'native-more-info': if (a.entity || entityId) fire(node, 'hass-more-info', { entityId: a.entity || entityId }); break;
     case 'navigate': navigate(a.navigation_path); break;
     case 'url': if (a.url_path) window.open(a.url_path, '_blank', 'noopener'); break;
-    case 'call-service':
-    case 'perform-action': {
-      const svc = a.perform_action || a.service;
-      if (!svc) break;
-      const [d, s] = svc.split('.');
-      hass.callService(d, s, { ...(a.target || {}), ...(a.data || a.service_data || {}) });
-      break;
-    }
     default: break;
   }
 };

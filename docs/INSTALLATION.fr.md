@@ -68,7 +68,7 @@ Avant la 0.7, les cards et les thèmes étaient deux téléchargements séparés
 L'intégration ajoute aussi **Glasshaus** dans la barre latérale :
 
 - **Apparence** : la couleur d'accent, les coins des cards, le flou derrière elles, la densité (compacte, normale ou aérée) et les animations, avec un aperçu en direct ;
-- **Home Assistant** : le thème pour tout le monde, les onglets des tableaux de bord (comme chaque vue, icônes, texte, ou icône et texte), ce que montre la pilule « en cours », la commande vocale et ce qui est notifié (ci-dessous), et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
+- **Home Assistant** : le thème pour tout le monde, les onglets des tableaux de bord (comme chaque vue, icônes, texte, ou icône et texte), ce que montre la pilule « en cours », la commande vocale, la question avant une action sensible et ce qui est notifié (ci-dessous), et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
 - **Tableaux de bord** : le tableau de bord automatique et l'assistant de démarrage (étape 4), **Convertir** pour un tableau de bord fait avec Mushroom, et **Réarranger** pour un que vous avez déjà ;
 - **Bilan** : les piles à changer, les appareils qui ne répondent plus et ceux qui n'ont pas de pièce (ci-dessous) ;
 - **Pour moi** : la langue des cards (français, anglais, allemand ou espagnol), les animations, la densité et les onglets, rien que pour vous ; les alertes sur votre téléphone (ci-dessous) ; et *Cet appareil*, le mode tablette murale (ci-dessous) ;
@@ -118,6 +118,33 @@ C'est Assist, l'assistant vocal de Home Assistant, qui fait le travail : Glassha
 
 Sans 1 ou 2, un appui sur le micro permet d'écrire la phrase et dit ce qui manque. Le « mode film » demande une scène ou un script de ce nom.
 Pour enlever le micro : *Glasshaus › Home Assistant › Commande vocale*.
+
+### Les actions sensibles
+
+Ce qui ouvre la maison demande d'abord confirmation, pour qu'un appui par erreur ne fasse rien : déverrouiller une porte, ouvrir un garage, un portail ou une porte motorisée, arrêter l'alarme sans code.
+
+<img src="images/ha/confirm-fr.webp" alt="Sur un téléphone, la question « Ouvrir Garage ? » en bas du tableau de bord, avec son état et les boutons Annuler et Ouvrir" width="320">
+
+- Verrouiller et fermer restent immédiats, tout comme arrêter une alarme qui sonne.
+- La question vient de toutes les cards et de tous les panneaux de détails Glasshaus. Sans réponse, elle disparaît au bout de 30 secondes et rien ne se passe.
+- Un garage est reconnu à son type dans Home Assistant (le réglage *Afficher en tant que* de son entité : garage, portail ou porte).
+- Les cartes de Home Assistant ne demandent rien, et un ordre donné à la voix non plus : Assist l'exécute aussitôt. Pour qu'il n'ouvre pas un appareil, ne plus le partager dans *Paramètres › Assistants vocaux › Exposer*.
+
+Pour la désactiver : *Glasshaus › Home Assistant › Actions sensibles*.
+
+Toute autre action peut aussi demander confirmation, avec l'option `confirmation` de Home Assistant, dans l'éditeur de code de la card :
+
+```yaml
+type: custom:glasshaus-tile-card
+entity: switch.server
+tap_action:
+  action: toggle
+  confirmation: true          # ou votre propre texte, ci-dessous
+  # confirmation:
+  #   text: Les sauvegardes sont dessus.
+```
+
+`confirmation: false` fait l'inverse : cette card ne demande jamais rien, même pour ouvrir le garage.
 
 ### Les notifications en verre
 

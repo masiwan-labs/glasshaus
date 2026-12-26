@@ -2,6 +2,7 @@ import { css, html, LitElement, nothing, unsafeCSS } from 'lit';
 import { bottomBar } from '../cards/nav/bars.ts';
 import { appVoice, assist, followAssist, hasAssist, type Listener, type Reply, type Session, type Trouble, type Voice } from '../core/assist.ts';
 import { lightUp } from '../core/base.ts';
+import { safeCall } from '../core/confirm.ts';
 import { domainOf } from '../core/domain.ts';
 import { plural, setLanguage, t } from '../core/i18n.ts';
 import { houseSettings, motionOn, onSettings } from '../core/settings.ts';
@@ -225,8 +226,10 @@ export class GlasshausVoice extends LitElement {
   }
   private _undo = () => {
     const h = this.hass!;
-    undoCalls(this._before!, this._changed, h).forEach(([d, s, data]) => h.callService(d, s, data));
+    const calls = undoCalls(this._before!, this._changed, h);
     this.close();
+    /* One after the other: a garage it closed is only opened again once confirmed */
+    calls.reduce<Promise<unknown>>((before, call) => before.then(() => safeCall(h, call)), Promise.resolve()).catch(() => undefined);
   };
   private _next = (call: Call) => {
     this._begin('done', this._heard);

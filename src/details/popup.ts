@@ -1,6 +1,7 @@
 import { bucket, fetchHistory, since } from './history.ts';
 import { LitElement, html, nothing, svg, unsafeCSS, type TemplateResult } from 'lit';
 import { live } from 'lit/directives/live.js';
+import { safeCall } from '../core/confirm.ts';
 import { WEATHER_ICON, defaultIcon, domainOf, domainText, entIcon, fire, hvacActionText, icon, isActive, num, stateLabel, stateText, toggleEntity, weatherText } from '../core/utils.ts';
 import { hourText, locale, pct, plural, t } from '../core/i18n.ts';
 import { nowPlaying, playerCan, playerIds } from '../core/media.ts';
@@ -202,7 +203,7 @@ export class GlassPopup extends LitElement {
   }
   /* Redraws the open panel (history or forecast arrived…) */
   _refresh() { if (!this._id) return; this._first = false; this.requestUpdate(); }
-  call(domain: string, service: string, data: Record<string, any> = {}) { return this._hass.callService(domain, service, { entity_id: this._shown, ...data }); }
+  call(domain: string, service: string, data: Record<string, any> = {}) { return safeCall(this._hass, [domain, service, { entity_id: this._shown, ...data }]); }
 
   /* Sliders: vertical (brightness, position) and horizontal (color temperature, volume, speed) */
   vslider(key: string, v: number, label: string, iconName?: string) {
@@ -217,7 +218,10 @@ export class GlassPopup extends LitElement {
     const commit = (v: number) => {
       if (k === 'brightness') return v <= 0 ? this.call('light', 'turn_off') : this.call('light', 'turn_on', { brightness_pct: Math.round(v) });
       if (k === 'kelvin') { const mn = a.min_color_temp_kelvin || 2000; const mx = a.max_color_temp_kelvin || 6500; return this.call('light', 'turn_on', { color_temp_kelvin: Math.round(mn + (v / 100) * (mx - mn)) }); }
-      if (k === 'position') return this.call('cover', 'set_cover_position', { position: Math.round(v) });
+      if (k === 'position') return this.call('cover', 'set_cover_position', { position: Math.round(v) }).then((done) => {
+        /* Refused: back to where it is */
+        if (done === false) { this.renderRoot.querySelector<HTMLElement>('[data-k=position]')?.style.setProperty('--v', `${this.st?.attributes.current_position ?? 0}%`); this._refresh(); }
+      });
       if (k === 'volume') return this.call('media_player', 'volume_set', { volume_level: Math.round(v) / 100 });
       if (k === 'percentage') return this.call('fan', 'set_percentage', { percentage: Math.round(v) });
       return null;

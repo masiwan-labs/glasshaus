@@ -20,7 +20,7 @@ exclude:                          # never shown, when the list is left out
 what is closed is summed up in one line that unfolds with a tap (\`show_all: true\` always shows it).
 
 **The alarm.** Only the modes your alarm knows are offered. If it needs a code, the card shows a keypad, or a text field for a code with letters;
-a default code saved in the alarm's settings in Home Assistant is used without asking. When a door or a window is still open, the card says so before turning the alarm on.
+a default code saved in the alarm's settings in Home Assistant is used without typing it; turning the alarm off then asks for a confirmation. When a door or a window is still open, the card says so before turning the alarm on.
 Without an alarm, the card shows only the doors, windows and locks.
 
 **Safety.** The card locks and closes, but never unlocks or opens: tap a lock to open its details panel. A sensor that no longer answers is shown, so that "Everything is closed" is always true.

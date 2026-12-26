@@ -1124,4 +1124,18 @@ export const FR: Record<string, string> = {
   "Choose a room": "Choisir la pièce",
   "Now in: {room}": "Rangé dans : {room}",
   "Say when a device no longer answers": "Signaler un appareil qui ne répond plus",
+  /* A question before a sensitive action */
+  "Sensitive actions": "Actions sensibles",
+  "Ask before opening the home": "Demander avant d'ouvrir la maison",
+  "Unlocking a door, opening a garage or a gate, turning the alarm off without a code: a question comes first. Locking and closing stay immediate.": "Déverrouiller une porte, ouvrir un garage ou un portail, arrêter l'alarme sans code : une question s'affiche d'abord. Verrouiller et fermer restent immédiats.",
+  "Unlock {name}?": "Déverrouiller {name} ?",
+  "Unlock the door?": "Déverrouiller la porte ?",
+  "Open {name}?": "Ouvrir {name} ?",
+  "Open the door?": "Ouvrir la porte ?",
+  "Turn the alarm off?": "Arrêter l'alarme ?",
+  "alarm|Turn off": "Arrêter",
+  "Run {name}?": "Lancer {name} ?",
+  "Turn on {name}?": "Allumer {name} ?",
+  "Turn off {name}?": "Éteindre {name} ?",
+  "Are you sure?": "Vous confirmez ?",
 };

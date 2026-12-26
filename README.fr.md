@@ -96,7 +96,8 @@ Et aussi :
 - **Éditeur visuel :** *Ajouter une carte › Glasshaus · …* règle toutes les options, listes comprises, propose des mises en page en vignettes, et pré-remplit ce qu'il peut : choisir la pièce d'une card Pièce remplit ses capteurs et ses boutons
 - **Du verre éclairé par vos lampes :** une card Pièce prend la vraie couleur des lumières allumées dans la pièce, d'autant plus fort qu'elles éclairent ; la tuile d'une lumière prend aussi sa propre couleur
 - **Jauges animées :** la tuile d'un capteur d'humidité, de batterie ou de production solaire montre son niveau sur le verre : de l'eau, une batterie qui se remplit, un soleil
-- **Actions :** `tap_action` et `hold_action` acceptent les actions de Home Assistant : `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`
+- **Actions :** `tap_action` et `hold_action` acceptent les actions de Home Assistant : `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`, et son option `confirmation`
+- **Aucune porte ouverte par erreur :** déverrouiller une porte, ouvrir le garage ou arrêter l'alarme sans code [demande d'abord confirmation](docs/INSTALLATION.fr.md#les-actions-sensibles)
 
 ## Tableaux de bord
 
