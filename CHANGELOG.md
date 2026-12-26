@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.16.0](https://github.com/masiwan-labs/glasshaus/compare/v0.15.0...v0.16.0) (2026-12-26)
+
+
+### Features
+
+* ask before unlocking a door, opening the garage or turning the alarm off ([#187](https://github.com/masiwan-labs/glasshaus/issues/187)) ([a063fe9](https://github.com/masiwan-labs/glasshaus/commit/a063fe9ba1959d3c718c1ff8f02cb2fdccf71d3b))
+* convert dashboards made with Home Assistant's own cards ([#190](https://github.com/masiwan-labs/glasshaus/issues/190)) ([45edc95](https://github.com/masiwan-labs/glasshaus/commit/45edc959f229abeaaa60ce64dba24202753a3748))
+
+
+### Bug fixes
+
+* keep the sidebar title and settings bar clear of the phone's status bar ([#185](https://github.com/masiwan-labs/glasshaus/issues/185)) ([c181867](https://github.com/masiwan-labs/glasshaus/commit/c1818673f7a8b31e6135f80b0b3eda3d1c552f09))
+* keep the view tabs' choice after a page without tabs ([#184](https://github.com/masiwan-labs/glasshaus/issues/184)) ([bfc6060](https://github.com/masiwan-labs/glasshaus/commit/bfc60604b6ab947713206c581f2b7fd864b592dd))
+
+
+### Documentation
+
+* redraw the Mushroom before and after picture ([#189](https://github.com/masiwan-labs/glasshaus/issues/189)) ([09a1d6a](https://github.com/masiwan-labs/glasshaus/commit/09a1d6a2eef80b94077f87c680b48c64b7d2546f))
+
 ## [0.15.0](https://github.com/masiwan-labs/glasshaus/compare/v0.14.0...v0.15.0) (2026-12-26)
 
 
