@@ -62,6 +62,22 @@ export async function testSettings(page, ws, ha: string, output: string) {
     return [list.every((t) => !t.icon && t.text), list.map((t) => t.text || 'icon').join(', ')];
   });
 
+  // A page without tabs (a room's sub-view), opened first and kept a while, must not turn the choice off for the next ones
+  await trial('View tabs: "text" still applies after a while on a page without tabs', async () => {
+    await house({ tabs: 'text' });
+    const config = await ws({ type: 'lovelace/config', url_path: url });
+    await ws({ type: 'lovelace/config/save', url_path: url, config: { views: [...config.views, { title: 'Bathroom', path: 'bathroom', subview: true, cards: [] }] } });
+    await page.goto(`${ha}/${url}/bathroom`);
+    await page.waitForFunction(() => window.Glasshaus?.shell, null, { timeout: 30000 });
+    await page.waitForTimeout(13000); // longer than the shell's patience (PATIENCE in shell.ts, one look a second)
+    const without = (await tabs()).length;
+    await page.evaluate((to) => { history.pushState(null, '', to); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); }, `/${url}/home`);
+    await page.waitForTimeout(1500);
+    const list = (await tabs()).slice(0, VIEWS.length);
+    await ws({ type: 'lovelace/config/save', url_path: url, config });
+    return [!without && list.length === VIEWS.length && list.every((t, i) => !t.icon && t.text === VIEWS[i][0]), `${without} tabs on the sub-view, then ${list.map((t) => t.text || 'icon').join(', ')}`];
+  });
+
   // Density: the gaps of Home Assistant's sections and the padding of the cards
   for (const [density, gap, pad] of [['compact', 6, 11.2], ['normal', 8, 14], ['airy', 14, 16.1]] as const) {
     await trial(`Density: "${density}"`, async () => {

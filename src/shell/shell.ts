@@ -175,7 +175,8 @@ function tabRules(): Rule[] {
       ha-tab-group-tab.icon-only ${ICON}::after { content: attr(title); }`,
   };
   return (Object.keys(css) as (keyof typeof css)[]).map((mode) => ({
-    part: 'header' as const, tag: 'hui-root', expect: 'ha-tab-group', css: css[mode], when: () => tabsMode() === mode,
+    /* Not "ha-tab-group": the Overview and the rooms' sub-views have no tabs, which would turn the choice off for the whole visit */
+    part: 'header' as const, tag: 'hui-root', expect: '.toolbar', css: css[mode], when: () => tabsMode() === mode,
   }));
 }
 
