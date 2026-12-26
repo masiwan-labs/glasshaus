@@ -1,0 +1,61 @@
+{
+ "changed": [
+  {
+   "file": "mobile-midnight-1-dashboard.jpg",
+   "theme": "Midnight",
+   "format": "mobile",
+   "screen": "dashboard",
+   "unreadable": 0,
+   "image": "before-after-mobile-midnight-1-dashboard.jpg",
+   "part": 29.7
+  },
+  {
+   "file": "mobile-midnight-4-settings.jpg",
+   "theme": "Midnight",
+   "format": "mobile",
+   "screen": "settings and menu",
+   "unreadable": 0,
+   "image": "before-after-mobile-midnight-4-settings.jpg",
+   "part": 1.2
+  },
+  {
+   "file": "pc-auto-light-1-dashboard.jpg",
+   "theme": "Auto (light)",
+   "format": "pc",
+   "screen": "dashboard",
+   "unreadable": 0,
+   "image": "before-after-pc-auto-light-1-dashboard.jpg",
+   "part": 29.7
+  },
+  {
+   "file": "pc-auto-light-3-dialog.jpg",
+   "theme": "Auto (light)",
+   "format": "pc",
+   "screen": "device dialog",
+   "unreadable": 0,
+   "image": "before-after-pc-auto-light-3-dialog.jpg",
+   "part": 71.3
+  },
+  {
+   "file": "pc-auto-dark-1-dashboard.jpg",
+   "theme": "Auto (dark)",
+   "format": "pc",
+   "screen": "dashboard",
+   "unreadable": 0,
+   "image": "before-after-pc-auto-dark-1-dashboard.jpg",
+   "part": 60.1
+  },
+  {
+   "file": "pc-auto-dark-3-dialog.jpg",
+   "theme": "Auto (dark)",
+   "format": "pc",
+   "screen": "device dialog",
+   "unreadable": 0,
+   "image": "before-after-pc-auto-dark-3-dialog.jpg",
+   "part": 48.9
+  }
+ ],
+ "added": [],
+ "identical": 44,
+ "reference": true
+}
