@@ -229,6 +229,7 @@ Two ways: a dashboard that builds itself and always follows your house, or one t
 - It is built again each time it opens: a new device appears by itself, in the room you gave it; a removed one leaves.
 - With several thermostats, the Climate page puts them on the Home heating card: one mode for the whole house (comfort, eco, away), everything off in one tap.
 - A robot vacuum gets its own card on the home page. To clean one room at a time, link the rooms of its map to your areas: open the robot in Home Assistant, then its settings.
+- The **Floor plan** card shows your house with glass walls. Add it with *Add card › Glasshaus · Floor plan*: your areas are there already, on their floors. Open its editor to draw the real plan: drag the rooms and the walls, then put the lights, doors and windows in their place. A device missing from a room needs that area in Home Assistant.
 - With a CO₂, particle or VOC sensor, the Air quality card joins the home page and the Climate page. It says when to open the windows, when to close them, and when to run the purifier: give the sensors, the window contacts and the purifier the right area in Home Assistant, and it matches them. The Alerts card repeats its advice (*Say when a room needs air*, in its editor, turns that off).
 - Its options (title, pages, rooms and entities to leave out) are behind the pencil, at the top right of the dashboard.
 - Home Assistant can turn it into an ordinary dashboard (*Take control*) if one day you want to place each card yourself; it then stops following the house.

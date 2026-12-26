@@ -50,7 +50,7 @@ const DOCS = listAll('docs', (p) => p.endsWith('.md') && !published(p));
 
 const tags = new Set(catalog.map((c) => c.tag));
 const { defined, EDITORS: CARD_EDITORS } = loadCards();
-const INTERNAL = new Set(['glasshaus-popup', 'glasshaus-card-editor', 'glasshaus-panel', 'glasshaus-pill', 'glasshaus-toasts', 'glasshaus-voice', 'glasshaus-checkup', 'glasshaus-choice', 'glasshaus-confirm']); // internal elements and the sidebar panel, not cards
+const INTERNAL = new Set(['glasshaus-popup', 'glasshaus-card-editor', 'glasshaus-panel', 'glasshaus-pill', 'glasshaus-toasts', 'glasshaus-voice', 'glasshaus-checkup', 'glasshaus-choice', 'glasshaus-confirm', 'glasshaus-floor-plan-editor']); // internal elements and the sidebar panel, not cards
 
 const info = (c) => `${c.folder}/info.ts`;
 

@@ -23,6 +23,9 @@ export interface EditorDef {
   labels?: Record<string, string>;
   /** Layouts offered as thumbnails above the form: a click sets several options at once */
   presets?: Preset[];
+  /** An option a form can't show (the plan of the house): its own element, above the form. It gets `hass` and `config`, and sends "option-changed"
+      with the new value. `fields`: what an item of the option can hold (scripts/check-consistency.ts) */
+  custom?: { option: string; tag: string; fields: string[] };
 }
 /** A layout of the card: the options it sets (false or undefined: off / taken away) and its thumbnail (src/core/thumbs.ts) */
 export interface Preset { id: string; label: string; config: CardConfig }
@@ -364,6 +367,7 @@ export const DEFAULTS: Record<string, CardConfig> = {
   'glasshaus-air-quality-card': { show_outside: true },
   'glasshaus-energy-flow-card': { show_self_sufficiency: true },
   'glasshaus-appliances-card': { notify: true },
+  'glasshaus-floor-plan-card': { furniture: true },
   'glasshaus-vacuum-card': { show_rooms: true, show_map: true, show_care: true },
   'glasshaus-layout-card': { columns: 4, mobile_columns: 2, gap: 14, breakpoint: 760, max_width: 1240 },
 };
@@ -404,6 +408,8 @@ export class GlassCardEditor extends LitElement {
   /** Home Assistant's nested-card editor (the vertical stack one), an untyped HA element */
   declare _stack: any;
   declare _stackCards: unknown[];
+  /** The element of the option a form can't show (EditorDef.custom) */
+  declare _custom: (HTMLElement & { hass: Hass; config: CardConfig }) | undefined;
   /** Tag of the edited card (glasshaus-tile-card…) */
   declare cardType: string;
   constructor() { super(); this._ready = null; }
@@ -411,6 +417,7 @@ export class GlassCardEditor extends LitElement {
   setConfig(config: CardConfig) {
     this._config = config;
     if (this._stack && this._stackCards !== config.cards) { this._stackCards = config.cards; this._stack.setConfig({ type: 'vertical-stack', cards: config.cards || [] }); }
+    if (this._custom) this._custom.config = config;
     this._load();
     this.requestUpdate();
   }
@@ -420,6 +427,7 @@ export class GlassCardEditor extends LitElement {
     this._hass = h;
     setLanguage(h);
     if (this._stack) this._stack.hass = h;
+    if (this._custom) this._custom.hass = h;
     const form = this.querySelector('ha-form') as (HTMLElement & { hass: Hass }) | null;
     if (form) form.hass = h;
     this._load();
@@ -451,6 +459,12 @@ export class GlassCardEditor extends LitElement {
         this._stack = stack;
       }
     }
+    const own = this._def.custom;
+    if (own) {
+      const el = this._custom = document.createElement(own.tag) as NonNullable<typeof this._custom>;
+      el.hass = this._hass; el.config = this._config;
+      el.addEventListener('option-changed', (ev) => this._emit(clean({ ...this._config, [own.option]: (ev as CustomEvent).detail.value })));
+    }
     this._ready = true;
     this.requestUpdate();
   }
@@ -462,6 +476,7 @@ export class GlassCardEditor extends LitElement {
     const suggested = SUGGEST[this.cardType] ? SUGGEST[this.cardType](this._hass, v, old) : v;
     const next = def.fromForm ? def.fromForm(suggested, old) : { ...suggested };
     if (def.cards) next.cards = this._config.cards || [];
+    if (def.custom) next[def.custom.option] = this._config[def.custom.option];
     this._emit(clean(withoutDefaults(this.cardType, { type: this._config.type, ...next })));
     this.requestUpdate();
   }
@@ -469,7 +484,7 @@ export class GlassCardEditor extends LitElement {
     if (!this._config || !this._hass || this._ready === null) return nothing;
     if (this._ready === false) return html`<p>${t('Visual editor unavailable: use the YAML editor.')}</p>`;
     const def = this._def;
-    return html`${def.presets ? this._presets(def.presets) : nothing}${def.note ? html`<p style="margin:0 0 12px;opacity:.7;font-size:13px">${t(def.note)}</p>` : nothing}<ha-form .hass=${this._hass} .schema=${localizeSchema(def.schema)} .data=${this._formData()}
+    return html`${this._custom || nothing}${def.presets ? this._presets(def.presets) : nothing}${def.note ? html`<p style="margin:0 0 12px;opacity:.7;font-size:13px">${t(def.note)}</p>` : nothing}<ha-form .hass=${this._hass} .schema=${localizeSchema(def.schema)} .data=${this._formData()}
       .computeLabel=${(s: Field) => s.title || (LABELS[s.name] ? t(LABELS[s.name]) : s.name)} @value-changed=${this._value}></ha-form>${this._stack || nothing}`;
   }
   /* Layout picker: one thumbnail per layout; the current one is the layout whose options all match */

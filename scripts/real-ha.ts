@@ -30,6 +30,7 @@ import { testNotifications } from './lib/real-ha/notifications.ts';
 import { phoneTimes, testPhone } from './lib/real-ha/phone.ts';
 import { testPill } from './lib/real-ha/pill.ts';
 import { testSecurity } from './lib/real-ha/security.ts';
+import { testFloorPlan } from './lib/real-ha/floor-plan.ts';
 import { testSettings } from './lib/real-ha/settings.ts';
 import { THEMES as THEME_LIST } from '../src/core/theme-list.ts';
 import { testCheckup } from './lib/real-ha/checkup.ts';
@@ -430,6 +431,9 @@ try {
 
   // Security: a door locked, the alarm on and off with its code, German and Spanish
   for (const [n, o, d] of await testSecurity({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
+
+  // Floor plan: the areas and floors, a room's lights, a wall moved in the visual editor
+  for (const [n, o, d] of await testFloorPlan({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);
 
   // House check-up: batteries, silent devices, rooms
   for (const [n, o, d] of await testCheckup({ page, ws, ha: HA, output: OUTPUT, setState })) test(n, o, d);

@@ -32,7 +32,7 @@
 if (document.getElementById('gallery')) {
   // Gallery and card list: generated from the cards' info by scripts/build-site.ts (catalog.js)
   // The most telling cards come first; the others wait behind "See all"
-  const FIRST = ['weather', 'room', 'energy-flow', 'media', 'security', 'heating'];
+  const FIRST = ['weather', 'room', 'energy-flow', 'media', 'security', 'floor-plan'];
   const rank = (c) => { const i = FIRST.indexOf(c.img); return i < 0 ? FIRST.length : i; };
   const CARDS = [...window.GLASSHAUS_CATALOG.gallery].sort((a, b) => rank(a) - rank(b));
   // English site at the root, French site in fr/ (same script, texts below)

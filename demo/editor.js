@@ -13,6 +13,8 @@
     entrance: { area_id: 'entrance', name: 'Entrance', icon: 'mdi:door' },
     outside: { area_id: 'outside', name: 'Outside', icon: 'mdi:tree-outline' },
   };
+  const FLOORS = { ground: { floor_id: 'ground', name: 'Ground floor', level: 0 }, upstairs: { floor_id: 'upstairs', name: 'Upstairs', level: 1 } };
+  Object.values(AREAS).forEach((a) => { a.floor_id = ['bedroom', 'bathroom'].includes(a.area_id) ? 'upstairs' : 'ground'; });
   const add = (id, state, attributes = {}, { area, device, min = 30 } = {}) => {
     S[id] = { entity_id: id, state, attributes, last_changed: new Date(now - min * 60e3).toISOString() };
     ENT[id] = { entity_id: id, area_id: device ? null : area || null, device_id: device || null };
@@ -78,7 +80,7 @@
 
   const LANG = new URLSearchParams(location.search).get('lang') || 'en'; // ?lang=fr: the editor in French
   const hass = {
-    states: S, entities: ENT, devices: DEV, areas: AREAS, user: { name: 'Alex' }, language: LANG, locale: { language: LANG }, themes: { darkMode: true },
+    states: S, entities: ENT, devices: DEV, areas: AREAS, floors: FLOORS, user: { name: 'Alex' }, language: LANG, locale: { language: LANG }, themes: { darkMode: true },
     callService: () => Promise.resolve(),
     callWS: (msg) => {
       if (msg.type === 'history/history_during_period') {
@@ -133,6 +135,7 @@
     }
     if (selector.entity) return row(h('select', { onchange: (e) => set(e.target.value) }, ...options(entityList(selector.entity).map((id) => [id, `${fname(id)} (${id})`]), value)));
     if (selector.area) return row(h('select', { onchange: (e) => set(e.target.value) }, ...options(Object.values(AREAS).map((a) => [a.area_id, a.name]), value)));
+    if (selector.floor) return row(h('select', { onchange: (e) => set(e.target.value) }, ...options(Object.values(FLOORS).map((f) => [f.floor_id, f.name]), value)));
     if (selector.select) return row(h('select', { onchange: (e) => set(e.target.value) }, ...options(selector.select.options.map((o) => [o.value, o.label]), value)));
     if (selector.boolean) return h('label', { class: 'f sw' }, h('input', { type: 'checkbox', checked: value === true || (value == null && false), onchange: (e) => set(e.target.checked) }), h('span', { class: 'l' }, label));
     if (selector.number) {

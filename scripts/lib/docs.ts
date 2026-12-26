@@ -30,7 +30,7 @@ const PAGE_TEXT = {
   en: {
     entityList: 'list of entities', entity: 'entity', textList: 'list of texts', colour: 'colour', text: 'text', icon: 'icon (`mdi:…`)',
     boolean: 'yes / no', number: 'number', to: 'to', choice: 'one of:', area: 'Home Assistant area', action: 'Home Assistant action',
-    listBelow: 'list (see below)', cardList: 'list of cards', object: 'object:', required: '(required)',
+    listBelow: 'list (see below)', cardList: 'list of cards', drawn: 'drawn in the visual editor, or a list (see the example)', object: 'object:', required: '(required)',
     gridCards: 'Cards of the grid (any Home Assistant card)', header: '| Option | Purpose | Type | Default |',
     eachItem: 'Each item of the list accepts:', example: 'Example',
     editor: (name) => `Everything can also be set in Home Assistant’s visual editor: *Edit dashboard › Add card › Glasshaus · ${name}*.`,
@@ -39,7 +39,7 @@ const PAGE_TEXT = {
   fr: {
     entityList: 'liste d’entités', entity: 'entité', textList: 'liste de textes', colour: 'couleur', text: 'texte', icon: 'icône (`mdi:…`)',
     boolean: 'oui / non', number: 'nombre', to: 'à', choice: 'choix :', area: 'pièce Home Assistant', action: 'action Home Assistant',
-    listBelow: 'liste (voir plus bas)', cardList: 'liste de cards', object: 'objet :', required: '(requis)',
+    listBelow: 'liste (voir plus bas)', cardList: 'liste de cards', drawn: "à dessiner dans l'éditeur visuel, ou une liste (voir l'exemple)", object: 'objet :', required: '(requis)',
     gridCards: 'Cards de la grille (n’importe quelle card Home Assistant)', header: '| Option | Rôle | Type | Par défaut |',
     eachItem: 'Chaque élément de la liste accepte :', example: 'Exemple',
     editor: (name) => `Tout se règle aussi dans l’éditeur visuel de Home Assistant : *Modifier le tableau de bord › Ajouter une carte › Glasshaus · ${name}*.`,
@@ -92,10 +92,13 @@ export const optionNames = (tag) => {
   const def = EDITORS[tag] || {};
   const names = new Set(['type', ...optionsOf(def.schema).map((o) => o.name)]);
   if (def.cards) names.add('cards');
+  if (def.custom) names.add(def.custom.option);
   const shortcut = (catalog.find((c) => c.tag === tag) || {}).shortcut;
   const list = optionsOf(def.schema).find((o) => o.name === shortcut);
   if (list) list.sub.forEach((s) => names.add(s.name));
-  return { names, lists: Object.fromEntries(optionsOf(def.schema).filter((o) => o.sub).map((o) => [o.name, new Set(o.sub.map((s) => s.name))])) };
+  const lists = Object.fromEntries(optionsOf(def.schema).filter((o) => o.sub).map((o) => [o.name, new Set(o.sub.map((s) => s.name))]));
+  if (def.custom) lists[def.custom.option] = new Set(def.custom.fields);
+  return { names, lists };
 };
 
 const pageCard = (c, lang: Lang = 'en') => {
@@ -106,9 +109,10 @@ const pageCard = (c, lang: Lang = 'en') => {
   const defaults = DEFAULTS[c.tag] || {};
   const opts = optionsOf(def.schema);
   if (def.cards) opts.push({ name: 'cards', picker: { cards: {} }, label: T.gridCards });
+  if (def.custom) opts.push({ name: def.custom.option, picker: { drawn: {} }, label: LABELS[def.custom.option] });
   const val = (v) => (v === undefined ? '' : `\`${typeof v === 'string' ? v : JSON.stringify(v)}\``);
   const lineCfgs = opts.map((o) => {
-    const type = o.picker ? (o.picker.cards ? T.cardList : describeSelector(o.picker, lang)) : `${T.object} ${o.sub.map((s) => `\`${s.name}\``).join(', ')}`;
+    const type = o.picker ? (o.picker.cards ? T.cardList : o.picker.drawn ? T.drawn : describeSelector(o.picker, lang)) : `${T.object} ${o.sub.map((s) => `\`${s.name}\``).join(', ')}`;
     return `| \`${o.name}\` | ${cell(l(o.label || LABELS[o.name] || o.title || ''))} | ${cell(type)} | ${val(defaults[o.name])} |`;
   });
   const lists = opts.filter((o) => o.sub && o.picker).map((o) => `### \`${o.name}\`: ${cell(l(LABELS[o.name] || o.name))}
