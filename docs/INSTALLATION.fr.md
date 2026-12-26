@@ -81,7 +81,7 @@ L'onglet *Tableaux de bord* crée aussi le tableau de bord automatique (étape 4
 
 *Glasshaus › Bilan* réunit ce qui demande un coup de main :
 
-- **Piles à changer** : celles sous 20 %, la plus faible en premier, puis toutes les autres à la demande. Les téléphones, les robots, les voitures et les batteries domestiques n'y sont pas : ils se rechargent ;
+- **Piles à changer** : celles sous 20 %, la plus faible en premier, puis toutes les autres à la demande. Les téléphones, les robots, les voitures et les batteries domestiques n'y sont pas : ils se rechargent. Un appareil rechargeable n'y est pas non plus pendant sa charge ;
 - **Ne répondent plus** : les appareils muets depuis une heure au moins. Les télés et les enceintes n'y sont pas : beaucoup cessent de répondre une fois éteintes. *Ignorer* met de côté ceux que vous débranchez exprès. Après un redémarrage de Home Assistant, la durée affichée repart de zéro ;
 - **Sans pièce** : Glasshaus propose la pièce quand le nom de l'appareil la contient. Un appui l'y range dans Home Assistant, et *Annuler* revient en arrière.
 

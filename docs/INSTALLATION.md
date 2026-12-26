@@ -81,7 +81,7 @@ The *Dashboards* tab also creates the automatic dashboard (step 4).
 
 *Glasshaus › Check-up* gathers what needs a hand:
 
-- **Batteries to change**: those below 20%, the weakest first, then all the others on demand. Phones, robots, cars and home batteries are left out: they charge;
+- **Batteries to change**: those below 20%, the weakest first, then all the others on demand. Phones, robots, cars and home batteries are left out: they charge. So is a rechargeable device while it is charging;
 - **No longer answering**: the devices that have been silent for an hour at least. TVs and speakers are left out: many stop answering when they are switched off. *Ignore* puts aside the ones you unplug on purpose. After a restart of Home Assistant, the time shown starts again;
 - **Without a room**: Glasshaus suggests the room when the device's name contains it. One tap puts it there in Home Assistant, and *Undo* takes it back.
 

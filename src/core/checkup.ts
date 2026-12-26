@@ -35,9 +35,10 @@ const NEVER = 999;
 const lost = (st: HassEntity) => st.state === 'unavailable';
 const cellOf = (st: HassEntity): boolean => st.attributes.device_class === 'battery'
   && (domainOf(st.entity_id) === 'binary_sensor' ? st.state === 'on' : domainOf(st.entity_id) === 'sensor' && st.attributes.unit_of_measurement === '%' && st.state !== '' && Number.isFinite(Number(st.state)));
-/* Phones, robots, cars and home batteries charge: theirs is not a battery to change */
+/* Phones, robots, cars and home batteries charge by themselves: not a battery to change. A rechargeable camera does wait for a hand, unless it is charging */
 const charges = (h: Hass, list: HassEntity[]) => list.some((st) => h.entities?.[st.entity_id]?.platform === 'mobile_app'
-  || ['vacuum', 'lawn_mower', 'device_tracker'].includes(domainOf(st.entity_id)) || ['battery_charging', 'power', 'energy', 'energy_storage'].includes(st.attributes.device_class));
+  || ['vacuum', 'lawn_mower', 'device_tracker'].includes(domainOf(st.entity_id)) || ['power', 'energy', 'energy_storage'].includes(st.attributes.device_class)
+  || (st.attributes.device_class === 'battery_charging' && st.state === 'on'));
 /* Not things that stand in a room */
 const NO_ROOM = new Set(['mobile_app', 'hassio', 'hacs', 'backup']);
 

@@ -35,7 +35,10 @@ is('a remote that only has a battery', low(make([['Remote', 'kitchen', cell('rem
 is('an unknown level is not low', low(make([['Front', 'kitchen', door('front'), cell('front', 'unknown')]])), []);
 is('a phone charges', low(make([['Phone', null, cell('phone', 9, { platform: 'mobile_app' })]])), []);
 is('a robot charges', low(make([['Robot', 'kitchen', ['vacuum.robot', 'docked'], cell('robot', 9)]])), []);
-is('a car charges', low(make([['Car', 'kitchen', cell('car', 9), ['binary_sensor.car_charging', 'off', { device_class: 'battery_charging' }]]])), []);
+is('a car charges', low(make([['Car', 'kitchen', cell('car', 9), ['device_tracker.car', 'home'], ['binary_sensor.car_charging', 'off', { device_class: 'battery_charging' }]]])), []);
+const camera = (charging: string) => low(make([['Camera', 'kitchen', cell('camera', 9), ['binary_sensor.camera_charging', charging, { device_class: 'battery_charging' }]]]));
+is('a rechargeable camera, not charging: told', camera('off').length, 1);
+is('a rechargeable camera, charging: left out', camera('on'), []);
 is('a battery without a device', low(make([], { loose: [['sensor.template_battery', 8, { device_class: 'battery', unit_of_measurement: '%', friendly_name: 'Shed' }]] })), ['Shed 8']);
 
 /* Silent devices */
