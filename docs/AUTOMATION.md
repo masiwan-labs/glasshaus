@@ -14,7 +14,7 @@ and what to do when it's red. To propose a change step by step, see [CONTRIBUTIN
 | [Integration](#integration) | every PR, every merge, every Monday | at the bottom of the PR | yes |
 | [Cloudflare preview](#cloudflare-preview) | every push | *Preview URL* comment | yes |
 | [Release](#release) | every merge | "chore(main): release x.y.z" PR and its ✅ / ❌ comment | read it before publishing |
-| [README images](#readme-images) | a merge that changes the rendering or an info file | "chore: update README images" PR (screenshots and gallery) | — |
+| [README images](#readme-images) | a merge that changes the rendering or an info file | "chore: update README images" PR (screenshots and gallery), which merges by itself | — |
 | [Home Assistant beta](#home-assistant-beta) | every Monday, 6:17 am (Paris, winter time) | an issue, only when something breaks | — |
 | [Documentation review](#daily-documentation-review) | every day, 7:43 am (Paris) | a "docs: …" PR when something differs, and a message in the maintainer's Claude project | — |
 | [Dependency updates](#dependency-updates) | every Monday, and right away for a security advisory | "chore(deps): …" PRs | — |
@@ -40,7 +40,7 @@ a badly formed title before it reaches `main`.
 "✅ Valid title" or "❌ Title rejected" in the summary, with the expected format. It doesn't look at the code.
 
 - **File:** [pr-title.yml](../.github/workflows/pr-title.yml)
-- **When:** when a PR is opened, on every title change and on every push
+- **When:** when a PR is opened, on every title change and on every push; also started by *README images* on its own PR
 - **Checks:** that the title starts with `feat:`, `fix:`, `perf:`, `docs:`, `style:`, `refactor:`, `test:`, `ci:` or `chore:`, followed by a description ([effect on the version](../CONTRIBUTING.md#the-pull-request-title))
 - **When it's red:** fix the PR title: the check runs again on its own
 
@@ -201,11 +201,13 @@ A new card shows up in the gallery, with its screenshot, right after its PR is m
    then the showcase images: a made-up house on every screen and from morning to evening ([showcase.ts](../scripts/lib/showcase.ts));
 2. regenerates the card mosaic of both READMEs from their info files (thumbnails grouped by use, links to the website pages);
 3. compares with the repository image by image: one that only differs by rendering noise (font smoothing, compression, animation timing) is put back, so only visible changes remain; if none, it stops;
-4. otherwise, proposes the new images and gallery in a PR.
+4. otherwise, opens a PR with the new images and gallery;
+5. starts *PR title* and *Build and tests* on that PR (GitHub runs no check on a PR created by a workflow), writes their results on its commit, then merges it if both are green. *Real Home Assistant* doesn't run there: it already ran on `main`, which has the same code.
 
 - **File:** [readme-images.yml](../.github/workflows/readme-images.yml)
 - **When:** after a merge that touches `src/` (including the card info files, but not a release's version bump), `demo/`, `themes/`, `dashboard/` or the image and gallery scripts
-- **To do:** look at the images and gallery in *Files changed*, then merge. This PR doesn't change the version number.
+- **To do:** nothing. This PR doesn't change the version number. An image came out wrong? Open the merged PR and click *Revert*.
+- **When it's red:** nothing was merged and the PR stays open; the summary says why. Only this PR merges by itself, and only if it changes nothing but `docs/images/` and the two READMEs.
 
 ## On a schedule
 
