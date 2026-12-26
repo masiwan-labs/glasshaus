@@ -3,7 +3,7 @@ import { GlassBase } from '../../core/base.ts';
 import { html, type PropertyValues } from 'lit';
 import { addBanner, ageOf, houseAlerts, removeBanner, SEV } from '../../core/alerts.ts';
 import { press, stopEvents } from '../../core/lit.ts';
-import { defaultIcon, icon, runAction, stateLabel } from '../../core/utils.ts';
+import { defaultIcon, icon, navigate, runAction, stateLabel } from '../../core/utils.ts';
 import { plural, t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* 11. Alerts banner                                                  */
@@ -26,7 +26,7 @@ export class GlassAlertsCard extends GlassBase {
   alerts() {
     const c = this._config; const h = this._hass; const out = [];
     const name = (st) => st.attributes.friendly_name || st.entity_id;
-    if (c.auto !== false) out.push(...houseAlerts(h, { exclude: c.exclude, open_minutes: c.open_minutes, batteries: c.batteries, air: c.air, battery_threshold: c.battery_threshold, battery_exclude: c.battery_exclude }));
+    if (c.auto !== false) out.push(...houseAlerts(h, { exclude: c.exclude, open_minutes: c.open_minutes, batteries: c.batteries, silent: c.silent, air: c.air, battery_threshold: c.battery_threshold, battery_exclude: c.battery_exclude }));
     (c.alerts || []).forEach((r) => {
       const st = h.states[r.entity]; if (!st) return;
       let hit = r.state != null ? [].concat(r.state).map(String).includes(st.state) : true;
@@ -82,7 +82,7 @@ export class GlassAlertsCard extends GlassBase {
       if (x.action.svc) this._hass.callService(x.action.svc[0], x.action.svc[1], { entity_id: x.id });
       else runAction(this, this._hass, x.action.run, x.id);
     };
-    return html`<div class="list${one ? ' one' : ''}">${one && list.length > 1 ? this.summary(list, toggle) : ''}${shown.map((x) => html`<div class="card al ${x.sev} press" tabindex="0" role="button" ${this.press(x.id, { action: 'more-info' })}><div class="tint"></div>
+    return html`<div class="list${one ? ' one' : ''}">${one && list.length > 1 ? this.summary(list, toggle) : ''}${shown.map((x) => html`<div class="card al ${x.sev} press" tabindex="0" role="button" ${x.checkup && this._hass.panels?.glasshaus ? press(() => navigate('/glasshaus?tab=checkup')) : this.press(x.id, { action: 'more-info' })}><div class="tint"></div>
         <div class="ic">${icon(x.icon)}</div><div class="tx"><div class="tt">${x.title}</div><div class="lbl m">${x.sub}</div></div>
         ${x.action ? html`<button class="act" ${stopEvents()} @click=${act(x)}>${x.action.label}</button>` : ''}</div>`)}
       ${!one && list.length > max ? html`<button class="more" @click=${toggle}>${this._open ? t('Show less') : plural(list.length - max, '+ {n} other', '+ {n} others')}</button>` : ''}</div>`;

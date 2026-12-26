@@ -101,12 +101,13 @@ The checks run in this Home Assistant (Docker image `stable`, in English):
 |---|---|
 | Installation | the "Install version" button downloads the integration; after a restart it is added like a user would: it installs the themes and the dashboard resource, cleans up an older install, and leaves nothing in *Repairs* |
 | Loading | the 4 Glasshaus themes and every card load, without any card in error |
-| Panel and interface | the Glasshaus panel shows in the sidebar with its 5 tabs and a house setting applies at once; with a Glasshaus theme for everyone, Home Assistant's own interface takes the glass look, a part can be turned off, and nothing changes with the default theme |
+| Panel and interface | the Glasshaus panel shows in the sidebar with its 6 tabs and a house setting applies at once; with a Glasshaus theme for everyone, Home Assistant's own interface takes the glass look, a part can be turned off, and nothing changes with the default theme |
 | History | the Graph card draws the recorded history of a sensor |
 | Dashboard settings | view tabs in each mode (like each view, icons, text, both) and a person's choice over the house's; the three densities (gaps and card padding); wall tablet: no header or sidebar on a dashboard but kept in Settings, clock screen whose waking touch does nothing else, `?glasshaus_tablet=off` |
 | Appliances and reminders | a washing machine on a smart plug and a connected dishwasher found by themselves; "Notify me when it's done" sent once, for both |
 | Heating | one tap puts every thermostat in eco (by its preset, or by its temperature), except the air conditioner that is cooling; + changes one room; everything off, then back on as it was |
 | Air quality | the advice for a room follows its sensor and its window; the notification to open, then to close; its button turns the purifier on |
+| House check-up | a low battery and a device without a room in the *Check-up* tab; one tap gives the room, *Undo* takes it back; a silent device ignored; the Alerts card tells it and opens the tab |
 | Robot vacuum | rooms linked to areas in the robot's settings show up by themselves; a tap cleans one, and several can be cleaned together |
 | Live pill | not there when nothing is going on; in the header when there is room, below it on a phone, nothing covered; its buttons act on a timer; a green tick when the timer ends; a leak comes first and can be put aside; turned off in the panel |
 | Voice command | the microphone beside the bar (floating or in the footer) and without one; the browser's sound really reaches a made-up speech-to-text engine through Assist; an order and its "Undo" (brightness, a script's devices); a question and its action; not understood; written; two sentences in French; without speech-to-text or https; gone in edit mode and when turned off |

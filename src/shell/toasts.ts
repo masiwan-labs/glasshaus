@@ -219,7 +219,7 @@ const look = (hass: Hass) => {
     if (wanted.doorbell) toast({ id: st.entity_id, title: t('Someone is at the door'), message: st.attributes.friendly_name || st.entity_id, icon: 'mdi:bell-ring-outline', level: 'warning', duration: 30, entity_id: st.entity_id });
   }
   lookAtAir(hass, critical === null);
-  const now = houseAlerts(hass, { batteries: false }).filter((a) => a.sev === 'critical' && !hass.entities?.[a.id]?.hidden);
+  const now = houseAlerts(hass, { batteries: false, silent: false }).filter((a) => a.sev === 'critical' && !hass.entities?.[a.id]?.hidden);
   const first = critical === null;
   const before = critical ?? new Set<string>();
   critical = new Set(now.map((a) => a.id));

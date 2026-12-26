@@ -70,11 +70,23 @@ Adding the integration also puts **Glasshaus** in the sidebar:
 - **Appearance**: the accent colour, the corners of the cards, the blur behind them, the density (compact, normal or airy) and the animations, with a live preview;
 - **Home Assistant**: the theme for everyone, the dashboard tabs (like each view, icons, text, or icon and text), what the live pill shows, the voice command and what is notified (below), and which parts of Home Assistant's own interface take the glass look;
 - **Dashboards**: the automatic dashboard and the setup wizard (step 4), **Convert** for a dashboard made with Mushroom, and **Rearrange** for one you already have;
+- **Check-up**: the batteries to change, the devices that no longer answer and those without a room (below);
 - **For me**: the language of the cards (English, French, German or Spanish), the animations, the density and the tabs, for you only; the alerts on your phone (below); and *This device*, the wall tablet mode (below);
 - **About**: what is installed, and the settings saved to a file or read back.
 
 The house's settings are an administrator's; they are kept by Home Assistant (so in its backups) and apply at once on every device.
 The *Dashboards* tab also creates the automatic dashboard (step 4).
+
+### The house check-up
+
+*Glasshaus › Check-up* gathers what needs a hand:
+
+- **Batteries to change**: those below 20%, the weakest first, then all the others on demand. Phones, robots, cars and home batteries are left out: they charge. So is a rechargeable device while it is charging;
+- **No longer answering**: the devices that have been silent for an hour at least. TVs and speakers are left out: many stop answering when they are switched off. *Ignore* puts aside the ones you unplug on purpose. After a restart of Home Assistant, the time shown starts again;
+- **Without a room**: Glasshaus suggests the room when the device's name contains it. One tap puts it there in Home Assistant, and *Undo* takes it back.
+
+On a dashboard, the Alerts card tells the first two, on one line each; a tap opens the check-up.
+Only an administrator can ignore a device or give it a room.
 
 ### The live pill
 

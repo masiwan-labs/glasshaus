@@ -66,7 +66,7 @@ const line = (...parts: (string | undefined | false)[]) => parts.filter(Boolean)
 /* Doors, garage doors, leaks, smoke, a jammed lock. Windows and unlocked locks are often left so on purpose: they stay
    in the Alerts card. "Problem" sensors too: some never go off. */
 const OPEN_MINUTES = 5;
-const alertsOf = (hass: Hass): Ongoing[] => houseAlerts(hass, { open_minutes: OPEN_MINUTES, batteries: false }).filter((a) => {
+const alertsOf = (hass: Hass): Ongoing[] => houseAlerts(hass, { open_minutes: OPEN_MINUTES, batteries: false, silent: false }).filter((a) => {
   const st = hass.states[a.id], dc = st.attributes.device_class;
   if (hidden(hass, a.id) || a.id.startsWith('binary_sensor.idfm_')) return false;
   return a.sev === 'critical' || dc === 'door' || dc === 'garage_door' || domainOf(a.id) === 'cover';
