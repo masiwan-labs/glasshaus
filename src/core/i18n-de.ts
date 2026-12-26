@@ -998,6 +998,7 @@ export const DE: Record<string, string> = {
   "Always show what is closed too": "Auch Geschlossenes immer anzeigen",
   "Leave the list empty to show every door, window, lock and garage of your home. The card locks and closes, but never unlocks: tap a lock to open its details.": "Lass die Liste leer, um alle Türen, Fenster, Schlösser und Garagen deines Zuhauses anzuzeigen. Die Karte verriegelt und schließt, entriegelt aber nie: Tippe auf ein Schloss, um seine Details zu öffnen.",
   "\"{option}\" must be an alarm (alarm_control_panel)": "„{option}“ muss eine Alarmanlage sein (alarm_control_panel)",
+  "Modes of the alarm to show (all if empty)": "Angezeigte Alarmmodi (alle, wenn leer)",
   "alarm|Off": "Aus",
   "alarm|Home": "Zuhause",
   "alarm|Night": "Nacht",

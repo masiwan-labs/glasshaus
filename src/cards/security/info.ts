@@ -13,6 +13,7 @@ entities:                         # optional: every door, window, lock and garag
   - lock.entrance
   - entity: binary_sensor.kitchen_door
     name: Back door
+modes: [home, away]               # optional: every mode the alarm knows when left out
 exclude:                          # never shown, when the list is left out
   - binary_sensor.shed_door`,
   notes: `Without \`entities\`, the card shows every door, window, lock and garage of Home Assistant. What is open comes first, with a button to lock or close it;

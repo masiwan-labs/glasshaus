@@ -9,6 +9,8 @@ export default [
   { name: 'armed for the night', config: {}, states: [alarm('armed_night')], contains: ['Armed for the night'] },
   { name: 'triggered', config: {}, states: [alarm('triggered')], contains: ['Alarm triggered!', 'Turn the alarm off'], excludes: ['Night'] },
   { name: 'only the modes of the alarm', config: {}, states: [alarm('disarmed', { supported_features: 2 })], contains: ['Away'], excludes: ['Night'] },
+  { name: 'chosen modes', config: { modes: ['home', 'away'] }, contains: ['Home', 'Away'], excludes: ['Night'] },
+  { name: 'the current mode always shows', config: { modes: ['away'] }, states: [alarm('armed_night')], contains: ['Night', 'Away'] },
   { name: 'silent sensor', config: { entities: ['binary_sensor.shed'] }, states: [['binary_sensor.shed', 'unavailable', { friendly_name: 'Shed', device_class: 'door' }]], contains: ['1 sensor silent', 'Unavailable'], excludes: ['Everything is closed'] },
   { name: 'alarm only', config: { compact: true, title: 'House' }, contains: ['House', 'Alarm off'], excludes: ['locks locked'] },
   { name: 'chosen doors', config: { show_all: true, entities: ['lock.entrance', { entity: 'binary_sensor.kitchen_door', name: 'Back door' }] }, contains: ['Front door', 'Locked', 'Back door', 'Closed'] },

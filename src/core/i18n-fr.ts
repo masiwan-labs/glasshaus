@@ -995,6 +995,7 @@ export const FR: Record<string, string> = {
   "Leave the list empty to show every door, window, lock and garage of your home. The card locks and closes, but never unlocks: tap a lock to open its details.":
     "Laissez la liste vide pour afficher toutes les portes, fenêtres, serrures et garages de la maison. La card verrouille et ferme, mais ne déverrouille jamais : touchez une serrure pour ouvrir son détail.",
   "\"{option}\" must be an alarm (alarm_control_panel)": "« {option} » doit être une alarme (alarm_control_panel)",
+  "Modes of the alarm to show (all if empty)": "Modes de l'alarme à montrer (tous si vide)",
   "alarm|Off": "Arrêt",
   "alarm|Home": "Présent",
   "alarm|Night": "Nuit",

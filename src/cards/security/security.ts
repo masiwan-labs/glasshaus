@@ -1,6 +1,6 @@
 import { html, nothing } from 'lit';
 import { GlassBase } from '../../core/base.ts';
-import { ACTIONS, ACTION_FIELDS, B, E, F, G, LIST, SPAN, T, X, asCompact, asObjects, sel, type EditorDef } from '../../core/editor.ts';
+import { ACTIONS, ACTION_FIELDS, B, E, F, G, LIST, SPAN, T, X, asCompact, asObjects, opts, sel, type EditorDef } from '../../core/editor.ts';
 import { icon, runAction } from '../../core/utils.ts';
 import { press, stopEvents } from '../../core/lit.ts';
 import { findAlarm, findAccess, isSafe, isLost, accessIcon, accessText, modesOf, needsCode, type AlarmMode } from '../../core/security.ts';
@@ -58,17 +58,19 @@ export class GlasshausSecurityCard extends GlassBase {
           ...ACTION_FIELDS,
         }, { label_field: 'name', description_field: 'entity' }),
         sel('exclude', { entity: { multiple: true, domain: ['binary_sensor', 'lock', 'cover'] } }),
+        sel('modes', { select: { multiple: true, mode: 'list', options: opts((['home', 'night', 'away', 'vacation'] as const).map((m) => [m, MODES[m][0]])) } }),
         X('actions', 'Actions', [G([B('show_all')]), ...ACTIONS], 'mdi:gesture-tap'), SPAN],
       toForm: (c) => ({ ...c, entities: asObjects(c.entities) }),
       fromForm: (v) => ({ ...v, entities: asCompact(v.entities) }),
       note: 'Leave the list empty to show every door, window, lock and garage of your home. The card locks and closes, but never unlocks: tap a lock to open its details.',
-      labels: { alarm: 'Alarm (the first one if empty)', entities: 'Doors, windows and locks (all if empty)', compact: 'Alarm only, without the doors and windows', exclude: 'Never show', show_all: 'Always show what is closed too' },
+      labels: { alarm: 'Alarm (the first one if empty)', entities: 'Doors, windows and locks (all if empty)', compact: 'Alarm only, without the doors and windows', exclude: 'Never show', modes: 'Modes of the alarm to show (all if empty)', show_all: 'Always show what is closed too' },
     };
   }
 
   validate(c: CardConfig) {
     if (c.entities !== undefined && !Array.isArray(c.entities)) throw new Error(t('"{option}" must be a list', { option: 'entities' }));
     (c.entities || []).forEach((x) => { if (!x || (typeof x !== 'string' && !x.entity)) throw new Error(t('"{option}": "entity" is required for each item', { option: 'entities' })); });
+    if (c.modes !== undefined && !Array.isArray(c.modes)) throw new Error(t('"{option}" must be a list', { option: 'modes' }));
     if (c.alarm && !String(c.alarm).startsWith('alarm_control_panel.')) throw new Error(t('"{option}" must be an alarm (alarm_control_panel)', { option: 'alarm' }));
   }
   connectedCallback() { super.connectedCallback(); this._code = ''; }
@@ -171,9 +173,12 @@ export class GlasshausSecurityCard extends GlassBase {
     .rest>ha-icon:first-child{--mdc-icon-size:18px;color:var(--_okI);flex:none}.rest span{flex:1;min-width:0}.rest .chev{--mdc-icon-size:18px;transition:transform .3s}.rest[aria-expanded=true] .chev{transform:rotate(180deg)}
     .lock-all{margin-top:8px}
     .empty{padding:10px 2px 2px}
-    /* Half a phone wide: the modes keep their icons only */
     :host{container-type:inline-size}
-    @container (max-width:340px){.mode ha-icon{display:none!important}}
+    /* Five modes don't fit side by side with their icons on a phone or in a column: each name goes under its icon */
+    @container (max-width:560px){.modes.many{border-radius:24px}.many .mode{flex-direction:column;gap:3px;min-height:54px;padding:7px 2px;border-radius:20px;font-size:12px}}
+    /* Half a phone wide: the modes keep their icons only */
+    @container (max-width:340px){.modes:not(.many) .mode ha-icon{display:none!important}.many .mode{font-size:11px;letter-spacing:-.2px}}
+    @container (max-width:310px){.many .mode span{display:none}}
     @container (max-width:250px){.mode ha-icon{display:block!important}.mode span{display:none}.row .ic{display:none}}`;
   }
 
@@ -228,7 +233,8 @@ export class GlasshausSecurityCard extends GlassBase {
     ].filter(Boolean).join(' · ') || t('Everything is closed');
     const state = alarm ? t(ALARM_TEXT[alarm.state] || 'Alarm on') : id ? t('Alarm not found') : '';
     const mood = triggered || alarm?.state === 'pending' ? 'bad' : open.length || lost.length ? 'look' : 'safe';
-    const modes: Mode[] = alarm ? ['disarm', ...modesOf(alarm)] : [];
+    /* The mode the alarm is in always shows, chosen or not */
+    const modes: Mode[] = alarm ? ['disarm', ...modesOf(alarm).filter((m) => !c.modes?.length || c.modes.includes(m) || alarm.state === MODES[m][2])] : [];
     const current = this._sent || modes.find((m) => MODES[m][2] === alarm!.state);
     const waiting = !!this._sent || alarm?.state === 'arming';
     const shown = this._all || c.show_all;
@@ -237,7 +243,7 @@ export class GlasshausSecurityCard extends GlassBase {
       <div class="hd"><div class="ic ${mood}">${icon(triggered ? 'mdi:shield-alert' : alarm && /^armed/.test(alarm.state) ? 'mdi:shield-lock' : open.length ? 'mdi:shield-half-full' : 'mdi:shield-check')}</div>
         <div class="t">${title ? html`<div class="name">${title}</div>` : ''}<div class="lbl m" aria-live="polite">${[state, summary].filter(Boolean).join(' · ')}</div></div></div>
       ${triggered ? html`<button class="act wide main stop" @click=${() => this.ask('disarm', [])}>${t('Turn the alarm off')}</button>`
-        : modes.length > 1 ? html`<div class="modes" role="group" aria-label=${t('Alarm')}>${modes.map((m) => html`<button class="mode ${m === 'disarm' ? 'off' : ''} ${m === (this._pane || current) ? 'on' : ''} ${waiting && m === current ? 'wait' : ''}" data-mode=${m}
+        : modes.length > 1 ? html`<div class="modes ${modes.length > 4 ? 'many' : ''}" role="group" aria-label=${t('Alarm')}>${modes.map((m) => html`<button class="mode ${m === 'disarm' ? 'off' : ''} ${m === (this._pane || current) ? 'on' : ''} ${waiting && m === current ? 'wait' : ''}" data-mode=${m}
           aria-pressed=${String(m === current)} ?disabled=${!reachable} @click=${() => this.ask(m, gaps)}>${icon(MODES[m][1])}<span>${t(MODES[m][0])}</span></button>`)}</div>` : ''}
       ${this._pane && alarm ? this.pane(alarm, this._pane, gaps) : ''}
       ${c.compact ? '' : html`${rows.length ? html`<div class="list">${[...open, ...lost].map((r) => this.row(r))}
