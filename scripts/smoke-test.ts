@@ -229,7 +229,7 @@ let editors = 0;
   if (!/temperature: sensor\.living_room_thermostat_temperature/.test(yaml) || !/light\.living_room_lamp/.test(yaml)) errors.push('Room editor: choosing the area does not fill in the sensors and buttons');
   await page.close();
 }
-// The Glasshaus panel on phones, in English and in French (longer texts): no choice, switch or button leaves its card
+// The Glasshaus panel on phones, in English and in French (longer texts): no choice, switch or button leaves its card, no menu leaves the screen
 for (const lang of ['en', 'fr', 'de', 'es']) {
   const page = await browser.newPage({ viewport: { width: 360, height: 800 } });
   page.on('pageerror', (e) => errors.push(`panel ${lang}: ${e.message}`));
@@ -249,12 +249,26 @@ for (const lang of ['en', 'fr', 'de', 'es']) {
         panel._tab = tab;
         panel._device = { ...panel._device, tablet: true, night: true }; // shows every setting of the wall tablet
         await panel.updateComplete;
-        choices += panel.shadowRoot.querySelectorAll('.seg').length;
+        choices += panel.shadowRoot.querySelectorAll('glasshaus-choice').length;
         for (const card of panel.shadowRoot.querySelectorAll('.card')) {
           const right = card.getBoundingClientRect().right - parseFloat(getComputedStyle(card).paddingRight) + 0.5;
-          for (const el of card.querySelectorAll('.row > *, .seg button, .theme-opt, .btn')) if (el.getBoundingClientRect().right > right) found.push(`${tab}: "${el.getAttribute('aria-label') || el.textContent.trim()}"`);
+          for (const el of card.querySelectorAll('.row > *, .theme-opt, .btn')) if (el.getBoundingClientRect().right > right) found.push(`${tab}: "${el.getAttribute('aria-label') || el.textContent.trim()}"`);
+        }
+        for (const choice of panel.shadowRoot.querySelectorAll('glasshaus-choice')) {
+          await choice.open();
+          const r = choice.shadowRoot.querySelector('.menu')?.getBoundingClientRect();
+          if (!r || r.left < 0 || r.right > innerWidth) found.push(`${tab}: menu "${choice.label}"`);
+          choice.close();
         }
       }
+      /* A choice made in the menu is taken, and the menu closes */
+      panel._tab = 'personal';
+      await panel.updateComplete;
+      const language = panel.shadowRoot.querySelector('glasshaus-choice');
+      await language.open();
+      language.shadowRoot.querySelector('[data-value=es]').click();
+      await language.updateComplete;
+      if (panel._personal.language !== 'es' || language.shadowRoot.querySelector('.menu')) found.push('personal: choosing in a menu does nothing');
       panel.remove();
       return { found, choices };
     });

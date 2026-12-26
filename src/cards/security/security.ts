@@ -142,11 +142,12 @@ export class GlasshausSecurityCard extends GlassBase {
     .ic.safe{background:var(--_ok);color:var(--_okI)}.ic.look{background:var(--_warm);color:var(--_text)}.ic.bad{background:var(--_heat);color:var(--_heatI)}
     .t{flex:1;min-width:0}.t .lbl{margin-top:2px;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
     .hd .lbl{white-space:normal}.row .lbl{white-space:nowrap}
-    .modes{display:flex;gap:2px;margin-top:12px;padding:4px;border-radius:999px;background:var(--_chip);border:1px solid var(--_stroke);position:relative}
-    .mode{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:44px;padding:6px 4px;border-radius:999px;background:none;border:0;color:var(--_text);
+    /* The same buttons as the Home heating card */
+    .modes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:12px;position:relative}
+    .mode{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;padding:8px 10px;border-radius:999px;background:var(--_chip);border:1px solid var(--_stroke);color:var(--_text);
       font:inherit;font-size:13px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s,color .25s,transform .15s}
-    .mode span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mode ha-icon{--mdc-icon-size:18px;flex:none}
-    .mode.on{background:var(--_accent);color:var(--_accentT)}.mode.off.on{background:var(--_btn);color:var(--_btnT)}
+    .mode span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mode ha-icon{--mdc-icon-size:18px;flex:none}
+    .mode.on{background:var(--_on);color:var(--_onT);border-color:transparent}
     .mode.wait{animation:sec-wait 1.1s ease-in-out infinite alternate}@keyframes sec-wait{to{opacity:.55}}
     .mode:active,.act:active,.key:active{transform:scale(.96)}
     button:focus-visible,input:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}
@@ -174,12 +175,14 @@ export class GlasshausSecurityCard extends GlassBase {
     .lock-all{margin-top:8px}
     .empty{padding:10px 2px 2px}
     :host{container-type:inline-size}
-    /* Five modes don't fit side by side with their icons on a phone or in a column: each name goes under its icon */
-    @container (max-width:560px){.modes.many{border-radius:24px}.many .mode{flex-direction:column;gap:3px;min-height:54px;padding:7px 2px;border-radius:20px;font-size:12px}}
+    /* On a phone or in a column, four or five modes don't fit side by side with their icons: each name goes under its icon */
+    @container (max-width:460px){.modes{gap:6px}.modes:not(.few) .mode{flex-direction:column;gap:3px;min-height:58px;padding:8px 2px;border-radius:22px;font-size:12px}}
+    @container (max-width:600px){.many .mode{flex-direction:column;gap:3px;min-height:58px;padding:8px 2px;border-radius:22px;font-size:12px}}
+    @container (max-width:380px){.modes.many{gap:4px;grid-auto-columns:minmax(min-content,auto)}.many .mode{font-size:11px;letter-spacing:-.2px;padding-inline:3px}}
+    @container (max-width:340px){.few .mode{flex-direction:column;gap:3px;min-height:58px;padding:8px 2px;border-radius:22px;font-size:12px}}
     /* Half a phone wide: the modes keep their icons only */
-    @container (max-width:340px){.modes:not(.many) .mode ha-icon{display:none!important}.many .mode{font-size:11px;letter-spacing:-.2px}}
     @container (max-width:310px){.many .mode span{display:none}}
-    @container (max-width:250px){.mode ha-icon{display:block!important}.mode span{display:none}.row .ic{display:none}}`;
+    @container (max-width:250px){.mode span{display:none}.row .ic{display:none}}`;
   }
 
   nameOf(r: Row): string { return r.name || this.st(r.entity)?.attributes.friendly_name || r.entity; }
@@ -243,7 +246,7 @@ export class GlasshausSecurityCard extends GlassBase {
       <div class="hd"><div class="ic ${mood}">${icon(triggered ? 'mdi:shield-alert' : alarm && /^armed/.test(alarm.state) ? 'mdi:shield-lock' : open.length ? 'mdi:shield-half-full' : 'mdi:shield-check')}</div>
         <div class="t">${title ? html`<div class="name">${title}</div>` : ''}<div class="lbl m" aria-live="polite">${[state, summary].filter(Boolean).join(' · ')}</div></div></div>
       ${triggered ? html`<button class="act wide main stop" @click=${() => this.ask('disarm', [])}>${t('Turn the alarm off')}</button>`
-        : modes.length > 1 ? html`<div class="modes ${modes.length > 4 ? 'many' : ''}" role="group" aria-label=${t('Alarm')}>${modes.map((m) => html`<button class="mode ${m === 'disarm' ? 'off' : ''} ${m === (this._pane || current) ? 'on' : ''} ${waiting && m === current ? 'wait' : ''}" data-mode=${m}
+        : modes.length > 1 ? html`<div class="modes ${modes.length > 4 ? 'many' : modes.length < 4 ? 'few' : ''}" role="group" aria-label=${t('Alarm')}>${modes.map((m) => html`<button class="mode ${m === (this._pane || current) ? 'on' : ''} ${waiting && m === current ? 'wait' : ''}" data-mode=${m}
           aria-pressed=${String(m === current)} ?disabled=${!reachable} @click=${() => this.ask(m, gaps)}>${icon(MODES[m][1])}<span>${t(MODES[m][0])}</span></button>`)}</div>` : ''}
       ${this._pane && alarm ? this.pane(alarm, this._pane, gaps) : ''}
       ${c.compact ? '' : html`${rows.length ? html`<div class="list">${[...open, ...lost].map((r) => this.row(r))}
