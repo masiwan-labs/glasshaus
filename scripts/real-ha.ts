@@ -311,25 +311,31 @@ try {
   test('Sidebar scroll bar: thin, shown while scrolling, then hidden', scrolling.thumb && scrolling.on && !rest.on && scrolling.native === 'none' && scrolling.overflow,
     `while scrolling: ${scrolling.thumb ? (scrolling.on ? 'shown' : 'hidden') : 'no thumb'}; at rest: ${rest.on ? 'shown' : 'hidden'}; browser bar: ${scrolling.native}`);
   await page.setViewportSize(size);
+  // Back to the phone layout before opening the sidebar: Home Assistant switches a moment after the resize,
+  // and asked too early it would only pin the sidebar of the PC layout
+  const drawerIs = (open) => page.waitForFunction((wanted) => {
+    const main = document.querySelector('home-assistant').shadowRoot.querySelector('home-assistant-main').shadowRoot;
+    const height = main.querySelector('ha-sidebar')?.shadowRoot.querySelector('.title')?.getBoundingClientRect().height || 0;
+    return !!main.querySelector('ha-drawer[type="modal"]') && height > 0 === wanted;
+  }, open, { timeout: 10000 }).catch(() => {}); // the check below then says what is wrong
+  const toggleMenu = () => page.evaluate(() => { document.querySelector('home-assistant').shadowRoot.querySelector('home-assistant-main').dispatchEvent(new CustomEvent('hass-toggle-menu', { bubbles: true, composed: true })); });
+  await drawerIs(false);
   // Under a phone's status bar (the companion app draws below it and gives its height): the sidebar's title
   // must be whole and the settings' title bar below the status bar
-  const underStatusBar = await page.evaluate(async () => {
-    const main = document.querySelector('home-assistant').shadowRoot.querySelector('home-assistant-main');
-    const toggle = () => main.dispatchEvent(new CustomEvent('hass-toggle-menu', { bubbles: true, composed: true }));
+  await page.evaluate(() => { document.documentElement.style.setProperty('--safe-area-inset-top', '68px'); });
+  await toggleMenu();
+  await drawerIs(true);
+  const underStatusBar = await page.evaluate(() => {
     const find = (r, tag) => { for (const el of r.querySelectorAll('*')) { if (el.localName === tag) return el; const x = el.shadowRoot && find(el.shadowRoot, tag); if (x) return x; } return null; };
-    const root = document.documentElement.style;
-    root.setProperty('--safe-area-inset-top', '68px');
-    toggle();
-    await new Promise((ok) => setTimeout(ok, 1200));
-    const sr = main.shadowRoot.querySelector('ha-sidebar').shadowRoot;
+    const sr = find(document, 'ha-sidebar').shadowRoot;
     const box = (el) => el.getBoundingClientRect();
     const title = box(sr.querySelector('.title')), menu = box(sr.querySelector('.menu'));
     const bar = box(find(document, 'hass-tabs-subpage').shadowRoot.querySelector('.toolbar-content'));
-    toggle();
-    root.removeProperty('--safe-area-inset-top');
-    await new Promise((ok) => setTimeout(ok, 800));
     return { titleTop: Math.round(title.top), titleBottom: Math.round(title.bottom), menuBottom: Math.round(menu.bottom), barTop: Math.round(bar.top) };
   });
+  await toggleMenu();
+  await drawerIs(false);
+  await page.evaluate(() => { document.documentElement.style.removeProperty('--safe-area-inset-top'); });
   test('Sidebar and settings clear of the phone\'s status bar', underStatusBar.titleTop >= 68 && underStatusBar.titleBottom <= underStatusBar.menuBottom && underStatusBar.barTop >= 68,
     `status bar 68 px; title ${underStatusBar.titleTop} to ${underStatusBar.titleBottom} in a header ending at ${underStatusBar.menuBottom}; settings bar at ${underStatusBar.barTop}`);
   await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: { shell: { sidebar: false } } });
