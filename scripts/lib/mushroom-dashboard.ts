@@ -1,5 +1,5 @@
 // A dashboard as people make them with Mushroom, on the devices of Home Assistant's "demo" integration:
-// converted by test-mushroom.ts (without a browser) and by real-ha.ts (from the Glasshaus panel).
+// converted by test-convert.ts (without a browser) and by real-ha.ts (from the Glasshaus panel).
 const m = (kind: string, more: Record<string, any> = {}) => ({ type: `custom:mushroom-${kind}-card`, ...more });
 const go = (path: string) => ({ action: 'navigate', navigation_path: path });
 const row = (...cards: Record<string, any>[]) => ({ type: 'horizontal-stack', cards });

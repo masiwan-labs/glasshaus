@@ -69,7 +69,7 @@ L'intégration ajoute aussi **Glasshaus** dans la barre latérale :
 
 - **Apparence** : la couleur d'accent, les coins des cards, le flou derrière elles, la densité (compacte, normale ou aérée) et les animations, avec un aperçu en direct ;
 - **Home Assistant** : le thème pour tout le monde, les onglets des tableaux de bord (comme chaque vue, icônes, texte, ou icône et texte), ce que montre la pilule « en cours », la commande vocale, la question avant une action sensible et ce qui est notifié (ci-dessous), et les parties de l'interface de Home Assistant qui prennent l'aspect verre ;
-- **Tableaux de bord** : le tableau de bord automatique et l'assistant de démarrage (étape 4), **Convertir** pour un tableau de bord fait avec Mushroom, et **Réarranger** pour un que vous avez déjà ;
+- **Tableaux de bord** : le tableau de bord automatique et l'assistant de démarrage (étape 4), **Convertir** pour un tableau de bord fait avec les cards de Home Assistant ou Mushroom, et **Réarranger** pour un que vous avez déjà ;
 - **Bilan** : les piles à changer, les appareils qui ne répondent plus et ceux qui n'ont pas de pièce (ci-dessous) ;
 - **Pour moi** : la langue des cards (français, anglais, allemand ou espagnol), les animations, la densité et les onglets, rien que pour vous ; les alertes sur votre téléphone (ci-dessous) ; et *Cet appareil*, le mode tablette murale (ci-dessous) ;
 - **À propos** : ce qui est installé, et les réglages enregistrés dans un fichier ou relus.
@@ -266,17 +266,32 @@ les noms d'exemple (`light.living_room_ceiling`…) sont listés dans `entities.
 (*Paramètres › Appareils et services › Entités*) ou remplacez le nom dans l'éditeur de configuration brute.
 Une entité absente affiche « Introuvable » sans rien casser ; supprimez le bloc de ce que vous n'avez pas.
 
-### Venir de Mushroom
+<a id="venir-de-mushroom"></a>
 
-*Glasshaus › Tableaux de bord › Vous venez de Mushroom ? › **Convertir*** crée un second tableau de bord à côté du vôtre, nommé « … · Glasshaus ». Le vôtre est seulement lu, jamais modifié. Si la copie ne vous plaît pas, supprimez-la dans *Paramètres › Tableaux de bord*.
+### Convertir un tableau de bord
+
+*Glasshaus › Tableaux de bord › Convertir un tableau de bord › **Convertir*** crée un second tableau de bord à côté du vôtre, nommé « … · Glasshaus ». Cela marche pour un tableau de bord fait avec les cards de base de Home Assistant, avec Mushroom, ou avec les deux. Le vôtre est seulement lu, jamais modifié. Si la copie ne vous plaît pas, supprimez-la dans *Paramètres › Tableaux de bord*.
 Il faut être administrateur. Un tableau de bord écrit dans un fichier YAML peut aussi être converti.
 
-**Ce qui est gardé :** les pages et leurs adresses, les groupes sous vos titres et leur ordre, les noms, les icônes, les actions, et ce qui affiche ou masque une card. Les liens entre pages mènent au nouveau tableau de bord. Les cards d'une page sans aucun titre sont triées par thème.
+**Ce qui est gardé :** les pages et leurs adresses, les groupes sous vos titres et leur ordre, les noms, les icônes, les actions, et ce qui affiche ou masque une card. Les liens entre pages mènent au nouveau tableau de bord. Les cards qui ne sont sous aucun titre sont triées par thème. Une page sans titre reçoit un en-tête, avec ses boutons à côté, et les listes sont réparties en colonnes de hauteur proche.
+
+| Home Assistant | Devient |
+|---|---|
+| Tuile, bouton, lumière, entité, jauge, thermostat | Tuile |
+| Tuile d'une personne | Personnes, une seule card pour toutes celles d'un groupe |
+| Entités, coup d'œil | Un titre et une tuile par appareil ; ses liens et boutons deviennent des pastilles |
+| Capteur ou historique avec une seule courbe | Graphique |
+| Bouton qui ouvre la page d'une pièce, pièce | Pièce |
+| Bouton qui fait autre chose | Pastilles |
+| Météo, contrôle multimédia, panneau d'alarme | Météo, Média, Sécurité |
+| Calendrier, liste de tâches | Calendrier et tâches |
+| Nombre, liste, humidificateur, mise à jour | La tuile de Home Assistant, avec ses commandes |
+| Piles, grilles, cards conditionnelles | Leurs cards, disposées par la page |
 
 | Mushroom | Devient |
 |---|---|
 | Lumière, volet, ventilateur, climat, serrure, entité | Tuile |
-| Personne | Tuile, ou une seule card Personnes pour plusieurs |
+| Personne | Personnes, une seule card pour toutes celles d'un groupe |
 | Lecteur multimédia | Média avec ses boutons, sinon une tuile |
 | Aspirateur, alarme | Robot aspirateur, Sécurité |
 | Titre | En-tête en haut de la page, sinon un titre de groupe |
@@ -285,17 +300,19 @@ Il faut être administrateur. Un tableau de bord écrit dans un fichier YAML peu
 | Modèle qui affiche une entité | Tuile de cette entité |
 | Nombre, liste, humidificateur, mise à jour | La tuile de Home Assistant, avec ses commandes |
 
-À côté, les cards météo et média de Home Assistant, et une *mini-graph-card* à un seul capteur, deviennent aussi des cards Glasshaus. Les autres cards restent.
+Une *mini-graph-card* à un seul capteur devient aussi un Graphique. Les cards sans équivalent (plan, markdown, image, caméra, plusieurs courbes, autres extensions…) sont recopiées sans changement, avec le verre du thème. Une page qui n'a que celles-là reste exactement comme elle est.
 
-**Ce qui reste en Mushroom**, et qui est listé après la conversion :
+**Ce qui reste tel quel**, et qui est listé après la conversion :
 
-- un texte calculé par un modèle (`{% if … %}`), sauf les plus courants, qui affichent un état ou comptent les lumières ;
-- une action que Glasshaus n'a pas : la fenêtre d'une autre extension, ou une confirmation demandée avant ;
-- les chips conditionnelles et de recherche, et les cards Mushroom écrites dans les options d'une autre card (*auto-entities*).
+- une action que Glasshaus n'a pas : la fenêtre d'une autre extension, l'assistant vocal ;
+- une tuile dont l'icône et la card font deux choses différentes, ou avec des commandes que Glasshaus n'a pas ;
+- dans une liste, les lignes que seul Home Assistant sait afficher (un attribut, la ligne d'une autre extension) : elles restent ensemble dans une liste plus courte ;
+- un texte calculé par un modèle Mushroom (`{% if … %}`), sauf les plus courants, qui affichent un état ou comptent les lumières ;
+- les chips conditionnelles et de recherche de Mushroom, et ses cards écrites dans les options d'une autre card (*auto-entities*).
 
-Gardez Mushroom installé pour celles-ci. **Ce qui n'est pas repris :** les couleurs des icônes (le thème décide), les doubles appuis, et les boutons menu et retour, que Home Assistant a déjà.
-Une serrure, un lecteur ou un interrupteur qui ouvrait ses détails d'un appui le fait toujours : rien ne se déverrouille parce que la card a changé.
-Un tableau de bord fait par *Mushroom Strategy* n'a pas de cards à convertir : le tableau de bord automatique ci-dessus fait le même travail.
+Gardez Mushroom installé si certaines de ses cards sont dans cette liste. **Ce qui n'est pas repris :** les couleurs choisies à la main, y compris les plages de couleur d'une jauge (le thème décide), la seconde ligne d'une rangée, les doubles appuis, l'interrupteur au-dessus d'une liste qui allumait ou éteignait tout, et les boutons menu et retour de Mushroom, que Home Assistant a déjà.
+Une lumière ou une prise s'allume toujours d'un appui. Une serrure, un volet, un script ou un lecteur qui ouvrait ses détails d'un appui le fait toujours : rien ne se déverrouille parce que la card a changé.
+Un tableau de bord qui se construit tout seul (celui de Home Assistant, *Mushroom Strategy*…) n'a pas de cards à convertir : le tableau de bord automatique ci-dessus fait le même travail.
 
 ### Réorganiser
 
