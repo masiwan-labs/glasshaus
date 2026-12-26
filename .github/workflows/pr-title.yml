@@ -6,6 +6,12 @@ name: PR title
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
+  # Started by "README images" on its own PR (GitHub runs nothing on a PR created by a workflow)
+  workflow_dispatch:
+    inputs:
+      title:
+        description: Title to check
+        required: true
 
 permissions: {}
 
@@ -17,7 +23,7 @@ jobs:
       - name: Check the title
         env:
           # Passed through the environment, never pasted into the script
-          TITLE: ${{ github.event.pull_request.title }}
+          TITLE: ${{ github.event.pull_request.title || inputs.title }}
         run: |
           # type, optional (scope), optional ! for a breaking change, then ": " and a description
           pattern='^(feat|fix|perf|docs|style|refactor|test|ci|chore)(\([a-z0-9._/-]+\))?!?: [^ ].*$'

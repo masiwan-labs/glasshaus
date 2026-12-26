@@ -1,7 +1,7 @@
 name: README images
 
 # After a merge that changes the rendering or a card's info file: regenerates the README screenshots and card gallery (English and French READMEs)
-# and, if they changed, proposes the "chore: update README images" PR (no effect on the version number).
+# and, if they changed, opens the "chore: update README images" PR (no effect on the version number), which merges by itself once its checks are green.
 on:
   push:
     branches: [main]
@@ -20,6 +20,9 @@ on:
       - 'scripts/lib/page-demo.ts'
       - 'scripts/lib/showcase.ts'
       - 'scripts/lib/showcase-images.ts'
+      - '.github/workflows/readme-images.yml'
+      - '.github/scripts/drop-unchanged-images.py'
+      - '.github/scripts/merge-readme-images.sh'
   workflow_dispatch:
 
 permissions:
@@ -36,6 +39,10 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    outputs:
+      pr: ${{ steps.pr.outputs.pull-request-number }}
+      operation: ${{ steps.pr.outputs.pull-request-operation }}
+      sha: ${{ steps.pr.outputs.pull-request-head-sha }}
     steps:
       - uses: actions/checkout@v7
 
@@ -74,7 +81,7 @@ jobs:
           title: "chore: update README images"
           body: |
             Images and card gallery regenerated automatically by `npm run images` after the latest changes.
-            Check them in the *Files changed* tab, then merge.
+            Nothing to do: this PR merges by itself once its checks are green. If it stays open, the *README images* workflow says why.
           assignees: ${{ github.repository_owner }}
 
       - name: Summary
@@ -89,3 +96,27 @@ jobs:
             *)       msg="## Images already up to date: nothing to propose" ;;
           esac
           echo "$msg" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # Only this PR, only towards main, and only if it touches nothing but the images and the READMEs
+  merge:
+    name: Merge the images PR
+    needs: images
+    if: github.ref == 'refs/heads/main' && needs.images.outputs.pr != '' && needs.images.outputs.operation != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write        # the merge
+      pull-requests: write
+      actions: write         # start the checks
+      statuses: write        # write their results on the PR's commit
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run its checks, then merge it
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ needs.images.outputs.pr }}
+          SHA: ${{ needs.images.outputs.sha }}
+          BRANCH: auto/readme-images
+        run: bash .github/scripts/merge-readme-images.sh
