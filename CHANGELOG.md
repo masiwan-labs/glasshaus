@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.16.2](https://github.com/masiwan-labs/glasshaus/compare/v0.16.1...v0.16.2) (2026-12-27)
+
+
+### Bug fixes
+
+* a page no longer opens without its theme now and then ([#197](https://github.com/masiwan-labs/glasshaus/issues/197)) ([0c312e6](https://github.com/masiwan-labs/glasshaus/commit/0c312e6cf7c8c25bbaddd631ed285e9214468349))
+* same title bar, gap and fade at the top of every page ([#195](https://github.com/masiwan-labs/glasshaus/issues/195)) ([e62ebcb](https://github.com/masiwan-labs/glasshaus/commit/e62ebcb6bef6f62008052b88799477562571d8c8))
+
 ## [0.16.1](https://github.com/masiwan-labs/glasshaus/compare/v0.16.0...v0.16.1) (2026-12-27)
 
 
