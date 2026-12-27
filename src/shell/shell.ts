@@ -46,9 +46,10 @@ const STATUS = 'var(--safe-area-inset-top, 0px)';
 /* Space above a title bar: the status bar already leaves room under the clock, so the usual gap isn't added to it */
 const TOP = `max(${GAP}, ${STATUS})`;
 /* Under a status bar (gh-status-bar, set by followStatusBar), a dashboard behaves like the settings pages: its background
-   stays still, and the cards disappear below the title bar instead of showing behind the clock. The background can't
+   stays still, and the cards fade out just below the title bar instead of showing behind the clock. The background can't
    hide the cards, being under them: a strip of it is drawn again above them, over the same area so that no edge shows. */
-const STRIP = `content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; clip-path: inset(0 0 calc(100% - 60px - ${TOP}) 0);`;
+const FADE = `linear-gradient(#000 calc(var(--edge) + 8px), rgba(0, 0, 0, .5) calc(var(--edge) + 18px), rgba(0, 0, 0, .15) calc(var(--edge) + 28px), transparent calc(var(--edge) + 38px))`;
+const STRIP = `content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; --edge: calc(60px + ${TOP}); mask-image: ${FADE}; -webkit-mask-image: ${FADE};`;
 
 /* Settings and other pages with a title bar (Settings, Developer tools, History, Logbook…) */
 const SUBPAGE = `
@@ -103,8 +104,8 @@ export const RULES: Rule[] = [
     .header { background: transparent !important; backdrop-filter: none !important; box-shadow: none !important; padding-top: ${TOP} !important; }
     :host([scrolled]) .header .toolbar { ${GLASS} }
     :host([gh-status-bar]) hui-view-background { position: fixed !important; }
-    :host([gh-status-bar]) .header::before { ${STRIP} background: var(--primary-background-color); }
-    :host([gh-status-bar]) .header::after { ${STRIP} background: var(--gh-shell-wall); opacity: var(--gh-shell-wall-opacity, 1); }
+    :host([gh-status-bar][scrolled]) .header::before { ${STRIP} background: var(--primary-background-color); }
+    :host([gh-status-bar][scrolled]) .header::after { ${STRIP} background: var(--gh-shell-wall); opacity: var(--gh-shell-wall-opacity, 1); }
     .toolbar { margin-inline: 22px ${GAP}; border-radius: 22px; border: 1px solid transparent !important; height: 60px !important; padding-inline: 12px 8px !important; box-sizing: border-box; transition: background .2s, box-shadow .2s; }
     .narrow .toolbar { margin-inline: ${GAP} !important; }
     ha-tab-group { --ha-tab-indicator-color: ${ON} !important; --ha-tab-active-text-color: var(--gh-text) !important; --track-width: 3px; align-self: center !important; height: auto !important; }
