@@ -154,7 +154,7 @@ export class GlasshausHeatingCard extends GlassBase {
     return `.card{padding:14px}
     .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px 12px}.hd .lbl{white-space:nowrap}
     .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .mode,.all{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;padding:8px 10px;border-radius:999px;background:var(--_chip);border:1px solid var(--_stroke);
+    .mode,.all{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;padding:8px 10px;border-radius:999px;background:var(--_chip);border:1px solid var(--_line);
       color:var(--_text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s,color .25s,transform .15s}
     .mode span,.all span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .mode ha-icon,.all ha-icon{--mdc-icon-size:18px;flex:none}
@@ -163,7 +163,7 @@ export class GlasshausHeatingCard extends GlassBase {
     .mode:focus-visible,.all:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}
     .list{margin-top:6px}
     .row{display:flex;align-items:center;gap:12px;padding:9px 2px}
-    .row+.row{border-top:1px solid var(--_stroke)}
+    .row+.row{border-top:1px solid var(--_line)}
     .ic.heating{background:var(--_heat);color:var(--_heatI)}.ic.cooling{background:var(--_cool);color:var(--_coolI)}
     .rad{width:22px;height:22px;fill:currentColor;overflow:visible}
     .rad .w{animation:ht-rise 2.6s ease-in-out infinite}.rad .w:nth-child(2){animation-delay:-1.9s}.rad .w:nth-child(3){animation-delay:-1.1s}

@@ -128,11 +128,11 @@ export class GlasshausPeopleCard extends GlassBase {
     .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px 8px}
     .hd .lbl{white-space:nowrap}
     .row{display:flex;align-items:center;gap:12px;padding:10px 2px;border-radius:18px}
-    .row+.row{border-top:1px solid var(--_stroke);border-radius:0}
+    .row+.row{border-top:1px solid var(--_line);border-radius:0}
     .t{min-width:0;flex:1}
     .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
     .sub b{font-weight:700;color:var(--_text)}
-    .av{--_ring:var(--_stroke);position:relative;width:46px;height:46px;flex:none;border-radius:50%;padding:2px;
+    .av{--_ring:var(--_line);position:relative;width:46px;height:46px;flex:none;border-radius:50%;padding:2px;
       border:2px solid var(--_ring);transition:border-color .5s}
     .av.home{--_ring:var(--_okI)}.av.zone{--_ring:var(--_accent)}
     .av .in{width:100%;height:100%;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;
@@ -142,7 +142,7 @@ export class GlasshausPeopleCard extends GlassBase {
     .av.away .in,.av.unknown .in{color:var(--_muted)}
     .bdg{position:absolute;right:-6px;bottom:-5px;width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;
       background:var(--_ring);box-shadow:0 2px 6px var(--_shadow)}
-    .av.away .bdg,.av.unknown .bdg{background:var(--_glass);border:1px solid var(--_stroke)}
+    .av.away .bdg,.av.unknown .bdg{background:var(--_glass);border:1px solid var(--_line)}
     .bdg ha-icon{--mdc-icon-size:11px;color:var(--_accentT)}
     .av.away .bdg ha-icon,.av.unknown .bdg ha-icon{color:var(--_muted)}
     .av.arrive::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--_ring);animation:gh-arrive 1.6s cubic-bezier(.2,.8,.2,1) both;pointer-events:none}

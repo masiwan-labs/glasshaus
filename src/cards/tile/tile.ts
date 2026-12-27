@@ -29,7 +29,7 @@ export class GlassTileCard extends GlassBase {
     .img{position:absolute;right:8px;bottom:8px;max-width:46%;max-height:62%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
     .lamp{position:absolute;inset:0;background:var(--_warm);pointer-events:none;opacity:.45}.lamp~.z .lbl{color:var(--_text)}
     .card.sl{touch-action:pan-y}.card.sliding .fill{transition:none}
-    .hint{position:absolute;left:14px;right:14px;bottom:8px;height:3px;border-radius:2px;background:var(--_chip);opacity:0;transition:opacity .2s}
+    .hint{position:absolute;left:14px;right:14px;bottom:8px;height:3px;border-radius:2px;background:var(--_track);opacity:0;transition:opacity .2s}
     .card.sliding .hint{opacity:1}
     /* Low tile: no room for the value under the name, it goes beside the icon */
     .low .row{align-items:center;gap:6px}.low .ic{width:34px;height:34px}.low .ic ha-icon{--mdc-icon-size:19px}

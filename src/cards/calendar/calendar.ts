@@ -172,7 +172,7 @@ export class GlasshausCalendarCard extends GlassBase {
     .bin{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:var(--_ok);margin-bottom:12px;font-size:13px;font-weight:600}
     .bin ha-icon{--mdc-icon-size:19px;color:var(--_okI);flex:none}.bin span{min-width:0}
     .day{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:8px 0}
-    .day+.day{border-top:1px solid var(--_stroke)}
+    .day+.day{border-top:1px solid var(--_line)}
     .date{text-align:center;padding-top:3px}.date b{display:block;font-size:20px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
     .date span{font-size:11.5px;color:var(--_muted);font-weight:600}
     .date.now b,.date.now span{color:var(--_accent)}
@@ -196,10 +196,10 @@ export class GlasshausCalendarCard extends GlassBase {
     .cell.sel{background:var(--_accent);color:var(--_accentT);opacity:1}
     .cell .dots{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:3px;height:4px}
     .cell .dots i{width:4px;height:4px;border-radius:50%;background:var(--c)}.cell.sel .dots i{background:currentColor}
-    .picked{border-top:1px solid var(--_stroke);padding-top:10px}.picked h4{margin:0 0 4px;font-size:12.5px;font-weight:600;color:var(--_muted)}
+    .picked{border-top:1px solid var(--_line);padding-top:10px}.picked h4{margin:0 0 4px;font-size:12.5px;font-weight:600;color:var(--_muted)}
     .none{font-size:13px;color:var(--_muted);padding:6px 0}
     .list{padding-top:14px}.list:first-child{padding-top:0}
-    .sep{border-top:1px solid var(--_stroke);margin-top:12px}
+    .sep{border-top:1px solid var(--_line);margin-top:12px}
     .lh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;font-size:14px;font-weight:700}
     .lh .n{font-size:12px;font-weight:600;color:var(--_muted)}
     .lh div{display:flex;align-items:center;gap:8px;min-width:0}.lh ha-icon{--mdc-icon-size:18px;color:var(--_muted)}
@@ -214,7 +214,7 @@ export class GlasshausCalendarCard extends GlassBase {
     .ck ha-icon{--mdc-icon-size:15px}.ok .ck{background:var(--_okI);border-color:var(--_okI);color:var(--_accentT)}
     .ok .ck ha-icon{animation:gh-pop .4s cubic-bezier(.2,.8,.2,1)}
     .ck:disabled{cursor:default;opacity:.6}
-    .due{font-size:11.5px;font-weight:600;color:var(--_muted);padding:3px 9px;border-radius:999px;background:var(--_chip);flex:none;white-space:nowrap}
+    .due{font-size:11.5px;font-weight:600;color:var(--_muted);padding:3px 9px;border-radius:999px;background:var(--_chip);box-shadow:var(--_ring);flex:none;white-space:nowrap}
     .due.now{color:var(--_text)}.due.late{color:var(--_heatI)}
     .add{display:flex;align-items:center;gap:12px;min-height:42px}.add ha-icon{--mdc-icon-size:20px;color:var(--_muted);width:24px;flex:none;display:flex;justify-content:center}
     .add input{flex:1;min-width:0;border:0;background:none;color:var(--_text);font:inherit;font-size:16px;font-weight:500;outline:none;padding:8px 0;border-bottom:1px solid transparent}

@@ -22,7 +22,7 @@ const CSS = `:host{position:fixed;inset:0;z-index:1010}
   h2{margin:0;font-size:19px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
   p{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--_muted);overflow-wrap:anywhere}
   .btns{display:flex;gap:10px;margin-top:20px}
-  button{flex:1;min-width:0;min-height:48px;padding:8px 12px;border-radius:999px;border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);font:inherit;font-size:15px;font-weight:700;line-height:1.15;
+  button{flex:1;min-width:0;min-height:48px;padding:8px 12px;border-radius:999px;border:1px solid var(--_line);background:var(--_chip);color:var(--_text);font:inherit;font-size:15px;font-weight:700;line-height:1.15;
     cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
   button.main{background:var(--_accent);color:var(--_accentT);border-color:transparent}
   button:active{transform:scale(.97)}button:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}

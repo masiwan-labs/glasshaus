@@ -137,7 +137,7 @@ export const RULES: Rule[] = [
     ha-tab-group-tab { --ha-tab-group-tab-height: 44px !important; height: 44px !important; color: var(--gh-muted); font-size: 15px; font-weight: 700; }
     ha-tab-group-tab::part(base) { padding-inline: 12px !important; padding-top: 11px !important; }
     .action-items { gap: 8px; }
-    .action-items ha-icon-button, .action-items ha-dropdown > ha-icon-button { --ha-icon-button-size: 42px; border-radius: 50%; background: var(--gh-chip); border: 1px solid var(--gh-stroke); color: var(--gh-text); }
+    .action-items ha-icon-button, .action-items ha-dropdown > ha-icon-button { --ha-icon-button-size: 42px; border-radius: 50%; background: var(--gh-chip); border: 1px solid var(--gh-line, var(--gh-stroke)); color: var(--gh-text); }
     hui-view-container { padding-top: calc(60px + ${GAP} + ${TOP}) !important; }
     .main-title { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; color: var(--gh-text); }
     /* On a phone, page titles keep the size of the Glasshaus panel's */

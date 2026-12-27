@@ -233,7 +233,7 @@ the READMEs (English and French), `docs/INSTALLATION.md` and its French version,
 
 - **Minimal and elegant above all**: when in doubt, take it out.
 - **Subtle animations**, on a state change, never a showy loop; switched off by `prefers-reduced-motion`.
-- **All the themes**: check every theme in its light and dark looks (`src/core/theme-list.ts`); `--gh-*` variables, never a hard-coded colour.
+- **All the themes**: check every theme in its light and dark looks (`src/core/theme-list.ts`); `--gh-*` variables, never a hard-coded colour. Inside a card, lines take `--_line`, tracks `--_track`, and what is filled with `--_chip` also gets `box-shadow:var(--_ring)` or a border: the white edge of the glass (`--_stroke`) would not show on a light look.
 - **Mobile first**: readable and usable with a finger.
 - **Every text translated**: English in the code, French, German and Spanish in the dictionaries.
 - **Nothing extra to install**: `glasshaus.js` stays one standalone file.

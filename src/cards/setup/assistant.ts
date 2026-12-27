@@ -99,7 +99,7 @@ export class GlassSetupCard extends GlassBase {
 
   css() {
     return `.card{padding:22px;display:flex;flex-direction:column;gap:20px}
-    .prog{display:flex;gap:6px}.prog i{flex:1;height:4px;border-radius:4px;background:var(--_chip);overflow:hidden;position:relative}
+    .prog{display:flex;gap:6px}.prog i{flex:1;height:4px;border-radius:4px;background:var(--_track);overflow:hidden;position:relative}
     .prog i::after{content:'';position:absolute;inset:0;background:var(--_accent);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
     .prog i.on::after{transform:scaleX(1)}
     .step{display:flex;flex-direction:column;gap:18px;animation:as-in .4s cubic-bezier(.2,.8,.2,1)}
@@ -107,39 +107,39 @@ export class GlassSetupCard extends GlassBase {
     .eyebrow{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--_muted)}
     h2{margin:4px 0 0;font-size:22px;line-height:1.2;font-weight:700}
     p{margin:0;font-size:14px;line-height:1.5}
-    .hero{width:64px;height:64px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:var(--_chip);color:var(--_accent);border:1px solid var(--_stroke)}
+    .hero{width:64px;height:64px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:var(--_chip);color:var(--_accent);border:1px solid var(--_line)}
     .hero ha-icon{--mdc-icon-size:30px}
     .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
-    .stat{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:var(--_chip)}
+    .stat{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:var(--_chip);box-shadow:var(--_ring)}
     .stat .ic{width:34px;height:34px}.stat .ic ha-icon{--mdc-icon-size:18px}
     .stat b{display:block;font-size:16px;line-height:1.1}.stat span{font-size:12px}
     .rows{display:flex;flex-direction:column;gap:8px}
-    .row{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;border-radius:20px;background:var(--_chip);cursor:pointer;
+    .row{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;border-radius:20px;background:var(--_chip);box-shadow:var(--_ring);cursor:pointer;
       border:1px solid transparent;transition:opacity .25s,border-color .25s,background .25s;font:inherit;color:inherit;text-align:left;width:100%}
     .row.off{opacity:.55}.row:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}
     .row .ic{width:40px;height:40px}.row .t{flex:1;min-width:0}
-    .sw{width:44px;height:26px;border-radius:999px;background:var(--_btn);border:1px solid var(--_stroke);position:relative;flex:none;transition:background .25s}
+    .sw{width:44px;height:26px;border-radius:999px;background:var(--_btn);border:1px solid var(--_line);position:relative;flex:none;transition:background .25s}
     .sw::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--_text);opacity:.8;transition:transform .3s cubic-bezier(.2,.8,.2,1),background .25s}
     .row:not(.off) .sw{background:var(--_accent);border-color:transparent}.row:not(.off) .sw::after{transform:translateX(18px);background:#fff;opacity:1}
-    .hint{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;padding:12px 14px;border-radius:18px;border:1px dashed var(--_stroke)}
+    .hint{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;padding:12px 14px;border-radius:18px;border:1px dashed var(--_line)}
     .hint ha-icon{--mdc-icon-size:18px;flex:none;margin-top:1px;color:var(--_accent)}
     label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--_muted)}
-    input{font:inherit;font-size:15px;font-weight:600;color:var(--_text);background:var(--_chip);border:1px solid var(--_stroke);border-radius:16px;padding:12px 14px;outline:none;transition:border-color .2s}
+    input{font:inherit;font-size:15px;font-weight:600;color:var(--_text);background:var(--_chip);border:1px solid var(--_line);border-radius:16px;padding:12px 14px;outline:none;transition:border-color .2s}
     input:focus{border-color:var(--_accent)}
     .url{font-size:12px;font-weight:600}
     .views{display:flex;flex-wrap:wrap;gap:6px}
-    .views span{display:flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;background:var(--_chip);font-size:13px;font-weight:600}
+    .views span{display:flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;background:var(--_chip);box-shadow:var(--_ring);font-size:13px;font-weight:600}
     .views ha-icon{--mdc-icon-size:16px}
     .acts{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
     .acts .r{display:flex;gap:8px;margin-left:auto}
-    .btn{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--_stroke);border-radius:999px;padding:12px 20px;cursor:pointer;background:var(--_btn);color:var(--_btnT);
+    .btn{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--_line);border-radius:999px;padding:12px 20px;cursor:pointer;background:var(--_btn);color:var(--_btnT);
       display:inline-flex;align-items:center;gap:8px;transition:transform .15s,background .25s,opacity .25s}
     .btn ha-icon{--mdc-icon-size:18px}.btn:active{transform:scale(.97)}.btn:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}
     .btn.p{background:var(--_accent);color:var(--_accentT);border-color:transparent;box-shadow:0 8px 24px -10px var(--_accent)}
     .btn.g{background:none;border-color:transparent;padding-left:6px;padding-right:6px;color:var(--_muted)}
     .btn[disabled]{opacity:.45;pointer-events:none}
     .center{align-items:center;text-align:center}
-    .spin8{width:42px;height:42px;border-radius:50%;border:3px solid var(--_chip);border-top-color:var(--_accent);animation:gh-spin 1s linear infinite}
+    .spin8{width:42px;height:42px;border-radius:50%;border:3px solid var(--_track);border-top-color:var(--_accent);animation:gh-spin 1s linear infinite}
     .check{width:64px;height:64px}.check circle{fill:none;stroke:var(--_accent);stroke-width:2.5;stroke-dasharray:180;stroke-dashoffset:180;animation:as-draw .7s ease-out forwards}
     .check path{fill:none;stroke:var(--_accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:as-draw .45s .45s ease-out forwards}
     @keyframes as-draw{to{stroke-dashoffset:0}}

@@ -653,9 +653,9 @@ export class GlasshausPanel extends LitElement {
     :host{display:flex;flex-direction:column;position:fixed;inset-block:0;inset-inline:var(--ha-sidebar-width,0px) 0;box-sizing:border-box;
       --_gap:var(--gh-shell-gap,14px);
       --_text:var(--gh-text,var(--primary-text-color));--_muted:var(--gh-muted,var(--secondary-text-color));
-      --_glass:var(--gh-glass,var(--ha-card-background,var(--card-background-color)));--_stroke:var(--gh-stroke,var(--divider-color));
+      --_glass:var(--gh-glass,var(--ha-card-background,var(--card-background-color)));--_stroke:var(--gh-stroke,var(--divider-color));--_line:var(--gh-line,var(--_stroke));
       --_accent:var(--ghs-accent,var(--gh-accent,var(--primary-color)));--_accentT:var(--ghs-accent-text,var(--gh-accent-text,var(--text-primary-color,#fff)));
-      --_chip:var(--gh-chip,rgba(127,127,127,.12));--_r:var(--ghs-radius,var(--gh-radius,28px));
+      --_chip:var(--gh-chip,rgba(127,127,127,.12));--_track:var(--gh-track,var(--_chip));--_ring:inset 0 0 0 1px var(--gh-ring,transparent);--_r:var(--ghs-radius,var(--gh-radius,28px));
       background:var(--lovelace-background,var(--primary-background-color));background-attachment:fixed;color:var(--_text);
       font-family:var(--gh-font,Manrope,'Segoe UI',system-ui,sans-serif)}
     *{box-sizing:border-box}
@@ -675,12 +675,12 @@ export class GlasshausPanel extends LitElement {
     h2{margin:0 0 6px;font-size:16px;font-weight:700}
     .h{margin:0;font-size:13px;line-height:1.45;color:var(--_muted)}
     .lead{padding:0 4px}
-    .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;padding:14px 0;border-top:1px solid var(--_stroke)}
+    .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;padding:14px 0;border-top:1px solid var(--_line)}
     .row:first-of-type{border-top:0}
     .row .t{font-size:14.5px;font-weight:600}
     /* The text gives way first; a control that still doesn't fit goes under it */
     .row .txt{flex:1 1 160px;min-width:0}
-    .switch{flex:none;width:48px;height:28px;border-radius:999px;border:1px solid var(--_stroke);background:var(--_chip);position:relative;cursor:pointer;padding:0}
+    .switch{flex:none;width:48px;height:28px;border-radius:999px;border:1px solid var(--_line);background:var(--_chip);position:relative;cursor:pointer;padding:0}
     .switch span{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--_muted);transition:transform .2s,background .2s}
     .switch[aria-checked=true]{background:var(--_accent);border-color:transparent}
     .switch[aria-checked=true] span{transform:translateX(20px);background:var(--_accentT)}
@@ -699,25 +699,25 @@ export class GlasshausPanel extends LitElement {
     .preview .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:12px;
       padding:16px;border-radius:calc(var(--_r) - 6px);background:var(--lovelace-background,var(--primary-background-color))}
     .night{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
-    .time{border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);border-radius:12px;padding:6px 8px;font:inherit;font-size:13.5px}
+    .time{border:1px solid var(--_line);background:var(--_chip);color:var(--_text);border-radius:12px;padding:6px 8px;font:inherit;font-size:13.5px}
     .themes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
     .theme-opt i{flex:none;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(127,127,127,.45)}
     .h.looks{margin-top:14px}
-    .theme-opt{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);border-radius:999px;padding:9px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+    .theme-opt{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--_line);background:var(--_chip);color:var(--_text);border-radius:999px;padding:9px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
     .theme-opt[aria-pressed=true]{background:color-mix(in srgb,var(--_accent) 24%,transparent);border-color:color-mix(in srgb,var(--_accent) 60%,transparent)}
     /* The open tab is a lighter glass; the plain accent stays for the switches and the main buttons */
     nav button[aria-selected=true]{background:color-mix(in srgb,var(--_text) 16%,transparent);border-color:color-mix(in srgb,var(--_text) 26%,transparent);color:var(--_text)}
-    :host([light]) nav button[aria-selected=true]{background:rgba(255,255,255,.75);border-color:rgba(255,255,255,.9);box-shadow:0 2px 10px rgba(20,30,60,.10)}
-    .done{margin:14px 0 6px;padding:14px 16px;border-radius:calc(var(--_r) - 8px);background:var(--_chip)}.done .t{font-size:14.5px;font-weight:600;margin-bottom:4px}
+    :host([light]) nav button[aria-selected=true]{background:rgba(255,255,255,.75);border-color:var(--_line);box-shadow:0 2px 10px rgba(20,30,60,.10)}
+    .done{margin:14px 0 6px;padding:14px 16px;border-radius:calc(var(--_r) - 8px);background:var(--_chip);box-shadow:var(--_ring)}.done .t{font-size:14.5px;font-weight:600;margin-bottom:4px}
     .done p+p,.done ul+p{margin-top:8px}.done ul{margin:4px 0 0;padding-left:18px}
     .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.links.in{margin:0}
     .link{color:var(--_accent);font-weight:600;text-decoration:none;font-size:14px}
     .ok{color:var(--success-color,#43a047);font-weight:700}.bad{color:var(--error-color,#db4437);font-weight:700}
-    .btn{display:inline-flex;align-items:center;border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);border-radius:999px;padding:9px 18px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+    .btn{display:inline-flex;align-items:center;border:1px solid var(--_line);background:var(--_chip);color:var(--_text);border-radius:999px;padding:9px 18px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
     .btn.main{background:var(--_accent);color:var(--_accentT);border-color:transparent}
     .btn.ghost{background:none}
     a.btn{text-decoration:none}
-    .report dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 20px;margin:16px 0 18px;padding:14px 16px;border-radius:calc(var(--_r) - 8px);background:var(--_chip)}
+    .report dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 20px;margin:16px 0 18px;padding:14px 16px;border-radius:calc(var(--_r) - 8px);background:var(--_chip);box-shadow:var(--_ring)}
     .report dt{font-size:12.5px;color:var(--_muted)}.report dd{margin:2px 0 0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
     .report .foot{margin-top:12px}
     @media (max-width:600px){.report dl{gap:8px}.report dl div{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.report dt{flex:none}.report dd{margin:0;text-align:right}}

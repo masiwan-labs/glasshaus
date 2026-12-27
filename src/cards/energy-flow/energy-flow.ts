@@ -148,16 +148,16 @@ export class GlasshausEnergyFlowCard extends GlassBase {
     .ss{text-align:right}.ss b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
     .box{position:relative;width:100%;max-width:340px;margin:0 auto;aspect-ratio:${W}/${this.boxH()}}
     .box>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-    .ln{fill:none;stroke:var(--_stroke);stroke-width:1.5;stroke-linecap:round}
+    .ln{fill:none;stroke:var(--_line);stroke-width:1.5;stroke-linecap:round}
     .fl{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:0 22;opacity:.85;
       animation:gh-flow var(--d,4s) linear infinite}
-    .solar{--c:var(--_on)}.grid{--c:var(--_coolI)}.battery{--c:var(--_okI)}.home{--c:var(--_accent)}
+    .solar{--c:var(--_onI)}.grid{--c:var(--_coolI)}.battery{--c:var(--_okI)}.home{--c:var(--_accent)}
     .fl.solar,.fl.grid,.fl.battery{stroke:var(--c)}
     .tint.solar,.tint.grid,.tint.battery{stroke:var(--c)}
     .tint{fill:none;stroke-width:1.5;stroke-linecap:round;opacity:.28}
     .n{position:absolute;width:${((2 * R) / W) * 100}%;aspect-ratio:1;transform:translate(-50%,-50%)}
     .b{width:100%;height:100%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-      background:var(--_chip);border:1px solid var(--_stroke);box-shadow:inset 0 1px 0 var(--_hl);transition:border-color .4s,box-shadow .4s}
+      background:var(--_chip);border:1px solid var(--_line);box-shadow:inset 0 1px 0 var(--_hl);transition:border-color .4s,box-shadow .4s}
     .b ha-icon{--mdc-icon-size:20px;color:var(--_muted);transition:color .4s}
     .n.on .b{border-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:inset 0 1px 0 var(--_hl),0 0 20px -8px var(--c)}
     .n.on .b ha-icon{color:var(--c)}
