@@ -4,6 +4,35 @@
   const params = new URLSearchParams(location.search);
   const embed = params.has('embed');
   if (params.has('test')) document.body.dataset.test = '1';
+  /* The made-up house is in Paris: for a visitor, wherever they are, it lives at the time and under the sun of Paris (sky, greeting, forecast,
+     solar panels). Not in the scripts (?test), which choose their own moment. */
+  const inParis = !params.has('test');
+  const RealDate = Date;
+  let shift = 0; // from the visitor's clock to the one in Paris
+  if (inParis) {
+    const t = Math.floor(RealDate.now() / 1000) * 1000;
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en', { timeZone: 'Europe/Paris', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
+      .formatToParts(t).map((x) => [x.type, Number(x.value)]));
+    shift = new RealDate(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - t;
+    if (shift) {
+      window.Date = class extends RealDate {
+        constructor(...a) { if (a.length) super(...a); else super(RealDate.now() + shift); }
+        static now() { return RealDate.now() + shift; }
+      };
+    }
+  }
+  /* Height of the sun in Paris, in degrees, at a time of the house's clock (usual approximation, right to a fraction of a degree) */
+  const sunHeight = (time) => {
+    const rad = Math.PI / 180, n = (time - shift) / 86400e3 - 10957.5; // days since 1 January 2000, noon UTC
+    const g = (357.528 + 0.9856003 * n) * rad;
+    const lon = (280.46 + 0.9856474 * n + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad, tilt = 23.439 * rad;
+    const ra = Math.atan2(Math.cos(tilt) * Math.sin(lon), Math.cos(lon)), dec = Math.asin(Math.sin(tilt) * Math.sin(lon));
+    const hour = (280.46062 + 360.98564737 * n + 2.3522) * rad - ra, lat = 48.8566 * rad;
+    return Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(hour)) / rad;
+  };
+  const isUp = (time) => sunHeight(time) > -0.833; // sunrise and sunset: the top of the sun on the horizon
+  const solarWatts = (time) => Math.round(Math.max(0, 2800 * Math.sin((sunHeight(time) * Math.PI) / 180)));
+
   const now = Date.now();
   const S = {};
   const ago = (min) => new Date(now - min * 60e3).toISOString();
@@ -193,17 +222,25 @@
     S[id] = { ...o, ...patch, attributes: { ...o.attributes, ...(patch.attributes || {}) }, last_changed: patch.state && patch.state !== o.state ? new Date().toISOString() : o.last_changed };
   };
 
+  /* Under the sun of Paris: a clear sky is "sunny" by day and "clear-night" by night, the warmest hour is 5 pm */
+  const CLEAR = ['clear-night', 'sunny'];
+  const clearAt = (time) => CLEAR[Number(isUp(time))];
+  let evening = 6; // temperature the forecast is built around
+  const warmth = (time) => { const d = new Date(time); return evening - 1 + 3 * Math.cos(((d.getHours() + d.getMinutes() / 60 - 17) / 12) * Math.PI); };
   const forecast = (type) => {
     const cond = S['weather.home'].state;
-    const base = S['weather.home'].attributes.temperature;
+    const base = inParis ? evening : S['weather.home'].attributes.temperature;
     if (type === 'hourly') {
       const h = new Date(); h.setMinutes(0, 0, 0);
-      return Array.from({ length: 12 }, (_, i) => ({
-        datetime: new Date(+h + i * 2 * 3600e3).toISOString(), condition: i < 2 ? cond : i < 5 ? 'cloudy' : 'partlycloudy',
-        temperature: Math.round(base - Math.sin(i / 2.2) * 3),
-      }));
+      return Array.from({ length: 12 }, (_, i) => {
+        const time = +h + i * 2 * 3600e3;
+        return {
+          datetime: new Date(time).toISOString(), condition: i < 2 ? (inParis && i && CLEAR.includes(cond) ? clearAt(time) : cond) : i < 5 ? 'cloudy' : 'partlycloudy',
+          temperature: Math.round(inParis ? warmth(i ? time : Date.now()) : base - Math.sin(i / 2.2) * 3),
+        };
+      });
     }
-    const conds = [cond, 'rainy', 'sunny', 'partlycloudy', 'cloudy', 'snowy', 'sunny'];
+    const conds = [cond === 'clear-night' ? 'sunny' : cond, 'rainy', 'sunny', 'partlycloudy', 'cloudy', 'snowy', 'sunny'];
     return conds.map((c, i) => ({ datetime: new Date(now + i * 86400e3).toISOString(), condition: c, temperature: base + 2 + (i % 3), templow: base - 4 + (i % 2) }));
   };
   const fcSubs = new Set();
@@ -228,7 +265,7 @@
       const hr = new Date(t).getHours() + new Date(t).getMinutes() / 60;
       let v;
       if (id === 'sensor.power' || id === 'sensor.grid') v = 250 + 900 * Math.exp(-((hr - 8) ** 2) / 3) + 1300 * Math.exp(-((hr - 19.5) ** 2) / 4) + ((i * 37) % 11) * 15;
-      else if (id === 'sensor.solar_power') v = Math.max(0, 2600 * Math.sin(((hr - 8) / 9) * Math.PI));
+      else if (id === 'sensor.solar_power') v = inParis ? solarWatts(t) : Math.max(0, 2600 * Math.sin(((hr - 8) / 9) * Math.PI));
       else if (id.includes('co2')) v = cur * (0.75 + 0.35 * Math.exp(-((hr - 3) ** 2) / 8)) + ((i * 13) % 7) * 5;
       else if (id === 'sensor.rain') v = Math.max(0, Math.sin(hr / 3)) * 0.8;
       else v = cur + Math.sin((hr / 24) * Math.PI * 2 - 2) * Math.max(0.6, Math.abs(cur) * 0.06) + (((i * 17) % 9) - 4) * 0.05;
@@ -432,7 +469,7 @@
   Object.values(TODO).flat().forEach((x) => { x.summary = named(x.summary); });
   Object.keys(S).filter((id) => id.endsWith('_program')).forEach((id) => { S[id].state = named(S[id].state); });
 
-  /* What a visitor sees: a calm evening, everything in order (?calm: in the scripts too). The scripts (tests, images: ?test) and the single card of the
+  /* What a visitor sees: a calm house, everything in order (?calm: in the scripts too). The scripts (tests, images: ?test) and the single card of the
      configurator (?card) keep the busier house above, where every kind of alert can be seen. */
   const calm = params.has('calm') || (!params.has('test') && !params.has('card'));
   if (calm) {
@@ -455,6 +492,37 @@
     };
     if (!params.has('test')) setTimeout(forgotten, 7000);
   }
+  /* The sky of the moment, until the visitor picks another one in the settings */
+  let skyPicked = false;
+  if (calm) evening = 17;
+  const followSun = () => {
+    const time = Date.now(), height = sunHeight(time), solar = solarWatts(time), degrees = warmth(time);
+    if (!skyPicked) {
+      set('sun.sun', { state: isUp(time) ? 'above_horizon' : 'below_horizon', attributes: { elevation: Math.round(height * 10) / 10, rising: sunHeight(time + 60e3) > height } });
+      if (CLEAR.includes(S['weather.home'].state)) set('weather.home', { state: clearAt(time) });
+    }
+    set('weather.home', { attributes: { temperature: Math.round(degrees) } });
+    set('sensor.outdoor_temperature', { state: degrees.toFixed(1) });
+    if (!calm) return;
+    set('sensor.solar_power', { state: String(solar) });
+    set('sensor.pv_power', { state: (solar / 1000).toFixed(2) });
+    set('sensor.battery_power', { state: String(S['sensor.power'].state - solar) }); // the battery gives what is missing, takes what is left
+  };
+  /* In the settings: night and weather go together, no "Clear night" in broad daylight */
+  const pickSky = (night, cond) => {
+    if (inParis) {
+      skyPicked = true;
+      if (CLEAR.includes(cond)) cond = CLEAR[Number(!night)];
+    }
+    set('sun.sun', { state: night ? 'below_horizon' : 'above_horizon', attributes: { elevation: undefined } });
+    set('weather.home', { state: cond });
+    showSky(); push();
+  };
+  const showSky = () => {
+    document.getElementById('cond').value = S['weather.home'].state;
+    document.getElementById('night').checked = S['sun.sun'].state === 'below_horizon';
+  };
+  if (inParis) followSun();
   let H = hass();
   /* The live pill at the top (in Home Assistant, src/shell/shell.ts puts it on the dashboards). Not in the embedded demo,
      nor in the documentation's screenshots, which have no toolbar. */
@@ -644,15 +712,18 @@
   };
   document.querySelectorAll('button[data-layout]').forEach((b) => b.addEventListener('click', () => { setLayout(b.dataset.layout); showPill(); showVoice(); }));
   setLayout(!params.has('test') && innerWidth > 700 ? 'desktop' : 'mobile'); // the layout of the visitor's screen
-  document.getElementById('cond').value = S['weather.home'].state;
-  document.getElementById('cond').addEventListener('change', (e) => { set('weather.home', { state: e.target.value }); push(); });
+  showSky();
+  document.getElementById('cond').addEventListener('change', (e) => {
+    const night = document.getElementById('night').checked;
+    pickSky(inParis && CLEAR.includes(e.target.value) ? e.target.value === 'clear-night' : night, e.target.value);
+  });
   document.getElementById('leak').addEventListener('change', (e) => { set('binary_sensor.kitchen_leak', { state: e.target.checked ? 'on' : 'off' }); push(); });
   document.getElementById('window').addEventListener('change', (e) => { set('binary_sensor.bedroom_window', { state: e.target.checked ? 'on' : 'off' }); push(); });
-  document.getElementById('night').addEventListener('change', (e) => { set('sun.sun', { state: e.target.checked ? 'below_horizon' : 'above_horizon' }); push(); });
+  document.getElementById('night').addEventListener('change', (e) => pickSky(e.target.checked, S['weather.home'].state));
 
   document.getElementById('doorbell').addEventListener('click', () => { set('event.front_door_bell', { state: new Date().toISOString() }); push(); });
   document.getElementById('traffic').addEventListener('change', (e) => { traffic(e.target.checked); push(); });
-  setInterval(() => { transports(); push(); }, 15e3);
+  setInterval(() => { transports(); if (inParis) { followSun(); showSky(); } push(); }, 15e3);
   setInterval(() => {
     const st = S['timer.pasta'];
     if (st.state === 'active' && Date.parse(st.attributes.finishes_at) <= Date.now()) { set('timer.pasta', { state: 'idle' }); push(); }
