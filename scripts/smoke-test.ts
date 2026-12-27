@@ -307,6 +307,25 @@ for (const lang of ['en', 'fr', 'de', 'es']) {
   }
   await page.close();
 }
+// What a visitor sees: from anywhere in the world, the sky, the greeting and the clock of the demo are those of Paris at that moment
+await Promise.all([
+  ['2026-12-27T13:30:00+01:00', 'America/New_York', 'Good afternoon', 'above_horizon', 'sunny', '15:00'],
+  ['2026-12-27T20:30:00+01:00', 'America/New_York', 'Good evening', 'below_horizon', 'clear-night', '22:00'],
+  ['2026-06-20T21:00:00+02:00', 'Asia/Tokyo', 'Good evening', 'above_horizon', 'sunny', '23:00'],
+  ['2026-12-27T08:00:00+01:00', 'Europe/Paris', 'Good morning', 'below_horizon', 'clear-night', '10:00'],
+].map(async ([time, timezoneId, greeting, sun, sky, next]) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, timezoneId });
+  page.on('pageerror', (e) => errors.push(`visitor: ${e.message}`));
+  await page.clock.install({ time: new Date(time) });
+  await page.goto(demo.replace('?test', ''));
+  await page.clock.runFor(1000);
+  const states = await page.evaluate(() => [...document.querySelectorAll('.view *')].map((el: any) => el._hass).find(Boolean).states);
+  const hello = await page.locator('glasshaus-header-card .card').first().innerText();
+  const weather = await page.locator('glasshaus-weather-card .card').first().innerText();
+  const seen = `${hello.split('\n')[0]}, ${states['sun.sun'].state}, ${states['weather.home'].state}`;
+  if (!hello.includes(greeting) || states['sun.sun'].state !== sun || states['weather.home'].state !== sky || !weather.includes(next)) errors.push(`visitor in ${timezoneId}, ${time}: ${seen}, instead of ${greeting}, ${sun}, ${sky}, next hour ${next}`);
+  await page.close();
+}));
 await browser.close();
 
 if (process.env.REPORT) {
