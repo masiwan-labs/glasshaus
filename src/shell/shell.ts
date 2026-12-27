@@ -42,7 +42,11 @@ interface Rule {
 
 const ON = 'var(--ghs-accent, var(--gh-on))';
 const ON_TEXT = 'var(--ghs-accent-text, var(--gh-on-text))';
+/* Text of a button that can't be used: dimmed, still readable (Home Assistant's grey is lost on the glass) */
+const OFF_TEXT = 'color-mix(in srgb, var(--gh-text) 85%, transparent)';
 const GLASS = 'background: var(--gh-popup-background); border: 1px solid var(--gh-stroke); box-shadow: 0 18px 40px -18px var(--gh-shadow), inset 0 1px 0 var(--gh-highlight); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%);';
+/* What text scrolls under: the colour of the dialogs, laid on the page's own so that nothing shows through */
+const OVER_TEXT = 'background: linear-gradient(var(--gh-popup-background), var(--gh-popup-background)) var(--primary-background-color) !important;';
 const GAP = 'var(--gh-shell-gap, 14px)';
 /* Height of the phone's status bar, which the companion app draws the pages under (0 in a browser) */
 const STATUS = 'var(--safe-area-inset-top, 0px)';
@@ -193,6 +197,12 @@ export const RULES: Rule[] = [
   { part: 'sidebar', tag: 'ha-drawer', expect: '.sidebar-shell, wa-drawer', when: () => kioskOn() && onDashboard, css: `
     .sidebar-shell, wa-drawer { display: none !important; }` },
 
+  /* What stays in place in a dialog while its content scrolls under it. Home Assistant paints it like the dialog, which
+     is see-through here: the text would show behind the buttons. Not every dialog has one at all times, hence no "expect". */
+  ...['more-info-update', 'ha-more-info-view-vacuum-segment-mapping', 'ha-more-info-view-vacuum-clean-areas']
+    .map((tag): Rule => ({ part: 'dialogs', tag, expect: '*', css: `.footer { ${OVER_TEXT} }` })),
+  { part: 'dialogs', tag: 'dialog-startup-progress', expect: '*', css: `.status { ${OVER_TEXT} }` },
+
   /* Menus (the ⋮ menus and drop-down lists) */
   { part: 'menus', tag: 'ha-dropdown', expect: '#menu', css: `
     :host { --wa-color-surface-raised: var(--gh-popup-background) !important; --wa-color-surface-border: var(--gh-stroke) !important; --wa-border-radius-m: 18px !important; }
@@ -229,6 +239,7 @@ html.gh-shell-dialogs {
   --wa-color-overlay-modal: color-mix(in srgb, var(--primary-background-color) 45%, transparent) !important; }
 html.gh-shell-fields {
   --ha-color-fill-primary-loud-resting: var(--gh-button) !important; --ha-color-fill-primary-loud-hover: color-mix(in srgb, var(--gh-button) 88%, ${ON}) !important; --ha-color-on-primary-loud: var(--gh-button-text) !important;
+  --ha-color-fill-disabled-loud-resting: color-mix(in srgb, var(--gh-text) 10%, transparent) !important; --ha-color-on-disabled-loud: ${OFF_TEXT} !important; --ha-color-on-disabled-normal: ${OFF_TEXT} !important; --ha-color-on-disabled-quiet: ${OFF_TEXT} !important;
   --ha-button-border-radius: 999px !important; --ha-border-radius-pill: 999px !important; --ha-input-search-border-radius: 999px !important; --ha-input-search-height: 44px !important;
   --wa-form-control-border-radius: 14px !important; --ha-switch-checked-background-color: ${ON} !important; --ha-switch-checked-border-color: ${ON} !important; }
 html.gh-shell-header { --ha-panel-toolbar-background: transparent !important; }`;
