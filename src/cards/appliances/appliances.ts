@@ -125,7 +125,7 @@ export class GlasshausAppliancesCard extends GlassBase {
     .bar{height:5px;border-radius:3px;background:var(--_chip);overflow:hidden;margin-top:10px}
     .bar i{display:block;height:100%;border-radius:3px;background:var(--_accent);transition:width 1s ease}
     .paused .bar i{opacity:.45}
-    .bell{width:40px;height:40px}.bell ha-icon{--mdc-icon-size:19px}
+    .bell{position:relative;width:40px;height:40px}.bell ha-icon{--mdc-icon-size:19px}
     .bell.on{background:var(--_accent);color:var(--_accentT);box-shadow:none}
     .bell.on ha-icon{animation:ap-ring .7s ease-out}
     @keyframes ap-ring{20%{transform:rotate(14deg)}45%{transform:rotate(-11deg)}70%{transform:rotate(6deg)}}
@@ -135,6 +135,7 @@ export class GlasshausAppliancesCard extends GlassBase {
     .p .t{width:100%;flex:none}.p .name{font-size:14px}
     .p .l{justify-content:center}.p .st{white-space:normal;text-wrap:balance}.p .end{display:none}
     .p .bell{position:absolute;top:8px;right:8px;width:34px;height:34px}.p .bell ha-icon{--mdc-icon-size:17px}
+    .bell::before{content:'';position:absolute;inset:-5px;border-radius:50%}
     .empty{padding:8px 2px 6px}
     .card.one{padding:9px 14px;min-height:60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));align-items:center;gap:8px 12px}
     .q{display:flex;align-items:center;gap:9px;min-width:0}.q .pic{width:32px;height:35px}.q .t>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
