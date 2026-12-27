@@ -2,8 +2,9 @@
 // The bottom of a phone: a touch on the microphone, the sentence, the lights go out, "Undo" brings them back. It ends as it
 // starts, so it loops. The demo's own voice answers (demo/demo.js); the clock and the animations of the page advance frame
 // by frame, so two runs give nearly the same film.
+// Three of its frames side by side make the still of the website: docs/images/ha/voice.webp
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Browser } from 'playwright';
@@ -12,7 +13,7 @@ import { openDemo } from './page-demo.ts';
 const FPS = 20, STEP = 1000 / FPS;
 const WIDTH = 460, HEIGHT = 900, SHOWN = 560; // only the bottom of the phone
 
-async function film(browser: Browser, lang: 'en' | 'fr', file: string) {
+async function film(browser: Browser, lang: 'en' | 'fr', file: string, still: string) {
   const tmp = mkdtempSync(join(tmpdir(), 'glasshaus-voice-'));
   const { page, context } = await openDemo(browser, { width: WIDTH, height: HEIGHT }, { animations: true, calm: true, lang, names: true, scale: 1.5 });
   try {
@@ -29,6 +30,7 @@ async function film(browser: Browser, lang: 'en' | 'fr', file: string) {
     await page.waitForTimeout(1500); // cards drawn, entrance over
     await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
     let n = 0;
+    const moments: number[] = []; // the frames kept for the still
     const shoot = async (frames = 1) => {
       for (let i = 0; i < frames; i += 1) {
         await page.clock.runFor(STEP);
@@ -56,11 +58,15 @@ async function film(browser: Browser, lang: 'en' | 'fr', file: string) {
       for (const [o, s] of [[1, 0.78], [0.8, 0.95], [0.4, 1.15], [0, 1.3]]) { await finger(o, s); await shoot(); }
     };
     await shoot(16);
+    moments.push(n - 1); // the microphone
     await touch('glasshaus-voice .mic');
     /* The bars of the voice follow the sound at once: their short glide would be cut at every frame */
     await page.locator('glasshaus-voice .wave').evaluate((el) => el.querySelectorAll('i').forEach((i) => { i.style.transition = 'none'; }));
-    await shoot(63); // listens, writes the sentence, looks for the answer
+    await shoot(4);
+    moments.push(n - 1); // listens
+    await shoot(59); // writes the sentence, looks for the answer
     await shoot(42); // the lights are off
+    moments.push(n - 1);
     await touch('glasshaus-voice .btns button');
     await shoot(26); // everything is back
     /* Rounded corners, on GitHub's light or dark page */
@@ -71,9 +77,17 @@ async function film(browser: Browser, lang: 'en' | 'fr', file: string) {
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', join(tmp, '%04d.png'), '-loop', '1', '-i', join(tmp, 'mask.png'),
       '-filter_complex', '[1:v]format=gray[m];[0:v]format=rgba[v];[v][m]alphamerge=shortest=1', '-frames:v', String(n),
       '-c:v', 'libwebp_anim', '-pix_fmt', 'yuva420p', '-lossless', '0', '-quality', '86', '-compression_level', '5', '-loop', '0', file]);
+    const three = await browser.newPage({ viewport: { width: 1440, height: 560 } });
+    await three.setContent(`<body style="margin:0;padding:0 10px;display:flex;gap:20px;background:transparent">${moments.map((i) =>
+      `<img src="data:image/png;base64,${readFileSync(join(tmp, `${String(i).padStart(4, '0')}.png`)).toString('base64')}" style="width:460px;height:560px;border-radius:28px">`).join('')}</body>`);
+    const png = join(tmp, 'still.png');
+    await three.screenshot({ path: png, omitBackground: true });
+    await three.close();
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-c:v', 'libwebp', '-pix_fmt', 'yuva420p', '-frames:v', '1', '-quality', '86', '-compression_level', '6', still]);
   } finally { await context.close(); rmSync(tmp, { recursive: true, force: true }); }
 }
 
 export async function voiceFilm(browser: Browser, output: URL): Promise<void> {
-  await Promise.all((['en', 'fr'] as const).map((lang) => film(browser, lang, new URL(`ha/voice-film${lang === 'fr' ? '-fr' : ''}.webp`, output).pathname)));
+  const file = (name: string, lang: string) => new URL(`ha/${name}${lang === 'fr' ? '-fr' : ''}.webp`, output).pathname;
+  await Promise.all((['en', 'fr'] as const).map((lang) => film(browser, lang, file('voice-film', lang), file('voice', lang))));
 }

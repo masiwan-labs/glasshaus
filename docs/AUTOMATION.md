@@ -198,7 +198,8 @@ A new card shows up in the gallery, with its screenshot, right after its PR is m
 **What it does:**
 
 1. opens the demo in Chrome and retakes each screenshot, and each card's thumbnail in English and French (animated when it has a gesture),
-   then the showcase images: a made-up house on every screen and from morning to evening ([showcase.ts](../scripts/lib/showcase.ts));
+   then the showcase images: a made-up house on every screen and from morning to evening ([showcase.ts](../scripts/lib/showcase.ts)),
+   the voice command and the question before a sensitive action;
 2. regenerates the card mosaic of both READMEs from their info files (thumbnails grouped by use, links to the website pages);
 3. compares with the repository image by image: one that only differs by rendering noise (font smoothing, compression, animation timing) is put back, so only visible changes remain; if none, it stops;
 4. otherwise, opens a PR with the new images and gallery;
@@ -207,7 +208,8 @@ A new card shows up in the gallery, with its screenshot, right after its PR is m
 - **File:** [readme-images.yml](../.github/workflows/readme-images.yml)
 - **When:** after a merge that touches `src/` (including the card info files, but not a release's version bump), `demo/`, `themes/`, `dashboard/` or the image and gallery scripts
 - **To do:** nothing. This PR doesn't change the version number. An image came out wrong? Open the merged PR and click *Revert*.
-- **When it's red:** nothing was merged and the PR stays open; the summary says why. Only this PR merges by itself, and only if it changes nothing but `docs/images/` and the two READMEs.
+- **Not covered:** the screenshots of a real Home Assistant (panel, pill, notifications, tablet, Mushroom before and after, in `docs/images/ha/`): retake them by hand when what they show changes.
+- **When it's red:** nothing was merged; if the PR is open, it stays open; the summary says why. Only this PR merges by itself, and only if it changes nothing but `docs/images/` and the two READMEs.
 
 ## On a schedule
 
