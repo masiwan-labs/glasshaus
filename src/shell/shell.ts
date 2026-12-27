@@ -1,6 +1,7 @@
 import { followSettings, houseSettings, onSettings, SHELL_PARTS, tabsMode, type ShellPart, type Tabs } from '../core/settings.ts';
 import type { Hass } from '../types.ts';
 import { addThumb, removeThumb } from './thumb.ts';
+import { fadeCss, followScroll } from './fade.ts';
 import { followNotifications, onPill, showPill } from './pill.ts';
 import { showVoice } from './voice.ts';
 import { followToasts, onToast, onToasts, toast } from './toasts.ts';
@@ -33,6 +34,8 @@ interface Rule {
   css: string;
   /** A list in that shadow root whose scroll bar Glasshaus draws itself (thumb.ts) */
   thumb?: string;
+  /** The areas in that shadow root that scroll under a title bar: their top fades out once scrolled (fade.ts) */
+  fade?: string;
   /** A choice rather than a look: on when this says so, whatever the theme and the part's switch */
   when?: () => boolean;
 }
@@ -45,10 +48,13 @@ const GAP = 'var(--gh-shell-gap, 14px)';
 const STATUS = 'var(--safe-area-inset-top, 0px)';
 /* Space above a title bar: the status bar already leaves room under the clock, so the usual gap isn't added to it */
 const TOP = `max(${GAP}, ${STATUS})`;
-/* Under a status bar (gh-status-bar, set by followStatusBar), a dashboard behaves like the settings pages: its background
-   stays still, and the cards fade out just below the title bar instead of showing behind the clock. The background can't
-   hide the cards, being under them: a strip of it is drawn again above them, over the same area so that no edge shows. */
-const FADE = `linear-gradient(#000 calc(var(--edge) + 8px), rgba(0, 0, 0, .5) calc(var(--edge) + 18px), rgba(0, 0, 0, .15) calc(var(--edge) + 28px), transparent calc(var(--edge) + 38px))`;
+/* Every page has the same top: a glass title bar that stays in place, a small gap (BELOW), then the content fading out
+   under it. On a dashboard (gh-wall, set by followWall), the background stays still, and the cards fade out below the
+   title bar instead of showing above it or behind the clock. The background can't hide the cards, being under them: a
+   strip of it is drawn again above them, over the same area so that no edge shows. The other pages scroll in an area
+   of their own, which starts after the gap and fades by itself (fade.ts). */
+const BELOW = '8px';
+const FADE = `linear-gradient(#000 calc(var(--edge) + ${BELOW}), rgba(0, 0, 0, .5) calc(var(--edge) + 18px), rgba(0, 0, 0, .15) calc(var(--edge) + 28px), transparent calc(var(--edge) + 38px))`;
 const STRIP = `content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; --edge: calc(60px + ${TOP}); mask-image: ${FADE}; -webkit-mask-image: ${FADE};`;
 
 /* Settings and other pages with a title bar (Settings, Developer tools, History, Logbook…) */
@@ -60,8 +66,23 @@ const SUBPAGE = `
   @media (max-width: 870px) { .main-title { font-size: 20px; font-weight: 700; } }
   ha-menu-button, ha-icon-button-arrow-prev, ::slotted([slot="toolbar-icon"]) { color: var(--gh-text) !important; }
   #tabbar a { color: inherit !important; }
-  .container { height: calc(100% - 60px - ${TOP}) !important; }
-  #tabbar.bottom-bar { background: var(--gh-popup-background) !important; border-top: 1px solid var(--gh-stroke) !important; }`;
+  .container { height: calc(100% - 60px - ${BELOW} - ${TOP}) !important; margin-top: ${BELOW}; }
+  #tabbar.bottom-bar { background: var(--gh-popup-background) !important; border-top: 1px solid var(--gh-stroke) !important; }
+  ${fadeCss('.content')}`;
+
+/* Pages with a plain top bar, with or without a side pane. Their content works out its height from --header-height:
+   it gets the room the glass bar really takes. */
+const APP_BAR = `
+  .top-app-bar { background: none !important; box-shadow: none !important; padding: ${TOP} ${GAP} 0 22px !important; }
+  :host([narrow]) .top-app-bar { padding-inline: ${GAP} !important; }
+  .row { ${GLASS} border-radius: 22px; height: 60px !important; padding-inline: 4px 8px !important; }
+  .sub-row { border-bottom: 0 !important; }
+  .title { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; line-height: 60px !important; padding-inline-start: 12px !important; color: var(--gh-text); }
+  ::slotted(h1[slot="title"]) { font: inherit !important; letter-spacing: inherit !important; }
+  :host([narrow]) .title { font-size: 20px; font-weight: 700; }
+  ::slotted([slot="navigationIcon"]), ::slotted([slot="actionItems"]) { color: var(--gh-text); }
+  .top-app-bar-fixed-adjust { top: calc(60px + ${BELOW} + var(--sub-row-height, 0px) + ${TOP}) !important; --header-height: calc(60px + ${BELOW} + ${TOP} - ${STATUS}); }`;
+const PANE = '.top-app-bar-fixed-adjust--pane';
 
 export const RULES: Rule[] = [
   /* Sidebar: a floating glass panel, with the page's background behind it */
@@ -103,9 +124,9 @@ export const RULES: Rule[] = [
   { part: 'header', tag: 'hui-root', expect: '.toolbar', css: `
     .header { background: transparent !important; backdrop-filter: none !important; box-shadow: none !important; padding-top: ${TOP} !important; }
     :host([scrolled]) .header .toolbar { ${GLASS} }
-    :host([gh-status-bar]) hui-view-background { position: fixed !important; }
-    :host([gh-status-bar][scrolled]) .header::before { ${STRIP} background: var(--primary-background-color); }
-    :host([gh-status-bar][scrolled]) .header::after { ${STRIP} background: var(--gh-shell-wall); opacity: var(--gh-shell-wall-opacity, 1); }
+    :host([gh-wall]) hui-view-background { position: fixed !important; }
+    :host([gh-wall][scrolled]) .header::before { ${STRIP} background: var(--primary-background-color); }
+    :host([gh-wall][scrolled]) .header::after { ${STRIP} background: var(--gh-shell-wall); opacity: var(--gh-shell-wall-opacity, 1); }
     .toolbar { margin-inline: 22px ${GAP}; border-radius: 22px; border: 1px solid transparent !important; height: 60px !important; padding-inline: 12px 8px !important; box-sizing: border-box; transition: background .2s, box-shadow .2s; }
     .narrow .toolbar { margin-inline: ${GAP} !important; }
     ha-tab-group { --ha-tab-indicator-color: ${ON} !important; --ha-tab-active-text-color: var(--gh-text) !important; --track-width: 3px; align-self: center !important; height: auto !important; }
@@ -136,18 +157,22 @@ export const RULES: Rule[] = [
     .edit-mode ha-button { --ha-button-border-radius: 999px; }` },
 
   /* Settings pages */
-  { part: 'settings', tag: 'hass-tabs-subpage', expect: '.toolbar', css: SUBPAGE },
-  { part: 'settings', tag: 'hass-subpage', expect: '.toolbar', css: `${SUBPAGE}
-  .content { height: calc(100% - 60px - ${TOP} - var(--safe-area-inset-bottom, 0px)) !important; }` },
+  { part: 'settings', tag: 'hass-tabs-subpage', expect: '.toolbar', fade: '.content', css: SUBPAGE },
+  { part: 'settings', tag: 'hass-subpage', expect: '.toolbar', fade: '.content', css: `${SUBPAGE}
+  .content { margin-top: ${BELOW}; height: calc(100% - 60px - ${BELOW} - ${TOP} - var(--safe-area-inset-bottom, 0px)) !important; }` },
   /* Pages with a plain top bar (Settings' home, the profile…) */
-  { part: 'settings', tag: 'ha-top-app-bar-fixed', expect: '.top-app-bar', css: `
-    .top-app-bar { background: none !important; box-shadow: none !important; padding: ${TOP} ${GAP} 0 22px !important; }
-    :host([narrow]) .top-app-bar { padding-inline: ${GAP} !important; }
-    .row { ${GLASS} border-radius: 22px; height: 60px !important; padding-inline: 4px 8px !important; }
-    .title { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; line-height: 60px !important; padding-inline-start: 12px !important; color: var(--gh-text); }
-    :host([narrow]) .title { font-size: 20px; font-weight: 700; }
-    ::slotted([slot="navigationIcon"]), ::slotted([slot="actionItems"]) { color: var(--gh-text); }
-    .top-app-bar-fixed-adjust { top: calc(60px + ${TOP}) !important; }` },
+  { part: 'settings', tag: 'ha-top-app-bar-fixed', expect: '.top-app-bar', fade: '.top-app-bar-fixed-adjust', css: `${APP_BAR}
+    ${fadeCss('.top-app-bar-fixed-adjust')}` },
+  /* The same bar with a side pane on a computer (Calendar, To-do lists) */
+  { part: 'settings', tag: 'ha-two-pane-top-app-bar-fixed', expect: '.top-app-bar', fade: `${PANE} .content, .top-app-bar-fixed-adjust:not(${PANE})`, css: `${APP_BAR}
+    .shadow-container { display: none; }
+    ${fadeCss(`${PANE} .content, .top-app-bar-fixed-adjust:not(${PANE})`)}` },
+  /* Lists that scroll by themselves, below a row of filters */
+  { part: 'settings', tag: 'hass-tabs-subpage-data-table', expect: '*', css: `
+    :host(:not([narrow])) ha-data-table, .pane { height: calc(100vh - 60px - ${BELOW} - ${TOP} - var(--safe-area-inset-bottom, 0px)) !important; }
+    .pane-content { height: calc(100vh - 60px - 56px - ${BELOW} - ${TOP} - var(--safe-area-inset-bottom, 0px)) !important; }` },
+  ...Object.entries({ 'ha-data-table': '.scroller', 'ha-panel-history': '.results', 'ha-logbook-renderer': '.container, lit-virtualizer', 'ha-media-player-browse': '.content, lit-virtualizer', 'ha-config-logs': '.content-column' })
+    .map(([tag, fade]): Rule => ({ part: 'settings', tag, expect: '*', fade, css: fadeCss(fade) })),
   { part: 'settings', tag: 'ha-tab', expect: 'div', css: `
     :host { color: var(--gh-muted) !important; font-weight: 700; }
     :host([active]) { color: var(--gh-text) !important; }
@@ -270,14 +295,12 @@ const fits = (el: Element, sr: ShadowRoot, r: Rule) => {
 
 const wanted = (r: Rule) => (r.when ? r.when() : active && houseSettings().shell[r.part]) && !changed.has(r);
 
-/* Is the dashboard drawn under a phone's status bar? Then the strip behind its title bar (STRIP) copies the background
-   of the view, which can have its own (picture, opacity, theme) */
-const followStatusBar = (root: Element | null) => {
+/* The strip behind the dashboard's title bar (STRIP) copies the background of the view, which can have its own (picture,
+   opacity, theme) */
+const followWall = (root: Element | null) => {
   const wall = root?.shadowRoot?.querySelector('hui-view-background');
   if (!root || !wall) return;
-  const under = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top')) > 0;
-  if (root.hasAttribute('gh-status-bar') !== under) root.toggleAttribute('gh-status-bar', under);
-  if (!under) return;
+  if (!root.hasAttribute('gh-wall')) root.toggleAttribute('gh-wall', true);
   const { background, opacity } = getComputedStyle(wall);
   const style = (root as HTMLElement).style;
   for (const [name, value] of [['--gh-shell-wall', background], ['--gh-shell-wall-opacity', opacity]]) {
@@ -296,7 +319,7 @@ export const refresh = (): void => {
   const found = collect(document);
   dashboard = found.find((el) => el.localName === 'hui-root') || null;
   onDashboard = !!dashboard;
-  if (active && shell.header) followStatusBar(dashboard);
+  if (active && shell.header) followWall(dashboard);
   for (const el of found) {
     const sr = el.shadowRoot;
     if (!sr) continue;
@@ -309,6 +332,7 @@ export const refresh = (): void => {
       else if (has && !wanted(r)) sr.adoptedStyleSheets = sr.adoptedStyleSheets.filter((x) => x !== s);
       const on = sheets.has(r) && sr.adoptedStyleSheets.includes(sheets.get(r)!);
       if (on) now.add(el.localName);
+      if (r.fade && on) followScroll(sr, r.fade);
       if (r.thumb) {
         const list = on ? sr.querySelector<HTMLElement>(r.thumb) : null;
         if (list) addThumb(sr, list); else removeThumb(sr);

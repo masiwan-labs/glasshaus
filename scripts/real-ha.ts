@@ -339,6 +339,45 @@ try {
   test('Sidebar and settings clear of the phone\'s status bar', underStatusBar.titleTop >= 68 && underStatusBar.titleBottom <= underStatusBar.menuBottom && underStatusBar.barTop >= 68
     && underStatusBar.titleTop <= 68 + 24 && underStatusBar.barTop <= 68 + 4, // right under it: no gap added to the status bar's own
     `status bar 68 px; title ${underStatusBar.titleTop} to ${underStatusBar.titleBottom} in a header ending at ${underStatusBar.menuBottom}; settings bar at ${underStatusBar.barTop}`);
+  // Same top on every page, whichever component Home Assistant builds it with: a 60 px glass bar right under the status
+  // bar, the content 8 px below it (below the row of tabs, if any), its top fading out once scrolled, the bar still there
+  const tops: string[] = [];
+  for (const [path, tag, bar, area, tabs] of [
+    ['/config/dashboard', 'ha-top-app-bar-fixed', '.row', '.top-app-bar-fixed-adjust', '.sub-row'],
+    ['/config/tools/state', 'ha-top-app-bar-fixed', '.row', '.top-app-bar-fixed-adjust', '.sub-row'],
+    ['/todo', 'ha-two-pane-top-app-bar-fixed', '.row', '.top-app-bar-fixed-adjust', '.sub-row'],
+    ['/config/general', 'hass-subpage', '.toolbar-content', '.content', ''],
+    ['/glasshaus', 'glasshaus-panel', 'header', '.scroll', 'nav'],
+    ['/config/integrations/dashboard', 'hass-tabs-subpage', '.toolbar-content', '.content', ''], // last: the next check is on this page
+  ]) {
+    await shell(path);
+    await page.evaluate(() => { document.documentElement.style.setProperty('--safe-area-inset-top', '68px'); });
+    await page.waitForTimeout(300);
+    const wrong = await page.evaluate(async ([tag, bar, area, tabs]) => {
+      const find = (r, name) => { for (const el of r.querySelectorAll('*')) { if (el.localName === name) return el; const x = el.shadowRoot && find(el.shadowRoot, name); if (x) return x; } return null; };
+      const sr = find(document, tag)?.shadowRoot;
+      const title = sr?.querySelector(bar), content = sr?.querySelector(area);
+      if (!title || !content) return 'not found';
+      const row = tabs ? sr.querySelector(tabs)?.getBoundingClientRect().height || 0 : 0;
+      const before = title.getBoundingClientRect(), gap = content.getBoundingClientRect().top - before.bottom - row;
+      const out = [];
+      if (Math.abs(before.top - 68) > 1 || Math.abs(before.height - 60) > 1) out.push(`bar at ${before.top}, ${before.height} px high`);
+      if (Math.abs(gap - 8) > 1) out.push(`gap of ${gap} px`);
+      const mask = () => getComputedStyle(content).maskImage;
+      if (mask() !== 'none') out.push('faded at rest');
+      if (content.scrollHeight - content.clientHeight > 40) {
+        content.scrollTo(0, 40);
+        await new Promise((r) => { setTimeout(r, 200); });
+        if (mask() === 'none') out.push('no fade once scrolled');
+        if (title.getBoundingClientRect().top !== before.top) out.push('bar gone once scrolled');
+        content.scrollTo(0, 0);
+      }
+      return out.join(', ');
+    }, [tag, bar, area, tabs]);
+    if (wrong) tops.push(`${path}: ${wrong}`);
+  }
+  await page.evaluate(() => { document.documentElement.style.removeProperty('--safe-area-inset-top'); });
+  test('Same title bar, gap and fade on every page', !tops.length, tops.join('; ') || 'settings, tools, to-do lists and the Glasshaus panel');
   await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: { shell: { sidebar: false } } });
   await page.waitForTimeout(800);
   s = await page.evaluate(() => { window.Glasshaus.shell.refresh(); return window.Glasshaus.shell.status(); });

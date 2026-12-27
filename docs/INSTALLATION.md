@@ -213,7 +213,7 @@ Without a Glasshaus theme, the cards keep Home Assistant's colours and stay read
 
 While a Glasshaus theme is the theme of the whole page (in the profile, or for everyone), Home Assistant itself takes the same look:
 a floating glass sidebar, a header with no band and underlined tabs, glass dialogs and menus, rounder fields and buttons,
-and glass title bars on the Settings pages. Your cards don't change, and a theme set on one dashboard view only changes that view.
+and the same glass title bar at the top of every page (Settings, Calendar, History, the Glasshaus panel…), which stays in place while the content fades out under it. Your cards don't change, and a theme set on one dashboard view only changes that view.
 
 Each part can be turned off in *Glasshaus › Home Assistant*. Home Assistant's interface changes with its updates:
 if a part is no longer where Glasshaus expects it, that part keeps Home Assistant's own look (the panel says so) until Glasshaus is updated.
