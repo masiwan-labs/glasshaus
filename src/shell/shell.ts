@@ -45,10 +45,10 @@ const GAP = 'var(--gh-shell-gap, 14px)';
 const STATUS = 'var(--safe-area-inset-top, 0px)';
 /* Space above a title bar: the status bar already leaves room under the clock, so the usual gap isn't added to it */
 const TOP = `max(${GAP}, ${STATUS})`;
-/* The glass of the dashboard's title bar. Under a status bar it goes up to the top of the screen and to its sides, so
-   that nothing scrolls behind the clock (its top corners are off screen); without one it is the floating bar itself. */
-const BAR = `content: ''; position: absolute; z-index: -1; border-radius: 22px; pointer-events: none; ${GLASS}
-      inset: calc(-1px - ${STATUS} - min(${STATUS}, 24px)) calc(-1px - min(${STATUS}, ${GAP})) -1px;`;
+/* Under a status bar (gh-status-bar, set by followStatusBar), a dashboard behaves like the settings pages: its background
+   stays still, and the cards disappear below the title bar instead of showing behind the clock. The background can't
+   hide the cards, being under them: a strip of it is drawn again above them, over the same area so that no edge shows. */
+const STRIP = `content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; clip-path: inset(0 0 calc(100% - 60px - ${TOP}) 0);`;
 
 /* Settings and other pages with a title bar (Settings, Developer tools, History, Logbook…) */
 const SUBPAGE = `
@@ -70,15 +70,15 @@ export const RULES: Rule[] = [
     :host([modal]) { --ha-sidebar-width: unset; }
     partial-panel-resolver::before { background: var(--lovelace-background, var(--primary-background-color)) !important; }` },
   { part: 'sidebar', tag: 'ha-drawer', expect: '.sidebar-shell, wa-drawer', css: `
-    .sidebar-shell { border: 0 !important; padding: ${GAP} 0 ${GAP} ${GAP}; }
+    .sidebar-shell { border: 0 !important; padding: ${TOP} 0 ${GAP} ${GAP}; }
     :host([type="modal"]) .sidebar-shell, wa-drawer { padding: 0; }
     wa-drawer::part(dialog) { background: transparent !important; box-shadow: none !important; }` },
   { part: 'sidebar', tag: 'ha-sidebar', expect: '.menu', css: `
     :host { border-radius: 28px; ${GLASS} font-family: inherit; }
-    :host([narrow]) { margin: 12px; height: calc(100% - 24px); width: calc(100% - 24px); }
-    .menu { border: 0 !important; background: none !important; height: calc(72px + max(0px, ${STATUS} - ${GAP})) !important; padding-top: max(0px, ${STATUS} - ${GAP}) !important; padding-inline: 8px !important; }
+    :host([narrow]) { margin: max(12px, ${STATUS}) 12px 12px; height: calc(100% - 12px - max(12px, ${STATUS})); width: calc(100% - 24px); }
+    .menu { border: 0 !important; background: none !important; height: 72px !important; padding-top: 0 !important; padding-inline: 8px !important; }
     /* On a phone, the title is level with the dashboard's title bar */
-    :host([narrow]) .menu { height: calc(64px + max(2px, ${STATUS} - 12px)) !important; padding-block: max(2px, ${STATUS} - 12px) 4px !important; }
+    :host([narrow]) .menu { height: 64px !important; padding-block: 0 4px !important; }
     .title { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; color: var(--gh-text); }
     .menu ha-icon-button { color: var(--gh-muted); }
     ha-list-nav { margin-block: 0 !important; padding-inline: 8px; }
@@ -101,8 +101,11 @@ export const RULES: Rule[] = [
   /* Dashboard header: no bar, the title and underlined tabs on the background; glass once scrolled */
   { part: 'header', tag: 'hui-root', expect: '.toolbar', css: `
     .header { background: transparent !important; backdrop-filter: none !important; box-shadow: none !important; padding-top: ${TOP} !important; }
-    :host([scrolled]) .header .toolbar::before { ${BAR} }
-    .toolbar { margin-inline: 22px ${GAP}; border-radius: 22px; border: 1px solid transparent !important; height: 60px !important; padding-inline: 12px 8px !important; box-sizing: border-box; position: relative; z-index: 0; }
+    :host([scrolled]) .header .toolbar { ${GLASS} }
+    :host([gh-status-bar]) hui-view-background { position: fixed !important; }
+    :host([gh-status-bar]) .header::before { ${STRIP} background: var(--primary-background-color); }
+    :host([gh-status-bar]) .header::after { ${STRIP} background: var(--gh-shell-wall); opacity: var(--gh-shell-wall-opacity, 1); }
+    .toolbar { margin-inline: 22px ${GAP}; border-radius: 22px; border: 1px solid transparent !important; height: 60px !important; padding-inline: 12px 8px !important; box-sizing: border-box; transition: background .2s, box-shadow .2s; }
     .narrow .toolbar { margin-inline: ${GAP} !important; }
     ha-tab-group { --ha-tab-indicator-color: ${ON} !important; --ha-tab-active-text-color: var(--gh-text) !important; --track-width: 3px; align-self: center !important; height: auto !important; }
     ha-tab-group-tab { --ha-tab-group-tab-height: 44px !important; height: 44px !important; color: var(--gh-muted); font-size: 15px; font-weight: 700; }
@@ -127,8 +130,7 @@ export const RULES: Rule[] = [
 
   /* Dashboard edit mode: the bar stays glass, tinted with the accent, so it's clear the page is being edited */
   { part: 'edit', tag: 'hui-root', expect: '.toolbar', css: `
-    .edit-mode .toolbar { position: relative; z-index: 0; }
-    :host .edit-mode .toolbar::before { ${BAR} background: color-mix(in srgb, ${ON} 16%, var(--gh-popup-background)) !important; border-color: color-mix(in srgb, ${ON} 45%, var(--gh-stroke)) !important; }
+    .edit-mode .toolbar { ${GLASS} background: color-mix(in srgb, ${ON} 16%, var(--gh-popup-background)) !important; border-color: color-mix(in srgb, ${ON} 45%, var(--gh-stroke)) !important; }
     .edit-mode .main-title { font-size: 20px; }
     .edit-mode ha-button { --ha-button-border-radius: 999px; }` },
 
@@ -267,6 +269,21 @@ const fits = (el: Element, sr: ShadowRoot, r: Rule) => {
 
 const wanted = (r: Rule) => (r.when ? r.when() : active && houseSettings().shell[r.part]) && !changed.has(r);
 
+/* Is the dashboard drawn under a phone's status bar? Then the strip behind its title bar (STRIP) copies the background
+   of the view, which can have its own (picture, opacity, theme) */
+const followStatusBar = (root: Element | null) => {
+  const wall = root?.shadowRoot?.querySelector('hui-view-background');
+  if (!root || !wall) return;
+  const under = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top')) > 0;
+  if (root.hasAttribute('gh-status-bar') !== under) root.toggleAttribute('gh-status-bar', under);
+  if (!under) return;
+  const { background, opacity } = getComputedStyle(wall);
+  const style = (root as HTMLElement).style;
+  for (const [name, value] of [['--gh-shell-wall', background], ['--gh-shell-wall-opacity', opacity]]) {
+    if (style.getPropertyValue(name) !== value) style.setProperty(name, value);
+  }
+};
+
 /** Applies or takes back each sheet where it belongs; cheap enough to run every second */
 export const refresh = (): void => {
   const html = document.documentElement;
@@ -278,6 +295,7 @@ export const refresh = (): void => {
   const found = collect(document);
   dashboard = found.find((el) => el.localName === 'hui-root') || null;
   onDashboard = !!dashboard;
+  if (active && shell.header) followStatusBar(dashboard);
   for (const el of found) {
     const sr = el.shadowRoot;
     if (!sr) continue;
