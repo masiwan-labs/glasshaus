@@ -1,5 +1,5 @@
 import { navigate } from '../core/utils.ts';
-import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
+import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
 import { language, plural, setLanguage, t } from '../core/i18n.ts';
 import {
   HOUSE_DEFAULTS, PERSONAL_DEFAULTS, SHELL_PARTS, PILL_PARTS, NOTIFY_PARTS, type NotifyPart, type PillPart, contrastWith, followSettings, houseSettings, onSettings, parseHouse, parsePersonal,
@@ -7,6 +7,7 @@ import {
   type Density, type DeviceSettings, type HouseSettings, type PersonalSettings, type ShellPart, type Tabs,
 } from '../core/settings.ts';
 import { shellStatus } from '../shell/shell.ts';
+import { fadeCss, followScroll } from '../shell/fade.ts';
 import { toast } from '../shell/toasts.ts';
 import { troubleText } from '../shell/voice.ts';
 import { assist, followAssist, hasAssist, onAssist } from '../core/assist.ts';
@@ -119,7 +120,7 @@ export class GlasshausPanel extends LitElement {
   _onLocation = () => {
     if (!location.pathname.startsWith('/glasshaus')) return;
     const tab = new URLSearchParams(location.search).get('tab') as Tab;
-    if (tab && tab !== this._tab) { this._tab = tab; scrollTo(0, 0); }
+    if (tab && tab !== this._tab) this._tab = tab;
   };
   connectedCallback() {
     super.connectedCallback();
@@ -469,9 +470,11 @@ export class GlasshausPanel extends LitElement {
     this._house = { ...this._house, ignored };
   }
 
-  /** On a phone, the tab that is open stays in sight in the row of tabs */
+  /** On a phone, the tab that is open stays in sight in the row of tabs; another tab opens at its top */
   updated(changed: Map<string, unknown>) {
+    if (this.shadowRoot) followScroll(this.shadowRoot, '.scroll');
     if (!changed.has('_tab')) return;
+    this.shadowRoot?.querySelector('.scroll')?.scrollTo(0, 0);
     const nav = this.shadowRoot?.querySelector('nav'), on = nav?.querySelector<HTMLElement>('[aria-selected=true]');
     if (nav && on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
   }
@@ -621,7 +624,7 @@ export class GlasshausPanel extends LitElement {
       <nav role="tablist">${TABS.map(([id, label, path]) => html`
         <button role="tab" aria-selected=${String(this._tab === id)} @click=${() => { this._tab = id; history.replaceState(null, '', `?tab=${id}`); }}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${path}></path></svg><span>${t(label)}</span></button>`)}</nav>
-      <main>${body}</main>
+      <div class="scroll"><main>${body}</main></div>
       ${dirty || this._note ? html`<div class="bar" role="status">
         <span>${dirty ? t('Changes not saved yet') : this._note}</span>
         ${dirty ? html`<button class="btn ghost" @click=${() => this._discard()}>${t('Discard')}</button>
@@ -630,7 +633,10 @@ export class GlasshausPanel extends LitElement {
   }
 
   static styles = css`
-    :host{display:block;min-height:100vh;box-sizing:border-box;padding-bottom:96px;
+    /* The top of every page (src/shell/shell.ts): a glass title bar that stays in place, then the content fading out under it.
+       The panel takes the whole page, status bar of the phone included, and only its content scrolls. */
+    :host{display:flex;flex-direction:column;position:fixed;inset-block:0;inset-inline:var(--ha-sidebar-width,0px) 0;box-sizing:border-box;
+      --_gap:var(--gh-shell-gap,14px);
       --_text:var(--gh-text,var(--primary-text-color));--_muted:var(--gh-muted,var(--secondary-text-color));
       --_glass:var(--gh-glass,var(--ha-card-background,var(--card-background-color)));--_stroke:var(--gh-stroke,var(--divider-color));
       --_accent:var(--ghs-accent,var(--gh-accent,var(--primary-color)));--_accentT:var(--ghs-accent-text,var(--gh-accent-text,var(--text-primary-color,#fff)));
@@ -638,9 +644,14 @@ export class GlasshausPanel extends LitElement {
       background:var(--lovelace-background,var(--primary-background-color));background-attachment:fixed;color:var(--_text);
       font-family:var(--gh-font,Manrope,'Segoe UI',system-ui,sans-serif)}
     *{box-sizing:border-box}
-    header{display:flex;align-items:center;gap:4px;height:var(--header-height,56px);padding:0 12px}
-    h1{margin:0 0 0 8px;font-size:20px;font-weight:700}
-    nav{display:flex;gap:6px;padding:4px 16px 12px;overflow-x:auto;scrollbar-width:none}
+    header{flex:none;display:flex;align-items:center;height:60px;margin:max(var(--_gap),var(--safe-area-inset-top,0px)) var(--_gap) 0 22px;padding:0 8px 0 4px;border-radius:22px;
+      background:var(--gh-popup-background,var(--card-background-color));border:1px solid var(--_stroke);
+      box-shadow:0 18px 40px -18px var(--gh-shadow,rgba(0,0,0,.25)),inset 0 1px 0 var(--gh-highlight,transparent);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%)}
+    h1{margin:0 0 0 12px;font-size:22px;font-weight:800;letter-spacing:-.01em}
+    @media (max-width:870px){header{margin-inline:var(--_gap)}h1{font-size:20px;font-weight:700}}
+    .scroll{flex:1;min-height:0;overflow-y:auto;margin-top:8px;padding-bottom:calc(96px + var(--safe-area-inset-bottom,0px))}
+    ${unsafeCSS(fadeCss('.scroll'))}
+    nav{flex:none;display:flex;gap:6px;padding:8px 16px 0;overflow-x:auto;scrollbar-width:none}
     nav button{display:flex;align-items:center;gap:8px;border:1px solid transparent;background:none;color:var(--_muted);
       border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
     nav svg{width:18px;height:18px;fill:currentColor}
