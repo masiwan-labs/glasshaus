@@ -41,17 +41,25 @@ const ON = 'var(--ghs-accent, var(--gh-on))';
 const ON_TEXT = 'var(--ghs-accent-text, var(--gh-on-text))';
 const GLASS = 'background: var(--gh-popup-background); border: 1px solid var(--gh-stroke); box-shadow: 0 18px 40px -18px var(--gh-shadow), inset 0 1px 0 var(--gh-highlight); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%);';
 const GAP = 'var(--gh-shell-gap, 14px)';
+/* Height of the phone's status bar, which the companion app draws the pages under (0 in a browser) */
+const STATUS = 'var(--safe-area-inset-top, 0px)';
+/* Space above a title bar: the status bar already leaves room under the clock, so the usual gap isn't added to it */
+const TOP = `max(${GAP}, ${STATUS})`;
+/* The glass of the dashboard's title bar. Under a status bar it goes up to the top of the screen and to its sides, so
+   that nothing scrolls behind the clock (its top corners are off screen); without one it is the floating bar itself. */
+const BAR = `content: ''; position: absolute; z-index: -1; border-radius: 22px; pointer-events: none; ${GLASS}
+      inset: calc(-1px - ${STATUS} - min(${STATUS}, 24px)) calc(-1px - min(${STATUS}, ${GAP})) -1px;`;
 
 /* Settings and other pages with a title bar (Settings, Developer tools, History, Logbook…) */
 const SUBPAGE = `
-  .toolbar { background: none !important; border: 0 !important; height: auto !important; padding: calc(${GAP} + var(--safe-area-inset-top, 0px)) ${GAP} 0 22px !important; }
+  .toolbar { background: none !important; border: 0 !important; height: auto !important; padding: ${TOP} ${GAP} 0 22px !important; }
   :host([narrow]) .toolbar { padding-inline: ${GAP} !important; }
   .toolbar-content { ${GLASS} border-radius: 22px; height: 60px !important; padding: 0 8px !important; box-sizing: border-box; }
   .main-title { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; color: var(--gh-text) !important; }
   @media (max-width: 870px) { .main-title { font-size: 20px; font-weight: 700; } }
   ha-menu-button, ha-icon-button-arrow-prev, ::slotted([slot="toolbar-icon"]) { color: var(--gh-text) !important; }
   #tabbar a { color: inherit !important; }
-  .container { height: calc(100% - 60px - ${GAP} - var(--safe-area-inset-top, 0px)) !important; }
+  .container { height: calc(100% - 60px - ${TOP}) !important; }
   #tabbar.bottom-bar { background: var(--gh-popup-background) !important; border-top: 1px solid var(--gh-stroke) !important; }`;
 
 export const RULES: Rule[] = [
@@ -68,7 +76,9 @@ export const RULES: Rule[] = [
   { part: 'sidebar', tag: 'ha-sidebar', expect: '.menu', css: `
     :host { border-radius: 28px; ${GLASS} font-family: inherit; }
     :host([narrow]) { margin: 12px; height: calc(100% - 24px); width: calc(100% - 24px); }
-    .menu { border: 0 !important; background: none !important; height: calc(72px + var(--safe-area-inset-top, 0px)) !important; padding-inline: 8px !important; }
+    .menu { border: 0 !important; background: none !important; height: calc(72px + max(0px, ${STATUS} - ${GAP})) !important; padding-top: max(0px, ${STATUS} - ${GAP}) !important; padding-inline: 8px !important; }
+    /* On a phone, the title is level with the dashboard's title bar */
+    :host([narrow]) .menu { height: calc(64px + max(2px, ${STATUS} - 12px)) !important; padding-block: max(2px, ${STATUS} - 12px) 4px !important; }
     .title { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; color: var(--gh-text); }
     .menu ha-icon-button { color: var(--gh-muted); }
     ha-list-nav { margin-block: 0 !important; padding-inline: 8px; }
@@ -90,16 +100,16 @@ export const RULES: Rule[] = [
 
   /* Dashboard header: no bar, the title and underlined tabs on the background; glass once scrolled */
   { part: 'header', tag: 'hui-root', expect: '.toolbar', css: `
-    .header { background: transparent !important; backdrop-filter: none !important; box-shadow: none !important; padding-top: calc(${GAP} + var(--safe-area-inset-top, 0px)) !important; }
-    :host([scrolled]) .header .toolbar { ${GLASS} }
-    .toolbar { margin-inline: 22px ${GAP}; border-radius: 22px; border: 1px solid transparent !important; height: 60px !important; padding-inline: 12px 8px !important; box-sizing: border-box; transition: background .2s, box-shadow .2s; }
+    .header { background: transparent !important; backdrop-filter: none !important; box-shadow: none !important; padding-top: ${TOP} !important; }
+    :host([scrolled]) .header .toolbar::before { ${BAR} }
+    .toolbar { margin-inline: 22px ${GAP}; border-radius: 22px; border: 1px solid transparent !important; height: 60px !important; padding-inline: 12px 8px !important; box-sizing: border-box; position: relative; z-index: 0; }
     .narrow .toolbar { margin-inline: ${GAP} !important; }
     ha-tab-group { --ha-tab-indicator-color: ${ON} !important; --ha-tab-active-text-color: var(--gh-text) !important; --track-width: 3px; align-self: center !important; height: auto !important; }
     ha-tab-group-tab { --ha-tab-group-tab-height: 44px !important; height: 44px !important; color: var(--gh-muted); font-size: 15px; font-weight: 700; }
     ha-tab-group-tab::part(base) { padding-inline: 12px !important; padding-top: 11px !important; }
     .action-items { gap: 8px; }
     .action-items ha-icon-button, .action-items ha-dropdown > ha-icon-button { --ha-icon-button-size: 42px; border-radius: 50%; background: var(--gh-chip); border: 1px solid var(--gh-stroke); color: var(--gh-text); }
-    hui-view-container { padding-top: calc(60px + 2 * ${GAP} + var(--safe-area-inset-top, 0px)) !important; }
+    hui-view-container { padding-top: calc(60px + ${GAP} + ${TOP}) !important; }
     .main-title { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; color: var(--gh-text); }
     /* On a phone, page titles keep the size of the Glasshaus panel's */
     @media (max-width: 870px) { .main-title { font-size: 20px; font-weight: 700; } }` },
@@ -112,28 +122,29 @@ export const RULES: Rule[] = [
 
   /* The new Overview's banner sits under the taller header */
   { part: 'header', tag: 'ha-panel-home', expect: 'hui-root', css: `
-    .banner { top: calc(60px + 2 * ${GAP} + var(--safe-area-inset-top, 0px)) !important; left: calc(var(--ha-sidebar-width, 0px) + 22px) !important; right: ${GAP} !important; border-radius: 18px; }
+    .banner { top: calc(60px + ${GAP} + ${TOP}) !important; left: calc(var(--ha-sidebar-width, 0px) + 22px) !important; right: ${GAP} !important; border-radius: 18px; }
     @media (max-width: 870px) { .banner { left: ${GAP} !important; } }` },
 
   /* Dashboard edit mode: the bar stays glass, tinted with the accent, so it's clear the page is being edited */
   { part: 'edit', tag: 'hui-root', expect: '.toolbar', css: `
-    .edit-mode .toolbar { ${GLASS} background: color-mix(in srgb, ${ON} 16%, var(--gh-popup-background)) !important; border-color: color-mix(in srgb, ${ON} 45%, var(--gh-stroke)) !important; }
+    .edit-mode .toolbar { position: relative; z-index: 0; }
+    :host .edit-mode .toolbar::before { ${BAR} background: color-mix(in srgb, ${ON} 16%, var(--gh-popup-background)) !important; border-color: color-mix(in srgb, ${ON} 45%, var(--gh-stroke)) !important; }
     .edit-mode .main-title { font-size: 20px; }
     .edit-mode ha-button { --ha-button-border-radius: 999px; }` },
 
   /* Settings pages */
   { part: 'settings', tag: 'hass-tabs-subpage', expect: '.toolbar', css: SUBPAGE },
   { part: 'settings', tag: 'hass-subpage', expect: '.toolbar', css: `${SUBPAGE}
-  .content { height: calc(100% - 60px - ${GAP} - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px)) !important; }` },
+  .content { height: calc(100% - 60px - ${TOP} - var(--safe-area-inset-bottom, 0px)) !important; }` },
   /* Pages with a plain top bar (Settings' home, the profile…) */
   { part: 'settings', tag: 'ha-top-app-bar-fixed', expect: '.top-app-bar', css: `
-    .top-app-bar { background: none !important; box-shadow: none !important; padding: calc(${GAP} + var(--safe-area-inset-top, 0px)) ${GAP} 0 22px !important; }
+    .top-app-bar { background: none !important; box-shadow: none !important; padding: ${TOP} ${GAP} 0 22px !important; }
     :host([narrow]) .top-app-bar { padding-inline: ${GAP} !important; }
     .row { ${GLASS} border-radius: 22px; height: 60px !important; padding-inline: 4px 8px !important; }
     .title { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; line-height: 60px !important; padding-inline-start: 12px !important; color: var(--gh-text); }
     :host([narrow]) .title { font-size: 20px; font-weight: 700; }
     ::slotted([slot="navigationIcon"]), ::slotted([slot="actionItems"]) { color: var(--gh-text); }
-    .top-app-bar-fixed-adjust { top: calc(60px + ${GAP} + var(--safe-area-inset-top, 0px)) !important; }` },
+    .top-app-bar-fixed-adjust { top: calc(60px + ${TOP}) !important; }` },
   { part: 'settings', tag: 'ha-tab', expect: 'div', css: `
     :host { color: var(--gh-muted) !important; font-weight: 700; }
     :host([active]) { color: var(--gh-text) !important; }
