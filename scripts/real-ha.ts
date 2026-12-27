@@ -290,6 +290,25 @@ try {
   const wantedTags = ['ha-sidebar', 'ha-drawer', 'home-assistant-main', 'hass-tabs-subpage'];
   test('Home Assistant\'s interface in glass with a Glasshaus theme', s.active && wantedTags.every((x) => s.styled.includes(x)) && Object.values(s.parts).every((v) => v === 'on'),
     `styled: ${s.styled.join(', ') || 'nothing'}; ${s.changed?.length ? `changed: ${s.changed.join(', ')}; ` : ''}${Object.entries(s.parts || {}).filter(([, v]) => v !== 'on').map(([k, v]) => `${k} ${v}`).join(', ') || 'all parts on'}`);
+  // Home Assistant skips the theme when its configuration arrives after its themes (a matter of milliseconds, at random):
+  // here the configuration is held back for a second, and the page must still end up with its theme
+  const late = await contextInfo.newPage();
+  await late.clock.setFixedTime(HOUR);
+  let held = 0;
+  await late.routeWebSocket(/\/api\/websocket/, (socket) => {
+    const ha = socket.connectToServer(), configs = new Set();
+    const list = (m) => { const x = JSON.parse(String(m)); return Array.isArray(x) ? x : [x]; };
+    socket.onMessage((m) => { for (const x of list(m)) if (x.type === 'get_config') configs.add(x.id); ha.send(m); });
+    ha.onMessage((m) => {
+      for (const x of list(m)) {
+        if (x.type === 'result' && configs.has(x.id)) { held++; setTimeout(() => socket.send(JSON.stringify(x)), 1000); } else socket.send(JSON.stringify(x));
+      }
+    });
+  });
+  await late.goto(`${HA}/config/dashboard`);
+  const themed = await late.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--gh-glass').trim() !== '', null, { timeout: 15000 }).then(() => true, () => false);
+  test('The theme is there even when Home Assistant answers in the wrong order', held > 0 && themed, `configuration held back: ${held > 0}; theme applied: ${themed}`);
+  await late.close();
   // The sidebar's scroll bar: the browser's one hidden, Glasshaus's thin thumb shown while scrolling, then gone (src/shell/thumb.ts)
   const size = page.viewportSize();
   await page.setViewportSize({ width: 1280, height: 420 }); // a PC window, short enough for the list to scroll

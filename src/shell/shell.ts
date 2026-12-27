@@ -351,6 +351,16 @@ export const shellStatus = (): ShellStatus => ({
   changed: [...changed].map((r) => `${r.tag} (${r.part})`),
 });
 
+/* Home Assistant applies the theme when its list of themes arrives, but gives up, for the whole visit, if its
+   configuration is not there yet: now and then a page opens without its theme (hass.themes.theme stays empty).
+   Reading the list again through Home Assistant's own collection makes it apply the theme, and saves nothing. */
+let themeTries = 0;
+const applyMissedTheme = (hass?: Hass) => {
+  if (!hass?.config || !hass.themes?.themes || hass.themes.theme || themeTries >= 5) return;
+  themeTries++;
+  hass.connection?._thm?.refresh?.()?.catch(() => {});
+};
+
 /* Starts on Home Assistant's own pages only (not on the demo site, nor in the documentation scripts) */
 const start = () => {
   const style = document.createElement('style');
@@ -361,6 +371,7 @@ const start = () => {
   const tick = () => {
     const app = document.querySelector('home-assistant') as (Element & { hass?: Hass }) | null;
     if (!app) { if (++tries > 20) clearInterval(timer); return; }
+    applyMissedTheme(app.hass);
     followSettings(app.hass);
     followToasts(app.hass, onPill);
     if (app.hass?.states) followEnds(app.hass);
