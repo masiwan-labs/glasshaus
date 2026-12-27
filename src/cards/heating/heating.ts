@@ -24,6 +24,9 @@ const MEMORY = 'glasshaus:heating';
 const remembered = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(MEMORY) || '{}'); } catch { return {}; } };
 const remember = (states: Record<string, string>) => { try { localStorage.setItem(MEMORY, JSON.stringify({ ...remembered(), ...states })); } catch { /* no storage */ } };
 
+/* The radiator icon (mdi:radiator) in four pieces: while it heats, its three waves rise one after the other */
+const RADIATOR = html`<svg class="rad" viewBox="0 0 24 24" aria-hidden="true"><path class="w" d="M7.95,3L6.53,5.19L7.95,7.4H7.94L5.95,10.5L4.22,9.6L5.64,7.39L4.22,5.19L6.22,2.09L7.95,3"/><path class="w" d="M13.95,2.89L12.53,5.1L13.95,7.3L13.94,7.31L11.95,10.4L10.22,9.5L11.64,7.3L10.22,5.1L12.22,2L13.95,2.89"/><path class="w" d="M20,2.89L18.56,5.1L20,7.3V7.31L18,10.4L16.25,9.5L17.67,7.3L16.25,5.1L18.25,2L20,2.89"/><path d="M2,22V14A2,2 0 0,1 4,12H20A2,2 0 0,1 22,14V22H20V20H4V22H2M6,14A1,1 0 0,0 5,15V17A1,1 0 0,0 6,18A1,1 0 0,0 7,17V15A1,1 0 0,0 6,14M10,14A1,1 0 0,0 9,15V17A1,1 0 0,0 10,18A1,1 0 0,0 11,17V15A1,1 0 0,0 10,14M14,14A1,1 0 0,0 13,15V17A1,1 0 0,0 14,18A1,1 0 0,0 15,17V15A1,1 0 0,0 14,14M18,14A1,1 0 0,0 17,15V17A1,1 0 0,0 18,18A1,1 0 0,0 19,17V15A1,1 0 0,0 18,14Z"/></svg>`;
+
 export class GlasshausHeatingCard extends GlassBase {
   /** Temperatures asked with − and +, shown at once: sent a moment later, then confirmed by the thermostat */
   declare _want: Map<string, { v: number; timer?: ReturnType<typeof setTimeout> }>;
@@ -162,10 +165,17 @@ export class GlasshausHeatingCard extends GlassBase {
     .row{display:flex;align-items:center;gap:12px;padding:9px 2px}
     .row+.row{border-top:1px solid var(--_stroke)}
     .ic.heating{background:var(--_heat);color:var(--_heatI)}.ic.cooling{background:var(--_cool);color:var(--_coolI)}
+    .rad{width:22px;height:22px;fill:currentColor;overflow:visible}
+    .rad .w{animation:ht-rise 2.6s ease-in-out infinite}.rad .w:nth-child(2){animation-delay:-1.9s}.rad .w:nth-child(3){animation-delay:-1.1s}
+    @keyframes ht-rise{0%{transform:translateY(2.2px);opacity:.15}45%{transform:none;opacity:1}100%{transform:translateY(-2.6px);opacity:.1}}
+    .ic.cooling ha-icon{animation:gh-spin 14s linear infinite}
+    /* A soft ring breathes around the rooms being heated or cooled */
+    .ic.heating::after,.ic.cooling::after{content:'';position:absolute;border-radius:50%;box-shadow:0 0 0 1px var(--_heatG),0 0 10px var(--_heatG);inset:0;opacity:.25;animation:ht-ring 5s ease-in-out infinite}
+    .ic.cooling::after{box-shadow:0 0 0 1px var(--_coolG),0 0 10px var(--_coolG)}
+    @keyframes ht-ring{0%,100%{opacity:.1}50%{opacity:.65}}
     .off .ic{color:var(--_muted)}
     .t{flex:1;min-width:0}.t .lbl{margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-    .set{display:flex;align-items:center;gap:2px;flex:none}
-    .set .rb{width:38px;height:38px}.set .rb ha-icon{--mdc-icon-size:18px}
+    .set{flex:none}.set .v{min-width:46px;font-size:16px}
     .v{min-width:60px;text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
     .v.word{font-size:13px;font-weight:600;color:var(--_muted);padding-right:4px;text-align:right}
     .all{width:100%;margin-top:10px}
@@ -194,9 +204,9 @@ export class GlasshausHeatingCard extends GlassBase {
     const line = [a.current_temperature != null ? t('now {temp}°', { temp: num(a.current_temperature, 1) }) : '', doing].filter(Boolean).join(' · ');
     const step = (direction: number) => () => this.step(this.st(r.entity)!, direction);
     return html`<div class="row press ${on ? '' : 'off'}" tabindex="0" role="button" aria-label=${`${name}, ${line}`} ${press(tap, hold)}>
-      <div class="ic ${heating ? 'heating' : cooling ? 'cooling' : ''}${this.anim(r.entity)}">${icon(r.icon || a.icon || (cooling ? 'mdi:snowflake' : on ? 'mdi:radiator' : 'mdi:radiator-off'))}</div>
+      <div class="ic ${heating ? 'heating' : cooling ? 'cooling' : ''}${this.anim(r.entity)}">${heating && !r.icon && !a.icon ? RADIATOR : icon(r.icon || a.icon || (cooling ? 'mdi:snowflake' : on ? 'mdi:radiator' : 'mdi:radiator-off'))}</div>
       <div class="t"><div class="name">${name}</div><div class="lbl m">${line}</div></div>
-      ${on && target != null ? html`<div class="set" ${stopEvents()} @keydown=${(e: Event) => e.stopPropagation()}>
+      ${on && target != null ? html`<div class="set cap" ${stopEvents()} @keydown=${(e: Event) => e.stopPropagation()}>
         <button class="rb" aria-label=${`${name}: ${t('Lower')}`} @click=${step(-1)}>${icon('mdi:minus')}</button><div class="v" aria-live="polite">${num(target, 1)}°</div>
         <button class="rb" aria-label=${`${name}: ${t('Raise')}`} @click=${step(1)}>${icon('mdi:plus')}</button></div>`
         : html`<div class="v ${on && range ? '' : 'word'}">${on ? range : t('Off')}</div>`}</div>`;

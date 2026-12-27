@@ -1,5 +1,5 @@
 import { GlassBase } from '../../core/base.ts';
-import { html, type TemplateResult } from 'lit';
+import { html } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { stopEvents } from '../../core/lit.ts';
 import { domainOf, domainText, hvacActionText, stateText, entIcon, icon, isActive, isUnavailable, num, stateLabel } from '../../core/utils.ts';
@@ -27,15 +27,25 @@ export class GlassTileCard extends GlassBase {
     .big.xl{font-size:30px}
     .big.now{font-size:15px;font-weight:700;line-height:1.25;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:${(this._config.height || 150) < 130 ? 1 : 2}}.row{display:flex;justify-content:space-between;align-items:flex-start}
     .img{position:absolute;right:8px;bottom:8px;max-width:46%;max-height:62%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
-    .step{display:flex;gap:6px}.step .rb{width:36px;height:36px}.step ha-icon{--mdc-icon-size:18px}
     .lamp{position:absolute;inset:0;background:var(--_warm);pointer-events:none;opacity:.45}.lamp~.z .lbl{color:var(--_text)}
     .card.sl{touch-action:pan-y}.card.sliding .fill{transition:none}
     .hint{position:absolute;left:14px;right:14px;bottom:8px;height:3px;border-radius:2px;background:var(--_chip);opacity:0;transition:opacity .2s}
     .card.sliding .hint{opacity:1}
     /* Low tile: no room for the value under the name, it goes beside the icon */
     .low .row{align-items:center;gap:6px}.low .ic{width:34px;height:34px}.low .ic ha-icon{--mdc-icon-size:19px}
-    .low .big{flex:1;min-width:0;margin:0;font-size:18px;text-align:right}.low .big.xl{font-size:16px;letter-spacing:-.3px}.low .big.now{display:block;white-space:nowrap;font-size:14px}.low .step{gap:4px}.low .step .rb{width:28px;height:28px}
+    .low .big{flex:1;min-width:0;margin:0;font-size:18px;text-align:right}.low .big.xl{font-size:16px;letter-spacing:-.3px}.low .big.now{display:block;white-space:nowrap;font-size:14px}
     .low .lbl,.low .name{line-height:1.25}
+    /* Thermostat: room on top, − temperature + in a glass capsule below */
+    .set .row{justify-content:flex-start;align-items:center;gap:10px}.set .tt{flex:1;min-width:0}.set .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .set:not(.low) .name{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+    .set .cap{margin:0 -4px -4px}.set .cap .big{flex:1;min-width:0;margin:0;text-align:center;font-size:22px;letter-spacing:0;overflow:visible}
+    .set .img{position:static;flex:none;width:44px;height:44px;max-width:none;max-height:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+    .set.low{padding:8px 14px 12px 9px}.set.low .row{gap:8px}.set.low .ic{width:30px;height:30px}.set.low .ic ha-icon{--mdc-icon-size:17px}.set.low .img{width:30px;height:30px}
+    .set.low .tt{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.set.low .lbl{flex:none;font-size:13px;font-variant-numeric:tabular-nums}
+    .set.low .cap{margin:0 -7px -7px -2px}
+    ${domainOf(this._config.entity) === 'climate' ? `:host{container-type:inline-size}.act{display:none}@container (min-width:230px){.act{display:inline}}
+    @container (max-width:165px){.set.low{padding:12px 14px}.set.low .ic,.set.low .img{display:none}.set.low .cap{margin-left:-7px}}
+    @container (max-width:150px){.set .cap .rb{width:auto;flex:1;min-width:30px}.set .cap .big,.set.low .cap .big{flex:none;font-size:16px}.set:not(.low) .ic,.set:not(.low) .img{display:none}}` : ''}
     .silent .name,.silent .big{color:var(--_muted)}
     /* Three low tiles side by side */
     ${(this._config.height || 150) < 145 ? ':host{container-type:inline-size}@container (max-width:150px){.card{padding:12px 10px}.low .big{font-size:15px}.low .name{font-size:13px;letter-spacing:-.2px}}' : ''}${GAUGE_CSS}`;
@@ -50,9 +60,9 @@ export class GlassTileCard extends GlassBase {
     if (d === 'lock') return s === 'locked' ? { fill: 100, bg: 'var(--_ok)', ic: 'ok' } : { fill: 100, bg: 'var(--_heat)', ic: 'heat' };
     if (d === 'climate') {
       const act = a.hvac_action;
-      if (act === 'heating' || (s === 'heat' && !act)) return { fill: 60, bg: 'var(--_heat)', ic: 'heat' };
-      if (act === 'cooling' || (s === 'cool' && !act)) return { fill: 60, bg: 'var(--_cool)', ic: 'cool' };
-      return s !== 'off' ? { fill: 0, ic: s === 'cool' ? 'cool' : 'heat' } : {};
+      if (act === 'heating' || (s === 'heat' && !act)) return { air: 'on', ic: 'heat' };
+      if (act === 'cooling' || (s === 'cool' && !act)) return { air: 'on cold', ic: 'cool' };
+      return s !== 'off' ? { ic: s === 'cool' ? 'cool' : 'heat' } : {};
     }
     if (d === 'cover') return s === 'open' || s === 'opening' ? { fill: a.current_position != null ? a.current_position : 100, bg: 'var(--_cool)', ic: 'cool' } : {};
     if (d === 'binary_sensor') return s === 'on' ? { fill: 100, bg: 'var(--_heat)', ic: 'heat' } : {};
@@ -93,7 +103,8 @@ export class GlassTileCard extends GlassBase {
     let label = c.label || (d === 'switch' && a.device_class === 'outlet' ? t('Outlet') : domainText(d)) || '';
     let big = stateLabel(this._hass, st);
     let xl = false;
-    let extra: TemplateResult | string = '';
+    let current = '';
+    let step: ((direction: number) => () => void) | null = null;
     const gone = isUnavailable(st);
     if (d === 'climate' && !gone) {
       const act = hvacActionText(a.hvac_action) || stateText(st.state) || '';
@@ -101,12 +112,12 @@ export class GlassTileCard extends GlassBase {
       big = st.state === 'off' ? t('Off') : a.temperature != null ? `${num(a.temperature, 1)}°` : stateText(st.state) || st.state;
       xl = st.state !== 'off';
       if (st.state !== 'off' && a.temperature != null && c.controls !== false) {
-        const setpoint = (direction: number) => () => {
-          const step = st.attributes.target_temp_step || c.step || 0.5;
-          const target = Number(st.attributes.temperature) + direction * step;
+        current = a.current_temperature != null ? `${num(a.current_temperature, 1)}°` : '';
+        step = (direction) => () => {
+          const by = st.attributes.target_temp_step || c.step || 0.5;
+          const target = Number(st.attributes.temperature) + direction * by;
           this._hass.callService('climate', 'set_temperature', { entity_id: c.entity, temperature: Math.round(target * 10) / 10 });
         };
-        extra = html`<div class="step"><button class="rb" id="dn" aria-label=${t('Lower')} ${stopEvents()} @click=${setpoint(-1)}>${icon('mdi:minus')}</button><button class="rb" id="up" aria-label=${t('Raise')} ${stopEvents()} @click=${setpoint(1)}>${icon('mdi:plus')}</button></div>`;
       }
     }
     if (d === 'light' && st.state === 'on' && a.brightness == null) big = t('light|On');
@@ -126,13 +137,26 @@ export class GlassTileCard extends GlassBase {
     const fill = f ? html`<div class="fill" style="width:${f.from}%;background:${lk.bg || sl.bg}" data-w="${f.w}%"></div>` : '';
     const low = (c.height || 150) < 145;
     const value = html`<div class="big ${xl ? 'xl' : title ? 'now' : ''}" .textContent=${live(big)}></div>`;
+    /* Always there, so that the light fades in and out with the heating */
+    const air = d === 'climate' ? html`<div class="air ${lk.air || ''}"></div>` : '';
+    const iconBox = html`<div class="ic ${gauge ? gaugeIcon(gauge) : lk.ic || ''}${this.anim(c.entity)}">${entIcon(st, c.icon || (gauge?.kind === 'sun' && !a.icon ? 'mdi:solar-power-variant' : undefined))}</div>`;
+    const name = html`<div class="name">${c.name || a.friendly_name || c.entity}</div>`;
+    const picture = c.image ? html`<img class="img" src=${c.image} alt="">` : '';
+    if (step) {
+      const doing = hvacActionText(a.hvac_action) || stateText(st.state) || '';
+      const line = low ? (current ? html`<div class="lbl m" title=${label}>${current}</div>` : '')
+        : html`<div class="lbl m">${c.label || (current ? html`${doing ? html`<span class="act">${doing} · </span>` : ''}${t('now {temp}°', { temp: num(a.current_temperature, 1) })}` : doing)}</div>`;
+      return html`<div class="card press set${low ? ' low' : ''}" tabindex="0" role="button" aria-label=${[c.name || a.friendly_name, label].filter(Boolean).join(', ')} ${this.press(c.entity, c.tap_action, c.hold_action)}
+        >${air}<div class="z row">${picture || iconBox}<div class="tt">${name}${line}</div></div>
+        <div class="cap" ${stopEvents()} @keydown=${(e: Event) => e.stopPropagation()}><button class="rb" id="dn" aria-label=${t('Lower')} @click=${step(-1)}>${icon('mdi:minus')}</button>${value}<button class="rb" id="up" aria-label=${t('Raise')} @click=${step(1)}>${icon('mdi:plus')}</button></div></div>`;
+    }
     return html`<div class="card press ${sl ? 'sl' : ''}${low ? ' low' : ''}${gone ? ' silent' : ''}" tabindex="0" role="button" style=${lamp} aria-label=${c.name || a.friendly_name}
       ${this.press(c.entity, c.tap_action, c.hold_action)} @pointerdown=${sl ? (e: PointerEvent) => this.dragStart(e, sl) : null}
       @pointermove=${sl ? (e: PointerEvent) => this.drag(e, sl) : null} @pointerup=${sl ? () => this.dragFinish(sl) : null} @pointercancel=${sl ? () => this.dragFinish(sl) : null}
-      >${lamp ? html`<div class="lamp"></div>` : ''}${gauge ? drawGauge(gauge) : ''}${fill}${sl ? html`<div class="hint"><div class="fill" style="border-radius:2px;background:var(--_text)"></div></div>` : ''}
-      ${c.image ? html`<img class="img" src=${c.image} alt="">` : ''}
-      <div class="z row"><div class="ic ${gauge ? gaugeIcon(gauge) : lk.ic || ''}${this.anim(c.entity)}">${entIcon(st, c.icon || (gauge?.kind === 'sun' && !a.icon ? 'mdi:solar-power-variant' : undefined))}</div>${low ? value : ''}${extra}</div>
-      <div class="z"><div class="lbl m">${label}</div><div class="name">${c.name || a.friendly_name || c.entity}</div>
+      >${lamp ? html`<div class="lamp"></div>` : ''}${gauge ? drawGauge(gauge) : ''}${air}${fill}${sl ? html`<div class="hint"><div class="fill" style="border-radius:2px;background:var(--_text)"></div></div>` : ''}
+      ${picture}
+      <div class="z row">${iconBox}${low ? value : ''}</div>
+      <div class="z"><div class="lbl m">${label}</div>${name}
       ${low ? '' : value}</div></div>`;
   }
 
