@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.17.0](https://github.com/masiwan-labs/glasshaus/compare/v0.16.2...v0.17.0) (2026-12-27)
+
+
+### Features
+
+* bigger thermostat buttons and a soft glow while heating ([#205](https://github.com/masiwan-labs/glasshaus/issues/205)) ([672680c](https://github.com/masiwan-labs/glasshaus/commit/672680cd022cc3ae6c6a97fe676f17b6b709aea9))
+* report a problem from the Glasshaus panel ([#201](https://github.com/masiwan-labs/glasshaus/issues/201)) ([c443e90](https://github.com/masiwan-labs/glasshaus/commit/c443e90e2489ab45003916b6e223bd683c8dcd4d))
+
+
+### Bug fixes
+
+* grey, struck-through icon for devices that no longer answer ([#202](https://github.com/masiwan-labs/glasshaus/issues/202)) ([7d64f36](https://github.com/masiwan-labs/glasshaus/commit/7d64f362d51c3fbdff39443c7024f9523d3c9764))
+* keep the bottom bar of dialogs readable over scrolling text ([#199](https://github.com/masiwan-labs/glasshaus/issues/199)) ([c216c34](https://github.com/masiwan-labs/glasshaus/commit/c216c3459bcfd3d34723d42f379b9f7b335af0ed))
+* match the demo's sky, greeting and forecast to the sun in Paris ([#203](https://github.com/masiwan-labs/glasshaus/issues/203)) ([7862ce3](https://github.com/masiwan-labs/glasshaus/commit/7862ce3de0094d83beb0574db5c1c64dd195dad1))
+
 ## [0.16.2](https://github.com/masiwan-labs/glasshaus/compare/v0.16.1...v0.16.2) (2026-12-27)
 
 
