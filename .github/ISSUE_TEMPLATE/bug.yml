@@ -5,7 +5,7 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: Thanks for taking the time! You can write in English or in French.
+      value: Thanks for taking the time! This report is public. You can write in English or in French.
   - type: textarea
     id: problem
     attributes:
@@ -32,7 +32,7 @@ body:
     id: version
     attributes:
       label: Glasshaus version
-      description: Shown in the browser console ("GLASSHAUS v…"), in the Marketplace, or on the downloaded release.
+      description: Shown in the Glasshaus panel (sidebar), About tab. "Report a problem", in the same tab, fills in this field and the next ones.
       placeholder: 1.0.0
     validations:
       required: true
@@ -42,11 +42,11 @@ body:
       label: Home Assistant version
       description: Settings › About.
       placeholder: 2026.12.2
-  - type: dropdown
+  - type: input
     id: theme
     attributes:
       label: Theme
-      options: [Glasshaus Midnight, Glasshaus Graphite, Glasshaus Aurora, Glasshaus Dune, Glasshaus Sage, Glasshaus Pastel, Glasshaus Blossom, Glasshaus Sky, Glasshaus Mint, Glasshaus Coral, Glasshaus Electric, Glasshaus Citrus, Another theme]
+      placeholder: Glasshaus Midnight (dark)
   - type: input
     id: device
     attributes:

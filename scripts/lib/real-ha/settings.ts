@@ -138,6 +138,18 @@ export async function testSettings(page, ws, ha: string, output: string) {
     const c = await chrome();
     return [c.sidebar && c.header, `sidebar ${c.sidebar ? 'shown' : 'hidden'}, header ${c.header ? 'shown' : 'hidden'}`];
   });
+  // "Report a problem" in the panel: the versions and the theme Home Assistant really gives
+  await trial('Report a problem: the form gets the real versions', async () => {
+    await page.goto(`${ha}/glasshaus?tab=about`);
+    const link = page.locator('glasshaus-panel .report a');
+    await link.waitFor({ timeout: 30000 });
+    await page.waitForTimeout(1500);
+    await link.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: join(output, 'settings-report.jpg'), type: 'jpeg', quality: 85 });
+    const sent = new URL(await link.getAttribute('href')).searchParams;
+    const wanted = await page.evaluate(() => document.querySelector('home-assistant').hass.config.version);
+    return [!!wanted && sent.get('ha-version') === wanted && !!sent.get('version') && !!sent.get('device') && /\((dark|light)\)$/.test(sent.get('theme') || ''), [...sent.values()].join(' · ')];
+  });
   await house(null);
   await ws({ type: 'lovelace/dashboards/list' }).then((l) => l.find((d) => d.url_path === url)).then((d) => d && ws({ type: 'lovelace/dashboards/delete', dashboard_id: d.id }));
   return results;

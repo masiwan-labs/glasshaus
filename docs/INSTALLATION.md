@@ -72,7 +72,7 @@ Adding the integration also puts **Glasshaus** in the sidebar:
 - **Dashboards**: the automatic dashboard and the setup wizard (step 4), **Convert** for a dashboard made with Home Assistant's cards or Mushroom, and **Rearrange** for one you already have;
 - **Check-up**: the batteries to change, the devices that no longer answer and those without a room (below);
 - **For me**: the language of the cards (English, French, German or Spanish), the animations, the density and the tabs, for you only; the alerts on your phone (below); and *This device*, the wall tablet mode (below);
-- **About**: what is installed, and the settings saved to a file or read back.
+- **About**: what is installed, **Report a problem** (a GitHub form with the versions, the theme and the browser already filled in; nothing is sent until you submit it), and the settings saved to a file or read back.
 
 The house's settings are an administrator's; they are kept by Home Assistant (so in its backups) and apply at once on every device.
 The *Dashboards* tab also creates the automatic dashboard (step 4).

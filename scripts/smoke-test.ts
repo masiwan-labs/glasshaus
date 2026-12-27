@@ -275,7 +275,7 @@ for (const lang of ['en', 'fr', 'de', 'es']) {
       document.body.append(panel);
       const found: string[] = [];
       let choices = 0;
-      for (const tab of ['look', 'interface', 'personal']) {
+      for (const tab of ['look', 'interface', 'personal', 'about']) {
         panel._tab = tab;
         panel._device = { ...panel._device, tablet: true, night: true }; // shows every setting of the wall tablet
         await panel.updateComplete;
