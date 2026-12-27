@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.1](https://github.com/masiwan-labs/glasshaus/compare/v0.16.0...v0.16.1) (2026-12-27)
+
+
+### Bug fixes
+
+* nothing scrolls behind the phone's status bar, and no empty band under it ([#192](https://github.com/masiwan-labs/glasshaus/issues/192)) ([2b5a16a](https://github.com/masiwan-labs/glasshaus/commit/2b5a16a4b30a435fa90230c244e284a3c57d274b))
+
 ## [0.16.0](https://github.com/masiwan-labs/glasshaus/compare/v0.15.0...v0.16.0) (2026-12-26)
 
 
