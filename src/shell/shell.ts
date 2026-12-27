@@ -41,17 +41,26 @@ const ON = 'var(--ghs-accent, var(--gh-on))';
 const ON_TEXT = 'var(--ghs-accent-text, var(--gh-on-text))';
 const GLASS = 'background: var(--gh-popup-background); border: 1px solid var(--gh-stroke); box-shadow: 0 18px 40px -18px var(--gh-shadow), inset 0 1px 0 var(--gh-highlight); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%);';
 const GAP = 'var(--gh-shell-gap, 14px)';
+/* Height of the phone's status bar, which the companion app draws the pages under (0 in a browser) */
+const STATUS = 'var(--safe-area-inset-top, 0px)';
+/* Space above a title bar: the status bar already leaves room under the clock, so the usual gap isn't added to it */
+const TOP = `max(${GAP}, ${STATUS})`;
+/* Under a status bar (gh-status-bar, set by followStatusBar), a dashboard behaves like the settings pages: its background
+   stays still, and the cards fade out just below the title bar instead of showing behind the clock. The background can't
+   hide the cards, being under them: a strip of it is drawn again above them, over the same area so that no edge shows. */
+const FADE = `linear-gradient(#000 calc(var(--edge) + 8px), rgba(0, 0, 0, .5) calc(var(--edge) + 18px), rgba(0, 0, 0, .15) calc(var(--edge) + 28px), transparent calc(var(--edge) + 38px))`;
+const STRIP = `content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; --edge: calc(60px + ${TOP}); mask-image: ${FADE}; -webkit-mask-image: ${FADE};`;
 
 /* Settings and other pages with a title bar (Settings, Developer tools, History, Logbook…) */
 const SUBPAGE = `
-  .toolbar { background: none !important; border: 0 !important; height: auto !important; padding: calc(${GAP} + var(--safe-area-inset-top, 0px)) ${GAP} 0 22px !important; }
+  .toolbar { background: none !important; border: 0 !important; height: auto !important; padding: ${TOP} ${GAP} 0 22px !important; }
   :host([narrow]) .toolbar { padding-inline: ${GAP} !important; }
   .toolbar-content { ${GLASS} border-radius: 22px; height: 60px !important; padding: 0 8px !important; box-sizing: border-box; }
   .main-title { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; color: var(--gh-text) !important; }
   @media (max-width: 870px) { .main-title { font-size: 20px; font-weight: 700; } }
   ha-menu-button, ha-icon-button-arrow-prev, ::slotted([slot="toolbar-icon"]) { color: var(--gh-text) !important; }
   #tabbar a { color: inherit !important; }
-  .container { height: calc(100% - 60px - ${GAP} - var(--safe-area-inset-top, 0px)) !important; }
+  .container { height: calc(100% - 60px - ${TOP}) !important; }
   #tabbar.bottom-bar { background: var(--gh-popup-background) !important; border-top: 1px solid var(--gh-stroke) !important; }`;
 
 export const RULES: Rule[] = [
@@ -62,13 +71,15 @@ export const RULES: Rule[] = [
     :host([modal]) { --ha-sidebar-width: unset; }
     partial-panel-resolver::before { background: var(--lovelace-background, var(--primary-background-color)) !important; }` },
   { part: 'sidebar', tag: 'ha-drawer', expect: '.sidebar-shell, wa-drawer', css: `
-    .sidebar-shell { border: 0 !important; padding: ${GAP} 0 ${GAP} ${GAP}; }
+    .sidebar-shell { border: 0 !important; padding: ${TOP} 0 ${GAP} ${GAP}; }
     :host([type="modal"]) .sidebar-shell, wa-drawer { padding: 0; }
     wa-drawer::part(dialog) { background: transparent !important; box-shadow: none !important; }` },
   { part: 'sidebar', tag: 'ha-sidebar', expect: '.menu', css: `
     :host { border-radius: 28px; ${GLASS} font-family: inherit; }
-    :host([narrow]) { margin: 12px; height: calc(100% - 24px); width: calc(100% - 24px); }
-    .menu { border: 0 !important; background: none !important; height: calc(72px + var(--safe-area-inset-top, 0px)) !important; padding-inline: 8px !important; }
+    :host([narrow]) { margin: max(12px, ${STATUS}) 12px 12px; height: calc(100% - 12px - max(12px, ${STATUS})); width: calc(100% - 24px); }
+    .menu { border: 0 !important; background: none !important; height: 72px !important; padding-top: 0 !important; padding-inline: 8px !important; }
+    /* On a phone, the title is level with the dashboard's title bar */
+    :host([narrow]) .menu { height: 64px !important; padding-block: 0 4px !important; }
     .title { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; color: var(--gh-text); }
     .menu ha-icon-button { color: var(--gh-muted); }
     ha-list-nav { margin-block: 0 !important; padding-inline: 8px; }
@@ -90,8 +101,11 @@ export const RULES: Rule[] = [
 
   /* Dashboard header: no bar, the title and underlined tabs on the background; glass once scrolled */
   { part: 'header', tag: 'hui-root', expect: '.toolbar', css: `
-    .header { background: transparent !important; backdrop-filter: none !important; box-shadow: none !important; padding-top: calc(${GAP} + var(--safe-area-inset-top, 0px)) !important; }
+    .header { background: transparent !important; backdrop-filter: none !important; box-shadow: none !important; padding-top: ${TOP} !important; }
     :host([scrolled]) .header .toolbar { ${GLASS} }
+    :host([gh-status-bar]) hui-view-background { position: fixed !important; }
+    :host([gh-status-bar][scrolled]) .header::before { ${STRIP} background: var(--primary-background-color); }
+    :host([gh-status-bar][scrolled]) .header::after { ${STRIP} background: var(--gh-shell-wall); opacity: var(--gh-shell-wall-opacity, 1); }
     .toolbar { margin-inline: 22px ${GAP}; border-radius: 22px; border: 1px solid transparent !important; height: 60px !important; padding-inline: 12px 8px !important; box-sizing: border-box; transition: background .2s, box-shadow .2s; }
     .narrow .toolbar { margin-inline: ${GAP} !important; }
     ha-tab-group { --ha-tab-indicator-color: ${ON} !important; --ha-tab-active-text-color: var(--gh-text) !important; --track-width: 3px; align-self: center !important; height: auto !important; }
@@ -99,7 +113,7 @@ export const RULES: Rule[] = [
     ha-tab-group-tab::part(base) { padding-inline: 12px !important; padding-top: 11px !important; }
     .action-items { gap: 8px; }
     .action-items ha-icon-button, .action-items ha-dropdown > ha-icon-button { --ha-icon-button-size: 42px; border-radius: 50%; background: var(--gh-chip); border: 1px solid var(--gh-stroke); color: var(--gh-text); }
-    hui-view-container { padding-top: calc(60px + 2 * ${GAP} + var(--safe-area-inset-top, 0px)) !important; }
+    hui-view-container { padding-top: calc(60px + ${GAP} + ${TOP}) !important; }
     .main-title { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; color: var(--gh-text); }
     /* On a phone, page titles keep the size of the Glasshaus panel's */
     @media (max-width: 870px) { .main-title { font-size: 20px; font-weight: 700; } }` },
@@ -112,7 +126,7 @@ export const RULES: Rule[] = [
 
   /* The new Overview's banner sits under the taller header */
   { part: 'header', tag: 'ha-panel-home', expect: 'hui-root', css: `
-    .banner { top: calc(60px + 2 * ${GAP} + var(--safe-area-inset-top, 0px)) !important; left: calc(var(--ha-sidebar-width, 0px) + 22px) !important; right: ${GAP} !important; border-radius: 18px; }
+    .banner { top: calc(60px + ${GAP} + ${TOP}) !important; left: calc(var(--ha-sidebar-width, 0px) + 22px) !important; right: ${GAP} !important; border-radius: 18px; }
     @media (max-width: 870px) { .banner { left: ${GAP} !important; } }` },
 
   /* Dashboard edit mode: the bar stays glass, tinted with the accent, so it's clear the page is being edited */
@@ -124,16 +138,16 @@ export const RULES: Rule[] = [
   /* Settings pages */
   { part: 'settings', tag: 'hass-tabs-subpage', expect: '.toolbar', css: SUBPAGE },
   { part: 'settings', tag: 'hass-subpage', expect: '.toolbar', css: `${SUBPAGE}
-  .content { height: calc(100% - 60px - ${GAP} - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px)) !important; }` },
+  .content { height: calc(100% - 60px - ${TOP} - var(--safe-area-inset-bottom, 0px)) !important; }` },
   /* Pages with a plain top bar (Settings' home, the profile…) */
   { part: 'settings', tag: 'ha-top-app-bar-fixed', expect: '.top-app-bar', css: `
-    .top-app-bar { background: none !important; box-shadow: none !important; padding: calc(${GAP} + var(--safe-area-inset-top, 0px)) ${GAP} 0 22px !important; }
+    .top-app-bar { background: none !important; box-shadow: none !important; padding: ${TOP} ${GAP} 0 22px !important; }
     :host([narrow]) .top-app-bar { padding-inline: ${GAP} !important; }
     .row { ${GLASS} border-radius: 22px; height: 60px !important; padding-inline: 4px 8px !important; }
     .title { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; line-height: 60px !important; padding-inline-start: 12px !important; color: var(--gh-text); }
     :host([narrow]) .title { font-size: 20px; font-weight: 700; }
     ::slotted([slot="navigationIcon"]), ::slotted([slot="actionItems"]) { color: var(--gh-text); }
-    .top-app-bar-fixed-adjust { top: calc(60px + ${GAP} + var(--safe-area-inset-top, 0px)) !important; }` },
+    .top-app-bar-fixed-adjust { top: calc(60px + ${TOP}) !important; }` },
   { part: 'settings', tag: 'ha-tab', expect: 'div', css: `
     :host { color: var(--gh-muted) !important; font-weight: 700; }
     :host([active]) { color: var(--gh-text) !important; }
@@ -256,6 +270,21 @@ const fits = (el: Element, sr: ShadowRoot, r: Rule) => {
 
 const wanted = (r: Rule) => (r.when ? r.when() : active && houseSettings().shell[r.part]) && !changed.has(r);
 
+/* Is the dashboard drawn under a phone's status bar? Then the strip behind its title bar (STRIP) copies the background
+   of the view, which can have its own (picture, opacity, theme) */
+const followStatusBar = (root: Element | null) => {
+  const wall = root?.shadowRoot?.querySelector('hui-view-background');
+  if (!root || !wall) return;
+  const under = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top')) > 0;
+  if (root.hasAttribute('gh-status-bar') !== under) root.toggleAttribute('gh-status-bar', under);
+  if (!under) return;
+  const { background, opacity } = getComputedStyle(wall);
+  const style = (root as HTMLElement).style;
+  for (const [name, value] of [['--gh-shell-wall', background], ['--gh-shell-wall-opacity', opacity]]) {
+    if (style.getPropertyValue(name) !== value) style.setProperty(name, value);
+  }
+};
+
 /** Applies or takes back each sheet where it belongs; cheap enough to run every second */
 export const refresh = (): void => {
   const html = document.documentElement;
@@ -267,6 +296,7 @@ export const refresh = (): void => {
   const found = collect(document);
   dashboard = found.find((el) => el.localName === 'hui-root') || null;
   onDashboard = !!dashboard;
+  if (active && shell.header) followStatusBar(dashboard);
   for (const el of found) {
     const sr = el.shadowRoot;
     if (!sr) continue;

@@ -336,7 +336,8 @@ try {
   await toggleMenu();
   await drawerIs(false);
   await page.evaluate(() => { document.documentElement.style.removeProperty('--safe-area-inset-top'); });
-  test('Sidebar and settings clear of the phone\'s status bar', underStatusBar.titleTop >= 68 && underStatusBar.titleBottom <= underStatusBar.menuBottom && underStatusBar.barTop >= 68,
+  test('Sidebar and settings clear of the phone\'s status bar', underStatusBar.titleTop >= 68 && underStatusBar.titleBottom <= underStatusBar.menuBottom && underStatusBar.barTop >= 68
+    && underStatusBar.titleTop <= 68 + 24 && underStatusBar.barTop <= 68 + 4, // right under it: no gap added to the status bar's own
     `status bar 68 px; title ${underStatusBar.titleTop} to ${underStatusBar.titleBottom} in a header ending at ${underStatusBar.menuBottom}; settings bar at ${underStatusBar.barTop}`);
   await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: { shell: { sidebar: false } } });
   await page.waitForTimeout(800);
