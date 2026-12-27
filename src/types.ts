@@ -167,6 +167,9 @@ export interface TestCase {
   contains?: string[];
   /** Texts that must not appear */
   excludes?: string[];
+  /** Elements that must be drawn (CSS selectors), and those that must not */
+  draws?: string[];
+  hides?: string[];
   /** The configuration must be rejected with a message containing this text */
   error?: string;
 }

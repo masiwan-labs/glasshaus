@@ -1,6 +1,6 @@
 import { GlassBase } from '../../core/base.ts';
 import { html } from 'lit';
-import { defaultIcon, icon, stateLabel } from '../../core/utils.ts';
+import { stateIcon, stateLabel } from '../../core/utils.ts';
 import { t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* 8. Graph / energy                                                   */
@@ -58,7 +58,7 @@ export class GlassGraphCard extends GlassBase {
     const lo = lo0 >= 0 && lo0 < hi * 0.4 ? 0 : lo0 - (hi - lo0) * 0.15;
     const pct = (b) => Math.max(3, Math.round(((b - lo) / (hi - lo || 1)) * 100));
     return html`<div class="card press" tabindex="0" role="button" ${this.press(c.entity, c.tap_action, c.hold_action, { action: 'more-info' })}>
-      <div class="hd"><div class="ic">${icon(c.icon || defaultIcon(st))}</div>
+      <div class="hd"><div class="ic">${stateIcon(st, c.icon)}</div>
         <div class="t"><div class="lbl m">${c.name || (st && st.attributes.friendly_name) || c.entity}</div><div class="v">${stateLabel(this._hass, st)}</div></div>
         ${sec ? html`<div class="r"><div class="lbl m">${c.secondary_name || sec.attributes.friendly_name}</div><div class="v2">${stateLabel(this._hass, sec)}</div></div>` : ''}</div>
       <div class="bars" aria-hidden="true">${bars.map((b) => html`<div style="height:${pct(b)}%"></div>`)}</div></div>`;

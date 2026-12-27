@@ -1,6 +1,6 @@
 import { GlassBase } from '../../core/base.ts';
 import { html } from 'lit';
-import { countMatching, defaultIcon, domainOf, icon, isActive, num, stateLabel } from '../../core/utils.ts';
+import { countMatching, defaultIcon, domainOf, icon, isActive, num, stateIcon, stateLabel } from '../../core/utils.ts';
 import { t } from '../../core/i18n.ts';
 /* ------------------------------------------------------------------ */
 /* 2. Status chips                                                     */
@@ -23,14 +23,14 @@ export const COUNT_NAME = {
 };
 
 const chip = (host: GlassBase, c, i: number) => {
-  let name; let value; let ic; let on = false;
+  let name; let value; let ic; let on = false; let st;
   /* A button: an icon, a name if it has one, and what a tap does */
   if (!c.entity && !c.temperature && !c.domain && c.tap_action) {
     return html`<div class="card pill press ${c.name ? '' : 'solo'}" data-i=${i} tabindex="0" role="button" aria-label=${c.name || t('Button')} ${host.press(undefined, c.tap_action, c.hold_action || { action: 'none' })}>
       <div class="ic">${icon(c.icon || 'mdi:gesture-tap')}</div>${c.name ? html`<div class="n">${c.name}</div>` : ''}</div>`;
   }
   if (c.entity) {
-    const st = host.st(c.entity);
+    st = host.st(c.entity);
     name = c.name || (st && st.attributes.friendly_name) || c.entity;
     value = stateLabel(host._hass, st);
     ic = c.icon || defaultIcon(st);
@@ -54,7 +54,7 @@ const chip = (host: GlassBase, c, i: number) => {
   }
   const ent = c.entity || (c.temperature ? [].concat(c.temperature)[0] : undefined);
   return html`<div class="card pill press" data-i=${i} tabindex="0" role="button" ${host.press(ent, c.tap_action, c.hold_action, { action: ent ? 'more-info' : 'none' })}>
-    <div class="ic ${on ? 'on' : ''}">${icon(ic)}</div><div><div class="n">${name}</div><div class="v m">${value}</div></div></div>`;
+    <div class="ic ${on ? 'on' : ''}">${stateIcon(st, ic)}</div><div><div class="n">${name}</div><div class="v m">${value}</div></div></div>`;
 };
 
 /* The row of chips: this card, and the header that carries its own */

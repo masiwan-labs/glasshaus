@@ -31,7 +31,15 @@ export const shutterIcon = Object.assign((id: string, pos: number, size = 22): T
 }, { ctx: undefined as string | undefined });
 export const isShutter = (st: HassEntity | undefined, cfgIcon?: string): boolean => !cfgIcon && st && domainOf(st.entity_id) === 'cover' && !['garage', 'gate', 'door'].includes(st.attributes.device_class);
 export const coverPos = (st: HassEntity): number => (st.attributes.current_position != null ? st.attributes.current_position : ['open', 'opening'].includes(st.state) ? 100 : 0);
-export const entIcon = (st: HassEntity | undefined, cfgIcon?: string, size?: number, ctx?: string): TemplateResult => { shutterIcon.ctx = ctx; return (isShutter(st, cfgIcon) ? shutterIcon(st.entity_id, coverPos(st), size) : icon(cfgIcon || defaultIcon(st))); };
+/** The device no longer answers: nothing says whether it is on, open or locked. ("unknown" isn't that: a button never pressed is unknown) */
+export const isUnavailable = (st: HassEntity | undefined): boolean => st?.state === 'unavailable';
+/** The icon of an entity; grey and struck through when the device no longer answers (.gone in styles.ts) */
+export const stateIcon = (st: HassEntity | undefined, drawn?: string | TemplateResult): TemplateResult => {
+  const ic = typeof drawn === 'object' ? drawn : icon(drawn || defaultIcon(st));
+  return isUnavailable(st) ? html`<span class="gone">${ic}</span>` : ic;
+};
+/** Same, with the drawn shutter for the covers */
+export const entIcon = (st: HassEntity | undefined, cfgIcon?: string, size?: number, ctx?: string): TemplateResult => { shutterIcon.ctx = ctx; return stateIcon(st, isShutter(st, cfgIcon) ? shutterIcon(st.entity_id, coverPos(st), size) : cfgIcon); };
 
 export const navigate = (path: string | undefined, replace = false) => {
   if (!path) return;
@@ -117,10 +125,11 @@ export const defaultIcon = (st: HassEntity | undefined): string => {
     case 'switch': return dc === 'outlet' ? 'mdi:power-socket-eu' : on ? 'mdi:toggle-switch' : 'mdi:toggle-switch-off-outline';
     case 'input_boolean': return on ? 'mdi:toggle-switch' : 'mdi:toggle-switch-off-outline';
     case 'fan': return 'mdi:fan';
-    case 'lock': return st.state === 'locked' ? 'mdi:lock' : 'mdi:lock-open-variant';
+    /* An open padlock only when the lock says so: silent, it keeps the plain padlock (struck through by stateIcon) */
+    case 'lock': return st.state === 'unknown' ? 'mdi:lock-question' : ['locked', 'unavailable'].includes(st.state) ? 'mdi:lock' : 'mdi:lock-open-variant';
     case 'cover': return dc === 'garage' ? (on ? 'mdi:garage-open' : 'mdi:garage') : dc === 'curtain' ? (on ? 'mdi:curtains' : 'mdi:curtains-closed') : (on ? 'mdi:window-shutter-open' : 'mdi:window-shutter');
     case 'climate': return 'mdi:thermostat';
-    case 'alarm_control_panel': return st.state === 'triggered' ? 'mdi:shield-alert' : st.state === 'disarmed' ? 'mdi:shield-off-outline' : 'mdi:shield-lock';
+    case 'alarm_control_panel': return st.state === 'triggered' ? 'mdi:shield-alert' : st.state === 'disarmed' ? 'mdi:shield-off-outline' : ['unavailable', 'unknown'].includes(st.state) ? 'mdi:shield-outline' : 'mdi:shield-lock';
     case 'media_player': return dc === 'tv' ? 'mdi:television' : 'mdi:speaker';
     case 'person': return 'mdi:account';
     case 'scene': return 'mdi:palette-outline';

@@ -46,7 +46,7 @@ const show = (config) => page.evaluate(async (cfg) => {
   el.hass = hass;
   await new Promise((r) => setTimeout(r, 50));
   const html = el.shadowRoot ? el.shadowRoot.innerHTML.replace(/<style>[\s\S]*?<\/style>/, '').trim() : '';
-  return { text: el.shadowRoot ? el.shadowRoot.textContent.replace(/\s+/g, ' ') : '', empty: !html };
+  return { text: el.shadowRoot ? el.shadowRoot.textContent.replace(/\s+/g, ' ') : '', empty: !html, drawn: (cfg.selectors || []).filter((s) => el.shadowRoot?.querySelector(s)) };
 }, config);
 
 const cards = (await page.evaluate(() => window.customCards.map((c) => c.type)
@@ -68,7 +68,7 @@ for (const theme of THEMES) {
     const trials = [{ name: 'default configuration', fallback: true }, ...(cases[type] || [])];
     for (const t of trials) {
       const errorsBefore = jsErrors.length;
-      const r = await show({ type, config: t.fallback ? undefined : t.config, states: t.states });
+      const r = await show({ type, config: t.fallback ? undefined : t.config, states: t.states, selectors: [...(t.draws || []), ...(t.hides || [])] });
       renders += 1;
       if (theme === THEMES[0] && !t.fallback) caseCount += 1;
       const where = `${type}, ${short}, "${t.name}"`;
@@ -81,6 +81,8 @@ for (const theme of THEMES) {
       if (r.empty) errors.push(`${where}: empty render`);
       for (const txt of t.contains || []) if (!r.text.includes(txt)) errors.push(`${where}: text "${txt}" missing`);
       for (const txt of t.excludes || []) if (r.text.includes(txt)) errors.push(`${where}: text "${txt}" should not appear`);
+      for (const s of t.draws || []) if (!r.drawn.includes(s)) errors.push(`${where}: "${s}" is not drawn`);
+      for (const s of t.hides || []) if (r.drawn.includes(s)) errors.push(`${where}: "${s}" should not be drawn`);
       jsErrors.splice(errorsBefore).forEach((e) => errors.push(`${where}: ${e}`));
       if (screenshots && !t.fallback) {
         await page.waitForTimeout(700);

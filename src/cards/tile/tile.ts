@@ -2,7 +2,7 @@ import { GlassBase } from '../../core/base.ts';
 import { html, type TemplateResult } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { stopEvents } from '../../core/lit.ts';
-import { domainOf, domainText, hvacActionText, stateText, entIcon, icon, isActive, num, stateLabel } from '../../core/utils.ts';
+import { domainOf, domainText, hvacActionText, stateText, entIcon, icon, isActive, isUnavailable, num, stateLabel } from '../../core/utils.ts';
 import { pct, t } from '../../core/i18n.ts';
 import { safeCall } from '../../core/confirm.ts';
 import { nowPlaying, playerIds } from '../../core/media.ts';
@@ -36,6 +36,7 @@ export class GlassTileCard extends GlassBase {
     .low .row{align-items:center;gap:6px}.low .ic{width:34px;height:34px}.low .ic ha-icon{--mdc-icon-size:19px}
     .low .big{flex:1;min-width:0;margin:0;font-size:18px;text-align:right}.low .big.xl{font-size:16px;letter-spacing:-.3px}.low .big.now{display:block;white-space:nowrap;font-size:14px}.low .step{gap:4px}.low .step .rb{width:28px;height:28px}
     .low .lbl,.low .name{line-height:1.25}
+    .silent .name,.silent .big{color:var(--_muted)}
     /* Three low tiles side by side */
     ${(this._config.height || 150) < 145 ? ':host{container-type:inline-size}@container (max-width:150px){.card{padding:12px 10px}.low .big{font-size:15px}.low .name{font-size:13px;letter-spacing:-.2px}}' : ''}${GAUGE_CSS}`;
   }
@@ -43,8 +44,10 @@ export class GlassTileCard extends GlassBase {
     const d = domainOf(st.entity_id);
     const a = st.attributes;
     const s = st.state;
+    /* No news from the device: no colour that would say something about it */
+    if (['unavailable', 'unknown'].includes(s)) return {};
     if (d === 'light') return s === 'on' ? { fill: a.brightness != null ? Math.max(8, Math.round(a.brightness / 2.55)) : 100, bg: 'var(--_warm)', ic: 'on' } : {};
-    if (d === 'lock') return s === 'locked' ? { fill: 100, bg: 'var(--_ok)', ic: 'ok' } : s === 'unavailable' ? {} : { fill: 100, bg: 'var(--_heat)', ic: 'heat' };
+    if (d === 'lock') return s === 'locked' ? { fill: 100, bg: 'var(--_ok)', ic: 'ok' } : { fill: 100, bg: 'var(--_heat)', ic: 'heat' };
     if (d === 'climate') {
       const act = a.hvac_action;
       if (act === 'heating' || (s === 'heat' && !act)) return { fill: 60, bg: 'var(--_heat)', ic: 'heat' };
@@ -91,7 +94,8 @@ export class GlassTileCard extends GlassBase {
     let big = stateLabel(this._hass, st);
     let xl = false;
     let extra: TemplateResult | string = '';
-    if (d === 'climate') {
+    const gone = isUnavailable(st);
+    if (d === 'climate' && !gone) {
       const act = hvacActionText(a.hvac_action) || stateText(st.state) || '';
       label = c.label || [act, a.current_temperature != null ? t('now {temp}°', { temp: num(a.current_temperature, 1) }) : ''].filter(Boolean).join(' · ');
       big = st.state === 'off' ? t('Off') : a.temperature != null ? `${num(a.temperature, 1)}°` : stateText(st.state) || st.state;
@@ -122,7 +126,7 @@ export class GlassTileCard extends GlassBase {
     const fill = f ? html`<div class="fill" style="width:${f.from}%;background:${lk.bg || sl.bg}" data-w="${f.w}%"></div>` : '';
     const low = (c.height || 150) < 145;
     const value = html`<div class="big ${xl ? 'xl' : title ? 'now' : ''}" .textContent=${live(big)}></div>`;
-    return html`<div class="card press ${sl ? 'sl' : ''}${low ? ' low' : ''}" tabindex="0" role="button" style=${lamp} aria-label=${c.name || a.friendly_name}
+    return html`<div class="card press ${sl ? 'sl' : ''}${low ? ' low' : ''}${gone ? ' silent' : ''}" tabindex="0" role="button" style=${lamp} aria-label=${c.name || a.friendly_name}
       ${this.press(c.entity, c.tap_action, c.hold_action)} @pointerdown=${sl ? (e: PointerEvent) => this.dragStart(e, sl) : null}
       @pointermove=${sl ? (e: PointerEvent) => this.drag(e, sl) : null} @pointerup=${sl ? () => this.dragFinish(sl) : null} @pointercancel=${sl ? () => this.dragFinish(sl) : null}
       >${lamp ? html`<div class="lamp"></div>` : ''}${gauge ? drawGauge(gauge) : ''}${fill}${sl ? html`<div class="hint"><div class="fill" style="border-radius:2px;background:var(--_text)"></div></div>` : ''}
