@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.1](https://github.com/masiwan-labs/glasshaus/compare/v0.17.0...v0.17.1) (2026-12-27)
+
+
+### Bug fixes
+
+* make circles, lines and buttons visible on the light themes ([#211](https://github.com/masiwan-labs/glasshaus/issues/211)) ([61768d8](https://github.com/masiwan-labs/glasshaus/commit/61768d8b90d98e1e5d1bb19f130d85d258479b36))
+
 ## [0.17.0](https://github.com/masiwan-labs/glasshaus/compare/v0.16.2...v0.17.0) (2026-12-27)
 
 
