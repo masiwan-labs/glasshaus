@@ -15,6 +15,7 @@ import type { GlasshausCheckup } from './checkup.ts';
 import './checkup.ts';
 import { choice } from '../core/choice.ts';
 import { VERSION } from '../version.ts';
+import { reportFacts, reportUrl } from '../core/report.ts';
 import type { Hass } from '../types.ts';
 import { isOurs, isUntidy, rearrange, type Dashboard } from '../cards/setup/rearrange.ts';
 import { conversionReport, convertCopy } from '../cards/setup/convert.ts';
@@ -583,6 +584,7 @@ export class GlasshausPanel extends LitElement {
           <a class="link" href="https://github.com/masiwan-labs/glasshaus/releases" target="_blank" rel="noopener">${t('What\'s new')}</a>
         </div>
       </section>
+      ${this._report()}
       <section class="card">
         <h2>${t('Back up the settings')}</h2>
         <p class="h">${t('They are in Home Assistant\'s backups already. A file lets you take them to another house.')}</p>
@@ -590,6 +592,19 @@ export class GlasshausPanel extends LitElement {
           <button class="btn" @click=${() => this._export()}>${t('Export')}</button>
           <label class="btn" ?hidden=${!this._admin}>${t('Import')}<input type="file" accept="application/json" hidden @change=${(e: Event) => this._import(e)}></label>
         </div>
+      </section>`;
+  }
+  /** The bug form on GitHub, versions included: what it will carry is shown first */
+  _report() {
+    const facts = reportFacts(this.hass);
+    const lines: [string, string][] = [['Glasshaus', facts.version], ['Home Assistant', facts['ha-version']], [t('Theme'), facts.theme], [t('Device'), facts.device]];
+    return html`
+      <section class="card report">
+        <h2>${t('Something not working?')}</h2>
+        <p class="h">${t('This opens a form on GitHub, with the lines below already filled in. You add what happens, read it over, and nothing is sent until you submit it. A free GitHub account is needed.')}</p>
+        <dl>${lines.filter(([, value]) => value).map(([label, value]) => html`<div><dt>${label}</dt><dd>${value}</dd></div>`)}</dl>
+        <a class="btn main" href=${reportUrl(facts)} target="_blank" rel="noopener">${t('Report a problem')}</a>
+        <p class="h foot">${t('Reports are public. Nothing about your home or what is connected to it is filled in.')}</p>
       </section>`;
   }
   _export() {
@@ -701,6 +716,11 @@ export class GlasshausPanel extends LitElement {
     .btn{display:inline-flex;align-items:center;border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);border-radius:999px;padding:9px 18px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
     .btn.main{background:var(--_accent);color:var(--_accentT);border-color:transparent}
     .btn.ghost{background:none}
+    a.btn{text-decoration:none}
+    .report dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 20px;margin:16px 0 18px;padding:14px 16px;border-radius:calc(var(--_r) - 8px);background:var(--_chip)}
+    .report dt{font-size:12.5px;color:var(--_muted)}.report dd{margin:2px 0 0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+    .report .foot{margin-top:12px}
+    @media (max-width:600px){.report dl{gap:8px}.report dl div{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.report dt{flex:none}.report dd{margin:0;text-align:right}}
     .bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 20px;
       border-radius:999px;background:var(--gh-popup-background,var(--card-background-color));border:1px solid var(--_stroke);
       backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);box-shadow:0 12px 32px rgba(0,0,0,.25);

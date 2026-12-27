@@ -215,7 +215,8 @@ Une autre langue ? Voir [ajouter une langue](https://github.com/masiwan-labs/gla
 
 ## Contribuer
 
-- Un bug ou une idée : [ouvrir une issue](https://github.com/masiwan-labs/glasshaus/issues/new/choose).
+- Un bug : **Signaler un problème**, dans le panneau Glasshaus (onglet *À propos*), ouvre le formulaire avec vos versions déjà remplies.
+- Une idée, ou un bug sans le panneau : [ouvrir une issue](https://github.com/masiwan-labs/glasshaus/issues/new/choose).
 - Modifier le code, ajouter une card ou une langue : [CONTRIBUTING.md](https://github.com/masiwan-labs/glasshaus/blob/main/CONTRIBUTING.md) (en anglais).
 - Les vérifications et tâches automatiques : [docs/AUTOMATION.md](https://github.com/masiwan-labs/glasshaus/blob/main/docs/AUTOMATION.md) (en anglais).
 

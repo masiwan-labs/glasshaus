@@ -72,7 +72,7 @@ L'intégration ajoute aussi **Glasshaus** dans la barre latérale :
 - **Tableaux de bord** : le tableau de bord automatique et l'assistant de démarrage (étape 4), **Convertir** pour un tableau de bord fait avec les cards de Home Assistant ou Mushroom, et **Réarranger** pour un que vous avez déjà ;
 - **Bilan** : les piles à changer, les appareils qui ne répondent plus et ceux qui n'ont pas de pièce (ci-dessous) ;
 - **Pour moi** : la langue des cards (français, anglais, allemand ou espagnol), les animations, la densité et les onglets, rien que pour vous ; les alertes sur votre téléphone (ci-dessous) ; et *Cet appareil*, le mode tablette murale (ci-dessous) ;
-- **À propos** : ce qui est installé, et les réglages enregistrés dans un fichier ou relus.
+- **À propos** : ce qui est installé, **Signaler un problème** (un formulaire GitHub où les versions, le thème et le navigateur sont déjà remplis ; rien n'est envoyé tant que vous ne validez pas), et les réglages enregistrés dans un fichier ou relus.
 
 Les réglages de la maison sont ceux d'un administrateur ; Home Assistant les garde (donc dans ses sauvegardes) et ils s'appliquent aussitôt sur tous les appareils.
 L'onglet *Tableaux de bord* crée aussi le tableau de bord automatique (étape 4).

@@ -90,6 +90,11 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/test-cards.ts
 
+      - name: Report a problem
+        id: report
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/test-report.ts
+
       - name: '"new-card" command'
         id: template
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -105,6 +110,7 @@ jobs:
             Docs ↔ code consistency|${{ steps.consistency.outcome }}
             Demo in Chrome|${{ steps.demo.outcome }}
             Each card on its own|${{ steps.cards.outcome }}
+            Report a problem|${{ steps.report.outcome }}
             "new-card" command|${{ steps.template.outcome }}
         run: bash .github/scripts/summarize-steps.sh "Build and tests" report.md >> "$GITHUB_STEP_SUMMARY"
 
