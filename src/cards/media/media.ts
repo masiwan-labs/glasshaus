@@ -34,16 +34,16 @@ export class GlassMediaCard extends GlassBase {
     .disc.spin{animation:spin 18s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
     .bottom{display:flex;flex-direction:column;gap:12px;position:relative}
     .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-    .grp{display:flex;border-radius:999px;background:var(--_chip);border:1px solid var(--_stroke);overflow:hidden}
+    .grp{display:flex;border-radius:999px;background:var(--_chip);border:1px solid var(--_line);overflow:hidden}
     .grp button{width:46px;height:44px;background:none;border:0;color:var(--_text);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-    .grp button+button{border-left:1px solid var(--_stroke)}.grp ha-icon,.mute ha-icon{--mdc-icon-size:20px}
+    .grp button+button{border-left:1px solid var(--_line)}.grp ha-icon,.mute ha-icon{--mdc-icon-size:20px}
     .grp button:focus-visible,.mute:focus-visible,.bar:focus-visible{outline:2px solid var(--_accent);outline-offset:-2px}
     .volume{flex:1;min-width:130px;display:flex;align-items:center;gap:8px}
     .mute{width:36px;height:44px;flex:none;margin-left:-6px;background:none;border:0;padding:0;color:var(--_text);cursor:pointer;display:flex;align-items:center;justify-content:center}
     /* The bar is thin, the zone the finger can grab is as tall as a button */
     .bar{flex:1;height:44px;display:flex;align-items:center;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
     .bar.fixed{cursor:default}
-    .rail{position:relative;width:100%;height:6px;border-radius:3px;background:var(--_chip);transition:height .15s}
+    .rail{position:relative;width:100%;height:6px;border-radius:3px;background:var(--_track);transition:height .15s}
     .rail div{height:100%;border-radius:3px;background:var(--_text);transition:width .4s ease}
     .bar.down .rail{height:10px;border-radius:5px}.bar.down .rail div{transition:none;border-radius:5px}
     .prog{display:flex;align-items:center;gap:10px}.prog .bar{height:32px}.prog .rail div{background:var(--_accent);transition:none}
@@ -60,7 +60,7 @@ export class GlassMediaCard extends GlassBase {
     .video .title{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:16px;line-height:1.25;margin-top:2px}
     .foot .ic{border-radius:14px;width:48px;height:48px}
     .thumb{width:104px;aspect-ratio:16/9;flex:none;border-radius:12px;background-size:cover;background-position:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-    .round{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+    .round{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid var(--_line);background:var(--_chip);color:var(--_text);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;transition:transform .15s}
     .round:active{transform:scale(.94)}.round:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}.round ha-icon{--mdc-icon-size:24px}
     .thin{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(var(--_fg),.14)}.thin div{height:100%;background:var(--_accent)}
     @container (max-width:280px){.top .ic,.foot .ic,.thumb{display:none}.video .foot{gap:8px}.round{width:40px;height:40px}}

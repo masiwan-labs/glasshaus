@@ -110,9 +110,9 @@ export class GlassTransportCard extends GlassBase {
     .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 2px 6px;position:relative}
     .hd .clock{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
     .row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 2px;position:relative}
-    .row+.row,.row+.more+.row{border-top:1px solid var(--_stroke)}
+    .row+.row,.row+.more+.row{border-top:1px solid var(--_line)}
     .bd{justify-self:center;min-width:34px;height:34px;padding:0 6px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;letter-spacing:-.3px;
-      background:var(--_l,var(--_chip));color:var(--_lt,var(--_text));box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+      background:var(--_l,var(--_chip));color:var(--_lt,var(--_text));box-shadow:var(--_ring),inset 0 1px 0 rgba(255,255,255,.25)}
     .bd.metro{border-radius:50%}.bd.rer,.bd.transilien{border-radius:10px}.bd.tram{border-radius:8px;height:28px}.bd.bus{border-radius:7px;height:28px;min-width:42px}
     .bd small{font-size:9px;margin-left:1px;align-self:flex-start;margin-top:7px}
     .tx{min-width:0}.dir{font-size:15px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

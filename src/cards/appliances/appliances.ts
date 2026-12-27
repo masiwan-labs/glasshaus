@@ -108,7 +108,7 @@ export class GlasshausAppliancesCard extends GlassBase {
     .card{padding:14px}
     .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px 6px}.hd .lbl{white-space:nowrap}
     .row{display:flex;align-items:center;gap:14px;padding:10px 2px;border-radius:18px}
-    .row+.row{border-top:1px solid var(--_stroke);border-radius:0}
+    .row+.row{border-top:1px solid var(--_line);border-radius:0}
     .row:last-child{padding-bottom:2px}
     .pic{position:relative;width:48px;height:52px;flex:none;color:var(--_text)}
     .pic img{width:100%;height:100%;object-fit:contain;display:block;transition:filter .6s,opacity .6s}
@@ -122,7 +122,7 @@ export class GlasshausAppliancesCard extends GlassBase {
     .idle .st,.unknown .st{color:var(--_muted);font-weight:500}.done .st{color:var(--_okI)}.attention .st{color:var(--_heatI)}
     .end{font-size:12px;color:var(--_muted);font-variant-numeric:tabular-nums;flex:none}
     .prog{font-size:12px;color:var(--_muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .bar{height:5px;border-radius:3px;background:var(--_chip);overflow:hidden;margin-top:10px}
+    .bar{height:5px;border-radius:3px;background:var(--_track);overflow:hidden;margin-top:10px}
     .bar i{display:block;height:100%;border-radius:3px;background:var(--_accent);transition:width 1s ease}
     .paused .bar i{opacity:.45}
     .bell{position:relative;width:40px;height:40px}.bell ha-icon{--mdc-icon-size:19px}
@@ -130,7 +130,7 @@ export class GlasshausAppliancesCard extends GlassBase {
     .bell.on ha-icon{animation:ap-ring .7s ease-out}
     @keyframes ap-ring{20%{transform:rotate(14deg)}45%{transform:rotate(-11deg)}70%{transform:rotate(6deg)}}
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
-    .p{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 10px 14px;border-radius:20px;background:var(--_chip);min-width:0}
+    .p{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 10px 14px;border-radius:20px;background:var(--_chip);box-shadow:var(--_ring);min-width:0}
     .p .pic{width:58px;height:62px;margin-bottom:10px}
     .p .t{width:100%;flex:none}.p .name{font-size:14px}
     .p .l{justify-content:center}.p .st{white-space:normal;text-wrap:balance}.p .end{display:none}

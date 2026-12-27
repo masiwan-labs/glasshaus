@@ -38,9 +38,9 @@ const DRAWN = {
     base: '#dcdcf2',
     surface: '#eeeefa', divider: 'rgba(58,61,85,.14)', header: 'rgba(220,220,242,.88)',
     gc: {
-      glass: 'rgba(150,150,190,.28)', stroke: 'rgba(255,255,255,.45)', highlight: 'rgba(255,255,255,.5)', shadow: 'rgba(70,70,130,.12)',
-      text: '#3a3d55', muted: '#5f6280', chip: 'rgba(255,255,255,.6)', button: '#2e3040', 'button-text': '#f2f2f8',
-      on: '#e9c9b8', 'on-text': '#5a3a2a', warm: 'rgba(233,201,184,.45)', ok: 'rgba(130,165,135,.55)', 'ok-icon': '#3f6b48',
+      glass: 'rgba(255,255,255,.42)', stroke: 'rgba(255,255,255,.7)', highlight: 'rgba(255,255,255,.8)', shadow: 'rgba(70,70,130,.12)',
+      text: '#3a3d55', muted: '#565977', chip: 'rgba(255,255,255,.6)', button: '#2e3040', 'button-text': '#f2f2f8',
+      on: '#e8ac92', 'on-text': '#4a2a1a', warm: 'rgba(232,172,146,.34)', ok: 'rgba(130,165,135,.55)', 'ok-icon': '#3f6b48',
       heat: 'rgba(233,170,150,.40)', 'heat-icon': '#b65a3c', cool: 'rgba(150,175,230,.40)', 'cool-icon': '#4a5fa8',
       accent: '#5b5fa8', 'accent-text': '#ffffff', 'media-glow': 'rgba(233,180,160,.45)', 'art-tint': 'rgba(255,255,255,.08)', 'popup-background': 'rgba(222,222,244,.84)',
     },
@@ -125,6 +125,31 @@ const dark = (c) => ({
 });
 /* Every theme is a palette with two looks: Home Assistant shows the one matching the device's mode,
    or the one picked in the device's profile. */
+const mix = (a, b, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('')}`;
+const luminance = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+/** The colour, darkened just enough to stand out by `least` on `back`: the same step off red, green and blue keeps
+    it as soft as it was, where a stronger tint would look harsh */
+const legible = (colour, back, least) => {
+  const darker = (n) => `#${[1, 3, 5].map((i) => Math.max(0, parseInt(colour.slice(i, i + 2), 16) - n).toString(16).padStart(2, '0')).join('')}`;
+  let n = 0;
+  while (n < 255 && contrast(darker(n), back) < least) n += 1;
+  return darker(n);
+};
+/* What stands out inside a card. On a dark look white does it: circles, tracks and lines are a lighter glass.
+   On a light look white on white does not show: circles and buttons stay white with a thin edge in a faint tint of the
+   text, lines and tracks take that tint too. */
+const inside = (t) => {
+  if (t.dark) return { ...t, gc: { ...t.gc, line: t.gc.stroke, ring: 'transparent', track: t.gc.chip, 'on-icon': t.gc.on } };
+  const { gc } = t;
+  const back = mix(mix(t.base, '#ffffff', 0.5), gc.text, 0.07); // the least favourable: a tinted area on the glass of a card
+  return { ...t, gc: {
+    ...gc, line: rgba(gc.text, '.16'), ring: rgba(gc.text, '.14'), track: rgba(gc.text, '.12'),
+    // Icons and words in colour: 3 to 1 for the drawings, 4.5 to 1 for what is also written
+    'on-icon': legible(gc.on, back, 3),
+    ...Object.fromEntries(['ok-icon', 'heat-icon', 'cool-icon'].map((k) => [k, legible(gc[k], back, 4.5)])),
+  } };
+};
 const graphiteLight = light({ base: '#ececee', glows: ['#fafafa', '#d6d6da', '#f3f3f4'], surface: '#fafafa', text: '#18181a', muted: '#56565b', on: '#1c1c1e', onText: '#f5f5f6', accent: '#3a3a3e' });
 const THEMES = {
   'Glasshaus Midnight': { light: DRAWN.frost, dark: DRAWN.midnight },
@@ -174,6 +199,8 @@ const THEMES = {
     dark: dark({ base: '#101c0c', glows: ['#48610d', '#73560a', '#0b563e'], surface: '#1d2c17', text: '#f7fbe8', on: '#d9f04f', onText: '#222c00', accent: '#cbe85a' }),
   },
 };
+
+for (const t of Object.values(THEMES)) { t.light = inside(t.light); t.dark = inside(t.dark); }
 
 // The "glass" transparency is reserved for dashboard cards (ha-card-background and --gh-*).
 // Everything HA draws itself (dialogs, dropdown menus, lists, sidebar, editors)

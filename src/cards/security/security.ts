@@ -148,7 +148,7 @@ export class GlasshausSecurityCard extends GlassBase {
     .hd .lbl{white-space:normal}.row .lbl{white-space:nowrap}
     /* The same buttons as the Home heating card */
     .modes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:12px;position:relative}
-    .mode{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;padding:8px 10px;border-radius:999px;background:var(--_chip);border:1px solid var(--_stroke);color:var(--_text);
+    .mode{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;padding:8px 10px;border-radius:999px;background:var(--_chip);border:1px solid var(--_line);color:var(--_text);
       font:inherit;font-size:13px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s,color .25s,transform .15s}
     .mode span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mode ha-icon{--mdc-icon-size:18px;flex:none}
     .mode.on{background:var(--_on);color:var(--_onT);border-color:transparent}
@@ -163,17 +163,17 @@ export class GlasshausSecurityCard extends GlassBase {
     .code i{width:11px;height:11px;border-radius:50%;background:var(--_text);animation:gh-pop .25s}
     .wrong{color:var(--_heatI);font-weight:600;animation:sec-no .35s}@keyframes sec-no{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
     .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:270px;margin:10px auto 0}
-    .key{display:flex;align-items:center;justify-content:center;height:48px;border-radius:999px;background:var(--_chip);border:1px solid var(--_stroke);color:var(--_text);font:inherit;font-size:19px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+    .key{display:flex;align-items:center;justify-content:center;height:48px;border-radius:999px;background:var(--_chip);border:1px solid var(--_line);color:var(--_text);font:inherit;font-size:19px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
     .key.go{background:var(--_accent);color:var(--_accentT);border-color:transparent}.key:disabled{opacity:.4;cursor:default}
-    input{width:100%;min-height:46px;padding:0 16px;border-radius:999px;border:1px solid var(--_stroke);background:var(--_chip);color:var(--_text);font:inherit;font-size:16px;margin-top:10px}
-    .act{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:999px;background:var(--_btn);border:1px solid var(--_stroke);color:var(--_btnT);font:inherit;font-size:13px;font-weight:600;
+    input{width:100%;min-height:46px;padding:0 16px;border-radius:999px;border:1px solid var(--_line);background:var(--_chip);color:var(--_text);font:inherit;font-size:16px;margin-top:10px}
+    .act{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:999px;background:var(--_btn);border:1px solid var(--_line);color:var(--_btnT);font:inherit;font-size:13px;font-weight:600;
       white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s;flex:none}
     .act.wide{width:100%;min-height:44px}.act.main{background:var(--_accent);color:var(--_accentT);border-color:transparent}.act.stop{margin-top:12px;min-height:52px;font-size:15px;position:relative}
     .pane .act.wide{margin-top:12px}
     .list{margin-top:8px;position:relative}
-    .row{display:flex;align-items:center;gap:12px;padding:9px 2px}.row+.row,.rest{border-top:1px solid var(--_stroke)}
+    .row{display:flex;align-items:center;gap:12px;padding:9px 2px}.row+.row,.rest{border-top:1px solid var(--_line)}
     .row.closed .ic{color:var(--_muted)}.row.lost{opacity:.65}
-    .rest{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:0;padding:8px 2px 0;background:none;border-width:1px 0 0;border-style:solid;border-color:var(--_stroke);color:var(--_muted);font:inherit;font-size:13px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .rest{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:0;padding:8px 2px 0;background:none;border-width:1px 0 0;border-style:solid;border-color:var(--_line);color:var(--_muted);font:inherit;font-size:13px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
     .rest.first{border-top-color:transparent;padding-top:2px}
     .rest>ha-icon:first-child{--mdc-icon-size:18px;color:var(--_okI);flex:none}.rest span{flex:1;min-width:0}.rest .chev{--mdc-icon-size:18px;transition:transform .3s}.rest[aria-expanded=true] .chev{transform:rotate(180deg)}
     .lock-all{margin-top:8px}

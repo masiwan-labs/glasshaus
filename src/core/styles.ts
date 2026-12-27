@@ -8,11 +8,13 @@ export const BASE_CSS = `
   --_fg:var(--rgb-primary-text-color,244,246,251);
   --_glass:var(--gh-glass,var(--ha-card-background,var(--card-background-color,rgba(255,255,255,.07))));
   --_stroke:var(--gh-stroke,var(--divider-color,rgba(255,255,255,.14)));
+  /* Lines and edges inside a card: the white edge of the glass would vanish there on a light theme */
+  --_line:var(--gh-line,var(--_stroke));--_ring:inset 0 0 0 1px var(--gh-ring,transparent);
   --_hl:var(--gh-highlight,rgba(var(--_fg),.10));--_shadow:var(--gh-shadow,rgba(0,0,0,.18));
   --_text:var(--gh-text,var(--primary-text-color,#f4f6fb));--_muted:var(--gh-muted,var(--secondary-text-color,rgba(236,240,250,.68)));
-  --_chip:var(--gh-chip,rgba(var(--_fg),.07));
+  --_chip:var(--gh-chip,rgba(var(--_fg),.07));--_track:var(--gh-track,var(--_chip));
   --_btn:var(--gh-button,rgba(var(--_fg),.08));--_btnT:var(--gh-button-text,var(--primary-text-color,#f4f6fb));
-  --_on:var(--gh-on,#f2c46d);--_onT:var(--gh-on-text,#2a1d05);--_warm:var(--gh-warm,rgba(242,180,90,.28));
+  --_on:var(--gh-on,#f2c46d);--_onI:var(--gh-on-icon,var(--_on));--_onT:var(--gh-on-text,#2a1d05);--_warm:var(--gh-warm,rgba(242,180,90,.28));
   --_ok:var(--gh-ok,rgba(70,190,130,.22));--_okI:var(--gh-ok-icon,var(--success-color,#43a047));--_heat:var(--gh-heat,rgba(240,110,70,.22));
   --_heatI:var(--gh-heat-icon,var(--state-climate-heat-color,#ff8100));--_cool:var(--gh-cool,rgba(90,160,240,.22));--_coolI:var(--gh-cool-icon,var(--state-climate-cool-color,#2b9af9));
   --_accent:var(--ghs-accent,var(--gh-accent,var(--primary-color,#7cc4ff)));--_accentT:var(--ghs-accent-text,var(--gh-accent-text,var(--text-primary-color,#ffffff)));--_glow:var(--gh-media-glow,rgba(242,160,90,.35));
@@ -29,7 +31,7 @@ export const BASE_CSS = `
   box-shadow:inset 0 1px 0 var(--_hl),0 12px 32px var(--_shadow);position:relative;overflow:hidden;color:var(--_text)}
 .card.frost{backdrop-filter:blur(var(--_blur)) saturate(160%);-webkit-backdrop-filter:blur(var(--_blur)) saturate(160%)}
 .m{color:var(--_muted)}
-.ic{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--_chip);color:var(--_text);flex:none;position:relative;transition:background .25s,color .25s}
+.ic{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--_chip);box-shadow:var(--_ring);color:var(--_text);flex:none;position:relative;transition:background .25s,color .25s}
 .ic ha-icon{--mdc-icon-size:22px}
 .ic.on{background:var(--_on);color:var(--_onT)}
 .ic.ok{color:var(--_okI)} .ic.heat{color:var(--_heatI)} .ic.cool{color:var(--_coolI)}
@@ -38,7 +40,7 @@ export const BASE_CSS = `
 .gone>*{-webkit-mask-image:linear-gradient(45deg,#000 46.8%,transparent 46.8% 58.4%,#000 58.4%);mask-image:linear-gradient(45deg,#000 46.8%,transparent 46.8% 58.4%,#000 58.4%)}
 .gone::after{content:'';position:absolute;left:-4%;top:50%;width:108%;height:max(1.8px,8%);margin-top:-1px;border-radius:2px;background:currentColor;transform:rotate(45deg)}
 .rb{width:var(--gh-room-button,44px);height:var(--gh-room-button,44px);border-radius:50%;display:flex;align-items:center;justify-content:center;
-  background:var(--_btn);color:var(--_btnT);border:1px solid var(--_stroke);flex:none;cursor:pointer;transition:background .25s,color .25s,transform .15s;padding:0;font:inherit}
+  background:var(--_btn);color:var(--_btnT);border:1px solid var(--_line);flex:none;cursor:pointer;transition:background .25s,color .25s,transform .15s;padding:0;font:inherit}
 .rb ha-icon{--mdc-icon-size:20px}
 .rb.on{background:var(--_on);color:var(--_onT);border-color:transparent}
 .rb:active,.press:active{transform:scale(.96)}
@@ -47,7 +49,7 @@ export const BASE_CSS = `
 .fill{position:absolute;top:0;bottom:0;left:0;transition:width .4s ease,background .3s;pointer-events:none}
 .lbl{font-size:12px;line-height:1.3}
 .name{font-size:15px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cap{position:relative;display:flex;align-items:center;border-radius:999px;background:var(--_btn);border:1px solid var(--_stroke);box-shadow:inset 0 1px 0 var(--_hl);color:var(--_btnT)}
+.cap{position:relative;display:flex;align-items:center;border-radius:999px;background:var(--_btn);border:1px solid var(--_line);box-shadow:inset 0 1px 0 var(--_hl);color:var(--_btnT)}
 .cap .rb{width:46px;height:44px;background:none;border:0;border-radius:999px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .cap .rb:active{background:var(--_chip)}
 .pill{display:flex;align-items:center;gap:8px;border-radius:999px}

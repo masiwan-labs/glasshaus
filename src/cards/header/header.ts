@@ -23,7 +23,7 @@ export class GlassHeaderCard extends GlassBase {
     return `.card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:calc(var(--_r) - 2px)}
     .t{flex:1;min-width:0} h1{margin:0;font-size:19px;font-weight:700;line-height:1.2}
     .badges{display:flex;gap:6px}
-    .badge{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--_chip);font-weight:700;font-size:14px}
+    .badge{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--_chip);box-shadow:var(--_ring);font-weight:700;font-size:14px}
     .badge ha-icon{--mdc-icon-size:18px}.badge.warn ha-icon{color:var(--_heatI)}.badge.ok ha-icon{color:var(--_okI)}
     /* Status chips: beside the title when there is room for all of them on one line, otherwise under it */
     ${this._config.chips?.length ? `.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.line>.card{flex:1 1 300px;box-sizing:border-box}.line>.wrap{flex:1 1 auto;min-width:0;max-width:100%}${chipsCss()}` : ''}`;

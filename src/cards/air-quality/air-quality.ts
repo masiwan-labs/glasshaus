@@ -62,7 +62,7 @@ export class GlasshausAirQualityCard extends GlassBase {
   css() {
     return `.card{padding:14px}
     :host{container-type:inline-size}
-    .good{--c:var(--_okI);--tint:var(--_ok)}.fair{--c:var(--_on);--tint:var(--_warm)}.poor{--c:var(--_heatI);--tint:var(--_heat)}.bad{--c:var(--_heatI);--tint:var(--_heat)}
+    .good{--c:var(--_okI);--tint:var(--_ok)}.fair{--c:var(--_onI);--tint:var(--_warm)}.poor{--c:var(--_heatI);--tint:var(--_heat)}.bad{--c:var(--_heatI);--tint:var(--_heat)}
     .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px 12px}.hd .lbl{white-space:nowrap}
     .todo{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:8px;border-radius:calc(var(--_r) - 10px);background:var(--tint)}
     .todo>ha-icon{flex:none;color:var(--c);--mdc-icon-size:24px}
@@ -71,16 +71,16 @@ export class GlasshausAirQualityCard extends GlassBase {
     .act{flex:none;border:0;border-radius:999px;padding:10px 14px;min-height:40px;background:var(--_text);color:var(--gh-popup-background,var(--card-background-color,#0c1322));font:inherit;font-size:13px;font-weight:700;cursor:pointer}
     .act:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}
     .row{display:flex;align-items:center;gap:12px;padding:9px 2px}
-    .row+.row,.room+.room,.out{border-top:1px solid var(--_stroke)}
+    .row+.row,.room+.room,.out{border-top:1px solid var(--_line)}
     .row .ic{background:var(--tint,var(--_chip));color:var(--c,var(--_muted))}
     .t{flex:1;min-width:0}.t .lbl{margin-top:2px}.row .t .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
     .lv{flex:none;min-width:64px;white-space:nowrap;text-align:right;font-size:13px;font-weight:700}
     /* Four steps, from good to bad: filled up to the room's */
-    .st{display:flex;gap:3px;margin-top:6px}.st i{flex:1;height:4px;border-radius:2px;background:var(--_chip);transition:background .4s}.st i.f{background:var(--c)}
+    .st{display:flex;gap:3px;margin-top:6px}.st i{flex:1;height:4px;border-radius:2px;background:var(--_track);transition:background .4s}.st i.f{background:var(--c)}
     /* Every measure */
     .room{padding:10px 2px 4px}.room:first-of-type{padding-top:0}.rn{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:2px}
     .ms{display:block;padding:7px 0}.ms .l{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}.ms .l span:first-child{color:var(--_muted)}
-    .sc{position:relative;display:flex;gap:3px;margin-top:7px}.sc i{flex:1;height:4px;border-radius:2px;background:var(--_chip)}.sc i.f{background:var(--c)}
+    .sc{position:relative;display:flex;gap:3px;margin-top:7px}.sc i{flex:1;height:4px;border-radius:2px;background:var(--_track)}.sc i.f{background:var(--c)}
     .sc b{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--c);border:2px solid var(--_text);transition:left .6s cubic-bezier(.3,.7,.3,1)}
     .out{display:flex;align-items:center;gap:8px;margin-top:4px;padding:11px 2px 0}.out ha-icon{flex:none;--mdc-icon-size:18px;color:var(--c,var(--_muted))}
     .empty{padding:0 2px 6px}

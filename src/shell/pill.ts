@@ -85,17 +85,17 @@ export class GlasshausPill extends LitElement {
     .tx{flex:1;min-width:0;line-height:1.2}
     .tx b,.tx span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .tx b{font-size:14px;font-weight:700}.tx span{font-size:13px;color:var(--_muted);font-variant-numeric:tabular-nums}
-    .more{flex:none;font-size:12px;font-weight:700;padding:3px 8px;border-radius:10px;background:var(--_chip)}
+    .more{flex:none;font-size:12px;font-weight:700;padding:3px 8px;border-radius:10px;background:var(--_chip);box-shadow:var(--_ring)}
     .ring{flex:none;width:30px;height:30px;fill:none;stroke-width:3;stroke-linecap:round}
-    .ring .r{stroke:var(--_chip)}.ring .v{stroke:var(--_accent);transition:stroke-dashoffset 1s linear}
-    .bar{margin:4px 16px 9px 51px;height:4px;border-radius:2px;background:var(--_chip);overflow:hidden}
+    .ring .r{stroke:var(--_track)}.ring .v{stroke:var(--_accent);transition:stroke-dashoffset 1s linear}
+    .bar{margin:4px 16px 9px 51px;height:4px;border-radius:2px;background:var(--_track);overflow:hidden}
     .bar i{display:block;height:100%;border-radius:2px;background:var(--_accent);transition:width .6s}
     .big{padding:2px 14px 14px;animation:in .3s .1s both}@keyframes in{from{opacity:0}}
     .line{display:flex;align-items:center;gap:8px;min-height:36px;padding-inline-start:4px;font-size:13px;color:var(--_muted)}
     .line span{flex:1;min-width:0}
     .line button{flex:none;font-size:13px;font-weight:700;color:var(--_text);padding:8px 6px}
     .btns{display:flex;gap:8px;margin-top:6px}
-    .btns button{flex:1;min-width:0;min-height:42px;padding:6px 8px;border-radius:14px;background:var(--_chip);font-size:13px;font-weight:700;line-height:1.15;--mdc-icon-size:22px}
+    .btns button{flex:1;min-width:0;min-height:42px;padding:6px 8px;border-radius:14px;background:var(--_chip);box-shadow:var(--_ring);font-size:13px;font-weight:700;line-height:1.15;--mdc-icon-size:22px}
     .btns button.main{background:var(--_accent);color:var(--_accentT)}
     .warm .btns button.main{background:#ffb057;color:#3a1d00}
     .btns button.on{background:color-mix(in srgb,var(--_okI) 22%,transparent);color:var(--_text)}

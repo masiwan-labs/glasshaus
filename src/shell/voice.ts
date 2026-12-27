@@ -97,11 +97,11 @@ export class GlasshausVoice extends LitElement {
     b{display:block;font-size:19px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
     small{display:block;font-size:14px;line-height:1.35;color:var(--_muted);margin-top:3px}
     .btns{display:flex;gap:8px;margin-top:12px}
-    .btns button{flex:1;min-width:0;min-height:44px;padding:6px 10px;border-radius:16px;background:var(--_chip);font-size:14px;font-weight:700;line-height:1.15}
+    .btns button{flex:1;min-width:0;min-height:44px;padding:6px 10px;border-radius:16px;background:var(--_chip);box-shadow:var(--_ring);font-size:14px;font-weight:700;line-height:1.15}
     .btns button.main{background:var(--_accent);color:var(--_accentT)}
     .btns button:active{transform:scale(.97)}
     form{display:flex;align-items:center;gap:8px}
-    input{flex:1;min-width:0;height:48px;padding:0 16px;border-radius:18px;background:var(--_chip);font-size:16px;outline:none}
+    input{flex:1;min-width:0;height:48px;padding:0 16px;border-radius:18px;background:var(--_chip);box-shadow:var(--_ring);font-size:16px;outline:none}
     input::placeholder{color:var(--_muted);opacity:1}
     input:focus-visible{box-shadow:inset 0 0 0 2px var(--_accent)}
     .send{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;padding:0;background:var(--_accent);color:var(--_accentT);--mdc-icon-size:22px}

@@ -49,11 +49,11 @@ export class GlassAlertsCard extends GlassBase {
     .card.al{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:calc(var(--_r) - 6px)}
     .card.al .tint{position:absolute;inset:0;pointer-events:none}
     .critical .tint{background:var(--_heat)}.warning .tint{background:var(--_warm)}.info .tint{background:var(--_cool)}
-    .critical .ic{color:var(--_heatI)}.warning .ic{color:var(--_on)}.info .ic{color:var(--_coolI)}
+    .critical .ic{color:var(--_heatI)}.warning .ic{color:var(--_onI)}.info .ic{color:var(--_coolI)}
     .critical .ic{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,120,90,.18)}}
     .tx{flex:1;min-width:0;position:relative}.tt{font-size:14px;font-weight:700;line-height:1.25}.al .ic{position:relative}
     .act{position:relative;border:0;border-radius:999px;padding:10px 14px;min-height:40px;background:var(--_text);color:var(--gh-popup-background,var(--card-background-color,#0c1322));font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-    .more{align-self:center;background:var(--_chip);border:1px solid var(--_stroke);color:var(--_text);border-radius:999px;padding:8px 14px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+    .more{align-self:center;background:var(--_chip);border:1px solid var(--_line);color:var(--_text);border-radius:999px;padding:8px 14px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
     .ok{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:999px;width:fit-content}.ok ha-icon{color:var(--_okI);--mdc-icon-size:18px}
     /* One line: lower rows, and a summary that unfolds */
     .one .card.al{padding:7px 8px 7px 10px;gap:10px}.one .al .ic{width:36px;height:36px}.one .al .ic ha-icon{--mdc-icon-size:19px}

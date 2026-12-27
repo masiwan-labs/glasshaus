@@ -7,7 +7,7 @@ const R = 33, TURN = 2 * Math.PI * R;
 export const ROBOT_CSS = `
 .rob{display:block;width:100%;height:100%;overflow:visible}
 .rob .track,.rob .lvl{fill:none;stroke-width:3.2}
-.rob .track{stroke:var(--_chip)}
+.rob .track{stroke:var(--_track)}
 .rob .lvl{stroke:var(--_okI);stroke-linecap:round;transition:stroke-dashoffset 1s ease,stroke .6s}
 .rob.low .lvl{stroke:var(--_heatI)}
 .rob .shell{fill:var(--_chip);stroke:var(--_muted);stroke-width:1.3;transition:stroke .8s}
