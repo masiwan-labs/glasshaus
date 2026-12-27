@@ -32,6 +32,10 @@ export const BASE_CSS = `
 .ic ha-icon{--mdc-icon-size:22px}
 .ic.on{background:var(--_on);color:var(--_onT)}
 .ic.ok{color:var(--_okI)} .ic.heat{color:var(--_heatI)} .ic.cool{color:var(--_coolI)}
+/* A device that no longer answers: its icon turns grey, with a bar across it (stateIcon in utils.ts) */
+.gone{position:relative;display:inline-flex;color:var(--_muted)}
+.gone>*{-webkit-mask-image:linear-gradient(45deg,#000 46.8%,transparent 46.8% 58.4%,#000 58.4%);mask-image:linear-gradient(45deg,#000 46.8%,transparent 46.8% 58.4%,#000 58.4%)}
+.gone::after{content:'';position:absolute;left:-4%;top:50%;width:108%;height:max(1.8px,8%);margin-top:-1px;border-radius:2px;background:currentColor;transform:rotate(45deg)}
 .rb{width:var(--gh-room-button,44px);height:var(--gh-room-button,44px);border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:var(--_btn);color:var(--_btnT);border:1px solid var(--_stroke);flex:none;cursor:pointer;transition:background .25s,color .25s,transform .15s;padding:0;font:inherit}
 .rb ha-icon{--mdc-icon-size:20px}

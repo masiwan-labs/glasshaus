@@ -1,7 +1,7 @@
 import { html, nothing } from 'lit';
 import { GlassBase } from '../../core/base.ts';
 import { ACTIONS, ACTION_FIELDS, B, E, F, G, LIST, SPAN, T, X, asCompact, asObjects, opts, sel, type EditorDef } from '../../core/editor.ts';
-import { icon, runAction } from '../../core/utils.ts';
+import { icon, runAction, stateIcon } from '../../core/utils.ts';
 import { safeCall } from '../../core/confirm.ts';
 import { press, stopEvents } from '../../core/lit.ts';
 import { findAlarm, findAccess, isSafe, isLost, accessIcon, accessText, modesOf, needsCode, type AlarmMode } from '../../core/security.ts';
@@ -204,7 +204,7 @@ export class GlasshausSecurityCard extends GlassBase {
       : d === 'lock' && st!.state !== 'locking' ? html`<button class="act" ${stopEvents()} aria-label=${`${name}: ${t('Lock it')}`} @click=${() => this.call('lock', 'lock', r.entity)}>${t('Lock it')}</button>`
         : d === 'cover' && st!.state !== 'closing' ? html`<button class="act" ${stopEvents()} aria-label=${`${name}: ${t('Close')}`} @click=${() => this.call('cover', 'close_cover', r.entity)}>${t('Close')}</button>` : nothing;
     return html`<div class="row press ${lost ? 'lost' : safe ? 'closed' : ''}" tabindex="0" role="button" aria-label=${`${name}, ${line}`} ${press(tap, hold)}>
-      <div class="ic ${lost || safe ? '' : st!.state === 'jammed' ? 'bad' : 'look'}${this.anim(r.entity)}">${icon(r.icon || accessIcon(st))}</div>
+      <div class="ic ${lost || safe ? '' : st!.state === 'jammed' ? 'bad' : 'look'}${this.anim(r.entity)}">${stateIcon(st, r.icon || accessIcon(st))}</div>
       <div class="t"><div class="name">${name}</div><div class="lbl m">${line}</div></div>${button}</div>`;
   }
 

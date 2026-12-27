@@ -1,7 +1,7 @@
 import { GlassBase } from '../../core/base.ts';
 import { html } from 'lit';
 import { press } from '../../core/lit.ts';
-import { countMatching, defaultIcon, domainOf, icon, runAction, stateLabel } from '../../core/utils.ts';
+import { countMatching, domainOf, icon, runAction, stateIcon, stateLabel } from '../../core/utils.ts';
 import { t } from '../../core/i18n.ts';
 import { chipIds, chipsCss, chipsRow } from '../chips/chips.ts';
 /* ------------------------------------------------------------------ */
@@ -34,7 +34,7 @@ export class GlassHeaderCard extends GlassBase {
       if (b.entity) {
         const st = this.st(b.entity);
         const warn = st && ['unlocked', 'open', 'on'].includes(st.state) && ['lock', 'binary_sensor', 'cover'].includes(domainOf(b.entity));
-        return html`<div class="badge press ${warn ? 'warn' : ''}" data-i=${i} tabindex="0" role="button" ${this.press(b.entity, b.tap_action, b.hold_action, { action: 'more-info' })}>${icon(b.icon || defaultIcon(st))}${b.show_state === false ? '' : stateLabel(this._hass, st)}</div>`;
+        return html`<div class="badge press ${warn ? 'warn' : ''}" data-i=${i} tabindex="0" role="button" ${this.press(b.entity, b.tap_action, b.hold_action, { action: 'more-info' })}>${stateIcon(st, b.icon)}${b.show_state === false ? '' : stateLabel(this._hass, st)}</div>`;
       }
       const { n } = countMatching(this._hass, b);
       if (!n && b.hide_if_zero !== false) return '';

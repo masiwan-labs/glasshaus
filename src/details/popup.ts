@@ -2,7 +2,7 @@ import { bucket, fetchHistory, since } from './history.ts';
 import { LitElement, html, nothing, svg, unsafeCSS, type TemplateResult } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { safeCall } from '../core/confirm.ts';
-import { WEATHER_ICON, defaultIcon, domainOf, domainText, entIcon, fire, hvacActionText, icon, isActive, num, stateLabel, stateText, toggleEntity, weatherText } from '../core/utils.ts';
+import { WEATHER_ICON, defaultIcon, domainOf, domainText, entIcon, fire, hvacActionText, icon, isActive, isUnavailable, num, stateIcon, stateLabel, stateText, toggleEntity, weatherText } from '../core/utils.ts';
 import { hourText, locale, pct, plural, t } from '../core/i18n.ts';
 import { nowPlaying, playerCan, playerIds } from '../core/media.ts';
 import type { CardConfig, Hass, HassEntity } from '../types.ts';
@@ -19,6 +19,8 @@ const WEAR_NAMES: Record<WearPart, string> = { filter: 'Filter', main_brush: 'Ma
 const presetText = (m: string): string => (PRESETS[m] ? t(PRESETS[m]) : m);
 export const SWATCHES = [[255, 180, 107], [255, 236, 200], [255, 255, 255], [255, 120, 80], [255, 70, 140], [170, 110, 255], [80, 150, 255], [70, 220, 170]];
 
+/* Domains whose panel is made of buttons */
+const SILENT = new Set(['light', 'climate', 'cover', 'fan', 'lock', 'switch', 'input_boolean', 'automation', 'media_player']);
 
 /* The panel's style (on top of the shared style) */
 const POPUP_CSS = `.wrap{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .25s}
@@ -251,6 +253,10 @@ export class GlassPopup extends LitElement {
     const on = isActive(st);
     const toggle = () => toggleEntity(this._hass, this._shown!);
     const svc = (service: string) => () => this.call(d, service);
+    /* Nothing to control on a device that no longer answers, and nothing to say about its state */
+    if (isUnavailable(st) && SILENT.has(d)) {
+      return html`<div class=${this.orb('')} style="cursor:default">${stateIcon(st)}</div><div class="center m" style="font-size:22px;font-weight:800">${stateText(s)}</div>`;
+    }
     switch (d) {
       case 'light': {
         const modes = a.supported_color_modes || [];
@@ -297,7 +303,7 @@ export class GlassPopup extends LitElement {
       }
       case 'lock': {
         const locked = s === 'locked';
-        return html`<button class=${this.orb(locked ? 'ok' : 'heat')} data-act="toggle" aria-label=${locked ? t('Unlock') : t('Lock it')} @click=${toggle}>${icon(locked ? 'mdi:lock' : 'mdi:lock-open-variant')}</button>
+        return html`<button class=${this.orb(locked ? 'ok' : s === 'unknown' ? '' : 'heat')} data-act="toggle" aria-label=${locked ? t('Unlock') : t('Lock it')} @click=${toggle}>${icon(s === 'unknown' ? 'mdi:lock-question' : locked ? 'mdi:lock' : 'mdi:lock-open-variant')}</button>
           <div class="center"><div style="font-size:24px;font-weight:800">${stateLabel(this._hass, st)}</div><div class="sub m">${locked ? t('Tap to unlock') : t('Tap to lock')}</div></div>`;
       }
       case 'vacuum': {

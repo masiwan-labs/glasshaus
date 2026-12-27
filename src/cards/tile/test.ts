@@ -19,5 +19,11 @@ export default [
   { name: 'low tile in a third of a row', config: { entity: 'light.tv_strip', height: 100, grid_options: { columns: 4 } }, contains: ['TV strip', '35'] },
   { name: 'title on a low tile', config: { entity: 'media_player.kitchen_radio', height: 100 }, contains: ['Lo-fi Radio'], states: [
     ['media_player.kitchen_radio', 'playing', { friendly_name: 'Kitchen radio', media_title: 'Lo-fi Radio' }]] },
+  { name: 'lock that no longer answers', config: { entity: 'lock.shed' }, contains: ['Unavailable'], draws: ['.gone ha-icon[icon="mdi:lock"]'], hides: ['.ic.heat', '.fill'], states: [['lock.shed', 'unavailable', { friendly_name: 'Shed' }]] },
+  { name: 'lock that has not said anything yet', config: { entity: 'lock.shed' }, draws: ['ha-icon[icon="mdi:lock-question"]'], hides: ['.gone', '.ic.heat', '.fill'], states: [['lock.shed', 'unknown', { friendly_name: 'Shed' }]] },
+  { name: 'unlocked lock', config: { entity: 'lock.shed' }, draws: ['ha-icon[icon="mdi:lock-open-variant"]', '.ic.heat'], hides: ['.gone'], states: [['lock.shed', 'unlocked', { friendly_name: 'Shed' }]] },
+  { name: 'thermostat that no longer answers', config: { entity: 'climate.attic' }, contains: ['Thermostat', 'Attic', 'Unavailable'], draws: ['.gone'], hides: ['.ic.heat', '.step'], states: [['climate.attic', 'unavailable', { friendly_name: 'Attic' }]] },
+  { name: 'shutter that no longer answers', config: { entity: 'cover.attic' }, contains: ['Unavailable'], draws: ['.gone .shut'], states: [['cover.attic', 'unavailable', { friendly_name: 'Attic' }]] },
+  { name: 'button never pressed', config: { entity: 'button.bell' }, hides: ['.gone'], states: [['button.bell', 'unknown', { friendly_name: 'Bell' }]] },
   { name: 'no entity', config: {}, error: 'entity' },
 ] satisfies TestCase[];

@@ -105,6 +105,8 @@ export default [
 ];
 ```
 
+`draws` and `hides` check what is drawn, with CSS selectors (`draws: ['.gone']`: the icon struck through of a device that no longer answers).
+
 ## Writing a card
 
 TypeScript + [Lit](https://lit.dev), extending `GlassBase` (`src/core/base.ts`). esbuild bundles everything into `glasshaus.js` (Lit included); `tsc` checks the types.
