@@ -36,7 +36,7 @@ const battery = { label: 'Storage', name: 'Battery' };
 /* The whole house on one screen: the cards the wall tablet does not show, with room to breathe */
 const home = view(
   section(3, header([LIGHTS, PEOPLE, SHUTTERS, MEDIA])),
-  section(1, full('weather', { entity: 'weather.home', scene: 'house', height: 279 }), full('heating')),
+  section(1, full('weather', { entity: 'weather.home', scene: 'house', height: 270 }), full('heating')),
   section(1, wide(6, living), wide(6, kitchen), full('calendar', { title: 'Coming up', content: 'calendar', max_events: 3 }), full('appliances', { compact: true, appliances: [{ entity: 'sensor.washing_machine', name: 'Washer' }, 'sensor.dryer', 'sensor.dishwasher'] })),
   section(1, energyFlow, full('vacuum', { entity: 'vacuum.robot', rooms: ['living_room', 'kitchen', 'bedroom'] })),
 );
