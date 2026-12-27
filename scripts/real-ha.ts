@@ -397,6 +397,18 @@ try {
   }
   await page.evaluate(() => { document.documentElement.style.removeProperty('--safe-area-inset-top'); });
   test('Same title bar, gap and fade on every page', !tops.length, tops.join('; ') || 'settings, tools, to-do lists and the Glasshaus panel');
+  // The bar of buttons at the bottom of an update's dialog: the release notes scroll under it, and must not show through
+  await page.evaluate(() => { document.querySelector('home-assistant').dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: 'update.demo_no_update' }, bubbles: true, composed: true })); });
+  const bottomBar = await page.waitForFunction(() => {
+    const find = (r, tag) => { for (const el of r.querySelectorAll('*')) { if (el.localName === tag) return el; const x = el.shadowRoot && find(el.shadowRoot, tag); if (x) return x; } return null; };
+    const footer = find(document, 'more-info-update')?.shadowRoot?.querySelector('.footer');
+    if (!footer) return '';
+    window.Glasshaus.shell.refresh();
+    return getComputedStyle(footer).backgroundColor;
+  }, null, { timeout: 10000 }).then((h) => h.jsonValue(), () => 'not found');
+  test('Bottom bar of an update\'s dialog hides the text under it', /^rgb\(/.test(bottomBar), `background: ${bottomBar}`); // rgba(…) is see-through
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(600);
   await ws({ type: 'frontend/set_system_data', key: 'glasshaus', value: { shell: { sidebar: false } } });
   await page.waitForTimeout(800);
   s = await page.evaluate(() => { window.Glasshaus.shell.refresh(); return window.Glasshaus.shell.status(); });
