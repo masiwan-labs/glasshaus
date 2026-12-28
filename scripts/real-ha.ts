@@ -463,8 +463,15 @@ try {
   ];
   await ws({ type: 'lovelace/config/save', url_path: DASHBOARD, config: { views: [{ title: 'Home', path: '0', cards }] } });
 
+  // Closing a dialog makes Home Assistant go back in the browser's history, a moment later: that can interrupt
+  // the page we are opening (ERR_ABORTED). Only that case is tried again, any other error still fails the check.
+  const open = async (url: string) => {
+    for (let i = 0; ; i++) {
+      try { await page.goto(url); return; } catch (e) { if (i >= 2 || !/ERR_ABORTED/.test(e.message)) throw e; await page.waitForTimeout(1000); }
+    }
+  };
   const openDashboard = async () => {
-    await page.goto(VIEW);
+    await open(VIEW);
     const loaded = await page.waitForFunction(() => window.Glasshaus?.VERSION, null, { timeout: 30000 }).then(() => true, () => false);
     await page.waitForTimeout(2500);
     return loaded;
@@ -550,7 +557,7 @@ try {
       await photograph(themeId, labelText, format, '3-dialog', 'device dialog');
       await page.keyboard.press('Escape');
       if (full && format === 'mobile') {
-        await page.goto(`${HA}/config/entities`); await page.waitForTimeout(2500);
+        await open(`${HA}/config/entities`); await page.waitForTimeout(2500);
         await page.locator('ha-dropdown ha-icon-button, ha-button-menu ha-icon-button, ha-md-button-menu ha-icon-button').last().click({ timeout: 4000 }).catch(() => {});
         await page.waitForTimeout(900);
         await photograph(themeId, labelText, format, '4-settings', 'settings and menu');
