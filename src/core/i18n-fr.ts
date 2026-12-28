@@ -1095,6 +1095,7 @@ export const FR: Record<string, string> = {
   "A microphone at the bottom of the dashboards, beside the navigation bar. Touch it and speak: \"turn off all the lights\", \"is the garage closed?\". It shows what changed, with a button to undo it. Home Assistant's own voice assistant does the work, and nothing listens until you touch it.": "Un micro en bas des tableaux de bord, à côté de la barre de navigation. Touchez-le et parlez : « éteins toutes les lumières », « le garage est-il fermé ? ». Il montre ce qui a changé, avec un bouton pour l'annuler. C'est l'assistant vocal de Home Assistant qui fait le travail, et rien n'écoute avant que vous ne le touchiez.",
   "Microphone on the dashboards": "Micro sur les tableaux de bord",
   "Assist, Home Assistant's voice assistant, is not on: the microphone does not show.": "Assist, l'assistant vocal de Home Assistant, n'est pas activé : le micro ne s'affiche pas.",
+  "Home Assistant's voice assistant is set to another language ({assistant}) than yours ({person}): set it to yours to speak to it.": "L'assistant vocal de Home Assistant est réglé dans une autre langue ({assistant}) que la vôtre ({person}) : mettez-le dans la vôtre pour lui parler.",
   "On this device, requests are written:": "Sur cet appareil, la demande s'écrit :",
   "Check-up": "Bilan",
   "{n} battery to change": "{n} pile à changer",

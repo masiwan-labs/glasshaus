@@ -180,6 +180,27 @@ export async function testVoice({ page: main, ws, ha, output, setState }: RealHA
     await prefer(ear.id);
     return [/Leave it/.test(said[0]) && /Undo/.test(said[1]), said.join(' | ')];
   });
+  await trial('French sentences written to an assistant left in English', async () => {
+    const profile = (language) => ws({ type: 'frontend/set_user_data', key: 'language', value: { language, number_format: 'language', time_format: 'language' } });
+    await profile('fr');
+    await prefer(deaf.id);
+    await go('home');
+    await call('light', 'turn_on', { entity_id: 'light.kitchen_lights' });
+    const said = [];
+    for (const [q, seen] of [['quelle heure est-il ?', /Il est/], ['éteins toutes les lumières', /Annuler/], ['vélo violet dix-sept', /compris/]] as [string, RegExp][]) {
+      await mic.click();
+      await bar.locator('input').fill(q);
+      await page.keyboard.press('Enter');
+      said.push(await until(text, (x) => seen.test(x)));
+      if (q.startsWith('éteins')) await shoot('other-language');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(500);
+    }
+    const l = await state('light.kitchen_lights');
+    await profile('en');
+    await prefer(ear.id);
+    return [/Il est/.test(said[0]) && /Annuler/.test(said[1]) && l.state === 'off' && /pas compris/.test(said[2]), `${said.join(' | ')}, light ${l.state}`];
+  });
   await trial('without speech-to-text or without a secure address, it says why and can be written', async () => {
     await prefer(deaf.id);
     await go('home');

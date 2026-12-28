@@ -1,4 +1,5 @@
 import type { Hass } from '../types.ts';
+import { personalSettings } from './settings.ts';
 /* ------------------------------------------------------------------ */
 /* Home Assistant's Assist: a sentence, spoken or written               */
 /* ------------------------------------------------------------------ */
@@ -67,6 +68,17 @@ const hears = (hass: Hass) => {
   if (!pipeline) return askedOn !== hass.connection; // not known yet: Home Assistant will say
   if (pipeline.stt_engine) return true;
   return !pipeline.tts_engine && ((hass.states[pipeline.conversation_engine]?.attributes.supported_features ?? 0) & 6) === 6;
+};
+
+/* ---------- Is it set to the language of the person? ---------- */
+const short = (code: string) => code.toLowerCase().split(/[-_]/)[0];
+/** The assistant understands one language only, the one Home Assistant was installed in: French sentences mean nothing to an
+    assistant set to English. Both languages when they differ, else null. Only for Home Assistant's own agent: an AI speaks them all. */
+export const languageGap = (hass: Hass): { assistant: string; person: string } | null => {
+  const own = personalSettings().language;
+  const person = own !== 'auto' ? own : hass.locale?.language || hass.language;
+  const assistant = pipeline?.conversation_language || pipeline?.language;
+  return person && assistant && assistant !== '*' && pipeline!.conversation_engine === 'conversation.home_assistant' && short(person) !== short(assistant) ? { assistant, person } : null;
 };
 
 /** Home Assistant's phone app has its own voice window, which works without https */
@@ -170,19 +182,50 @@ const write = (hass: Hass, text: string, to: Listener): Session => {
   r.wait(WAIT_FOR);
   return { finish: () => undefined, cancel: r.stop };
 };
-/* A sentence that Assist does not understand is asked once more in other words, when there are some */
-const twice = (hass: Hass, listener: Listener, text = ''): { to: Listener; and(s: Session): Session } => {
-  let second: Session | null = null;
+/* The same request in the language of the person rather than the assistant's */
+const writeIn = (hass: Hass, language: string, text: string, to: Listener): Session => {
+  let over = false;
+  const end = (fn: () => void) => { if (over) return; over = true; clearTimeout(timer); fn(); };
+  const timer = setTimeout(() => end(() => to.trouble('failed')), WAIT_FOR);
+  hass.callWS({ type: 'conversation/process', text, language, agent_id: pipeline!.conversation_engine, conversation_id: conversation.id })
+    .then((out) => end(() => to.reply(readReply({ intent_output: out }))), () => end(() => to.trouble('failed')));
+  return { finish: () => undefined, cancel: () => end(() => undefined) };
+};
+/* A sentence that Assist does not understand is asked again: in the language of the person when the assistant has another one,
+   then in other words, when there are some. Nothing was touched, so nothing is done twice. */
+const again = (hass: Hass, listener: Listener, text = ''): { to: Listener; and(s: Session): Session } => {
+  let next: Session | null = null, given = false;
   const to: Listener = {
     ...listener,
     heard: (x) => { text = x; listener.heard?.(x); },
     reply: (first) => {
-      const words = first.kind === 'lost' && first.untouched ? otherWords(hass, text, pipeline?.conversation_language || pipeline?.language || '') : null;
-      if (!words) { listener.reply(first); return; }
-      second = write(hass, words, { reply: (r) => listener.reply(r.kind === 'lost' ? first : r), trouble: () => listener.reply(first) });
+      if (first.kind !== 'lost' || !first.untouched) { listener.reply(first); return; }
+      const gap = languageGap(hass);
+      const tries: { text: string; language?: string }[] = gap ? [{ text, language: gap.person }] : [];
+      for (const language of gap ? [gap.person, undefined] : [undefined]) {
+        const words = otherWords(hass, text, language || pipeline?.conversation_language || pipeline?.language || '');
+        if (words) tries.push({ text: words, language });
+      }
+      /* When nothing works, it says so in the language of the person */
+      let lost = first;
+      const step = (i: number) => {
+        if (given) return;
+        const x = tries[i];
+        if (!x) { listener.reply(lost); return; }
+        const on: Listener = {
+          reply: (r) => {
+            if (r.kind !== 'lost' || !r.untouched) { listener.reply(r); return; }
+            if (i === 0 && x.language) lost = r;
+            step(i + 1);
+          },
+          trouble: () => listener.reply(lost),
+        };
+        next = x.language ? writeIn(hass, x.language, x.text, on) : write(hass, x.text, on);
+      };
+      step(0);
     },
   };
-  return { to, and: (s) => ({ finish: s.finish, cancel: () => { s.cancel(); second?.cancel(); } }) };
+  return { to, and: (s) => ({ finish: s.finish, cancel: () => { given = true; s.cancel(); next?.cancel(); } }) };
 };
 
 export const assist: Voice = {
@@ -191,7 +234,7 @@ export const assist: Voice = {
     return hears(hass) ? '' : 'no-speech';
   },
   listen(hass, listener) {
-    const { to, and } = twice(hass, listener);
+    const { to, and } = again(hass, listener);
     let mic: { rate: number; close(): void } | undefined;
     let handler: number | null = null, ended = false, closed = false;
     /* What is said before Home Assistant is ready is kept, then sent */
@@ -220,7 +263,7 @@ export const assist: Voice = {
     return and({ finish, cancel: r.stop });
   },
   ask(hass, text, listener) {
-    const { to, and } = twice(hass, listener, text);
+    const { to, and } = again(hass, listener, text);
     return and(write(hass, text, to));
   },
 };

@@ -115,6 +115,7 @@ C'est Assist, l'assistant vocal de Home Assistant, qui fait le travail : Glassha
 1. **La reconnaissance vocale** dans votre assistant préféré, dans *Paramètres › Assistants vocaux* : Home Assistant Cloud, ou une application qui tourne chez vous comme Speech-to-Phrase ou Whisper ([le guide de Home Assistant](https://www.home-assistant.io/voice_control/), en anglais).
 2. **Une adresse sécurisée (https)** : les navigateurs gardent le micro fermé en `http://`, sauf sur `localhost`. Dans l'application Home Assistant d'un téléphone, un bouton ouvre alors la fenêtre vocale de l'application.
 3. **Vos appareils partagés avec Assist**, dans *Paramètres › Assistants vocaux › Exposer*. Un nom que vous diriez à voix haute fonctionne le mieux.
+4. **L'assistant dans votre langue**, dans *Paramètres › Assistants vocaux* : il n'en comprend qu'une, celle de l'installation de Home Assistant. S'il répond « Sorry, I couldn't understand that » à tout, c'est souvent qu'il est resté en anglais. Les phrases écrites sont aussi essayées dans la langue de votre profil Home Assistant.
 
 Sans 1 ou 2, un appui sur le micro permet d'écrire la phrase et dit ce qui manque. Le « mode film » demande une scène ou un script de ce nom.
 Pour enlever le micro : *Glasshaus › Home Assistant › Commande vocale*.

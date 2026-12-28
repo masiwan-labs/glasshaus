@@ -110,6 +110,11 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/test-confirm.ts
 
+      - name: Voice command
+        id: voice
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/test-voice.ts
+
       - name: Alerts on the phone
         id: phone
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -144,6 +149,7 @@ jobs:
             Advice on the air|${{ steps.air.outcome }}
             House check-up|${{ steps.checkup.outcome }}
             Sensitive actions|${{ steps.confirm.outcome }}
+            Voice command|${{ steps.voice.outcome }}
             Alerts on the phone|${{ steps.phone.outcome }}
             Dashboard conversion|${{ steps.convert.outcome }}
             Report a problem|${{ steps.report.outcome }}

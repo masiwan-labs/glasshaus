@@ -115,6 +115,7 @@ Assist, Home Assistant's own voice assistant, does the work: Glasshaus adds no s
 1. **Speech-to-text** in your preferred assistant, in *Settings › Voice assistants*: Home Assistant Cloud, or an app that runs at home such as Speech-to-Phrase or Whisper ([Home Assistant's guide](https://www.home-assistant.io/voice_control/)).
 2. **A secure address (https)**: browsers keep the microphone closed on `http://`, except on `localhost`. In the Home Assistant app on a phone, a button opens the app's own voice window instead.
 3. **Your devices shared with Assist**, in *Settings › Voice assistants › Expose*. A name you would say out loud works best.
+4. **The assistant in your language**, in *Settings › Voice assistants*: it only understands one, the one Home Assistant was installed in. When it answers "Sorry, I couldn't understand that" to everything, it is often still in English. Written sentences are also tried in the language of your Home Assistant profile.
 
 Without 1 or 2, a touch on the microphone lets you write the sentence, and tells you what is missing. "Movie mode" needs a scene or a script with that name.
 To remove the microphone: *Glasshaus › Home Assistant › Voice command*.

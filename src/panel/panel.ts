@@ -1,6 +1,6 @@
 import { navigate } from '../core/utils.ts';
 import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
-import { language, plural, setLanguage, t } from '../core/i18n.ts';
+import { language, locale, plural, setLanguage, t } from '../core/i18n.ts';
 import {
   HOUSE_DEFAULTS, PERSONAL_DEFAULTS, SHELL_PARTS, PILL_PARTS, NOTIFY_PARTS, type NotifyPart, type PillPart, contrastWith, followSettings, houseSettings, onSettings, parseHouse, parsePersonal,
   personalSettings, previewHouse, saveHouse, savePersonal, deviceSettings, saveDevice, SCREENSAVER_MINUTES, HOME_MINUTES,
@@ -10,7 +10,7 @@ import { shellStatus } from '../shell/shell.ts';
 import { fadeCss, followScroll } from '../shell/fade.ts';
 import { toast } from '../shell/toasts.ts';
 import { troubleText } from '../shell/voice.ts';
-import { assist, followAssist, hasAssist, onAssist } from '../core/assist.ts';
+import { assist, followAssist, hasAssist, onAssist, languageGap } from '../core/assist.ts';
 import type { GlasshausCheckup } from './checkup.ts';
 import './checkup.ts';
 import { choice } from '../core/choice.ts';
@@ -277,6 +277,8 @@ export class GlasshausPanel extends LitElement {
     const h = this._house;
     followAssist(this.hass);
     const why = this.hass && h.voice && hasAssist(this.hass) ? assist.blocked(this.hass) : '';
+    const gap = this.hass && h.voice && hasAssist(this.hass) ? languageGap(this.hass) : null;
+    const named = (code: string) => { try { return new Intl.DisplayNames([locale()], { type: 'language' }).of(code) || code; } catch { return code; } };
     return html`
       <section class="card">
         <h2>${t('Voice command')}</h2>
@@ -284,6 +286,7 @@ export class GlasshausPanel extends LitElement {
         ${this._row(t('Microphone on the dashboards'), '', this._switch(h.voice, (v) => this._setHouse({ voice: v }), t('Microphone on the dashboards'), !this._admin))}
         ${this.hass && !hasAssist(this.hass) ? html`<p class="warn">${t('Assist, Home Assistant\'s voice assistant, is not on: the microphone does not show.')}</p>` : nothing}
         ${why ? html`<p class="warn">${t('On this device, requests are written:')} ${troubleText(why)} ${why === 'no-speech' ? html`<a class="link" href="/config/voice-assistants/assistants">${t('Open')}</a>` : nothing}</p>` : nothing}
+        ${gap ? html`<p class="warn">${t('Home Assistant\'s voice assistant is set to another language ({assistant}) than yours ({person}): set it to yours to speak to it.', { assistant: named(gap.assistant), person: named(gap.person) })} <a class="link" href="/config/voice-assistants/assistants">${t('Open')}</a></p>` : nothing}
       </section>`;
   }
   _tryToast() {
