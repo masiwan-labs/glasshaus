@@ -181,8 +181,9 @@ export async function testVoice({ page: main, ws, ha, output, setState }: RealHA
     return [/Leave it/.test(said[0]) && /Undo/.test(said[1]), said.join(' | ')];
   });
   await trial('French sentences written to an assistant left in English', async () => {
-    const profile = (language) => ws({ type: 'frontend/set_user_data', key: 'language', value: { language, number_format: 'language', time_format: 'language' } });
-    await profile('fr');
+    /* On this page only: a language saved in the profile would stay for the checks that follow */
+    const speak = (language) => page.evaluate((l) => (l ? localStorage.setItem('selectedLanguage', JSON.stringify(l)) : localStorage.removeItem('selectedLanguage')), language);
+    await speak('fr');
     await prefer(deaf.id);
     await go('home');
     await call('light', 'turn_on', { entity_id: 'light.kitchen_lights' });
@@ -197,7 +198,7 @@ export async function testVoice({ page: main, ws, ha, output, setState }: RealHA
       await page.waitForTimeout(500);
     }
     const l = await state('light.kitchen_lights');
-    await profile('en');
+    await speak('');
     await prefer(ear.id);
     return [/Il est/.test(said[0]) && /Annuler/.test(said[1]) && l.state === 'off' && /pas compris/.test(said[2]), `${said.join(' | ')}, light ${l.state}`];
   });
