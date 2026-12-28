@@ -1,7 +1,7 @@
 import { bucket, fetchHistory, since } from './history.ts';
 import { LitElement, html, nothing, svg, unsafeCSS, type TemplateResult } from 'lit';
 import { live } from 'lit/directives/live.js';
-import { safeCall } from '../core/confirm.ts';
+import { refused, safeCall } from '../core/confirm.ts';
 import { WEATHER_ICON, defaultIcon, domainOf, domainText, entIcon, fire, hvacActionText, icon, isActive, isUnavailable, num, stateIcon, stateLabel, stateText, toggleEntity, weatherText } from '../core/utils.ts';
 import { hourText, locale, pct, plural, t } from '../core/i18n.ts';
 import { nowPlaying, playerCan, playerIds } from '../core/media.ts';
@@ -214,20 +214,26 @@ export class GlassPopup extends LitElement {
   hslider(key: string, v: number, left: string, right: string, cls = '') {
     return html`<div class="hs ${cls}" data-k=${key} style="--v:${v}%" role="slider" aria-valuenow=${Math.round(v)} tabindex="0" ${this.slider(key, false)}><div class="vf"></div><div class="vl"><span>${left}</span><span .textContent=${live(right)}></span></div></div>`;
   }
+  /* Nothing changed in the house: the slider goes back to the value of the last render */
+  private async _putBack(k: string) {
+    if (this._drag) return;
+    this._refresh();
+    await this.updateComplete;
+    const el = this.renderRoot.querySelector<HTMLElement>(`[data-k=${k}]`);
+    if (el && !this._drag) el.style.setProperty('--v', `${el.getAttribute('aria-valuenow')}%`);
+  }
   /* Slider gestures: drag, or keyboard arrows; the value is only sent on release */
   slider(k: string, green: boolean) {
     const st = this.st!; const a = st.attributes;
-    const commit = (v: number) => {
+    const send = (v: number) => {
       if (k === 'brightness') return v <= 0 ? this.call('light', 'turn_off') : this.call('light', 'turn_on', { brightness_pct: Math.round(v) });
       if (k === 'kelvin') { const mn = a.min_color_temp_kelvin || 2000; const mx = a.max_color_temp_kelvin || 6500; return this.call('light', 'turn_on', { color_temp_kelvin: Math.round(mn + (v / 100) * (mx - mn)) }); }
-      if (k === 'position') return this.call('cover', 'set_cover_position', { position: Math.round(v) }).then((done) => {
-        /* Refused: back to where it is */
-        if (done === false) { this.renderRoot.querySelector<HTMLElement>('[data-k=position]')?.style.setProperty('--v', `${this.st?.attributes.current_position ?? 0}%`); this._refresh(); }
-      });
+      if (k === 'position') return this.call('cover', 'set_cover_position', { position: Math.round(v) });
       if (k === 'volume') return this.call('media_player', 'volume_set', { volume_level: Math.round(v) / 100 });
       if (k === 'percentage') return this.call('fan', 'set_percentage', { percentage: Math.round(v) });
       return null;
     };
+    const commit = (v: number) => refused(send(v)).then((no) => { if (no) this._putBack(k); });
     const label = (v: number) => (k === 'brightness' ? (v <= 0 ? t('light|Off') : pct(Math.round(v))) : k === 'position' ? (v <= 0 ? t('Closed') : pct(Math.round(v))) : null);
     return slider({
       at: (el, e) => {
@@ -299,7 +305,7 @@ export class GlassPopup extends LitElement {
           <div class="center"><div style="font-size:22px;font-weight:800">${now.title || (s === 'off' ? t('Off') : now.app || t('Nothing playing'))}</div><div class="sub m">${[now.artist, now.title && now.app].filter(Boolean).join(' · ') || stateLabel(this._hass, st)}</div></div>
           <div class="ctl"><button class="rb" data-svc="media_previous_track" aria-label=${t('Previous')} @click=${svc('media_previous_track')}>${icon('mdi:skip-previous')}</button>
           <button class="rb main" data-svc="media_play_pause" aria-label=${playing ? t('Pause') : t('Play')} @click=${svc('media_play_pause')}>${icon(playing ? 'mdi:pause' : 'mdi:play')}</button>
-          <button class="rb" data-svc="media_next_track" aria-label=${t('Next')} @click=${svc('media_next_track')}>${icon('mdi:skip-next')}</button></div>${vol != null ? html`<div class="sec">${this.hslider('volume', vol, a.is_volume_muted ? t('Muted') : t('Volume'), pct(vol))}</div>` : ''}${a.source_list ? html`<div class="sec"><h3>${t('Source')}</h3><div class="chips">${a.source_list.map((x) => html`<button class="chip ${x === a.source ? 'on' : ''}" data-src=${x} @click=${() => this.call('media_player', 'select_source', { source: x })}>${x}</button>`)}</div></div>` : ''}<div class="sec chips"><button class="chip" data-svc=${s === 'off' ? 'turn_on' : 'turn_off'} @click=${svc(s === 'off' ? 'turn_on' : 'turn_off')}>${icon('mdi:power')}${s === 'off' ? 'Allumer' : 'Éteindre'}</button>${(vol == null || !playerCan(st, 'volume')) && playerCan(st, 'step') && s !== 'off' ? html`<button class="chip" data-svc="volume_down" aria-label=${t('Volume down')} @click=${svc('volume_down')}>${icon('mdi:volume-minus')}</button><button class="chip" data-svc="volume_up" aria-label=${t('Volume up')} @click=${svc('volume_up')}>${icon('mdi:volume-plus')}</button>` : ''}${(vol != null || playerCan(st, 'step')) && playerCan(st, 'mute') ? html`<button class="chip ${a.is_volume_muted ? 'on' : ''}" data-mute="1" @click=${() => this.call('media_player', 'volume_mute', { is_volume_muted: !a.is_volume_muted })}>${icon('mdi:volume-off')}Muet</button>` : ''}</div>`;
+          <button class="rb" data-svc="media_next_track" aria-label=${t('Next')} @click=${svc('media_next_track')}>${icon('mdi:skip-next')}</button></div>${vol != null ? html`<div class="sec">${this.hslider('volume', vol, a.is_volume_muted ? t('Muted') : t('Volume'), pct(vol))}</div>` : ''}${a.source_list ? html`<div class="sec"><h3>${t('Source')}</h3><div class="chips">${a.source_list.map((x) => html`<button class="chip ${x === a.source ? 'on' : ''}" data-src=${x} @click=${() => this.call('media_player', 'select_source', { source: x })}>${x}</button>`)}</div></div>` : ''}<div class="sec chips"><button class="chip" data-svc=${s === 'off' ? 'turn_on' : 'turn_off'} @click=${svc(s === 'off' ? 'turn_on' : 'turn_off')}>${icon('mdi:power')}${s === 'off' ? t('Turn on') : t('Turn off')}</button>${(vol == null || !playerCan(st, 'volume')) && playerCan(st, 'step') && s !== 'off' ? html`<button class="chip" data-svc="volume_down" aria-label=${t('Volume down')} @click=${svc('volume_down')}>${icon('mdi:volume-minus')}</button><button class="chip" data-svc="volume_up" aria-label=${t('Volume up')} @click=${svc('volume_up')}>${icon('mdi:volume-plus')}</button>` : ''}${(vol != null || playerCan(st, 'step')) && playerCan(st, 'mute') ? html`<button class="chip ${a.is_volume_muted ? 'on' : ''}" data-mute="1" @click=${() => this.call('media_player', 'volume_mute', { is_volume_muted: !a.is_volume_muted })}>${icon('mdi:volume-off')}${t('Mute')}</button>` : ''}</div>`;
       }
       case 'lock': {
         const locked = s === 'locked';
@@ -331,7 +337,7 @@ export class GlassPopup extends LitElement {
   historyBlock(title?: string) {
     const ranges: [number, string][] = [[6, t('{n} h', { n: 6 })], [24, t('{n} h', { n: 24 })], [168, t('{n} d', { n: 7 })]];
     const pts = this._hist ? bucket(this._hist, this._range, 48).filter((v) => v != null) : [];
-    let g: TemplateResult = html`<div class="center m lbl" style="padding:40px 0">Chargement de l'historique…</div>`;
+    let g: TemplateResult = html`<div class="center m lbl" style="padding:40px 0">${t('Loading…')}</div>`;
     if (pts.length > 1) {
       const lo = Math.min(...pts); const hi = Math.max(...pts); const sp = hi - lo || 1;
       const xy = pts.map((v, i) => [(i / (pts.length - 1)) * 300, 110 - ((v - lo) / sp) * 95]);
@@ -349,7 +355,7 @@ export class GlassPopup extends LitElement {
     return html`<div class="sec"><h3>${title || t('History')}</h3><div class="chips" style="margin-bottom:10px">${ranges.map(([h, l]) => html`<button class="chip ${h === this._range ? 'on' : ''}" data-range=${h} @click=${period(h)}>${l}</button>`)}</div>${g}</div>`;
   }
   timelineBlock() {
-    if (!this._hist || !this._hist.length) return html`<div class="sec center m lbl">Chargement de l'historique…</div>`;
+    if (!this._hist || !this._hist.length) return html`<div class="sec center m lbl">${t('Loading…')}</div>`;
     const hist = this._hist;
     const end = Date.now(); const start = end - this._range * 3600e3;
     const segs = hist.map((p, i) => {
@@ -404,7 +410,7 @@ export class GlassPopup extends LitElement {
         <div class="grab" @pointerdown=${this._swipeStart} @pointermove=${this._swipeMove} @pointerup=${this._swipeEnd} @pointercancel=${this._swipeEnd}></div>
         <div class="top" @pointerdown=${this._swipeStart} @pointermove=${this._swipeMove} @pointerup=${this._swipeEnd} @pointercancel=${this._swipeEnd}><div class="ic ${st && isActive(st) && domainOf(id) === 'light' ? 'on' : ''}">${entIcon(st, undefined, 22, 'pop')}</div>
           <div class="t"><div class="lbl m">${domainText(domainOf(id))}</div><h2>${name}</h2></div>
-          <button class="x" aria-label="Fermer" @click=${() => this.close()}>${icon('mdi:close')}</button></div>
+          <button class="x" aria-label=${t('Close')} @click=${() => this.close()}>${icon('mdi:close')}</button></div>
         ${st ? this.body(st) : html`<div class="center m">${t('Entity not found')}</div>`}
         <div class="foot"><span class="m">${st ? t('Changed {when}', { when: since(st.last_changed) }) : ''}</span><button class="link" data-native="1" @click=${more}>${t('More options')}</button></div>
       </div></div>`;

@@ -66,6 +66,9 @@ export const safeCall = (hass: Hass, call: Call, asked = false): Promise<unknown
   return risk ? ask(riskQuestion(hass, risk)).then((yes) => (yes ? run() : false)) : run();
 };
 
+/** Did an action change nothing? The person answered no, or Home Assistant refused it (it shows the reason itself) */
+export const refused = (sent: unknown): Promise<boolean> => Promise.resolve(sent).then((done) => done === false, () => true);
+
 /** Home Assistant's `confirmation` option of an action: true, false, or its texts and the people who are not asked */
 type Confirmation = boolean | { title?: string; text?: string; confirm_text?: string; dismiss_text?: string; exemptions?: { user: string }[] } | null | undefined;
 /** Must this action be confirmed? 'auto': only if it opens the home */

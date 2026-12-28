@@ -4,7 +4,7 @@ import { live } from 'lit/directives/live.js';
 import { stopEvents } from '../../core/lit.ts';
 import { domainOf, domainText, hvacActionText, stateText, entIcon, icon, isActive, isUnavailable, num, stateLabel } from '../../core/utils.ts';
 import { pct, t } from '../../core/i18n.ts';
-import { safeCall } from '../../core/confirm.ts';
+import { refused, safeCall } from '../../core/confirm.ts';
 import { nowPlaying, playerIds } from '../../core/media.ts';
 import { lightVars } from '../../core/light-color.ts';
 import { GAUGE_CSS, chargerOf, drawGauge, gaugeIcon, gaugeOf, sunSpeed, type Gauge } from './gauge.ts';
@@ -81,7 +81,7 @@ export class GlassTileCard extends GlassBase {
     }
     if (d === 'cover' && a.current_position != null) {
       return { v: a.current_position, bg: 'var(--_cool)', label: (v) => (v <= 0 ? t('Closed') : v >= 100 ? t('Open') : `${t('Open')} ${pct(Math.round(v))}`),
-        commit: (v) => safeCall(this._hass, ['cover', 'set_cover_position', { entity_id: st.entity_id, position: Math.round(v) }]).then((done) => { if (done === false) this.redraw(); }) };
+        commit: (v) => safeCall(this._hass, ['cover', 'set_cover_position', { entity_id: st.entity_id, position: Math.round(v) }]) };
     }
     if (d === 'fan' && a.percentage != null) {
       return { v: st.state === 'on' ? a.percentage : 0, bg: 'var(--_warm)', label: (v) => (v <= 0 ? t('Off') : pct(Math.round(v))),
@@ -193,7 +193,9 @@ export class GlassTileCard extends GlassBase {
     if (g.cur == null) return;
     const v = g.cur; g.cur = null;
     this.shadowRoot.querySelector<HTMLElement>('.card')?.classList.remove('sliding');
-    this._drag = false; sl.commit(v);
+    this._drag = false;
+    /* Nothing changed in the house: back to the real value (once the finger is up, if it is already on another drag) */
+    refused(sl.commit(v)).then((no) => { if (no && this._drag) this._pending = true; else if (no) this.redraw(); });
     this.dragEnd();
   }
 }

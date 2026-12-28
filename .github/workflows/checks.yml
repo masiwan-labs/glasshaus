@@ -90,6 +90,36 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/test-cards.ts
 
+      - name: Details panel and refused actions
+        id: details
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/test-details.ts
+
+      - name: Advice on the air
+        id: air
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/test-air.ts
+
+      - name: House check-up
+        id: checkup
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/test-checkup.ts
+
+      - name: Sensitive actions
+        id: confirm
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/test-confirm.ts
+
+      - name: Alerts on the phone
+        id: phone
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/test-phone.ts
+
+      - name: Dashboard conversion
+        id: convert
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/test-convert.ts
+
       - name: Report a problem
         id: report
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -110,6 +140,12 @@ jobs:
             Docs ↔ code consistency|${{ steps.consistency.outcome }}
             Demo in Chrome|${{ steps.demo.outcome }}
             Each card on its own|${{ steps.cards.outcome }}
+            Details panel and refused actions|${{ steps.details.outcome }}
+            Advice on the air|${{ steps.air.outcome }}
+            House check-up|${{ steps.checkup.outcome }}
+            Sensitive actions|${{ steps.confirm.outcome }}
+            Alerts on the phone|${{ steps.phone.outcome }}
+            Dashboard conversion|${{ steps.convert.outcome }}
             Report a problem|${{ steps.report.outcome }}
             "new-card" command|${{ steps.template.outcome }}
         run: bash .github/scripts/summarize-steps.sh "Build and tests" report.md >> "$GITHUB_STEP_SUMMARY"
