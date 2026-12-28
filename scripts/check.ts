@@ -45,5 +45,12 @@ for (const [lang, words] of Object.entries(DICTIONARIES)) {
   if (untranslated.length) errors.push(`Texts missing from src/core/i18n-${lang}.ts: ${untranslated.map((x) => JSON.stringify(x)).join(', ')}`);
 }
 
+// A text written straight into the markup never goes through t(): it would show in one language whatever the choice
+const WRITTEN = [/[>}]\s*([A-ZÀ-Ý][a-zà-ÿ]{2,}[^<>${}`;]*)<\//g, /\s(?:aria-label|title|placeholder|alt)="([A-Za-zÀ-ÿ][^"$]*)"/g, /\$\{[^{}`]*\?\s*'([A-ZÀ-Ý][a-zà-ÿ][^']*)'\s*:[^{}`]*\}/g];
+for (const f of listAll('src/').filter((x) => x.endsWith('.ts') && !outsideBundle(x) && !x.startsWith('core/i18n'))) {
+  const code = readFileSync(new URL(`src/${f}`, root), 'utf8');
+  for (const m of WRITTEN.flatMap((r) => [...code.matchAll(r)])) if (m[1].trim() !== 'Glasshaus') errors.push(`src/${f}: "${m[1].trim()}" is written without t(), so it is never translated`);
+}
+
 if (errors.length) { errors.forEach((e) => console.error(`✗ ${e}`)); process.exit(1); }
 console.log(`✓ Syntax, modules and version checked, ${texts.size} texts translated`);

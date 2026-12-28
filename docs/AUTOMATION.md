@@ -68,11 +68,18 @@ One step per check. They all run, even when one fails, to show every problem at 
 | Step | What it checks |
 |---|---|
 | Build | `glasshaus.js`, the themes, the integration (`glasshaus.zip`), the dashboard, the demo and the website build |
-| Syntax, modules and version | the bundle and the website and demo scripts are valid; the bundle carries the right version number; every card text has its French, German and Spanish version |
+| Syntax, modules and version | the bundle and the website and demo scripts are valid; the bundle carries the right version number; every card text has its French, German and Spanish version, and none is written without going through the translations |
 | TypeScript types | `tsc` finds no type error |
 | Docs ↔ code consistency | every card has its info file and editor; examples and configurator only use options that exist; every info text has its French version; screenshots and links are valid; card and view counts are right; the words that say what an appliance is doing are the same in the cards and in the integration. Locally: `npm run consistency`. |
 | Demo in Chrome | every view on mobile and desktop in Midnight dark, without JavaScript errors or empty cards; a quick check of every other theme, light and dark (its colours are applied, the home view renders); a details panel, the wizard and every visual editor open |
 | Each card on its own | its default configuration and the cases of `src/cards/<card>/test.ts`, in Midnight dark |
+| Details panel and refused actions | the panel of each kind of device: what it shows, in English and in German, and what its buttons and sliders ask of Home Assistant; a slider or a tile goes back to the real value when Home Assistant refuses |
+| Advice on the air | what the Air quality card and its alerts advise, in made-up houses |
+| House check-up | low batteries, silent devices and devices without a room, in made-up houses |
+| Sensitive actions | which actions ask a question first |
+| Alerts on the phone | the integration says the same as the pages |
+| Dashboard conversion | what each Mushroom or Home Assistant card becomes |
+| Report a problem | what the form receives, and that nothing personal goes in |
 | "new-card" command | tried on a copy of the project |
 
 ### Real Home Assistant

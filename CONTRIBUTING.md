@@ -136,7 +136,7 @@ The cards speak English, French, German and Spanish, like Home Assistant.
 ```bash
 npm run consistency   # a few seconds: docs, website and code agree
 npm run types         # TypeScript types
-npm test              # everything: build, syntax, types, consistency, demo in Chrome, each card, "new-card"
+npm test              # everything: build, syntax, types, consistency, demo in Chrome, each card, details panel, "new-card"
 npm run site && npm run real-ha   # real Home Assistant (Docker); QUICK=1 for a single theme
 ```
 
