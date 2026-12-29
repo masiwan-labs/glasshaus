@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.18.0](https://github.com/masiwan-labs/glasshaus/compare/v0.17.1...v0.18.0) (2026-12-29)
+
+
+### Features
+
+* the home page's header gathers alerts, a summary of the day and the chips in one card ([#218](https://github.com/masiwan-labs/glasshaus/issues/218)) ([f19e274](https://github.com/masiwan-labs/glasshaus/commit/f19e27485e33a7bc55b9f1f04a93083ce0a777b6))
+
+
+### Bug fixes
+
+* sliders show the real value again when Home Assistant refuses an action, details panel fully translated ([#215](https://github.com/masiwan-labs/glasshaus/issues/215)) ([ae42f2b](https://github.com/masiwan-labs/glasshaus/commit/ae42f2b2e6d9ac5b596d7ac74f7454df1c2d295e))
+
 ## [0.17.1](https://github.com/masiwan-labs/glasshaus/compare/v0.17.0...v0.17.1) (2026-12-27)
 
 
