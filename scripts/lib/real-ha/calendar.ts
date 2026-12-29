@@ -47,6 +47,26 @@ export async function testCalendar({ page: main, ws, ha, output }) {
     const list = await items();
     return [list.includes('Milk completed') && list.includes('Coffee needs_action') && !/Milk/.test(s) && /Coffee/.test(s), `${list.join(', ')}; card: ${s.slice(s.indexOf('Groceries'))}`];
   });
+  /* The summary of the day, under the greeting, at seven in the evening: it reads the calendars and the lists for real */
+  await trial('Summary of the day: bins and task of the day, opened with +, one sentence opens the list', async () => {
+    await call('todo', 'add_item', { item: 'Water the plants', due_date: date(0) }, 'todo.groceries');
+    await ws({ type: 'lovelace/config/save', url_path: url, config: { views: [{ title: 'Home', path: 'home', cards: [{ type: 'custom:glasshaus-header-card', title: 'My home', summary: true, summary_lines: 1, summary_topics: ['calendar'], summary_calendars: ['calendar.household'] }] }] } });
+    const evening = await realClockPage(main), at = new Date(); at.setHours(19, 0, 0, 0);
+    await evening.clock.install({ time: at });
+    await evening.goto(`${ha}/${url}/home`);
+    const line = (rule: string) => evening.locator(`glasshaus-header-card [data-rule=${rule}]`);
+    await line('bins').waitFor({ timeout: 30000 });
+    const plus = evening.locator('glasshaus-header-card .plus');
+    await plus.click();
+    await line('tasks').waitFor({ timeout: 8000 });
+    await evening.waitForTimeout(1500); // Home Assistant's loading screen fades
+    const said = (await evening.locator('glasshaus-header-card .sum').innerText()).replace(/\s+/g, ' ');
+    await evening.screenshot({ path: join(output, 'summary.jpg'), type: 'jpeg', quality: 85 });
+    await line('tasks').click();
+    const opened = await evening.locator('glasshaus-popup').first().waitFor({ state: 'attached', timeout: 8000 }).then(() => true, () => false);
+    await evening.context().close();
+    return [/Bins to take out tonight/.test(said) && /To do today: water the plants/.test(said) && opened, `${said}; ${opened ? 'opened' : 'not opened'}`];
+  });
   await page.context().close();
   await ws({ type: 'lovelace/dashboards/list' }).then((l) => l.find((d) => d.url_path === url)).then((d) => d && ws({ type: 'lovelace/dashboards/delete', dashboard_id: d.id }));
   for (const domain of ['local_calendar', 'local_todo']) {
