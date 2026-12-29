@@ -179,11 +179,11 @@ def danger_of(thing: Thing) -> str | None:
 
 
 def can_stay_open(thing: Thing) -> bool:
-    """A door, a window, a garage or a lock."""
+    """A door, a window, a garage, a gate or a lock."""
     return (
         thing.domain == "lock"
         or (thing.domain == "binary_sensor" and thing.kind in OPENINGS and not is_doorbell(thing))
-        or (thing.domain == "cover" and thing.kind == "garage")
+        or (thing.domain == "cover" and thing.kind in ("garage", "gate"))
     )
 
 

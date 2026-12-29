@@ -54,6 +54,7 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | which thermostats the Home heating card shows, and what comfort, eco and away mean for each | `src/core/heating.ts` |
 | what the Air quality card advises, and from which values | `src/core/air.ts` (its situations are tested in `scripts/test-air.ts`) |
 | the rules of the summary of the day, under the greeting | `src/core/summary.ts` (tested in `scripts/test-summary.ts`, one made-up house for each rule); the forecast, calendars and to-do lists it reads: `src/cards/header/facts.ts` |
+| who says what when the Alerts card, the live pill and the summary could say the same thing | `src/core/alerts.ts` ("One thing is said in one place") and `beside()` in `src/core/summary.ts`; the roles, for users: *Who says what* in `docs/INSTALLATION.md` |
 | which batteries, silent devices and devices without a room the check-up and the Alerts card tell | `src/core/checkup.ts` (tested in `scripts/test-checkup.ts`); the *Check-up* tab: `src/panel/checkup.ts` |
 | which actions ask a question first, and the question itself | `src/core/confirm.ts` (tested in `scripts/test-confirm.ts`), `src/details/confirm.ts` |
 | how a robot vacuum's battery, map, progress and wear are found | `src/core/vacuum.ts` |

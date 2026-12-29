@@ -88,6 +88,24 @@ The *Dashboards* tab also creates the automatic dashboard (step 4).
 On a dashboard, the Alerts card tells the first two, on one line each; a tap opens the check-up.
 Only an administrator can ignore a device or give it a room.
 
+### Who says what
+
+Four places tell you about the house, each with its own question, so that nothing is said twice:
+
+| Where | The question it answers | Examples |
+|---|---|---|
+| **Alerts card** | What is wrong? | a leak, a window open in the rain, a gate left open, with a button to act when there is something to do |
+| **Live pill**, at the very top | What is going on right now? | a timer, a machine at work, the music |
+| **Chips**, under the title | How is the house? | lights on, open shutters, temperature, who is home |
+| **Summary of the day**, under the greeting | What should I know today? | the weather, appointments, the bins, a machine that has finished |
+
+When two of them could say the same thing, only one does:
+
+- the Alerts card shows the window left open, and gives the reason (*It is raining*); the summary then leaves it out;
+- the live pill shows the machine at work; the summary only tells it once it has finished;
+- the summary never says *All is quiet at home* while there is an alert;
+- without an Alerts card on the page, the summary tells the dangers and what is left open.
+
 ### The summary of the day
 
 Under the greeting, the Header card can tell what matters now, a sentence per line: "It is raining, and the bedroom window is open", "The washing machine finished 20 min ago", "Bins to take out tonight".

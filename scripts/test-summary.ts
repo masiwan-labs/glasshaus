@@ -1,7 +1,8 @@
 // Tests the rules of the summary of the day (src/core/summary.ts), without a browser: small made-up houses, one for each rule.
+import { houseAlerts } from '../src/core/alerts.ts';
 import { forgetCycles } from '../src/core/appliances.ts';
 import { setLanguage } from '../src/core/i18n.ts';
-import { NO_FACTS, summary, type Facts, type SummaryEvent, type SummaryOptions } from '../src/core/summary.ts';
+import { beside, NO_FACTS, reasonsIn, summary, type Facts, type SummaryEvent, type SummaryOptions } from '../src/core/summary.ts';
 import type { Hass } from '../src/types.ts';
 import { co2, house, sensor, type Entity } from './lib/made-up-houses.ts';
 
@@ -99,7 +100,7 @@ is('hotter outside', says([warm(25), window(), sky('sunny', 33)]), ['now: It is 
 is('cooler outside, in the evening', says([warm(27), window('off'), sky('clear-night', 21)], { hour: 20 }), ['now: 21° outside: you can open the windows']);
 is('a heatwave', says([cover('open', 'shutter'), sky('sunny', 26)], { hour: 9, facts: daily(35) }), ['now: 35° this afternoon: remember to close the shutters']);
 is('a heatwave, shutters closed', says([cover('closed', 'shutter'), sky('sunny', 26)], { hour: 12, facts: daily(35) }), [CALM]);
-is('all closed at night', says([window('off'), lock('locked'), cover('closed', 'garage')], { hour: 22 }), ['day: Everything is closed']);
+is('all closed at night', says([window('off'), lock('locked'), cover('closed', 'garage')], { hour: 22 }), ['day: Doors and windows closed']);
 is('one sensor does not answer: not certain', says([window('off'), window('unavailable', 'w2')], { hour: 22, ago: 1 }), [CALM]);
 is('the garage just opened: not closed', says([window('off'), cover('open', 'garage')], { hour: 22, ago: 2 }), [CALM]);
 is('damp', says([sensor('bedroom_humidity', 78, 'humidity', '%')]), ['info: Bedroom: damp air, 78%']);
@@ -147,6 +148,22 @@ is('sorted: danger, now, today, good to know', rules(busy, { facts: { events: [e
 is('one subject only', rules(busy, { o: { topics: ['security'] } }), ['detector', 'garage']);
 is('a window told once', rules([nobody, window(), sky('rainy')]), ['rain-window']);
 is('what is hidden stays hidden', says([['binary_sensor.w', 'on', { device_class: 'window' }, { hidden: true }], nobody]), [CALM]);
+
+/* Beside the rest of the page: one thing is said in one place */
+const around = (list: Entity[], c: Case | undefined, { alerts = [] as string[], pill = [] as string[], alert = alerts.length > 0 } = {}) =>
+  beside(run(list, c), { explained: (id) => alerts.includes(id), pill: (id) => pill.includes(id), alert: () => alert }).map((s) => `${s.tone}: ${s.text}`);
+const reasons = (list: Entity[], c?: Case) => Object.fromEntries(reasonsIn(run(list, c)));
+const W = 'binary_sensor.window';
+is('rain, the window is in the alerts: they give the reason', [around([window(), sky('rainy')], undefined, { alerts: [W] }), reasons([window(), sky('rainy')])], [[], { [W]: 'It is raining' }]);
+is('rain, one window of two is in the alerts', around([window(), window('on', 'w2'), sky('rainy')], undefined, { alerts: [W] }), ['now: It is raining, and 2 windows are open']);
+is('the reasons', [[nobody, window()], [nobody, lock('unlocked')], [heat(), window()], [warm(25), window(), sky('sunny', 33)]].map((l) => Object.values(reasons(l))), [['Nobody is home'], ['Nobody is home'], ['The heating is on'], ['It is hotter outside']]);
+is('rain is coming: the reason', reasons([window(), sky('cloudy')], { facts: hourly('rainy', 16) }), { [W]: 'Rain from 16:00' });
+is('the rest of the day stays beside an alert', around([window(), sky('rainy')], { facts: { events: [event('Dentist', at(17))] } }, { alerts: [W] }), ['day: Dentist at 17:00']);
+is('never "all is quiet" beside an alert', [around([], undefined, { alert: true }), around([], undefined)], [[], [CALM]]);
+const running = washer('running', [['sensor.washing_machine_remaining_time', 40, { device_class: 'duration', unit_of_measurement: 'min', friendly_name: 'Washing machine remaining time' }]]);
+is('a machine at work, in the pill', around(running, undefined, { pill: ['sensor.washing_machine_state'] }), [CALM]);
+is('a machine in trouble, in the pill: not quiet', around(washer('error'), undefined, { pill: ['sensor.washing_machine_state'] }), []);
+is('a gate left open is an alert too', houseAlerts({ ...house(cover('open', 'gate')), states: Object.fromEntries(Object.entries(house(cover('open', 'gate')).states).map(([id, st]) => [id, { ...st, last_changed: new Date(Date.now() - 36e5).toISOString() }])) } as Hass).map((a) => [a.id, a.title, a.action?.label]), [['cover.gate', 'gate is open', 'Close']]);
 
 /* In French: articles and agreement for the words that are known, the names as they are otherwise */
 setLanguage({ language: 'fr' } as Hass);

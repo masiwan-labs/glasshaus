@@ -17,7 +17,8 @@ import { vacuumParts, wearsOf } from './vacuum.ts';
    Tested by scripts/test-summary.ts. */
 
 export type Tone = 'danger' | 'now' | 'day' | 'info' | 'calm';
-export interface Sentence { /** What it is about (an entity most often): told once */ id: string; rule: string; tone: Tone; icon: string; text: string; action?: ActionConfig }
+export interface Sentence { /** What it is about (an entity most often): told once */ id: string; rule: string; tone: Tone; icon: string; text: string; action?: ActionConfig;
+  /** The entities it talks about, and why they matter now: an Alerts card that shows them gives the reason itself */ about?: string[]; reason?: string }
 
 /** The subjects that can be chosen (summary_topics); dangers are always told */
 export const TOPICS = ['weather', 'security', 'comfort', 'appliances', 'calendar', 'transport', 'upkeep'] as const;
@@ -79,11 +80,28 @@ const OVEN = /\b(oven|backofen|horno)\b/, OVEN_FR = /\bfour\b/;
 const SHUTTER = /\b(shutters?|volets?|rollladen|rolladen|jalousie\w*|persianas?)\b/;
 const GRID = /\b(grid|reseau|linky|netz|red electrica)\b/, EXPORT = /\b(export\w*|injection|einspeisung|vertido)\b/, SOLAR = /\b(solar\w*|solaire|pv|photovolta\w*)\b/;
 
+const calm = (): Sentence => ({ id: 'calm', rule: 'calm', tone: 'calm', icon: 'mdi:check-circle-outline', text: t('All is quiet at home') });
+
+/** What the rest of the page says */
+export interface Around { /** Does an Alerts card show it, with its reason? */ explained: (id: string) => boolean; /** Is there an alert in the house? */ alert: () => boolean; /** Is this machine in the live pill? */ pill: (id: string) => boolean }
+/** Why the entities of the summary matter now: the first reason wins, as in the sentences */
+export const reasonsIn = (list: Sentence[]): Map<string, string> => {
+  const out = new Map<string, string>();
+  list.forEach((s) => s.about?.forEach((id) => { if (s.reason && !out.has(id)) out.set(id, s.reason); }));
+  return out;
+};
+/** The summary without what the page already says elsewhere; never "all is quiet" beside an alert */
+export const beside = (list: Sentence[], a: Around): Sentence[] => {
+  const elsewhere = (s: Sentence) => (!!s.about?.length && s.about.every(a.explained)) || (['appliance-end', 'appliance-trouble'].includes(s.rule) && a.pill(s.id));
+  const left = list.filter((s) => s.tone !== 'calm' && !elsewhere(s));
+  return left.length || list.some((s) => !['calm', 'appliance-end'].includes(s.rule)) || a.alert() ? left : [calm()];
+};
+
 export const summary = (hass: Hass, facts: Facts = NO_FACTS, o: SummaryOptions = {}): Sentence[] => {
   const now = o.now || new Date(), H = now.getHours(), told = o.told || (() => false);
   const topic = (x: Topic) => !o.topics?.length || o.topics.includes(x);
   const out: Sentence[] = [];
-  const say = (rule: string, tone: Tone, icon: string, text: string, id = rule, action?: ActionConfig) => { if (!out.some((s) => s.id === id)) out.push({ id, rule, tone, icon, text: cap(text), action }); };
+  const say = (rule: string, tone: Tone, icon: string, text: string, id = rule, action?: ActionConfig, why?: { about: string[]; reason: string }) => { if (!out.some((s) => s.id === id)) out.push({ id, rule, tone, icon, text: cap(text), action, ...why }); };
   const more = (entity: string): ActionConfig => ({ action: 'more-info', entity });
 
   /* ---------------- The house ---------------- */
@@ -93,6 +111,7 @@ export const summary = (hass: Hass, facts: Facts = NO_FACTS, o: SummaryOptions =
   const isOpening = (st: HassEntity) => domainOf(st.entity_id) === 'binary_sensor' && OPENING.has(st.attributes.device_class) && !isDoorbell(st.entity_id, st.attributes);
   const isGate = (st: HassEntity) => domainOf(st.entity_id) === 'cover' && ['garage', 'gate'].includes(st.attributes.device_class);
   const open = all.filter((st) => isOpening(st) && st.attributes.device_class !== 'garage_door' && st.state === 'on');
+  const because = (reason: string, list = open) => ({ about: list.map((st) => st.entity_id), reason });
   const windows = open.every((st) => st.attributes.device_class === 'window');
   const left = open.length > 1 ? (windows ? t('{n} windows are open', { n: open.length }) : t('{n} doors and windows are open', { n: open.length })) : open.length ? openText(open[0]) : '';
   const gates = all.filter((st) => isGate(st) && ['open', 'opening', 'closing'].includes(st.state)).concat(all.filter((st) => isOpening(st) && st.attributes.device_class === 'garage_door' && st.state === 'on'));
@@ -141,16 +160,17 @@ export const summary = (hass: Hass, facts: Facts = NO_FACTS, o: SummaryOptions =
     if (open.length && (raining || snowing || rain || snow)) {
       const text = raining ? t('It is raining, and {what}', { what: left }) : snowing ? t('It is snowing, and {what}', { what: left })
         : rain ? t('Rain from {time}, and {what}', { time: when(rain), what: left }) : t('Snow from {time}, and {what}', { time: when(snow!), what: left });
-      say('rain-window', 'now', raining || rain ? 'mdi:weather-rainy' : 'mdi:weather-snowy', text, open[0].entity_id, more(open[0].entity_id));
+      say('rain-window', 'now', raining || rain ? 'mdi:weather-rainy' : 'mdi:weather-snowy', text, open[0].entity_id, more(open[0].entity_id),
+        because(raining ? t('It is raining') : snowing ? t('It is snowing') : rain ? t('Rain from {time}', { time: when(rain) }) : t('Snow from {time}', { time: when(snow!) })));
     }
   }
   if (away && topic('security')) {
     const nobody = (what: string) => t('Nobody is home, and {what}', { what });
-    if (open.length) say('away-window', 'now', 'mdi:window-open-variant', nobody(left), open[0].entity_id, more(open[0].entity_id));
+    if (open.length) say('away-window', 'now', 'mdi:window-open-variant', nobody(left), open[0].entity_id, more(open[0].entity_id), because(t('Nobody is home')));
     const oven = all.find((st) => ['sensor', 'switch', 'binary_sensor'].includes(domainOf(st.entity_id)) && !st.attributes.unit_of_measurement && !['door', 'problem', 'opening', 'connectivity', 'lock'].includes(st.attributes.device_class)
       && (OVEN.test(words(st)) || (language() === 'fr' && OVEN_FR.test(words(st)))) && (domainOf(st.entity_id) === 'sensor' ? phaseOf(st.state) === 'running' : st.state === 'on' && !/\b(light|lampe|lumiere|luz|licht|lock)\b/.test(words(st))));
     if (oven) say('away-oven', 'now', 'mdi:stove', nobody(t('the oven is on')), oven.entity_id, more(oven.entity_id));
-    if (unlocked.length) say('away-lock', 'now', 'mdi:lock-open-variant-outline', nobody(unlockedText(unlocked[0])), unlocked[0].entity_id, more(unlocked[0].entity_id));
+    if (unlocked.length) say('away-lock', 'now', 'mdi:lock-open-variant-outline', nobody(unlockedText(unlocked[0])), unlocked[0].entity_id, more(unlocked[0].entity_id), because(t('Nobody is home'), unlocked));
     if (alarm?.state === 'disarmed') say('away-alarm', 'now', 'mdi:shield-off-outline', nobody(t('the alarm is off')), alarm.entity_id, more(alarm.entity_id));
     const lights = of('light').filter((st) => st.state === 'on' && !Array.isArray(st.attributes.entity_id));
     if (lights.length) say('away-lights', 'now', 'mdi:lightbulb-on-outline', nobody(plural(lights.length, '{n} light is on', '{n} lights are on')), lights[0].entity_id, more(lights[0].entity_id));
@@ -160,7 +180,7 @@ export const summary = (hass: Hass, facts: Facts = NO_FACTS, o: SummaryOptions =
     if (away && warm) say('away-heating', 'now', 'mdi:radiator', t('Nobody is home, and {what}', { what: t('the heating is set to Comfort') }), warm.entity_id, more(warm.entity_id));
     /* Heating with the window open: in the cold, a thermostat that rests for a moment counts too */
     const wasted = open.map((x) => [x, thermostats.find((st) => st.state !== 'cool' && st.attributes.hvac_action !== 'cooling' && (isHeating(st) || outside < 16) && !!areaOf(hass, st.entity_id) && areaOf(hass, st.entity_id) === areaOf(hass, x.entity_id))] as const).find(([, st]) => st);
-    if (wasted) say('heating-window', 'now', 'mdi:radiator', t('The heating is on, and {what}', { what: openText(wasted[0]) }), wasted[0].entity_id, more(wasted[1]!.entity_id));
+    if (wasted) say('heating-window', 'now', 'mdi:radiator', t('The heating is on, and {what}', { what: openText(wasted[0]) }), wasted[0].entity_id, more(wasted[1]!.entity_id), because(t('The heating is on'), [wasted[0]]));
   }
   if (topic('security')) {
     const gate = gates.find((st) => ageOf(st) >= 10 && !told(st.entity_id));
@@ -177,7 +197,7 @@ export const summary = (hass: Hass, facts: Facts = NO_FACTS, o: SummaryOptions =
       if (!advice || !id || !['open', 'brief', 'leave'].includes(advice.kind) || told(id)) return;
       say('air', advice.kind === 'leave' ? 'danger' : 'now', adviceIcon(advice.kind), advice.kind === 'leave' ? t('Carbon monoxide, open the windows and get out') : t('{room}: the air is stale, open the window', { room: r.room.name }), id, more(id));
     });
-    if (open.length && outside >= 28 && outside > inside + 1) say('hot-outside', 'now', 'mdi:sun-thermometer-outline', t('It is hotter outside, and {what}', { what: left }), open[0].entity_id, more(open[0].entity_id));
+    if (open.length && outside >= 28 && outside > inside + 1) say('hot-outside', 'now', 'mdi:sun-thermometer-outline', t('It is hotter outside, and {what}', { what: left }), open[0].entity_id, more(open[0].entity_id), because(t('It is hotter outside')));
     if (!open.length && H >= 18 && inside >= 25 && outside <= inside - 2) say('cool-outside', 'now', 'mdi:window-open-variant', t('{value} outside: you can open the windows', { value: degrees(Number(weather!.attributes.temperature)) }), 'cool-outside', seeWeather);
     const shutters = of('cover').filter((st) => st.state === 'open' && (['shutter', 'blind', 'shade'].includes(st.attributes.device_class) || (!st.attributes.device_class && SHUTTER.test(words(st)))));
     if (H >= 7 && H < 15 && c(today?.temperature) >= 30 && shutters.length) say('heatwave', 'now', 'mdi:sun-thermometer-outline', t('{value} this afternoon: remember to close the shutters', { value: degrees(today!.temperature!) }), shutters[0].entity_id, more(shutters[0].entity_id));
@@ -219,9 +239,9 @@ export const summary = (hass: Hass, facts: Facts = NO_FACTS, o: SummaryOptions =
     const early = calendar && timed.find((e) => sameDay(e.start, tomorrowDate));
     if (early) say('event-tomorrow', 'day', 'mdi:calendar-arrow-right', t('Tomorrow, {event} at {time}', { event: early.summary, time: at(early.start) }), key(early), see(early));
   }
-  /* "Everything is closed" only when it is certain: every sensor answers, and nothing is open, not even for a minute */
+  /* "Doors and windows closed" (not the shutters) only when it is certain: every sensor answers, and nothing is open, not even for a minute */
   const ways = every.filter((st) => isOpening(st) || isGate(st) || domainOf(st.entity_id) === 'lock');
-  if (topic('security') && H >= 21 && ways.length && ways.every((st) => ['off', 'closed', 'locked'].includes(st.state))) say('closed', 'day', 'mdi:shield-check-outline', t('Everything is closed'));
+  if (topic('security') && H >= 21 && ways.length && ways.every((st) => ['off', 'closed', 'locked'].includes(st.state))) say('closed', 'day', 'mdi:shield-check-outline', t('Doors and windows closed'));
 
   /* ---------------- 4. Good to know ---------------- */
   appliances.filter((m) => m.s.phase === 'running' && m.s.endsAt).forEach((m) => {
@@ -251,7 +271,7 @@ export const summary = (hass: Hass, facts: Facts = NO_FACTS, o: SummaryOptions =
     if (updates.length) say('updates', 'info', 'mdi:package-up', plural(updates.length, '{n} update available', '{n} updates available'), updates[0].entity_id, updates.length > 1 ? { action: 'navigate', navigation_path: '/config/updates' } : more(updates[0].entity_id));
   }
 
-  if (!out.length) return [{ id: 'calm', rule: 'calm', tone: 'calm', icon: 'mdi:check-circle-outline', text: t('All is quiet at home') }];
+  if (!out.length) return [calm()];
   /* What another sentence already says, or what a danger makes out of place */
   const said = (...rules: string[]) => out.some((s) => rules.includes(s.rule)), danger = out.some((s) => s.tone === 'danger');
   const useless = (s: Sentence) => (['rain', 'snow'].includes(s.rule) && said('rain-window', 'awning')) || (s.rule === 'high' && said('heatwave')) || (s.rule === 'closed' && danger);

@@ -1214,4 +1214,10 @@ export const FR: Record<string, string> = {
   "Calendar, bins and tasks": "Agenda, poubelles et tâches",
   "topic|Traffic": "Transports",
   "Batteries, silent devices and updates": "Piles, appareils muets et mises à jour",
+  "It is raining": "Il pleut",
+  "It is snowing": "Il neige",
+  "Nobody is home": "Personne à la maison",
+  "The heating is on": "Le chauffage est allumé",
+  "It is hotter outside": "Il fait plus chaud dehors",
+  "Doors and windows closed": "Portes et fenêtres fermées",
 };

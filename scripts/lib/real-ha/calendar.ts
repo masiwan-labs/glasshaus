@@ -67,6 +67,25 @@ export async function testCalendar({ page: main, ws, ha, output }) {
     await evening.context().close();
     return [/Bins to take out tonight/.test(said) && /To do today: water the plants/.test(said) && opened, `${said}; ${opened ? 'opened' : 'not opened'}`];
   });
+  await trial('Summary and Alerts card: rain with a window open is told once, by the alert', async () => {
+    const window = 'binary_sensor.trial_window';
+    const set = (id: string, state: string, attributes: Record<string, unknown>) => main.evaluate(([i, s, a]) => (document.querySelector('home-assistant') as any).hass.callApi('POST', `states/${i}`, { state: s, attributes: a }), [id, state, attributes] as const);
+    await set(window, 'on', { device_class: 'window', friendly_name: 'Trial window' });
+    const weather = (await ws({ type: 'get_states' })).filter((s) => s.entity_id.startsWith('weather.'));
+    for (const w of weather) await set(w.entity_id, 'rainy', w.attributes);
+    await ws({ type: 'lovelace/config/save', url_path: url, config: { views: [{ title: 'Home', path: 'home', cards: [{ type: 'custom:glasshaus-header-card', title: 'My home', summary: true, summary_lines: 6 }, { type: 'custom:glasshaus-alerts-card', open_minutes: 0, max: 20 }] }] } });
+    const both = await realClockPage(main);
+    await both.goto(`${ha}/${url}/home`);
+    const alert = both.locator('glasshaus-alerts-card .al', { hasText: 'Trial window' });
+    await alert.filter({ hasText: 'It is raining' }).waitFor({ timeout: 30000 });
+    await both.waitForTimeout(1500);
+    const row = (await alert.innerText()).replace(/\s+/g, ' '), said = (await both.locator('glasshaus-header-card .card').first().innerText()).replace(/\s+/g, ' ');
+    await both.screenshot({ path: join(output, 'summary-alerts.jpg'), type: 'jpeg', quality: 85 });
+    await both.context().close();
+    await main.evaluate((id) => (document.querySelector('home-assistant') as any).hass.callApi('DELETE', `states/${id}`), window);
+    for (const w of weather) await set(w.entity_id, w.state, w.attributes);
+    return [/My home/.test(said) && !/Trial window|raining|All is quiet/.test(said), `alert: ${row}; header: ${said}`];
+  });
   await page.context().close();
   await ws({ type: 'lovelace/dashboards/list' }).then((l) => l.find((d) => d.url_path === url)).then((d) => d && ws({ type: 'lovelace/dashboards/delete', dashboard_id: d.id }));
   for (const domain of ['local_calendar', 'local_todo']) {

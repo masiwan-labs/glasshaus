@@ -3,8 +3,8 @@ import { html, type PropertyValues } from 'lit';
 import { press } from '../../core/lit.ts';
 import { countMatching, domainOf, icon, runAction, stateIcon, stateLabel } from '../../core/utils.ts';
 import { plural, t } from '../../core/i18n.ts';
-import { addBanner, onBanners, removeBanner, toldByBanner } from '../../core/alerts.ts';
-import { summary, type Sentence, type Topic } from '../../core/summary.ts';
+import { addBanner, bannerCount, explainedByBanner, giveReasons, houseAlerts, inPill, onBanners, removeBanner, toldByBanner } from '../../core/alerts.ts';
+import { beside, reasonsIn, summary, type Sentence, type Topic } from '../../core/summary.ts';
 import { FactsReader } from './facts.ts';
 import { chipIds, chipsCss, chipsRow } from '../chips/chips.ts';
 /* ------------------------------------------------------------------ */
@@ -55,20 +55,23 @@ export class GlassHeaderCard extends GlassBase {
     addBanner(this);
     const tick = setInterval(() => { this._reader.follow(this._hass, this._config.summary_calendars); this.redraw(); }, 60e3);
     const patience = setTimeout(() => this.redraw(), PATIENCE);
-    this._stops = [() => removeBanner(this), () => clearInterval(tick), () => clearTimeout(patience), () => this._reader.stop(), onBanners(() => this.redraw())];
+    this._stops = [() => removeBanner(this), () => giveReasons(new Map()), () => clearInterval(tick), () => clearTimeout(patience), () => this._reader.stop(), onBanners(() => this.redraw())];
   }
   /** The live pill leaves out what is read here */
-  tells(id: string): boolean { return this.shown().some((s) => s.id === id); }
+  tells(id: string): boolean { return this.shown().some((s) => s.id === id || !!s.about?.includes(id)); }
   shown(): Sentence[] { return this._more ? this._list : this._list.slice(0, this._config.summary_lines ?? 2); }
   protected willUpdate(changed: PropertyValues) {
     super.willUpdate(changed);
     if (!this._config.summary) { this._list = []; return; }
     this._computedAt = Date.now();
-    this._list = summary(this._hass, this._reader.facts, { topics: this._config.summary_topics as Topic[] | undefined, told: (id) => toldByBanner(id, this), changed: () => this.redraw() });
+    const all = summary(this._hass, this._reader.facts, { topics: this._config.summary_topics as Topic[] | undefined, told: (id) => toldByBanner(id, this), changed: () => this.redraw() });
+    if (this._stops.length) giveReasons(reasonsIn(all));
+    this._list = beside(all, { explained: explainedByBanner, pill: inPill, alert: () => (bannerCount() ?? houseAlerts(this._hass, { batteries: false, silent: false }).length) > 0 });
     if (this._list[0]?.tone === 'calm' && Date.now() - this._since < PATIENCE && !this._reader.facts.daily.length) this._list = [];
   }
   sentences() {
     if (!this._config.summary) return '';
+    if (!this._list.length && Date.now() - this._since >= PATIENCE) return ''; // what matters is told by the alerts below
     const list = this.shown(), rest = this._list.length - list.length;
     const toggle = () => { this._more = !this._more; this.redraw(); };
     return html`<div class="sum" role="group" aria-label=${t('Summary of the day')}>${list.map((s) => {

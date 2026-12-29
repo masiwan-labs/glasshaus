@@ -88,6 +88,24 @@ L'onglet *Tableaux de bord* crée aussi le tableau de bord automatique (étape 4
 Sur un tableau de bord, la card Alertes signale les deux premiers, sur une ligne chacun ; un appui ouvre le bilan.
 Seul un administrateur peut ignorer un appareil ou lui donner une pièce.
 
+### Qui dit quoi
+
+Quatre endroits vous parlent de la maison, chacun avec sa question, pour que rien ne soit dit deux fois :
+
+| Où | La question à laquelle il répond | Exemples |
+|---|---|---|
+| **Card Alertes** | Qu'est-ce qui ne va pas ? | une fuite, une fenêtre ouverte sous la pluie, un portail resté ouvert, avec un bouton pour agir quand c'est possible |
+| **Pilule « en cours »**, tout en haut | Qu'est-ce qui est en cours ? | un minuteur, une machine qui tourne, la musique |
+| **Pastilles**, sous le titre | Où en est la maison ? | lumières allumées, volets ouverts, température, qui est là |
+| **Résumé du jour**, sous la salutation | Que dois-je savoir aujourd'hui ? | la météo, les rendez-vous, les poubelles, une machine qui a fini |
+
+Quand deux d'entre eux pourraient dire la même chose, un seul le fait :
+
+- la card Alertes montre la fenêtre restée ouverte et donne la raison (*Il pleut*) ; le résumé n'en parle alors plus ;
+- la pilule montre la machine en marche ; le résumé n'en parle qu'une fois qu'elle a fini ;
+- le résumé ne dit jamais *Tout est calme à la maison* tant qu'il y a une alerte ;
+- sans card Alertes sur la page, le résumé annonce les dangers et ce qui est resté ouvert.
+
 ### Le résumé du jour
 
 Sous la salutation, la card En-tête peut dire ce qui compte maintenant, une phrase par ligne : « Il pleut, et la fenêtre de la chambre est ouverte », « Le lave-linge a fini il y a 20 min », « Poubelles à sortir ce soir ».

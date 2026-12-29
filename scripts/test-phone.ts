@@ -29,7 +29,7 @@ const HOUSES: Record<string, Entity[]> = {
   'dangers': [binary('sink', 'on', 'moisture'), binary('smoke', 'on', 'smoke'), binary('gas', 'on', 'gas'), binary('co', 'on', 'carbon_monoxide'), binary('safe', 'on', 'safety'),
     binary('fine', 'off', 'moisture'), binary('lost', 'unavailable', 'smoke'), binary('washer', 'on', 'problem'), binary('move', 'on', 'motion'), ['lock.door', 'jammed'], ['lock.back', 'locked']],
   'left open': [binary('door', 'on', 'door'), binary('window', 'on', 'window'), binary('garage', 'on', 'garage_door'), binary('hatch', 'on', 'opening'), binary('shut', 'off', 'door'),
-    ['cover.garage', 'open', { device_class: 'garage' }], ['cover.blind', 'open', { device_class: 'blind' }], ['lock.door', 'unlocked'], ['lock.back', 'locked']],
+    ['cover.garage', 'open', { device_class: 'garage' }], ['cover.gate', 'open', { device_class: 'gate' }], ['cover.blind', 'open', { device_class: 'blind' }], ['lock.door', 'unlocked'], ['lock.back', 'locked']],
   'machine on a plug': [watts('washing_machine_power', 1850, 'Washing machine Power'), watts('dishwasher_power', 2, 'Dishwasher power'), watts('dryer_power', 1.2, 'Tumble dryer', 'kW'), watts('fridge_power', 90)],
   'connected machines': [word('lg_state', 'Rinsing', 'LG state', 'lg'), word('lg_remaining_time', '1:12', 'LG left', 'lg'), word('dw_operation_state', 'BSH.Common.EnumType.OperationState.Finished', '', 'miele'),
     word('dw_door_state', 'closed', '', 'miele'), word('dryer_status', 'delayed start', 'x', 'hc'), word('dryer_program', 'Cotton', 'x', 'hc'), word('fridge_status', 'running', 'x', 'fridge')],

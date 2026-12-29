@@ -1,7 +1,7 @@
 import { since } from '../../details/history.ts';
 import { GlassBase } from '../../core/base.ts';
 import { html, type PropertyValues } from 'lit';
-import { addBanner, ageOf, houseAlerts, removeBanner, SEV } from '../../core/alerts.ts';
+import { addBanner, ageOf, bannersChanged, houseAlerts, onBanners, reasonOf, removeBanner, SEV } from '../../core/alerts.ts';
 import { press, stopEvents } from '../../core/lit.ts';
 import { defaultIcon, icon, navigate, runAction, stateLabel } from '../../core/utils.ts';
 import { plural, t } from '../../core/i18n.ts';
@@ -14,19 +14,32 @@ export class GlassAlertsCard extends GlassBase {
   declare _list: any;
   declare _open: any;
   declare _tick: any;
+  declare _off: (() => void) | undefined;
+  declare _shown: string;
   static getStubConfig() { return { auto: true }; }
   /** Hidden, it stays on the page: it goes on watching for alerts (read by Home Assistant) */
   connectedWhileHidden = true;
   constructor() { super(); this._open = false; }
-  connectedCallback() { super.connectedCallback(); addBanner(this); this._tick = setInterval(() => this.redraw(), 60e3); }
-  disconnectedCallback() { super.disconnectedCallback(); removeBanner(this); clearInterval(this._tick); }
+  connectedCallback() { super.connectedCallback(); addBanner(this); this._off = onBanners(() => this.redraw()); this._tick = setInterval(() => this.redraw(), 60e3); }
+  disconnectedCallback() { super.disconnectedCallback(); removeBanner(this); this._off?.(); clearInterval(this._tick); }
   /** This card looks after the alerts of this entity: all of them, or only its own rules (auto: false) */
   tells(id: string): boolean { return !!this._config && (this._config.auto !== false || !!this._list?.some((x) => x.id === id)); }
+  /** On screen, found by the card itself: it says why it matters now, and the summary of the day doesn't */
+  explains(id: string): boolean { return !this.hidden && this.visible().some((x) => x.id === id && x.found); }
+  count(): number { return this._list?.length ?? 0; }
+  /** On one line, a single alert is shown as it is; several become a summary, unfolded by a tap */
+  visible() {
+    const list = this._list || [], c = this._config;
+    return this._open ? list : list.slice(0, c?.one_line ? (list.length > 1 ? 0 : 1) : c?.max ?? 3);
+  }
   needsRedraw(o, n) { return o.states !== n.states; }
   alerts() {
     const c = this._config; const h = this._hass; const out = [];
     const name = (st) => st.attributes.friendly_name || st.entity_id;
-    if (c.auto !== false) out.push(...houseAlerts(h, { exclude: c.exclude, open_minutes: c.open_minutes, batteries: c.batteries, silent: c.silent, air: c.air, battery_threshold: c.battery_threshold, battery_exclude: c.battery_exclude }));
+    if (c.auto !== false) out.push(...houseAlerts(h, { exclude: c.exclude, open_minutes: c.open_minutes, batteries: c.batteries, silent: c.silent, air: c.air, battery_threshold: c.battery_threshold, battery_exclude: c.battery_exclude }).map((x) => {
+      const why = reasonOf(x.id);
+      return { ...x, found: true, why: !!why, sub: why ? `${why} · ${x.sub}` : x.sub };
+    }));
     (c.alerts || []).forEach((r) => {
       const st = h.states[r.entity]; if (!st) return;
       let hit = r.state != null ? [].concat(r.state).map(String).includes(st.state) : true;
@@ -42,7 +55,7 @@ export class GlassAlertsCard extends GlassBase {
         sub: r.secondary || since(st.last_changed), action: r.action ? { label: r.action.label || t('Act'), run: r.action } : null });
     });
     const seen = new Set();
-    return out.filter((x) => (seen.has(x.id + x.title) ? false : seen.add(x.id + x.title))).sort((a, b) => SEV[a.sev] - SEV[b.sev]);
+    return out.filter((x) => (seen.has(x.id + x.title) ? false : seen.add(x.id + x.title))).sort((a, b) => SEV[a.sev] - SEV[b.sev] || Number(!!b.why) - Number(!!a.why));
   }
   css() {
     return `.list{display:flex;flex-direction:column;gap:8px}
@@ -64,6 +77,9 @@ export class GlassAlertsCard extends GlassBase {
   protected willUpdate(changed: PropertyValues) {
     super.willUpdate(changed);
     this._list = this.alerts();
+    /* The summary of the day says the rest */
+    const shown = `${this._list.length} ${this.visible().map((x) => x.id).join()}`;
+    if (shown !== this._shown) { this._shown = shown; bannersChanged(); }
     /* With no alert (and no "All good"), the card disappears from the dashboard */
     const hidden = !this._list.length && !this._config.show_empty;
     this.style.display = hidden ? 'none' : '';
@@ -74,9 +90,7 @@ export class GlassAlertsCard extends GlassBase {
     const list = this._list;
     if (!list.length) return this._config.show_empty ? html`<div class="card ok">${icon('mdi:check-circle-outline')}<span class="lbl">${this._config.empty_message || t('All is well at home')}</span></div>` : html``;
     const one = !!this._config.one_line;
-    /* On one line, a single alert is shown as it is; several become a summary, unfolded by a tap */
-    const max = one ? (list.length > 1 ? 0 : 1) : this._config.max ?? 3;
-    const shown = this._open ? list : list.slice(0, max);
+    const max = this._config.max ?? 3, shown = this.visible();
     const toggle = () => { this._open = !this._open; this.redraw(); };
     const act = (x) => () => {
       if (x.action.svc) this._hass.callService(x.action.svc[0], x.action.svc[1], { entity_id: x.id });
