@@ -33,7 +33,7 @@ const name = (st: HassEntity): string => st.attributes.friendly_name || st.entit
 /** Minutes since the entity took its state */
 export const ageOf = (st: HassEntity): number => (Date.now() - new Date(st.last_changed).getTime()) / 60e3;
 
-/** Alerts cards on the page: what they tell isn't said again by the live pill */
+/** Alerts cards on the page, and the summary of the day: what they tell isn't said again by the live pill */
 interface AlertsBanner { isConnected: boolean; tells(id: string): boolean }
 const banners = new Set<AlertsBanner>();
 const bannerListeners = new Set<() => void>();
@@ -42,7 +42,7 @@ export const onBanners = (fn: () => void): (() => void) => { bannerListeners.add
 export const addBanner = (card: AlertsBanner): void => { banners.add(card); bannerListeners.forEach((fn) => fn()); };
 /* A moment later: a page that is redrawn takes its cards out and puts them back */
 export const removeBanner = (card: AlertsBanner): void => { banners.delete(card); setTimeout(() => bannerListeners.forEach((fn) => fn()), 400); };
-export const toldByBanner = (id: string): boolean => [...banners].some((c) => c.isConnected && c.tells(id));
+export const toldByBanner = (id: string, except?: AlertsBanner): boolean => [...banners].some((c) => c !== except && c.isConnected && c.tells(id));
 
 const DOORBELL = /\b(door ?bell|sonnette|turklingel|deurbel|timbre)\b/;
 /** A doorbell: an event entity of that class, or a binary sensor or event named so */

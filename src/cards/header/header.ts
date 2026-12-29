@@ -1,17 +1,80 @@
 import { GlassBase } from '../../core/base.ts';
-import { html } from 'lit';
+import { html, type PropertyValues } from 'lit';
 import { press } from '../../core/lit.ts';
 import { countMatching, domainOf, icon, runAction, stateIcon, stateLabel } from '../../core/utils.ts';
-import { t } from '../../core/i18n.ts';
+import { plural, t } from '../../core/i18n.ts';
+import { addBanner, onBanners, removeBanner, toldByBanner } from '../../core/alerts.ts';
+import { summary, type Sentence, type Topic } from '../../core/summary.ts';
+import { FactsReader } from './facts.ts';
 import { chipIds, chipsCss, chipsRow } from '../chips/chips.ts';
 /* ------------------------------------------------------------------ */
 /* 1. Home header                                                      */
 /* ------------------------------------------------------------------ */
+/* Every state of the house can change the summary: it is worked out once a second at most */
+const PAUSE = 1000;
+/* Time left to the forecast and the calendars to arrive, before saying that all is quiet */
+const PATIENCE = 4000;
+
 export class GlassHeaderCard extends GlassBase {
+  declare _reader: FactsReader;
+  declare _list: Sentence[];
+  declare _more: boolean;
+  declare _stops: (() => void)[];
+  declare _computedAt: number;
+  declare _later: ReturnType<typeof setTimeout> | undefined;
+  declare _since: number;
+  constructor() { super(); this._reader = new FactsReader(() => this.redraw()); this._list = []; this._more = false; this._stops = []; this._computedAt = 0; this._since = 0; }
   static getStubConfig() { return { title: t('My home') }; }
   shows() { return false; }
   watched() {
     return [...(this._config.badges || []).flatMap((b) => (b.entity ? [b.entity] : countMatching(this._hass, b).ids)), ...chipIds(this._hass, this._config.chips)];
+  }
+  /* ---- The summary of the day (src/core/summary.ts) ---- */
+  connectedCallback() { super.connectedCallback(); this.followHouse(); }
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._stops.forEach((off) => off()); this._stops = [];
+    clearTimeout(this._later); this._later = undefined;
+  }
+  setConfig(config) { super.setConfig(config); this._computedAt = 0; if (this.isConnected) this.followHouse(); }
+  hassChanged() { this.followHouse(); }
+  needsRedraw(o, n) {
+    if (super.needsRedraw(o, n)) return true;
+    if (!this._config?.summary || o.states === n.states) return false;
+    const wait = this._computedAt + PAUSE - Date.now();
+    if (wait <= 0) return true;
+    this._later ??= setTimeout(() => { this._later = undefined; this.redraw(); }, wait);
+    return false;
+  }
+  followHouse() {
+    if (!this._config?.summary) { this._stops.forEach((off) => off()); this._stops = []; return; }
+    if (!this._hass || !this.isConnected) return;
+    this._reader.follow(this._hass, this._config.summary_calendars);
+    if (this._stops.length) return;
+    this._since = Date.now();
+    addBanner(this);
+    const tick = setInterval(() => { this._reader.follow(this._hass, this._config.summary_calendars); this.redraw(); }, 60e3);
+    const patience = setTimeout(() => this.redraw(), PATIENCE);
+    this._stops = [() => removeBanner(this), () => clearInterval(tick), () => clearTimeout(patience), () => this._reader.stop(), onBanners(() => this.redraw())];
+  }
+  /** The live pill leaves out what is read here */
+  tells(id: string): boolean { return this.shown().some((s) => s.id === id); }
+  shown(): Sentence[] { return this._more ? this._list : this._list.slice(0, this._config.summary_lines ?? 2); }
+  protected willUpdate(changed: PropertyValues) {
+    super.willUpdate(changed);
+    if (!this._config.summary) { this._list = []; return; }
+    this._computedAt = Date.now();
+    this._list = summary(this._hass, this._reader.facts, { topics: this._config.summary_topics as Topic[] | undefined, told: (id) => toldByBanner(id, this), changed: () => this.redraw() });
+    if (this._list[0]?.tone === 'calm' && Date.now() - this._since < PATIENCE && !this._reader.facts.daily.length) this._list = [];
+  }
+  sentences() {
+    if (!this._config.summary) return '';
+    const list = this.shown(), rest = this._list.length - list.length;
+    const toggle = () => { this._more = !this._more; this.redraw(); };
+    return html`<div class="sum" role="group" aria-label=${t('Summary of the day')}>${list.map((s) => {
+      const inside = html`${icon(s.icon)}<span>${s.text}</span>`;
+      return s.action ? html`<div class="s press ${s.tone}" data-rule=${s.rule} tabindex="0" role="button" ${press(() => runAction(this, this._hass, s.action))}>${inside}</div>` : html`<div class="s ${s.tone}" data-rule=${s.rule}>${inside}</div>`;
+    })}${rest > 0 || (this._more && this._list.length > (this._config.summary_lines ?? 2)) ? html`<button class="s plus" type="button" aria-expanded=${String(this._more)} aria-label=${this._more ? t('Show less') : plural(rest, '+ {n} other', '+ {n} others')} @click=${toggle}>${this._more ? t('Show less') : `+${rest}`}</button>` : ''}</div>`;
   }
   greeting() {
     const h = new Date().getHours();
@@ -26,7 +89,16 @@ export class GlassHeaderCard extends GlassBase {
     .badge{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--_chip);box-shadow:var(--_ring);font-weight:700;font-size:14px}
     .badge ha-icon{--mdc-icon-size:18px}.badge.warn ha-icon{color:var(--_heatI)}.badge.ok ha-icon{color:var(--_okI)}
     /* Status chips: beside the title when there is room for all of them on one line, otherwise under it */
-    ${this._config.chips?.length ? `.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.line>.card{flex:1 1 300px;box-sizing:border-box}.line>.wrap{flex:1 1 auto;min-width:0;max-width:100%}${chipsCss()}` : ''}`;
+    ${this._config.chips?.length ? `.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.line>.card{flex:1 1 300px;box-sizing:border-box}.line>.wrap{flex:1 1 auto;min-width:0;max-width:100%}${chipsCss()}` : ''}
+    ${this._config.summary ? `:host{container-type:inline-size}.card{flex-wrap:wrap}.line>.card{flex:1 0 100%}
+    .sum{flex:1 0 100%;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:0 20px;min-height:37px;margin-top:-2px;padding:4px 4px 0;border-top:1px solid var(--_line);font-size:13.5px;line-height:1.4;font-weight:500}
+    .s{display:flex;align-items:center;gap:8px;min-height:32px;max-width:100%;border-radius:8px;animation:said .4s both}.s span{min-width:0;text-wrap:pretty}
+    .s ha-icon{--mdc-icon-size:17px;flex:none;color:var(--_muted)}.now ha-icon{color:var(--_heatI)}.calm ha-icon{color:var(--_okI)}.danger ha-icon{color:var(--error-color,#e5484d)}
+    .plus{border:0;background:none;color:var(--_muted);font:inherit;font-weight:700;font-size:12.5px;min-width:32px;padding:0 6px;cursor:pointer}
+    /* Room for it: on the title's line */
+    @container (min-width:900px){.card{flex-wrap:nowrap}.card>.t{flex:0 0 auto}.sum{order:1;flex:1 1 0;min-width:0;min-height:32px;margin:0 6px 0 10px;padding:0 0 0 20px;border-top:0;border-left:1px solid var(--_line)}.badges{order:2}}
+    @media (hover:hover){.s.press:hover span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}}
+    @keyframes said{from{opacity:0}}@media (prefers-reduced-motion:reduce){.s{animation:none}}:host(.noanim) .s{animation:none}` : ''}`;
   }
   template() {
     const c = this._config;
@@ -43,7 +115,7 @@ export class GlassHeaderCard extends GlassBase {
     const head = html`<div class="card">
       <div class="ic press" id="home" tabindex="0" role="button" aria-label=${t('Home page')} ${press(() => runAction(this, this._hass, c.tap_action || { action: 'navigate', navigation_path: c.home_path || '/lovelace/0' }))}>${icon(c.icon || 'mdi:home')}</div>
       <div class="t"><div class="lbl m">${this.greeting()}</div><h1>${c.title || t('My home')}</h1></div>
-      <div class="badges">${badges}</div></div>`;
+      <div class="badges">${badges}</div>${this.sentences()}</div>`;
     return c.chips?.length ? html`<div class="line">${head}${chipsRow(this, c.chips)}</div>` : head;
   }
   getCardSize() { return 1; }

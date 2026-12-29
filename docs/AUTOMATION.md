@@ -76,6 +76,7 @@ One step per check. They all run, even when one fails, to show every problem at 
 | Details panel and refused actions | the panel of each kind of device: what it shows, in English and in German, and what its buttons and sliders ask of Home Assistant; a slider or a tile goes back to the real value when Home Assistant refuses |
 | Advice on the air | what the Air quality card and its alerts advise, in made-up houses |
 | House check-up | low batteries, silent devices and devices without a room, in made-up houses |
+| Summary of the day | each rule of the summary, in a made-up house of its own |
 | Sensitive actions | which actions ask a question first |
 | Alerts on the phone | the integration says the same as the pages |
 | Dashboard conversion | what each Mushroom or Home Assistant card becomes |

@@ -215,7 +215,7 @@ export const generateDashboard = (hass, choice) => {
   const temperatures = rooms.map((p) => p.temperature).filter(Boolean);
   const lockList = ofDomain('lock');
   const top: CardConfig[] = [
-    { type: 'custom:glasshaus-header-card', title: choice.title || t('My home'), home_path: `${base}/home`,
+    { type: 'custom:glasshaus-header-card', title: choice.title || t('My home'), home_path: `${base}/home`, summary: true,
       badges: lockList.length ? [{ domain: 'lock', icon: 'mdi:lock-open-variant' }] : [] },
     { type: 'custom:glasshaus-alerts-card', auto: true },
   ];

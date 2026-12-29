@@ -88,6 +88,18 @@ L'onglet *Tableaux de bord* crée aussi le tableau de bord automatique (étape 4
 Sur un tableau de bord, la card Alertes signale les deux premiers, sur une ligne chacun ; un appui ouvre le bilan.
 Seul un administrateur peut ignorer un appareil ou lui donner une pièce.
 
+### Le résumé du jour
+
+Sous la salutation, la card En-tête peut dire ce qui compte maintenant, une phrase par ligne : « Il pleut, et la fenêtre de la chambre est ouverte », « Le lave-linge a fini il y a 20 min », « Poubelles à sortir ce soir ».
+Les tableaux de bord automatiques l'affichent sur leur accueil. Sur les vôtres, activez *Résumé du jour* dans l'éditeur de la card En-tête, ou écrivez `summary: true`.
+
+- **Ni intelligence artificielle, ni clé, rien n'est envoyé nulle part** : une quarantaine de règles fixes regardent vos appareils, les prévisions, vos agendas et vos listes de tâches ;
+- **Le plus important d'abord** : les dangers en rouge, ce qu'il faut faire maintenant en orange, puis ce qui est prévu aujourd'hui et ce qui est bon à savoir. Deux phrases s'affichent, *+3* ouvre les autres, et un appui sur une phrase ouvre l'appareil ;
+- **À vous de choisir** le nombre de phrases, les sujets et les agendas. Les dangers sont toujours annoncés ;
+- **Les noms comptent** : les fours, réfrigérateurs et congélateurs sont reconnus au nom de leur entité. « Personne à la maison » demande au moins une personne configurée dans Home Assistant. Une entité masquée dans Home Assistant n'est jamais citée.
+
+Un lave-linge ne peut pas dire qu'il a été vidé : sa phrase s'en va au bout de trois heures.
+
 ### La pilule « en cours »
 
 Une petite capsule en verre en haut des tableaux de bord montre ce qui se passe dans la maison, le plus important d'abord :

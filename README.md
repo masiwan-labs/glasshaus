@@ -60,7 +60,7 @@ Tap a card to open its page: YAML example, every option and a configurator.
 <!-- Generated from the card info files by "npm run gallery" (and by the "README images" workflow): do not edit by hand. -->
 <h3 align="center">Home</h3>
 <p align="center">
-<a href="https://glasshaus.masiwan-labs.workers.dev/cards/header/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/header.webp" alt="Header: Greeting that follows the time of day, title, alert badges" title="Header" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/header/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/header.webp" alt="Header: Greeting that follows the time of day, summary of the day, title, alert badges" title="Header" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/chips/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/chips.webp" alt="Chips: Summary chips (lights on, presence, temperatures…)" title="Chips" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/people/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/people.webp" alt="People: Who is home: presence, zone, time since arriving and phone battery" title="People" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/calendar/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/calendar.webp" alt="Calendar and tasks: Upcoming events as a list, a week or a month, bin day, and to-do lists you tick with a tap" title="Calendar and tasks" width="32%"></a>
@@ -169,6 +169,8 @@ At the top of the dashboards, a small **live pill** shows what is going on: the 
 <p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/voice-film.webp" alt="The voice command on a phone: a touch on the microphone, the bar listens and writes “Turn off all the lights”, the lights go out, then Undo brings them back" width="460"></p>
 
 **Glass notifications** slide in at the top of every open screen, wall tablets included: a machine has finished, someone rings, a leak, a room to air. Your automations can show their own with the action `glasshaus.notify`.
+
+**A summary of the day** under the greeting: "It is raining, and the bedroom window is open", "Bins to take out tonight", "All is quiet at home". Fixed rules, no artificial intelligence, nothing leaves your home. [How it works](docs/INSTALLATION.md#the-summary-of-the-day)
 
 **A house check-up** in the panel: the batteries to change, the devices that no longer answer, and those without a room, which one tap puts in the right place. On your dashboards, the Alerts card tells you when there is something to look at. [How it works](docs/INSTALLATION.md#the-house-check-up)
 

@@ -88,6 +88,18 @@ The *Dashboards* tab also creates the automatic dashboard (step 4).
 On a dashboard, the Alerts card tells the first two, on one line each; a tap opens the check-up.
 Only an administrator can ignore a device or give it a room.
 
+### The summary of the day
+
+Under the greeting, the Header card can tell what matters now, a sentence per line: "It is raining, and the bedroom window is open", "The washing machine finished 20 min ago", "Bins to take out tonight".
+The automatic dashboards show it on their home page. On yours, turn on *Summary of the day* in the Header card's editor, or write `summary: true`.
+
+- **No artificial intelligence, no key, nothing sent anywhere**: some forty fixed rules look at your devices, the forecast, your calendars and your to-do lists;
+- **The most important first**: dangers in red, what to do now in orange, then today's plans and what is good to know. Two sentences show, *+3* opens the others, and a tap on a sentence opens the device;
+- **You choose** how many sentences show, the subjects and the calendars. Dangers are always told;
+- **Names count**: ovens, fridges and freezers are recognised by the name of their entity. "Nobody is home" needs at least one person set up in Home Assistant. An entity hidden in Home Assistant is never told.
+
+A washing machine can't say that it has been emptied: its sentence goes away after three hours.
+
 ### The live pill
 
 A small glass capsule at the top of the dashboards shows what is going on in the house, the most important first:

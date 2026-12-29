@@ -62,6 +62,7 @@ export const LABELS: Record<string, string> = {
   batteries: 'Watch batteries', silent: 'Say when a device no longer answers', air: 'Say when a room needs air', battery_exclude: 'Batteries to ignore', show_empty: 'Show "All is well" when there is no alert',
   empty_message: 'Message when all is well', max: 'Alerts shown before "+ others"', exclude: 'Entities to ignore', alerts: 'Custom alerts',
   tap_action: 'Tap action', hold_action: 'Long press action', floating: 'Floating bar', items: 'Navigation buttons',
+  summary: 'Show the summary under the greeting', summary_lines: 'Sentences shown before "+ others"', summary_topics: 'Subjects (all if empty; dangers are always told)', summary_calendars: 'Calendars (all if empty)',
   lines: 'Lines', walk_minutes: 'Walking time to the stop', count: 'Departures shown per line',
   span: 'Width (columns)', mobile_span: 'Width on mobile', row_span: 'Height (rows)',
   columns: 'Columns (large screen)', mobile_columns: 'Columns (mobile)', gap: 'Spacing (px)', breakpoint: 'Switch to mobile below (px)',
@@ -196,6 +197,8 @@ const CHIPS = LIST('chips', {
   none_label: F('Text when there are none', { text: {} }),
   ...ACTION_FIELDS,
 });
+/* The summary of the day under the greeting: its subjects (src/core/summary.ts) */
+export const TOPIC_OPTS = opts([['weather', 'Weather'], ['security', 'Doors, windows, alarm and absence'], ['comfort', 'Heating, heat and air'], ['appliances', 'Machines, robot vacuum and solar'], ['calendar', 'Calendar, bins and tasks'], ['transport', 'topic|Traffic'], ['upkeep', 'Batteries, silent devices and updates']]);
 export const EDITORS: Record<string, EditorDef> = {
   'glasshaus-header-card': {
     schema: [G([T('title'), I('icon')]), G([T('subtitle'), T('name')]), T('home_path'),
@@ -209,6 +212,7 @@ export const EDITORS: Record<string, EditorDef> = {
         ...ACTION_FIELDS,
       }),
       CHIPS,
+      X('daily_summary', 'Summary of the day', [G([B('summary'), N('summary_lines', 1, 6)]), sel('summary_topics', SELECT(TOPIC_OPTS, { multiple: true })), sel('summary_calendars', { entity: { multiple: true, domain: 'calendar' } })], 'mdi:text-box-check-outline', true),
       X('actions', 'Tap action', [sel('tap_action', { ui_action: {} })], 'mdi:gesture-tap'), SPAN],
     /* "greeting" is the older name of "subtitle": the editor turns it into the new one */
     toForm: ({ greeting, ...c }) => (greeting && !c.subtitle ? { ...c, subtitle: greeting } : c),
