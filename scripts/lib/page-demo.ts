@@ -19,6 +19,7 @@ export async function openDemo(browser: Browser, viewport: { width: number; heig
   await page.click(`button[data-look="${look}"]`);
   if (!calm && await page.isChecked('#night')) await page.click('#night');
   if (weather) await page.selectOption('#cond', weather);
+  await page.mouse.move(0, 0); // off the cards: nothing looks hovered
   await page.evaluate(() => {
     document.querySelector('.bar')?.remove(); // demo toolbar
     document.getElementById('bar-toggle')?.remove(); // and its hide / show button

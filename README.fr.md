@@ -36,7 +36,7 @@ Prenez tout, ou seulement les cards : elles marchent aussi avec votre thème et 
 
 ## En action
 
-<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions-fr.webp" alt="Un tour de l'accueil, le salon ouvert depuis sa card, un appui sur le plafonnier, un glissé sur le lampadaire, un appui long qui ouvre son panneau de détails où l'on règle finement l'intensité, puis retour à l'accueil" width="32.21%">
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions-fr.webp" alt="Un tour de l'accueil, les lumières allumées listées d'un appui sur leur icône, le salon ouvert depuis sa card, un appui sur le plafonnier, un glissé sur le lampadaire, un appui long qui ouvre son panneau de détails où l'on règle finement l'intensité, puis retour à l'accueil" width="32.21%">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="Le tableau de bord sur ordinateur" width="64.79%"></p>
 <p align="center"><sub>L'animation sur téléphone, et la même vue sur grand écran, en quatre colonnes.</sub></p>
 
@@ -60,7 +60,7 @@ Touchez une card pour voir sa page : exemple YAML, toutes les options et configu
 <!-- Generated from the card info files by "npm run gallery" (and by the "README images" workflow): do not edit by hand. -->
 <h3 align="center">Accueil</h3>
 <p align="center">
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/header/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/header.webp" alt="En-tête: Salutation selon l'heure, résumé du jour, titre, badges d'alerte" title="En-tête" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/header/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/header.webp" alt="En-tête: Le haut de votre accueil en une carte : salutation, alertes, résumé du jour, et des icônes qui ouvrent leur liste" title="En-tête" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/chips/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/chips.webp" alt="Pastilles: Pastilles de résumé (lumières allumées, présence, températures…)" title="Pastilles" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/people/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/people.webp" alt="Personnes: Qui est à la maison : présence, zone, depuis quand et batterie du téléphone" title="Personnes" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/calendar/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/calendar.webp" alt="Agenda et tâches: Les événements à venir en liste, semaine ou mois, le jour des poubelles, et des listes de tâches à cocher d'un toucher" title="Agenda et tâches" width="32%"></a>
@@ -170,7 +170,7 @@ En haut des tableaux de bord, une petite **pilule « en cours »** montre ce qui
 
 Des **notifications en verre** glissent en haut de tous les écrans ouverts, tablettes murales comprises : une machine a fini, quelqu'un sonne, une fuite, une pièce à aérer. Vos automatisations peuvent afficher les leurs avec l'action `glasshaus.notify`.
 
-Un **résumé du jour** sous la salutation : « Il pleut, et la fenêtre de la chambre est ouverte », « Poubelles à sortir ce soir », « Tout est calme à la maison ». Des règles fixes, pas d'intelligence artificielle, rien ne sort de chez vous. Il raconte la journée ; les alertes disent ce qui ne va pas, la pilule ce qui est en cours. [Qui dit quoi](docs/INSTALLATION.fr.md#qui-dit-quoi)
+**Le haut de l'accueil en une seule carte** : les alertes avec leurs boutons, puis un **résumé du jour**, puis des icônes qui ouvrent leur liste d'un appui (les lumières allumées, qui est là). Le résumé dit « Il pleut, et la fenêtre de la chambre est ouverte », « Poubelles à sortir ce soir », « Tout est calme à la maison ». Des règles fixes, pas d'intelligence artificielle, rien ne sort de chez vous. Il raconte la journée ; les alertes disent ce qui ne va pas, la pilule ce qui est en cours. [Qui dit quoi](docs/INSTALLATION.fr.md#qui-dit-quoi)
 
 Un **bilan de la maison** dans le panneau : les piles à changer, les appareils qui ne répondent plus, et ceux sans pièce, qu'un appui range au bon endroit. Sur vos tableaux de bord, la card Alertes vous prévient quand il y a quelque chose à voir. [Comment ça marche](docs/INSTALLATION.fr.md#le-bilan-de-la-maison)
 

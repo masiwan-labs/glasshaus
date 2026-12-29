@@ -94,17 +94,19 @@ Four places tell you about the house, each with its own question, so that nothin
 
 | Where | The question it answers | Examples |
 |---|---|---|
-| **Alerts card** | What is wrong? | a leak, a window open in the rain, a gate left open, with a button to act when there is something to do |
+| **Alerts** | What is wrong? | a leak, a window open in the rain, a gate left open, with a button to act when there is something to do |
 | **Live pill**, at the very top | What is going on right now? | a timer, a machine at work, the music |
 | **Chips**, under the title | How is the house? | lights on, open shutters, temperature, who is home |
 | **Summary of the day**, under the greeting | What should I know today? | the weather, appointments, the bins, a machine that has finished |
 
+On the home page of the automatic dashboards, the alerts, the summary and the chips share **one card**, the Header: the alerts first, then the day, then a line of icons. Tap an icon and its list unfolds: the lights on, who is home, the temperature of each room. On your own dashboard, pick *All in one card* in the Header card's editor, then remove the Alerts card and the Chips card it replaces. Prefer them apart? They still work on their own.
+
 When two of them could say the same thing, only one does:
 
-- the Alerts card shows the window left open, and gives the reason (*It is raining*); the summary then leaves it out;
+- the alert shows the window left open, and gives the reason (*It is raining*); the summary then leaves it out;
 - the live pill shows the machine at work; the summary only tells it once it has finished;
 - the summary never says *All is quiet at home* while there is an alert;
-- without an Alerts card on the page, the summary tells the dangers and what is left open.
+- without the alerts on the page, the summary tells the dangers and what is left open.
 
 ### The summary of the day
 

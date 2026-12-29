@@ -19,6 +19,8 @@ export class GlassAlertsCard extends GlassBase {
   static getStubConfig() { return { auto: true }; }
   /** Hidden, it stays on the page: it goes on watching for alerts (read by Home Assistant) */
   connectedWhileHidden = true;
+  /** In the Header card (show_alerts), which draws the glass around it */
+  get inside(): boolean { return this.hasAttribute('inside'); }
   constructor() { super(); this._open = false; }
   connectedCallback() { super.connectedCallback(); addBanner(this); this._off = onBanners(() => this.redraw()); this._tick = setInterval(() => this.redraw(), 60e3); }
   disconnectedCallback() { super.disconnectedCallback(); removeBanner(this); this._off?.(); clearInterval(this._tick); }
@@ -58,7 +60,8 @@ export class GlassAlertsCard extends GlassBase {
     return out.filter((x) => (seen.has(x.id + x.title) ? false : seen.add(x.id + x.title))).sort((a, b) => SEV[a.sev] - SEV[b.sev] || Number(!!b.why) - Number(!!a.why));
   }
   css() {
-    return `.list{display:flex;flex-direction:column;gap:8px}
+    return `${this.inside ? `:host{container-type:inline-size}.card.al{background:none;border:0!important;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:20px!important}.more{justify-self:center}
+    @container (min-width:900px){.list{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}}` : ''}.list{display:flex;flex-direction:column;gap:8px}
     .card.al{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:calc(var(--_r) - 6px)}
     .card.al .tint{position:absolute;inset:0;pointer-events:none}
     .critical .tint{background:var(--_heat)}.warning .tint{background:var(--_warm)}.info .tint{background:var(--_cool)}
@@ -84,7 +87,7 @@ export class GlassAlertsCard extends GlassBase {
     const hidden = !this._list.length && !this._config.show_empty;
     this.style.display = hidden ? 'none' : '';
     /* Home Assistant then gives its place back too, instead of leaving an empty slot */
-    if (hidden !== this.hidden) { this.hidden = hidden; this.dispatchEvent(new CustomEvent('card-visibility-changed', { detail: { value: !hidden }, bubbles: true, composed: true })); }
+    if (hidden !== this.hidden) { this.hidden = hidden; if (!this.inside) this.dispatchEvent(new CustomEvent('card-visibility-changed', { detail: { value: !hidden }, bubbles: true, composed: true })); }
   }
   template() {
     const list = this._list;

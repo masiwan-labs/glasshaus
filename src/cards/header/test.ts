@@ -6,4 +6,6 @@ export default [
   { name: 'with its chips', config: { title: 'My home', chips: [{ domain: 'light' }, { domain: 'person' }] }, contains: ['My home', 'Lights', 'Presence'] },
   { name: 'with the summary of the day', config: { title: 'My home', summary: true, summary_lines: 6 }, contains: ['My home', 'open'] },
   { name: 'the summary, one subject and one line', config: { title: 'My home', summary: true, summary_lines: 1, summary_topics: ['security'] }, contains: ['My home'] },
+  { name: 'all in one card', config: { title: 'My home', summary: true, show_alerts: true, chips_icons: true, chips: [{ domain: 'light' }, { domain: 'person' }, { entity: 'sensor.power' }, { icon: 'mdi:movie-open', name: 'Movie night', tap_action: { action: 'none' } }] }, contains: ['My home'], draws: ['glasshaus-alerts-card[inside]:not([hidden])', '.stats button[aria-expanded]', '.stats div.press', '.sum'], hides: ['.line'] },
+  { name: 'alerts and icons, without the summary', config: { title: 'My home', show_alerts: true, batteries: false, silent: false, air: false, chips_icons: true, chips: [{ domain: 'light' }] }, contains: ['My home'], draws: ['glasshaus-alerts-card[inside]:not([hidden])', '.stats'], hides: ['.sum'] },
 ] satisfies TestCase[];

@@ -240,14 +240,15 @@ export const bindPress = (el: HTMLElement, onTap?: (e: Event) => void, onHold?: 
 export const stop = (el: HTMLElement) => ['pointerdown', 'pointerup', 'click'].forEach((t) => el.addEventListener(t, (e) => e.stopPropagation()));
 
 /* A domain's entities in the "active" state (header chips and badges) */
-export const countMatching = (hass: Hass, def: { domain?: string; state?: string | string[]; entities?: string[] }): { ids: string[]; n: number } => {
+export const countMatching = (hass: Hass, def: { domain?: string; state?: string | string[]; entities?: string[] }): { ids: string[]; n: number; /** The ones counted */ matching: string[] } => {
   const dom = def.domain;
   const wanted: string[] = def.state ? ([] as string[]).concat(def.state) : ({
     light: ['on'], switch: ['on'], fan: ['on'], lock: ['unlocked', 'open', 'jammed'], cover: ['open', 'opening'], person: ['home'],
     media_player: ['playing'], binary_sensor: ['on'], climate: ['heat', 'cool', 'heat_cool', 'auto'],
   } as Record<string, string[]>)[dom] || ['on'];
   const ids = def.entities ? def.entities : Object.keys(hass.states).filter((id) => domainOf(id) === dom);
-  return { ids, n: ids.filter((id) => hass.states[id] && wanted.includes(hass.states[id].state)).length };
+  const matching = ids.filter((id) => hass.states[id] && wanted.includes(hass.states[id].state));
+  return { ids, n: matching.length, matching };
 };
 
 /** A length of time: "42 min", "1 h 05" */

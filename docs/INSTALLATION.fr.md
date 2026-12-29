@@ -94,17 +94,19 @@ Quatre endroits vous parlent de la maison, chacun avec sa question, pour que rie
 
 | Où | La question à laquelle il répond | Exemples |
 |---|---|---|
-| **Card Alertes** | Qu'est-ce qui ne va pas ? | une fuite, une fenêtre ouverte sous la pluie, un portail resté ouvert, avec un bouton pour agir quand c'est possible |
+| **Alertes** | Qu'est-ce qui ne va pas ? | une fuite, une fenêtre ouverte sous la pluie, un portail resté ouvert, avec un bouton pour agir quand c'est possible |
 | **Pilule « en cours »**, tout en haut | Qu'est-ce qui est en cours ? | un minuteur, une machine qui tourne, la musique |
 | **Pastilles**, sous le titre | Où en est la maison ? | lumières allumées, volets ouverts, température, qui est là |
 | **Résumé du jour**, sous la salutation | Que dois-je savoir aujourd'hui ? | la météo, les rendez-vous, les poubelles, une machine qui a fini |
 
+Sur l'accueil des tableaux de bord automatiques, les alertes, le résumé et les pastilles partagent **une seule carte**, l'en-tête : les alertes d'abord, puis la journée, puis une ligne d'icônes. Touchez une icône et sa liste s'ouvre : les lumières allumées, qui est là, la température de chaque pièce. Sur votre propre tableau de bord, choisissez *Tout en une carte* dans l'éditeur de la card En-tête, puis retirez les cards Alertes et Chips qu'elle remplace. Vous les préférez séparées ? Elles marchent toujours seules.
+
 Quand deux d'entre eux pourraient dire la même chose, un seul le fait :
 
-- la card Alertes montre la fenêtre restée ouverte et donne la raison (*Il pleut*) ; le résumé n'en parle alors plus ;
+- l'alerte montre la fenêtre restée ouverte et donne la raison (*Il pleut*) ; le résumé n'en parle alors plus ;
 - la pilule montre la machine en marche ; le résumé n'en parle qu'une fois qu'elle a fini ;
 - le résumé ne dit jamais *Tout est calme à la maison* tant qu'il y a une alerte ;
-- sans card Alertes sur la page, le résumé annonce les dangers et ce qui est resté ouvert.
+- sans les alertes sur la page, le résumé annonce les dangers et ce qui est resté ouvert.
 
 ### Le résumé du jour
 

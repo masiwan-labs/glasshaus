@@ -534,7 +534,7 @@ export const ES: Record<string, string> = {
   "Quick summaries: lights on, presence, climate…": "Resúmenes rápidos: luces encendidas, presencia, clima…",
   "Value and bar history (energy, temperature…)": "Valor e historial en barras (energía, temperatura…)",
   "Header": "Encabezado",
-  "Greeting, title and alert badges": "Saludo, título e insignias de alerta",
+  "Greeting, alerts, summary of the day": "Saludo, avisos, resumen del día",
   "Layout": "Disposición",
   "Responsive grid (mobile / desktop) to build a full view": "Cuadrícula adaptable (móvil / escritorio) para una vista completa",
   "Media player with artwork and volume": "Reproductor con carátula y volumen",
@@ -1222,4 +1222,8 @@ export const ES: Record<string, string> = {
   "The heating is on": "La calefacción está encendida",
   "It is hotter outside": "Fuera hace más calor",
   "Doors and windows closed": "Puertas y ventanas cerradas",
+  "All in one card": "Todo en una tarjeta",
+  "Title and chips": "Título y chips",
+  "Show the alerts in this card": "Mostrar las alertas en esta tarjeta",
+  "Chips as a line of icons (a tap opens the list)": "Chips en una línea de iconos (un toque abre la lista)",
 };
