@@ -62,6 +62,8 @@ export const LABELS: Record<string, string> = {
   batteries: 'Watch batteries', silent: 'Say when a device no longer answers', air: 'Say when a room needs air', battery_exclude: 'Batteries to ignore', show_empty: 'Show "All is well" when there is no alert',
   empty_message: 'Message when all is well', max: 'Alerts shown before "+ others"', exclude: 'Entities to ignore', alerts: 'Custom alerts',
   tap_action: 'Tap action', hold_action: 'Long press action', floating: 'Floating bar', items: 'Navigation buttons',
+  show_alerts: 'Show the alerts in this card', chips_icons: 'Chips as a line of icons (a tap opens the list)',
+  summary: 'Show the summary under the greeting', summary_lines: 'Sentences shown before "+ others"', summary_topics: 'Subjects (all if empty; dangers are always told)', summary_calendars: 'Calendars (all if empty)',
   lines: 'Lines', walk_minutes: 'Walking time to the stop', count: 'Departures shown per line',
   span: 'Width (columns)', mobile_span: 'Width on mobile', row_span: 'Height (rows)',
   columns: 'Columns (large screen)', mobile_columns: 'Columns (mobile)', gap: 'Spacing (px)', breakpoint: 'Switch to mobile below (px)',
@@ -196,8 +198,32 @@ const CHIPS = LIST('chips', {
   none_label: F('Text when there are none', { text: {} }),
   ...ACTION_FIELDS,
 });
+/* Your own alerts, in the Alerts card and in the Header card that shows the alerts */
+const OWN_ALERTS = LIST('alerts', {
+    entity: F('Watched entity', { entity: {} }, { required: true }),
+    state: F('Triggering state (e.g. on, open)', { text: {} }),
+    above: F('Or value above', { number: { mode: 'box', step: 'any' } }),
+    below: F('Or value below', { number: { mode: 'box', step: 'any' } }),
+    for_minutes: F('For at least (min)', { number: { min: 0, max: 1440, mode: 'box', unit_of_measurement: 'min' } }),
+    condition_entity: F('Only if this entity…', { entity: {} }),
+    condition_state: F('…is in this state', { text: {} }),
+    message: F('Message', { text: {} }),
+    secondary: F('Secondary text', { text: {} }),
+    severity: F('Severity', SELECT(SEV_OPTS), { default: 'warning' }),
+    icon: F('Icon', { icon: {} }),
+    action_label: F('Button: label (e.g. Turn off)', { text: {} }),
+    action_run: F('Button: action', { ui_action: {} }),
+  }, { label_field: 'message', description_field: 'entity' });
+const alertsToForm = (list) => (list || []).map(({ action, ...r }) => (action ? { ...r, action_label: action.label, action_run: (({ label, ...a }) => a)(action) } : r));
+const alertsFromForm = (list) => (list || []).map(({ action_label, action_run, ...r }) => (action_run && action_run.action ? { ...r, action: clean({ label: action_label, ...action_run }) } : r));
+/* The summary of the day under the greeting: its subjects (src/core/summary.ts) */
+export const TOPIC_OPTS = opts([['weather', 'Weather'], ['security', 'Doors, windows, alarm and absence'], ['comfort', 'Heating, heat and air'], ['appliances', 'Machines, robot vacuum and solar'], ['calendar', 'Calendar, bins and tasks'], ['transport', 'topic|Traffic'], ['upkeep', 'Batteries, silent devices and updates']]);
 export const EDITORS: Record<string, EditorDef> = {
   'glasshaus-header-card': {
+    presets: [
+      { id: 'header-one', label: 'All in one card', config: { summary: true, show_alerts: true, chips_icons: true } },
+      { id: 'header-simple', label: 'Title and chips', config: { summary: false, show_alerts: false, chips_icons: false } },
+    ],
     schema: [G([T('title'), I('icon')]), G([T('subtitle'), T('name')]), T('home_path'),
       LIST('badges', {
         domain: F('Count a type (or pick an entity)', SELECT(DOMAIN_OPTS)),
@@ -208,10 +234,13 @@ export const EDITORS: Record<string, EditorDef> = {
         hide_if_zero: F('Hide at zero', { boolean: {} }, { default: true }),
         ...ACTION_FIELDS,
       }),
-      CHIPS,
+      CHIPS, B('chips_icons'),
+      X('header_alerts', 'Alerts', [B('show_alerts'), G([N('open_minutes', 0, 240, 1, 'min'), N('battery_threshold', 5, 50, 5, '%')]), G([B('batteries'), B('silent'), B('air')]), sel('exclude', { entity: { multiple: true } }), sel('battery_exclude', { entity: { multiple: true, domain: ['sensor', 'binary_sensor'], device_class: 'battery' } }), OWN_ALERTS], 'mdi:alert-outline', true),
+      X('daily_summary', 'Summary of the day', [G([B('summary'), N('summary_lines', 1, 6)]), sel('summary_topics', SELECT(TOPIC_OPTS, { multiple: true })), sel('summary_calendars', { entity: { multiple: true, domain: 'calendar' } })], 'mdi:text-box-check-outline', true),
       X('actions', 'Tap action', [sel('tap_action', { ui_action: {} })], 'mdi:gesture-tap'), SPAN],
     /* "greeting" is the older name of "subtitle": the editor turns it into the new one */
-    toForm: ({ greeting, ...c }) => (greeting && !c.subtitle ? { ...c, subtitle: greeting } : c),
+    toForm: ({ greeting, ...c }) => ({ ...c, ...(greeting && !c.subtitle ? { subtitle: greeting } : {}), alerts: alertsToForm(c.alerts) }),
+    fromForm: (v) => ({ ...v, alerts: alertsFromForm(v.alerts) }),
   },
   'glasshaus-weather-card': {
     presets: [
@@ -285,24 +314,10 @@ export const EDITORS: Record<string, EditorDef> = {
       G([B('show_empty'), N('max', 1, 10)]), T('empty_message'),
       sel('exclude', { entity: { multiple: true } }),
       sel('battery_exclude', { entity: { multiple: true, domain: ['sensor', 'binary_sensor'], device_class: 'battery' } }),
-      LIST('alerts', {
-        entity: F('Watched entity', { entity: {} }, { required: true }),
-        state: F('Triggering state (e.g. on, open)', { text: {} }),
-        above: F('Or value above', { number: { mode: 'box', step: 'any' } }),
-        below: F('Or value below', { number: { mode: 'box', step: 'any' } }),
-        for_minutes: F('For at least (min)', { number: { min: 0, max: 1440, mode: 'box', unit_of_measurement: 'min' } }),
-        condition_entity: F('Only if this entity…', { entity: {} }),
-        condition_state: F('…is in this state', { text: {} }),
-        message: F('Message', { text: {} }),
-        secondary: F('Secondary text', { text: {} }),
-        severity: F('Severity', SELECT(SEV_OPTS), { default: 'warning' }),
-        icon: F('Icon', { icon: {} }),
-        action_label: F('Button: label (e.g. Turn off)', { text: {} }),
-        action_run: F('Button: action', { ui_action: {} }),
-      }, { label_field: 'message', description_field: 'entity' }), SPAN],
+      OWN_ALERTS, SPAN],
     /* The card's "action: { label, action, … }" ⇄ two form fields */
-    toForm: (c) => ({ ...c, alerts: (c.alerts || []).map(({ action, ...r }) => (action ? { ...r, action_label: action.label, action_run: (({ label, ...a }) => a)(action) } : r)) }),
-    fromForm: (v) => ({ ...v, alerts: (v.alerts || []).map(({ action_label, action_run, ...r }) => (action_run && action_run.action ? { ...r, action: clean({ label: action_label, ...action_run }) } : r)) }),
+    toForm: (c) => ({ ...c, alerts: alertsToForm(c.alerts) }),
+    fromForm: (v) => ({ ...v, alerts: alertsFromForm(v.alerts) }),
   },
   'glasshaus-transport-card': {
     schema: [T('title'), G([N('walk_minutes', 0, 30, 1, 'min'), N('count', 1, 5)]),
@@ -352,6 +367,7 @@ export const EDITORS: Record<string, EditorDef> = {
 /* Card defaults: shown in the form (switches ticked, numbers filled in),
    but removed from the YAML as long as they are not changed. */
 export const DEFAULTS: Record<string, CardConfig> = {
+  'glasshaus-header-card': { batteries: true, silent: true, air: true, open_minutes: 10, battery_threshold: 20, summary_lines: 2 },
   'glasshaus-weather-card': { scene: 'sky', show_hourly: true, show_curve: true, hours: 6, days: 3 },
   'glasshaus-tile-card': { slider: true, controls: true, light_glow: true, height: 150, gauge: 'auto' },
   'glasshaus-room-card': { light_glow: true },

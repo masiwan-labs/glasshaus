@@ -33,8 +33,12 @@ const name = (st: HassEntity): string => st.attributes.friendly_name || st.entit
 /** Minutes since the entity took its state */
 export const ageOf = (st: HassEntity): number => (Date.now() - new Date(st.last_changed).getTime()) / 60e3;
 
-/** Alerts cards on the page: what they tell isn't said again by the live pill */
-interface AlertsBanner { isConnected: boolean; tells(id: string): boolean }
+/** Alerts cards on the page, and the summary of the day: what they tell isn't said again by the live pill */
+interface AlertsBanner {
+  isConnected: boolean; tells(id: string): boolean;
+  /** Alerts card only: is this alert on screen, with room for its reason? */ explains?(id: string): boolean;
+  /** Alerts card only: how many alerts it has */ count?(): number;
+}
 const banners = new Set<AlertsBanner>();
 const bannerListeners = new Set<() => void>();
 /** Called when an Alerts card comes or goes */
@@ -42,7 +46,7 @@ export const onBanners = (fn: () => void): (() => void) => { bannerListeners.add
 export const addBanner = (card: AlertsBanner): void => { banners.add(card); bannerListeners.forEach((fn) => fn()); };
 /* A moment later: a page that is redrawn takes its cards out and puts them back */
 export const removeBanner = (card: AlertsBanner): void => { banners.delete(card); setTimeout(() => bannerListeners.forEach((fn) => fn()), 400); };
-export const toldByBanner = (id: string): boolean => [...banners].some((c) => c.isConnected && c.tells(id));
+export const toldByBanner = (id: string, except?: AlertsBanner): boolean => [...banners].some((c) => c !== except && c.isConnected && c.tells(id));
 
 const DOORBELL = /\b(door ?bell|sonnette|turklingel|deurbel|timbre)\b/;
 /** A doorbell: an event entity of that class, or a binary sensor or event named so */
@@ -52,6 +56,21 @@ export const isDoorbell = (id: string, attributes: Record<string, any>): boolean
   return d === 'binary_sensor' && ['', 'occupancy', 'sound', 'opening'].includes(String(attributes.device_class ?? '')) && DOORBELL.test(plain(id.split('.')[1]))
     && !/\b(motion|person|battery|connect|connected|connectivity|update|problem|tamper)\b/.test(plain(id.split('.')[1]));
 };
+
+/* ---- One thing is said in one place ----
+   The summary knows why an open window matters now (rain, nobody home…). When an Alerts card shows that window, the alert gives
+   the reason and the summary leaves its sentence out; when the live pill shows a machine, the summary leaves it to the pill. */
+const said = { reasons: new Map<string, string>(), pill: new Set<string>() };
+const same = (a: Iterable<unknown>, b: Iterable<unknown>) => JSON.stringify([...a]) === JSON.stringify([...b]);
+/** Something on the page has changed what the others should say (a moment later: they may be drawing themselves) */
+export const bannersChanged = (): void => queueMicrotask(() => bannerListeners.forEach((fn) => fn()));
+export const giveReasons = (reasons: Map<string, string>): void => { if (!same(said.reasons, reasons)) { said.reasons = reasons; bannersChanged(); } };
+export const reasonOf = (id: string): string | undefined => said.reasons.get(id);
+export const pillShows = (ids: string[]): void => { if (!same(said.pill, ids)) { said.pill = new Set(ids); bannersChanged(); } };
+export const inPill = (id: string): boolean => said.pill.has(id);
+export const explainedByBanner = (id: string): boolean => [...banners].some((c) => c.isConnected && !!c.explains?.(id));
+/** Alerts told by the page's Alerts cards; undefined without such a card */
+export const bannerCount = (): number | undefined => { const cards = [...banners].filter((c) => c.isConnected && c.count); return cards.length ? cards.reduce((n, c) => n + c.count!(), 0) : undefined; };
 
 export const houseAlerts = (h: Hass, c: AlertOptions = {}): HouseAlert[] => {
   const out: HouseAlert[] = [];
@@ -70,8 +89,8 @@ export const houseAlerts = (h: Hass, c: AlertOptions = {}): HouseAlert[] => {
     } else if (d === 'lock' && (st.state === 'unlocked' || st.state === 'jammed') && (st.state === 'jammed' || ageOf(st) >= mins)) {
       out.push({ id, sev: st.state === 'jammed' ? 'critical' : 'warning', icon: 'mdi:lock-open-variant', title: t(st.state === 'jammed' ? '{name} is jammed' : '{name} is unlocked', { name: name(st) }), sub: since(st.last_changed),
         action: st.state === 'unlocked' ? { label: t('Lock it'), svc: ['lock', 'lock'] } : null });
-    } else if (d === 'cover' && dc === 'garage' && st.state === 'open' && ageOf(st) >= mins) {
-      out.push({ id, sev: 'warning', icon: 'mdi:garage-open', title: t('garage|{name} is open', { name: name(st) }), sub: t('for {n} min', { n: Math.round(ageOf(st)) }), action: { label: t('Close'), svc: ['cover', 'close_cover'] } });
+    } else if (d === 'cover' && (dc === 'garage' || dc === 'gate') && st.state === 'open' && ageOf(st) >= mins) {
+      out.push({ id, sev: 'warning', icon: dc === 'gate' ? 'mdi:gate-open' : 'mdi:garage-open', title: t('garage|{name} is open', { name: name(st) }), sub: t('for {n} min', { n: Math.round(ageOf(st)) }), action: { label: t('Close'), svc: ['cover', 'close_cover'] } });
     }
   });
   if (c.batteries !== false || c.silent !== false) {

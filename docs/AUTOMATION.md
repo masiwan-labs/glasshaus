@@ -76,6 +76,7 @@ One step per check. They all run, even when one fails, to show every problem at 
 | Details panel and refused actions | the panel of each kind of device: what it shows, in English and in German, and what its buttons and sliders ask of Home Assistant; a slider or a tile goes back to the real value when Home Assistant refuses |
 | Advice on the air | what the Air quality card and its alerts advise, in made-up houses |
 | House check-up | low batteries, silent devices and devices without a room, in made-up houses |
+| Summary of the day | each rule of the summary, in a made-up house of its own |
 | Sensitive actions | which actions ask a question first |
 | Alerts on the phone | the integration says the same as the pages |
 | Dashboard conversion | what each Mushroom or Home Assistant card becomes |
@@ -116,6 +117,8 @@ The checks run in this Home Assistant (Docker image `stable`, in English):
 | Air quality | the advice for a room follows its sensor and its window; the notification to open, then to close; its button turns the purifier on |
 | House check-up | a low battery and a device without a room in the *Check-up* tab; one tap gives the room, *Undo* takes it back; a silent device ignored; the Alerts card tells it and opens the tab |
 | Robot vacuum | rooms linked to areas in the robot's settings show up by themselves; a tap cleans one, and several can be cleaned together |
+| Summary of the day | the bins and a task of the day read from a real calendar and a real list; *+* opens the rest; a tap on a sentence opens its device; beside an Alerts card, the alert of an open window gives the reason and the summary leaves it out |
+| One card at the top of the home page | alerts, summary and icons in the Header card; a tap on the lights icon unfolds the list, a tap on a line opens the light |
 | Live pill | not there when nothing is going on; in the header when there is room, below it on a phone, nothing covered; its buttons act on a timer; a green tick when the timer ends; a leak comes first and can be put aside; turned off in the panel |
 | Voice command | the microphone beside the bar (floating or in the footer) and without one; the browser's sound really reaches a made-up speech-to-text engine through Assist; an order and its "Undo" (brightness, a script's devices); a question and its action; not understood; written; two sentences in French; without speech-to-text or https; gone in edit mode and when turned off |
 | Readability | contrast of each text (cards, dialogs, menus, settings, editor) against what is really behind it, in 7 themes (Glasshaus, plus Home Assistant's own light and dark), mobile and PC. Below 1.5: unreadable, the check fails. Below 3: "to watch". |

@@ -18,7 +18,7 @@ const view = (...sections: object[]) => ({ title: 'Home', path: 'home', type: 's
 
 const LIGHTS = { domain: 'light' }, PEOPLE = { domain: 'person' }, MEDIA = { domain: 'media_player' }, SHUTTERS = { domain: 'cover', name: 'Shutters' };
 const CLIMATE = { name: 'Climate', temperature: ['living_room', 'kitchen', 'bedroom', 'bathroom'].map((r) => `sensor.${r}_temperature`) };
-const header = (chips: object[]) => full('header', { title: 'My home', home_path: `${B}/home`, badges: [{ entity: 'sensor.outdoor_temperature' }], chips });
+const header = (chips: object[]) => full('header', { title: 'My home', home_path: `${B}/home`, summary: true, show_alerts: true, chips_icons: true, badges: [{ entity: 'sensor.outdoor_temperature' }], chips });
 const room = (id: string, name: string, icon: string, buttons: unknown[], o = {}) => card('room', {
   name, icon, temperature: `sensor.${id}_temperature`, humidity: `sensor.${id}_humidity`, navigation_path: `${B}/${id.replace('_', '-')}`, buttons, ...o });
 const living = room('living_room', 'Living room', 'mdi:sofa-outline', [{ entity: 'light.living_room_ceiling', icon: 'mdi:ceiling-light-outline' },

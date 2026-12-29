@@ -17,6 +17,9 @@ export const THUMBS: Record<string, SVGTemplateResult> = {
   'tile-compact': svg`${card(22, 14, 52, 32)}${dot(32, 24, 5, true)}${bar(42, 21, 24)}${bar(42, 27, 16, 3)}${fill(28, 37, 26, 4, 2)}${bar(54, 37, 14, 4)}`,
   'tile-tall': svg`${card(28, 2, 40, 56)}${dot(38, 13, 5, true)}${bar(34, 36, 26)}${bar(34, 43, 18, 3)}${fill(34, 50, 18, 3, 2)}${bar(52, 50, 10, 3)}`,
   'tile-button': svg`${card(22, 10, 52, 40)}${dot(48, 23, 7, true)}${bar(36, 36, 24)}${bar(40, 42, 16, 3)}`,
+  /* Header */
+  'header-one': svg`${card(14, 4, 68, 52)}${dot(24, 14, 4.5)}${bar(33, 12, 26)}${fill(20, 23, 56, 9, 4)}${bar(20, 37, 40, 3)}${[24, 40, 56, 72].map((x) => dot(x, 48, 3))}`,
+  'header-simple': svg`${card(14, 12, 68, 18)}${dot(24, 21, 4.5)}${bar(33, 19, 26)}${card(14, 36, 32, 13, 6)}${card(50, 36, 32, 13, 6)}${dot(22, 42.5, 3)}${dot(58, 42.5, 3)}`,
   /* Weather */
   'weather-full': svg`${card(14, 2, 68, 56)}${dot(26, 13, 5, true)}${bar(36, 10, 18, 6)}${line('M20 32 C30 24 40 30 48 26 S66 22 76 28')}${bar(20, 40, 56, 3)}${bar(20, 46, 56, 3)}${bar(20, 52, 56, 3)}`,
   'weather-today': svg`${card(14, 8, 68, 44)}${dot(26, 19, 5, true)}${bar(36, 16, 18, 6)}${line('M20 40 C30 32 40 38 48 34 S66 30 76 36')}`,

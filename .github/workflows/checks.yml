@@ -105,6 +105,11 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/test-checkup.ts
 
+      - name: Summary of the day
+        id: summary
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/test-summary.ts
+
       - name: Sensitive actions
         id: confirm
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -143,6 +148,7 @@ jobs:
             Details panel and refused actions|${{ steps.details.outcome }}
             Advice on the air|${{ steps.air.outcome }}
             House check-up|${{ steps.checkup.outcome }}
+            Summary of the day|${{ steps.summary.outcome }}
             Sensitive actions|${{ steps.confirm.outcome }}
             Alerts on the phone|${{ steps.phone.outcome }}
             Dashboard conversion|${{ steps.convert.outcome }}

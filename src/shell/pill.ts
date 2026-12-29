@@ -1,6 +1,6 @@
 import { css, html, LitElement, nothing, svg, unsafeCSS } from 'lit';
 import { isWaiting, followReminders, onReminders, remindersAvailable, setReminder } from '../core/reminders.ts';
-import { onBanners, toldByBanner } from '../core/alerts.ts';
+import { onBanners, pillShows, toldByBanner } from '../core/alerts.ts';
 import { setLanguage, t } from '../core/i18n.ts';
 import { followEnds, onEnded, ongoing, type Ended, type Ongoing, type OngoingAction, type OngoingKind } from '../core/ongoing.ts';
 import { houseSettings, motionOn, onSettings } from '../core/settings.ts';
@@ -117,6 +117,7 @@ export class GlasshausPill extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     this._off.forEach((fn) => fn());
+    pillShows([]);
     document.removeEventListener('pointerdown', this._outside, true);
     document.removeEventListener('keydown', this._key);
   }
@@ -152,6 +153,7 @@ export class GlasshausPill extends LitElement {
     const away = aside(), now = Date.now();
     this._list = ongoing(h, houseSettings().pill, () => this._tick++)
       .filter((x) => !(away[x.key] > now) && !(x.kind === 'alerts' && (toldByBanner(x.entity) || onToast(x.entity))));
+    pillShows(this._list.filter((x) => x.kind === 'appliances').map((x) => x.entity));
     /* Something more important has come: it takes the front again */
     const first = this._list[0]?.key || '';
     if (first !== this._first) { this._first = first; if (!this._open) this._chosen = ''; }
@@ -281,7 +283,7 @@ export const showPill = (hass: Hass | undefined, dashboard: Element | null): voi
   const bar = root?.querySelector('.toolbar')?.getBoundingClientRect();
   const drawn = !!bar?.height || (!!bar && getComputedStyle(root!.querySelector('.header') || root!.querySelector('.toolbar')!).display === 'none');
   const wanted = drawn && !!hass?.states && !!root && Object.values(houseSettings().pill).some(Boolean) && !root.querySelector('.edit-mode');
-  if (!wanted) { if (pill) { pill.hidden = true; pill.close(); } settled = ''; if (sheet && rule) { sheet.replaceSync(''); rule = ''; } return; }
+  if (!wanted) { if (pill) { pill.hidden = true; pill.close(); pillShows([]); } settled = ''; if (sheet && rule) { sheet.replaceSync(''); rule = ''; } return; }
   if (!pill) { pill = document.createElement('glasshaus-pill'); pill.hidden = true; document.body.append(pill); }
   pill.hass = hass;
   pill.anchor = dashboard as HTMLElement;

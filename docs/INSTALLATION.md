@@ -88,6 +88,38 @@ The *Dashboards* tab also creates the automatic dashboard (step 4).
 On a dashboard, the Alerts card tells the first two, on one line each; a tap opens the check-up.
 Only an administrator can ignore a device or give it a room.
 
+### Who says what
+
+Four places tell you about the house, each with its own question, so that nothing is said twice:
+
+| Where | The question it answers | Examples |
+|---|---|---|
+| **Alerts** | What is wrong? | a leak, a window open in the rain, a gate left open, with a button to act when there is something to do |
+| **Live pill**, at the very top | What is going on right now? | a timer, a machine at work, the music |
+| **Chips**, under the title | How is the house? | lights on, open shutters, temperature, who is home |
+| **Summary of the day**, under the greeting | What should I know today? | the weather, appointments, the bins, a machine that has finished |
+
+On the home page of the automatic dashboards, the alerts, the summary and the chips share **one card**, the Header: the alerts first, then the day, then a line of icons. Tap an icon and its list unfolds: the lights on, who is home, the temperature of each room. On your own dashboard, pick *All in one card* in the Header card's editor, then remove the Alerts card and the Chips card it replaces. Prefer them apart? They still work on their own.
+
+When two of them could say the same thing, only one does:
+
+- the alert shows the window left open, and gives the reason (*It is raining*); the summary then leaves it out;
+- the live pill shows the machine at work; the summary only tells it once it has finished;
+- the summary never says *All is quiet at home* while there is an alert;
+- without the alerts on the page, the summary tells the dangers and what is left open.
+
+### The summary of the day
+
+Under the greeting, the Header card can tell what matters now, a sentence per line: "It is raining, and the bedroom window is open", "The washing machine finished 20 min ago", "Bins to take out tonight".
+The automatic dashboards show it on their home page. On yours, turn on *Summary of the day* in the Header card's editor, or write `summary: true`.
+
+- **No artificial intelligence, no key, nothing sent anywhere**: some forty fixed rules look at your devices, the forecast, your calendars and your to-do lists;
+- **The most important first**: dangers in red, what to do now in orange, then today's plans and what is good to know. Two sentences show, *+3* opens the others, and a tap on a sentence opens the device;
+- **You choose** how many sentences show, the subjects and the calendars. Dangers are always told;
+- **Names count**: ovens, fridges and freezers are recognised by the name of their entity. "Nobody is home" needs at least one person set up in Home Assistant. An entity hidden in Home Assistant is never told.
+
+A washing machine can't say that it has been emptied: its sentence goes away after three hours.
+
 ### The live pill
 
 A small glass capsule at the top of the dashboards shows what is going on in the house, the most important first:

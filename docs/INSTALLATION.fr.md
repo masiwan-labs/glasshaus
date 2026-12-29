@@ -88,6 +88,38 @@ L'onglet *Tableaux de bord* crée aussi le tableau de bord automatique (étape 4
 Sur un tableau de bord, la card Alertes signale les deux premiers, sur une ligne chacun ; un appui ouvre le bilan.
 Seul un administrateur peut ignorer un appareil ou lui donner une pièce.
 
+### Qui dit quoi
+
+Quatre endroits vous parlent de la maison, chacun avec sa question, pour que rien ne soit dit deux fois :
+
+| Où | La question à laquelle il répond | Exemples |
+|---|---|---|
+| **Alertes** | Qu'est-ce qui ne va pas ? | une fuite, une fenêtre ouverte sous la pluie, un portail resté ouvert, avec un bouton pour agir quand c'est possible |
+| **Pilule « en cours »**, tout en haut | Qu'est-ce qui est en cours ? | un minuteur, une machine qui tourne, la musique |
+| **Pastilles**, sous le titre | Où en est la maison ? | lumières allumées, volets ouverts, température, qui est là |
+| **Résumé du jour**, sous la salutation | Que dois-je savoir aujourd'hui ? | la météo, les rendez-vous, les poubelles, une machine qui a fini |
+
+Sur l'accueil des tableaux de bord automatiques, les alertes, le résumé et les pastilles partagent **une seule carte**, l'en-tête : les alertes d'abord, puis la journée, puis une ligne d'icônes. Touchez une icône et sa liste s'ouvre : les lumières allumées, qui est là, la température de chaque pièce. Sur votre propre tableau de bord, choisissez *Tout en une carte* dans l'éditeur de la card En-tête, puis retirez les cards Alertes et Chips qu'elle remplace. Vous les préférez séparées ? Elles marchent toujours seules.
+
+Quand deux d'entre eux pourraient dire la même chose, un seul le fait :
+
+- l'alerte montre la fenêtre restée ouverte et donne la raison (*Il pleut*) ; le résumé n'en parle alors plus ;
+- la pilule montre la machine en marche ; le résumé n'en parle qu'une fois qu'elle a fini ;
+- le résumé ne dit jamais *Tout est calme à la maison* tant qu'il y a une alerte ;
+- sans les alertes sur la page, le résumé annonce les dangers et ce qui est resté ouvert.
+
+### Le résumé du jour
+
+Sous la salutation, la card En-tête peut dire ce qui compte maintenant, une phrase par ligne : « Il pleut, et la fenêtre de la chambre est ouverte », « Le lave-linge a fini il y a 20 min », « Poubelles à sortir ce soir ».
+Les tableaux de bord automatiques l'affichent sur leur accueil. Sur les vôtres, activez *Résumé du jour* dans l'éditeur de la card En-tête, ou écrivez `summary: true`.
+
+- **Ni intelligence artificielle, ni clé, rien n'est envoyé nulle part** : une quarantaine de règles fixes regardent vos appareils, les prévisions, vos agendas et vos listes de tâches ;
+- **Le plus important d'abord** : les dangers en rouge, ce qu'il faut faire maintenant en orange, puis ce qui est prévu aujourd'hui et ce qui est bon à savoir. Deux phrases s'affichent, *+3* ouvre les autres, et un appui sur une phrase ouvre l'appareil ;
+- **À vous de choisir** le nombre de phrases, les sujets et les agendas. Les dangers sont toujours annoncés ;
+- **Les noms comptent** : les fours, réfrigérateurs et congélateurs sont reconnus au nom de leur entité. « Personne à la maison » demande au moins une personne configurée dans Home Assistant. Une entité masquée dans Home Assistant n'est jamais citée.
+
+Un lave-linge ne peut pas dire qu'il a été vidé : sa phrase s'en va au bout de trois heures.
+
 ### La pilule « en cours »
 
 Une petite capsule en verre en haut des tableaux de bord montre ce qui se passe dans la maison, le plus important d'abord :

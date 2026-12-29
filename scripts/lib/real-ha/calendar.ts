@@ -47,6 +47,73 @@ export async function testCalendar({ page: main, ws, ha, output }) {
     const list = await items();
     return [list.includes('Milk completed') && list.includes('Coffee needs_action') && !/Milk/.test(s) && /Coffee/.test(s), `${list.join(', ')}; card: ${s.slice(s.indexOf('Groceries'))}`];
   });
+  /* The summary of the day, under the greeting, at seven in the evening: it reads the calendars and the lists for real */
+  await trial('Summary of the day: bins and task of the day, opened with +, one sentence opens the list', async () => {
+    await call('todo', 'add_item', { item: 'Water the plants', due_date: date(0) }, 'todo.groceries');
+    await ws({ type: 'lovelace/config/save', url_path: url, config: { views: [{ title: 'Home', path: 'home', cards: [{ type: 'custom:glasshaus-header-card', title: 'My home', summary: true, summary_lines: 1, summary_topics: ['calendar'], summary_calendars: ['calendar.household'] }] }] } });
+    const evening = await realClockPage(main), at = new Date(); at.setHours(19, 0, 0, 0);
+    await evening.clock.install({ time: at });
+    await evening.goto(`${ha}/${url}/home`);
+    const line = (rule: string) => evening.locator(`glasshaus-header-card [data-rule=${rule}]`);
+    await line('bins').waitFor({ timeout: 30000 });
+    const plus = evening.locator('glasshaus-header-card .plus');
+    await plus.click();
+    await line('tasks').waitFor({ timeout: 8000 });
+    await evening.waitForTimeout(1500); // Home Assistant's loading screen fades
+    const said = (await evening.locator('glasshaus-header-card .sum').innerText()).replace(/\s+/g, ' ');
+    await evening.screenshot({ path: join(output, 'summary.jpg'), type: 'jpeg', quality: 85 });
+    await line('tasks').click();
+    const opened = await evening.locator('glasshaus-popup').first().waitFor({ state: 'attached', timeout: 8000 }).then(() => true, () => false);
+    await evening.context().close();
+    return [/Bins to take out tonight/.test(said) && /To do today: water the plants/.test(said) && opened, `${said}; ${opened ? 'opened' : 'not opened'}`];
+  });
+  await trial('Summary and Alerts card: rain with a window open is told once, by the alert', async () => {
+    const window = 'binary_sensor.trial_window';
+    const set = (id: string, state: string, attributes: Record<string, unknown>) => main.evaluate(([i, s, a]) => (document.querySelector('home-assistant') as any).hass.callApi('POST', `states/${i}`, { state: s, attributes: a }), [id, state, attributes] as const);
+    await set(window, 'on', { device_class: 'window', friendly_name: 'Trial window' });
+    const weather = (await ws({ type: 'get_states' })).filter((s) => s.entity_id.startsWith('weather.'));
+    for (const w of weather) await set(w.entity_id, 'rainy', w.attributes);
+    await ws({ type: 'lovelace/config/save', url_path: url, config: { views: [{ title: 'Home', path: 'home', cards: [{ type: 'custom:glasshaus-header-card', title: 'My home', summary: true, summary_lines: 6 }, { type: 'custom:glasshaus-alerts-card', open_minutes: 0, max: 20 }] }] } });
+    const both = await realClockPage(main);
+    await both.goto(`${ha}/${url}/home`);
+    const alert = both.locator('glasshaus-alerts-card .al', { hasText: 'Trial window' });
+    await alert.filter({ hasText: 'It is raining' }).waitFor({ timeout: 30000 });
+    await both.waitForTimeout(1500);
+    const row = (await alert.innerText()).replace(/\s+/g, ' '), said = (await both.locator('glasshaus-header-card .card').first().innerText()).replace(/\s+/g, ' ');
+    await both.screenshot({ path: join(output, 'summary-alerts.jpg'), type: 'jpeg', quality: 85 });
+    await both.context().close();
+    await main.evaluate((id) => (document.querySelector('home-assistant') as any).hass.callApi('DELETE', `states/${id}`), window);
+    for (const w of weather) await set(w.entity_id, w.state, w.attributes);
+    return [/My home/.test(said) && !/Trial window|raining|All is quiet/.test(said), `alert: ${row}; header: ${said}`];
+  });
+  await trial('One card at the top: the alert with its reason, an icon unfolds its list, a line opens the device', async () => {
+    const set = (id: string, state: string, attributes: Record<string, unknown>) => main.evaluate(([i, s, a]) => (document.querySelector('home-assistant') as any).hass.callApi('POST', `states/${i}`, { state: s, attributes: a }), [id, state, attributes] as const);
+    const window = 'binary_sensor.trial_window', lamp = 'light.trial_lamp';
+    await set(window, 'on', { device_class: 'window', friendly_name: 'Trial window' });
+    await set(lamp, 'on', { friendly_name: 'Trial lamp', supported_color_modes: ['onoff'], color_mode: 'onoff' });
+    const weather = (await ws({ type: 'get_states' })).filter((s) => s.entity_id.startsWith('weather.'));
+    for (const w of weather) await set(w.entity_id, 'rainy', w.attributes);
+    await ws({ type: 'lovelace/config/save', url_path: url, config: { views: [{ title: 'Home', path: 'home', cards: [{ type: 'custom:glasshaus-header-card', title: 'My home', summary: true, show_alerts: true, open_minutes: 0, chips_icons: true, chips: [{ domain: 'light' }, { domain: 'person' }] }] }] } });
+    const one = await realClockPage(main);
+    await one.setViewportSize({ width: 412, height: 860 });
+    await one.goto(`${ha}/${url}/home`);
+    const header = one.locator('glasshaus-header-card');
+    const alert = header.locator('glasshaus-alerts-card .al', { hasText: 'Trial window' }).filter({ hasText: 'It is raining' });
+    await alert.waitFor({ state: 'attached', timeout: 30000 });
+    await one.waitForTimeout(1500);
+    const said = (await header.locator('.sum').innerText()).replace(/\s+/g, ' ');
+    await header.locator('.stats button').first().click();
+    const row = header.locator('.behind .row', { hasText: 'Trial lamp' });
+    await row.waitFor({ timeout: 8000 });
+    await one.waitForTimeout(400);
+    await one.screenshot({ path: join(output, 'header-one-card.jpg'), type: 'jpeg', quality: 85 });
+    await row.click();
+    const opened = await one.locator('glasshaus-popup').first().waitFor({ state: 'attached', timeout: 8000 }).then(() => true, () => false);
+    await one.context().close();
+    for (const id of [window, lamp]) await main.evaluate((i) => (document.querySelector('home-assistant') as any).hass.callApi('DELETE', `states/${i}`), id);
+    for (const w of weather) await set(w.entity_id, w.state, w.attributes);
+    return [opened && !/Trial window|raining|All is quiet/.test(said), `summary: ${said}; lamp ${opened ? 'opened' : 'not opened'}`];
+  });
   await page.context().close();
   await ws({ type: 'lovelace/dashboards/list' }).then((l) => l.find((d) => d.url_path === url)).then((d) => d && ws({ type: 'lovelace/dashboards/delete', dashboard_id: d.id }));
   for (const domain of ['local_calendar', 'local_todo']) {

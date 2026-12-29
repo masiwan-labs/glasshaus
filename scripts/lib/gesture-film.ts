@@ -14,6 +14,7 @@ const logo = readFileSync(new URL('../../docs/brand/logo.svg', import.meta.url),
 // Captions: [English, French] title and hint
 const CAPTIONS = {
   home: [['Your whole home', 'at a glance'], ['Toute la maison', "d'un coup d'œil"]],
+  list: [['Touch an icon', 'to see what is on'], ['Toucher une icône', 'pour voir ce qui est allumé']],
   room: [['Open a room', 'tap its card'], ['Ouvrir une pièce', 'un appui sur sa card']],
   tap: [['Tap', 'turns on or off'], ['Appui', 'allume ou éteint']],
   slide: [['Slide', 'dims the light'], ['Glisser', "règle l'intensité"]],
@@ -79,6 +80,7 @@ iframe{position:absolute;left:${SCREEN.x}px;top:${SCREEN.y}px;width:${SCREEN.wid
     if (hass) hass.user = { ...hass.user, name: 'Alex' };
     (window as any).__glasshausDemo.navigate('/my-home/home');
   });
+  await page.mouse.move(5, 5); // off the cards: nothing looks hovered
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(900);
 
@@ -162,6 +164,18 @@ iframe{position:absolute;left:${SCREEN.x}px;top:${SCREEN.y}px;width:${SCREEN.wid
   // 0. The home view: a slow tour from the greeting to the rooms
   await caption('home');
   await photo(14);
+  let c: Awaited<ReturnType<typeof centre>>;
+  const lights = `el.localName === 'button' && el.classList.contains('st') && el.classList.contains('on')`;
+  await caption('list');
+  await finger(pos.x, pos.y);
+  c = await centre(lights);
+  await goTo(c.x, c.y, 8);
+  await press();
+  await photo(14);
+  await press();
+  await photo(3);
+  await finger(pos.x, pos.y, false, false);
+  await caption('home');
   const rooms = `el.localName === 'glasshaus-room-card' && /living/i.test(JSON.stringify(el._config))`;
   const roomTop = await at(rooms);
   await scroll(roomTop - 260, 40);
@@ -170,7 +184,7 @@ iframe{position:absolute;left:${SCREEN.x}px;top:${SCREEN.y}px;width:${SCREEN.wid
   // 1. Open the living room from its room card
   await caption('room');
   await finger(pos.x, pos.y);
-  let c = await centre(`el.classList?.contains('hd') && el.getRootNode().host?.localName === 'glasshaus-room-card' && /living/i.test(JSON.stringify(el.getRootNode().host._config))`);
+  c = await centre(`el.classList?.contains('hd') && el.getRootNode().host?.localName === 'glasshaus-room-card' && /living/i.test(JSON.stringify(el.getRootNode().host._config))`);
   await goTo(c.x, c.y, 9);
   await press();
   await page.waitForTimeout(500);
