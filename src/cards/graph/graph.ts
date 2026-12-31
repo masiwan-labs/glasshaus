@@ -42,7 +42,7 @@ export class GlassGraphCard extends GlassBase {
   }
   css() {
     return `.card{padding:calc(16px * var(--ghs-pad, 1));display:flex;flex-direction:column;gap:14px;height:100%;justify-content:space-between}
-    .hd{display:flex;align-items:center;gap:12px}.hd .ic{color:var(--_onI)}.t{flex:1;min-width:0}.v{font-size:22px;font-weight:800}
+    .hd{display:flex;align-items:center;gap:12px}.hd .ic{color:var(--_onI)}.t{flex:1;min-width:0}.v{font-size:24px;font-weight:800}
     .r{text-align:right}.r .v2{font-size:15px;font-weight:700}
     .bars{display:flex;align-items:flex-end;gap:4px;height:${this._config.graph_height || 56}px}
     .bars div{flex:1;border-radius:3px;background:var(--_accent);opacity:.75;min-height:3px;transition:height .4s}

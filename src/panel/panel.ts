@@ -677,7 +677,7 @@ export class GlasshausPanel extends LitElement {
     .lead{padding:0 4px}
     .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;padding:14px 0;border-top:1px solid var(--_line)}
     .row:first-of-type{border-top:0}
-    .row .t{font-size:14.5px;font-weight:600}
+    .row .t{font-size:14px;font-weight:600}
     /* The text gives way first; a control that still doesn't fit goes under it */
     .row .txt{flex:1 1 160px;min-width:0}
     .switch{flex:none;width:48px;height:28px;border-radius:999px;border:1px solid var(--_line);background:var(--_chip);position:relative;cursor:pointer;padding:0}
@@ -699,16 +699,16 @@ export class GlasshausPanel extends LitElement {
     .preview .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:12px;
       padding:16px;border-radius:calc(var(--_r) - 6px);background:var(--lovelace-background,var(--primary-background-color))}
     .night{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
-    .time{border:1px solid var(--_line);background:var(--_chip);color:var(--_text);border-radius:12px;padding:6px 8px;font:inherit;font-size:13.5px}
+    .time{border:1px solid var(--_line);background:var(--_chip);color:var(--_text);border-radius:12px;padding:6px 8px;font:inherit;font-size:14px}
     .themes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
     .theme-opt i{flex:none;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(127,127,127,.45)}
     .h.looks{margin-top:14px}
-    .theme-opt{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--_line);background:var(--_chip);color:var(--_text);border-radius:999px;padding:9px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+    .theme-opt{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--_line);background:var(--_chip);color:var(--_text);border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
     .theme-opt[aria-pressed=true]{background:color-mix(in srgb,var(--_accent) 24%,transparent);border-color:color-mix(in srgb,var(--_accent) 60%,transparent)}
     /* The open tab is a lighter glass; the plain accent stays for the switches and the main buttons */
     nav button[aria-selected=true]{background:color-mix(in srgb,var(--_text) 16%,transparent);border-color:color-mix(in srgb,var(--_text) 26%,transparent);color:var(--_text)}
     :host([light]) nav button[aria-selected=true]{background:rgba(255,255,255,.75);border-color:var(--_line);box-shadow:0 2px 10px rgba(20,30,60,.10)}
-    .done{margin:14px 0 6px;padding:14px 16px;border-radius:calc(var(--_r) - 8px);background:var(--_chip);box-shadow:var(--_ring)}.done .t{font-size:14.5px;font-weight:600;margin-bottom:4px}
+    .done{margin:14px 0 6px;padding:14px 16px;border-radius:calc(var(--_r) - 8px);background:var(--_chip);box-shadow:var(--_ring)}.done .t{font-size:14px;font-weight:600;margin-bottom:4px}
     .done p+p,.done ul+p{margin-top:8px}.done ul{margin:4px 0 0;padding-left:18px}
     .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.links.in{margin:0}
     .link{color:var(--_accent);font-weight:600;text-decoration:none;font-size:14px}
@@ -718,7 +718,7 @@ export class GlasshausPanel extends LitElement {
     .btn.ghost{background:none}
     a.btn{text-decoration:none}
     .report dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 20px;margin:16px 0 18px;padding:14px 16px;border-radius:calc(var(--_r) - 8px);background:var(--_chip);box-shadow:var(--_ring)}
-    .report dt{font-size:12.5px;color:var(--_muted)}.report dd{margin:2px 0 0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+    .report dt{font-size:13px;color:var(--_muted)}.report dd{margin:2px 0 0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
     .report .foot{margin-top:12px}
     @media (max-width:600px){.report dl{gap:8px}.report dl div{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.report dt{flex:none}.report dd{margin:0;text-align:right}}
     .bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 20px;

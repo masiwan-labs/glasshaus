@@ -40,7 +40,7 @@ export class GlassTileCard extends GlassBase {
     /* Thermostat: room on top, − temperature + in a glass capsule below */
     .set .row{justify-content:flex-start;align-items:center;gap:10px}.set .tt{flex:1;min-width:0}.set .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .set:not(.low) .name{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
-    .set .cap{margin:0 -4px -4px}.set .cap .big{flex:1;min-width:0;margin:0;text-align:center;font-size:22px;letter-spacing:0;overflow:visible}
+    .set .cap{margin:0 -4px -4px}.set .cap .big{flex:1;min-width:0;margin:0;text-align:center;font-size:20px;letter-spacing:0;overflow:visible}
     .set .img{position:static;flex:none;width:44px;height:44px;max-width:none;max-height:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
     .set.low{padding:8px 14px 12px 9px}.set.low .row{gap:8px}.set.low .ic{width:30px;height:30px}.set.low .ic ha-icon{--mdc-icon-size:17px}.set.low .img{width:30px;height:30px}
     .set.low .tt{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.set.low .lbl{flex:none;font-size:13px;font-variant-numeric:tabular-nums}

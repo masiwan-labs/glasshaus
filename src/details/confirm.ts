@@ -19,7 +19,7 @@ const CSS = `:host{position:fixed;inset:0;z-index:1010}
   @media (min-width:700px),(max-height:480px){.box{bottom:auto;top:50%;transform:translateY(calc(-50% + 16px))}.in .box{transform:translateY(-50%)!important}}
   .in .bd,.in .box{opacity:1}.in .box{transform:none}
   .ic{width:56px;height:56px;margin:0 auto 14px;background:var(--_heat);color:var(--_heatI)}.ic ha-icon{--mdc-icon-size:26px}
-  h2{margin:0;font-size:19px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+  h2{margin:0;font-size:20px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
   p{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--_muted);overflow-wrap:anywhere}
   .btns{display:flex;gap:10px;margin-top:20px}
   button{flex:1;min-width:0;min-height:48px;padding:8px 12px;border-radius:999px;border:1px solid var(--_line);background:var(--_chip);color:var(--_text);font:inherit;font-size:15px;font-weight:700;line-height:1.15;

@@ -52,5 +52,16 @@ for (const f of listAll('src/').filter((x) => x.endsWith('.ts') && !outsideBundl
   for (const m of WRITTEN.flatMap((r) => [...code.matchAll(r)])) if (m[1].trim() !== 'Glasshaus') errors.push(`src/${f}: "${m[1].trim()}" is written without t(), so it is never translated`);
 }
 
+// One scale of text sizes for the whole interface (the biggest ones, 34 px and up, are drawings of their own: weather, clock, dials)
+const SIZES = [11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 30];
+for (const f of listAll('src/').filter((x) => x.endsWith('.ts'))) {
+  for (const m of readFileSync(new URL(`src/${f}`, root), 'utf8').matchAll(/font-size:\s*([\d.]+)px/g)) if (+m[1] < 34 && !SIZES.includes(+m[1])) errors.push(`src/${f}: ${m[1]}px is not one of the text sizes (${SIZES.join(', ')})`);
+}
+// The density of the Glasshaus panel (--ghs-pad) reaches every card
+const NO_PADDING = ['layout', 'nav', 'setup'];
+for (const d of readdirSync(new URL('src/cards/', root)).filter((x) => !NO_PADDING.includes(x))) {
+  if (!listAll(`src/cards/${d}/`).some((f) => readFileSync(new URL(`src/cards/${d}/${f}`, root), 'utf8').includes('--ghs-pad'))) errors.push(`src/cards/${d}: its padding ignores the density, write calc(14px * var(--ghs-pad, 1))`);
+}
+
 if (errors.length) { errors.forEach((e) => console.error(`✗ ${e}`)); process.exit(1); }
 console.log(`✓ Syntax, modules and version checked, ${texts.size} texts translated`);

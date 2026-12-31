@@ -162,9 +162,9 @@ export class GlasshausCalendarCard extends GlassBase {
 
   /* ---------------- Look ---------------- */
   css() {
-    return `.card{padding:16px}
-    .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;min-height:28px}
-    .hd .name{font-size:16px}.hd .lbl{white-space:nowrap}
+    return `.card{padding:calc(14px * var(--ghs-pad, 1))}
+    /* The month with its arrows: taller buttons, same place for the title */
+    .head:has(.mv){align-items:center;margin-top:-6px;padding-bottom:6px}
     .mv{display:flex;align-items:center;gap:4px}
     .nb{width:32px;height:32px;border-radius:50%;border:0;padding:0;background:none;color:var(--_muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
     .nb:hover{background:var(--_chip);color:var(--_text)}.nb ha-icon{--mdc-icon-size:20px}
@@ -174,7 +174,7 @@ export class GlasshausCalendarCard extends GlassBase {
     .day{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:8px 0}
     .day+.day{border-top:1px solid var(--_line)}
     .date{text-align:center;padding-top:3px}.date b{display:block;font-size:20px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
-    .date span{font-size:11.5px;color:var(--_muted);font-weight:600}
+    .date span{font-size:12px;color:var(--_muted);font-weight:600}
     .date.now b,.date.now span{color:var(--_accent)}
     .evs{display:flex;flex-direction:column;gap:2px;min-width:0}
     .ev{display:grid;grid-template-columns:3px minmax(0,1fr);gap:10px;padding:6px 6px 6px 0;border-radius:12px;text-align:left}
@@ -183,7 +183,7 @@ export class GlasshausCalendarCard extends GlassBase {
     .ev.open .s{white-space:normal}
     .ev .w{font-size:12px;color:var(--_muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
     .ev.open .w{white-space:normal}
-    .ev .x{font-size:12.5px;color:var(--_muted);margin-top:6px;white-space:pre-line;overflow-wrap:anywhere;animation:cal-in .25s ease-out}
+    .ev .x{font-size:13px;color:var(--_muted);margin-top:6px;white-space:pre-line;overflow-wrap:anywhere;animation:cal-in .25s ease-out}
     .ev .x ha-icon{--mdc-icon-size:14px;margin-right:4px;vertical-align:-2px}
     .ev .s ha-icon{--mdc-icon-size:15px;color:var(--_okI);margin-right:5px;vertical-align:-2px}
     @keyframes cal-in{from{opacity:0;transform:translateY(-3px)}}
@@ -196,7 +196,7 @@ export class GlasshausCalendarCard extends GlassBase {
     .cell.sel{background:var(--_accent);color:var(--_accentT);opacity:1}
     .cell .dots{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:3px;height:4px}
     .cell .dots i{width:4px;height:4px;border-radius:50%;background:var(--c)}.cell.sel .dots i{background:currentColor}
-    .picked{border-top:1px solid var(--_line);padding-top:10px}.picked h4{margin:0 0 4px;font-size:12.5px;font-weight:600;color:var(--_muted)}
+    .picked{border-top:1px solid var(--_line);padding-top:10px}.picked h4{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--_muted)}
     .none{font-size:13px;color:var(--_muted);padding:6px 0}
     .list{padding-top:14px}.list:first-child{padding-top:0}
     .sep{border-top:1px solid var(--_line);margin-top:12px}
@@ -214,13 +214,13 @@ export class GlasshausCalendarCard extends GlassBase {
     .ck ha-icon{--mdc-icon-size:15px}.ok .ck{background:var(--_okI);border-color:var(--_okI);color:var(--_accentT)}
     .ok .ck ha-icon{animation:gh-pop .4s cubic-bezier(.2,.8,.2,1)}
     .ck:disabled{cursor:default;opacity:.6}
-    .due{font-size:11.5px;font-weight:600;color:var(--_muted);padding:3px 9px;border-radius:999px;background:var(--_chip);box-shadow:var(--_ring);flex:none;white-space:nowrap}
+    .due{font-size:12px;font-weight:600;color:var(--_muted);padding:3px 9px;border-radius:999px;background:var(--_chip);box-shadow:var(--_ring);flex:none;white-space:nowrap}
     .due.now{color:var(--_text)}.due.late{color:var(--_heatI)}
     .add{display:flex;align-items:center;gap:12px;min-height:42px}.add ha-icon{--mdc-icon-size:20px;color:var(--_muted);width:24px;flex:none;display:flex;justify-content:center}
     .add input{flex:1;min-width:0;border:0;background:none;color:var(--_text);font:inherit;font-size:16px;font-weight:500;outline:none;padding:8px 0;border-bottom:1px solid transparent}
     @media (min-width:700px){.add input{font-size:14px}}
     .add input::placeholder{color:var(--_muted);opacity:1}.add input:focus{border-bottom-color:var(--_accent)}
-    .more{border:0;background:none;color:var(--_muted);font:inherit;font-size:12.5px;font-weight:600;padding:8px 0;cursor:pointer;margin-right:16px;border-radius:8px}.more:hover{color:var(--_text)}`;
+    .more{border:0;background:none;color:var(--_muted);font:inherit;font-size:13px;font-weight:600;padding:8px 0;cursor:pointer;margin-right:16px;border-radius:8px}.more:hover{color:var(--_text)}`;
   }
 
   private color(i: number): string { return this.calendars()[i]?.color || COLORS[i % COLORS.length]; }
@@ -349,10 +349,10 @@ export class GlasshausCalendarCard extends GlassBase {
       : view === 'week' ? `${from.toLocaleDateString(locale(), { day: 'numeric', month: 'short' })} – ${new Date(to.getTime() - DAY / 2).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })}` : '';
     const title = c.title ?? (cals.length ? t('Calendar') : '');
     const btn = (n: number, ic: string, text: string) => html`<button class="nb" aria-label=${text} title=${text} @click=${() => this.move(n)}>${icon(ic)}</button>`;
-    const head = cals.length ? html`<div class="hd"><div class="name">${grid ? label : title}</div>
+    const head = cals.length ? html`<div class="head"><div class="name">${grid ? label : title}</div>
       ${grid ? html`<div class="mv">${this._shift ? btn(0, 'mdi:calendar-today-outline', t('Back to today')) : ''}${btn(-1, 'mdi:chevron-left', t('Previous'))}${btn(1, 'mdi:chevron-right', t('Next'))}</div>`
         : html`<div class="lbl m">${now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}</div>`}</div>`
-      : title ? html`<div class="hd"><div class="name">${title}</div></div>` : nothing;
+      : title ? html`<div class="head"><div class="name">${title}</div></div>` : nothing;
     return html`<div class="card">${head}
       ${cals.length ? html`${this.binDay(now)}${grid ? this.days(now) : this.agenda(now)}` : ''}
       ${lists.map((l, i) => html`${i || cals.length ? html`<div class="sep"></div>` : ''}${this.todo(l, now)}`)}</div>`;

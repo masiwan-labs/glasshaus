@@ -124,9 +124,8 @@ export class GlasshausPeopleCard extends GlassBase {
 
   css() {
     const compact = !!this._config.compact;
-    return `.card{padding:14px 14px ${compact ? '16px' : '6px'}}
-    .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px 8px}
-    .hd .lbl{white-space:nowrap}
+    return `.card{padding:calc(14px * var(--ghs-pad, 1)) calc(14px * var(--ghs-pad, 1)) ${compact ? '16px' : '6px'}}
+    .head{padding-bottom:8px}
     .row{display:flex;align-items:center;gap:12px;padding:10px 2px;border-radius:18px}
     .row+.row{border-top:1px solid var(--_line);border-radius:0}
     .t{min-width:0;flex:1}
@@ -153,9 +152,9 @@ export class GlasshausPeopleCard extends GlassBase {
     .bat.chg{color:var(--_okI)}
     .grid{display:flex;flex-wrap:wrap;justify-content:space-around;gap:14px 8px;padding-top:4px}
     .p{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;min-width:72px;max-width:110px;flex:1 1 0;padding:4px 2px;border-radius:18px}
-    .p .av{width:58px;height:58px}.p .av .in{font-size:21px}
+    .p .av{width:58px;height:58px}.p .av .in{font-size:20px}
     .p .name{font-size:14px;max-width:100%}
-    .p .sub{font-size:11.5px;max-width:100%;margin-top:-4px}
+    .p .sub{font-size:12px;max-width:100%;margin-top:-4px}
     .p .bat{font-size:11px;margin-top:-2px}
     .empty{padding:12px 2px 16px}`;
   }
@@ -231,7 +230,7 @@ export class GlasshausPeopleCard extends GlassBase {
     const summary = !known.length ? '' : home === known.length ? (known.length === 1 ? t('Home') : t("Everyone's home"))
       : home === 0 ? t('Nobody home') : t('{n} of {total} home', { n: home, total: known.length });
     const title = c.title ?? t('People');
-    return html`<div class="card">${title || summary ? html`<div class="hd"><div class="name">${title}</div><div class="lbl m">${summary}</div></div>` : ''}
+    return html`<div class="card">${title || summary ? html`<div class="head"><div class="name">${title}</div><div class="lbl m">${summary}</div></div>` : ''}
       ${people.length ? html`<div class=${compact ? 'grid' : 'list'}>${items}</div>` : html`<div class="lbl m empty">${t('No person in Home Assistant yet.')}</div>`}</div>`;
   }
   getCardSize() { return this._config.compact ? 3 : 1 + this.people().length; }

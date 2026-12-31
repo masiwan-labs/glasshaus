@@ -62,7 +62,7 @@ export class GlassAlertsCard extends GlassBase {
   css() {
     return `${this.inside ? `:host{container-type:inline-size}.card.al{background:none;border:0!important;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:20px!important}.more{justify-self:center}
     @container (min-width:900px){.list{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}}` : ''}.list{display:flex;flex-direction:column;gap:8px}
-    .card.al{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:calc(var(--_r) - 6px)}
+    .card.al{display:flex;align-items:center;gap:12px;padding:calc(10px * var(--ghs-pad, 1)) 10px calc(10px * var(--ghs-pad, 1)) 12px;border-radius:calc(var(--_r) - 6px)}
     .card.al .tint{position:absolute;inset:0;pointer-events:none}
     .critical .tint{background:var(--_heat)}.warning .tint{background:var(--_warm)}.info .tint{background:var(--_cool)}
     .critical .ic{color:var(--_heatI)}.warning .ic{color:var(--_onI)}.info .ic{color:var(--_coolI)}

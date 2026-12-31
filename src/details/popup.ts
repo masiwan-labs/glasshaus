@@ -36,7 +36,7 @@ const POPUP_CSS = `.wrap{position:fixed;inset:0;z-index:1000;display:flex;align-
     .top{touch-action:none}.top .x{touch-action:manipulation}
     .sheet.dragging{transition:none;user-select:none;-webkit-user-select:none}.sheet.dragging .grab{cursor:grabbing}
     .top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.top .t{flex:1;min-width:0}
-    .top h2{margin:0;font-size:19px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top h2{margin:0;font-size:20px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .x{background:var(--_chip);box-shadow:var(--_ring);border:0;color:var(--_text);width:40px;height:40px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
     .main{display:flex;gap:18px;align-items:stretch;justify-content:center;margin:6px 0 18px}
     .side{display:flex;flex-direction:column;gap:12px;justify-content:center}
@@ -261,7 +261,7 @@ export class GlassPopup extends LitElement {
     const svc = (service: string) => () => this.call(d, service);
     /* Nothing to control on a device that no longer answers, and nothing to say about its state */
     if (isUnavailable(st) && SILENT.has(d)) {
-      return html`<div class=${this.orb('')} style="cursor:default">${stateIcon(st)}</div><div class="center m" style="font-size:22px;font-weight:800">${stateText(s)}</div>`;
+      return html`<div class=${this.orb('')} style="cursor:default">${stateIcon(st)}</div><div class="center m" style="font-size:24px;font-weight:800">${stateText(s)}</div>`;
     }
     switch (d) {
       case 'light': {
@@ -302,7 +302,7 @@ export class GlassPopup extends LitElement {
         const playing = now.playing;
         const vol = a.volume_level != null ? Math.round(a.volume_level * 100) : null;
         return html`<div class="art" style=${pic ? `background-image:url('${pic}')` : nothing}></div>
-          <div class="center"><div style="font-size:22px;font-weight:800">${now.title || (s === 'off' ? t('Off') : now.app || t('Nothing playing'))}</div><div class="sub m">${[now.artist, now.title && now.app].filter(Boolean).join(' · ') || stateLabel(this._hass, st)}</div></div>
+          <div class="center"><div style="font-size:24px;font-weight:800">${now.title || (s === 'off' ? t('Off') : now.app || t('Nothing playing'))}</div><div class="sub m">${[now.artist, now.title && now.app].filter(Boolean).join(' · ') || stateLabel(this._hass, st)}</div></div>
           <div class="ctl"><button class="rb" data-svc="media_previous_track" aria-label=${t('Previous')} @click=${svc('media_previous_track')}>${icon('mdi:skip-previous')}</button>
           <button class="rb main" data-svc="media_play_pause" aria-label=${playing ? t('Pause') : t('Play')} @click=${svc('media_play_pause')}>${icon(playing ? 'mdi:pause' : 'mdi:play')}</button>
           <button class="rb" data-svc="media_next_track" aria-label=${t('Next')} @click=${svc('media_next_track')}>${icon('mdi:skip-next')}</button></div>${vol != null ? html`<div class="sec">${this.hslider('volume', vol, a.is_volume_muted ? t('Muted') : t('Volume'), pct(vol))}</div>` : ''}${a.source_list ? html`<div class="sec"><h3>${t('Source')}</h3><div class="chips">${a.source_list.map((x) => html`<button class="chip ${x === a.source ? 'on' : ''}" data-src=${x} @click=${() => this.call('media_player', 'select_source', { source: x })}>${x}</button>`)}</div></div>` : ''}<div class="sec chips"><button class="chip" data-svc=${s === 'off' ? 'turn_on' : 'turn_off'} @click=${svc(s === 'off' ? 'turn_on' : 'turn_off')}>${icon('mdi:power')}${s === 'off' ? t('Turn on') : t('Turn off')}</button>${(vol == null || !playerCan(st, 'volume')) && playerCan(st, 'step') && s !== 'off' ? html`<button class="chip" data-svc="volume_down" aria-label=${t('Volume down')} @click=${svc('volume_down')}>${icon('mdi:volume-minus')}</button><button class="chip" data-svc="volume_up" aria-label=${t('Volume up')} @click=${svc('volume_up')}>${icon('mdi:volume-plus')}</button>` : ''}${(vol != null || playerCan(st, 'step')) && playerCan(st, 'mute') ? html`<button class="chip ${a.is_volume_muted ? 'on' : ''}" data-mute="1" @click=${() => this.call('media_player', 'volume_mute', { is_volume_muted: !a.is_volume_muted })}>${icon('mdi:volume-off')}${t('Mute')}</button>` : ''}</div>`;
@@ -326,9 +326,9 @@ export class GlassPopup extends LitElement {
       case 'binary_sensor': return html`<div class="center"><div class="big" style="font-size:44px">${stateLabel(this._hass, st)}</div></div>${this.timelineBlock()}`;
       case 'weather': return this.weatherBlock(st);
       case 'person': case 'device_tracker':
-        return html`<div class=${this.orb(s === 'home' ? 'ok' : '')} style="cursor:default">${icon(s === 'home' ? 'mdi:home-account' : 'mdi:account-arrow-right')}</div><div class="center" style="font-size:22px;font-weight:800">${stateLabel(this._hass, st)}</div>`;
+        return html`<div class=${this.orb(s === 'home' ? 'ok' : '')} style="cursor:default">${icon(s === 'home' ? 'mdi:home-account' : 'mdi:account-arrow-right')}</div><div class="center" style="font-size:24px;font-weight:800">${stateLabel(this._hass, st)}</div>`;
       case 'switch': case 'input_boolean': case 'automation':
-        return html`<button class=${this.orb(on ? 'on' : '')} data-act="toggle" aria-label=${t('Turn on or off')} @click=${toggle}>${icon(defaultIcon(st))}</button><div class="center" style="font-size:22px;font-weight:800">${stateLabel(this._hass, st)}</div>`;
+        return html`<button class=${this.orb(on ? 'on' : '')} data-act="toggle" aria-label=${t('Turn on or off')} @click=${toggle}>${icon(defaultIcon(st))}</button><div class="center" style="font-size:24px;font-weight:800">${stateLabel(this._hass, st)}</div>`;
       default:
         return html`<div class="center"><div class="big" style="font-size:40px">${stateLabel(this._hass, st)}</div></div>
           <div class="sec rows">${Object.entries(a).filter(([k]) => !['friendly_name', 'icon', 'entity_picture'].includes(k)).slice(0, 12).map(([k, v]) => html`<div class="row"><span class="m">${k}</span><span>${typeof v === 'object' ? JSON.stringify(v) : v}</span></div>`)}</div>`;

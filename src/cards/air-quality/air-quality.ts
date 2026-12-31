@@ -60,10 +60,9 @@ export class GlasshausAirQualityCard extends GlassBase {
   }
 
   css() {
-    return `.card{padding:14px}
+    return `.card{padding:calc(14px * var(--ghs-pad, 1))}
     :host{container-type:inline-size}
     .good{--c:var(--_okI);--tint:var(--_ok)}.fair{--c:var(--_onI);--tint:var(--_warm)}.poor{--c:var(--_heatI);--tint:var(--_heat)}.bad{--c:var(--_heatI);--tint:var(--_heat)}
-    .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px 12px}.hd .lbl{white-space:nowrap}
     .todo{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:8px;border-radius:calc(var(--_r) - 10px);background:var(--tint)}
     .todo>ha-icon{flex:none;color:var(--c);--mdc-icon-size:24px}
     .todo .t{flex:1;min-width:0}.todo b{display:block;font-size:14px;font-weight:700;line-height:1.3}.todo .lbl{margin-top:2px}
@@ -84,7 +83,7 @@ export class GlasshausAirQualityCard extends GlassBase {
     .sc b{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--c);border:2px solid var(--_text);transition:left .6s cubic-bezier(.3,.7,.3,1)}
     .out{display:flex;align-items:center;gap:8px;margin-top:4px;padding:11px 2px 0}.out ha-icon{flex:none;--mdc-icon-size:18px;color:var(--c,var(--_muted))}
     .empty{padding:0 2px 6px}
-    @container (max-width:290px){.row .ic{display:none}.hd{display:block}.todo{flex-wrap:wrap}.act{width:100%}}`;
+    @container (max-width:290px){.row .ic{display:none}.head{display:block}.todo{flex-wrap:wrap}.act{width:100%}}`;
   }
 
   /* The same advice for several rooms is said once */
@@ -131,7 +130,7 @@ export class GlasshausAirQualityCard extends GlassBase {
     const bad = rooms.filter((x) => x.level! >= 2).length;
     const summary = worst === undefined ? '' : alone ? `${rooms[0].room.name} · ${t(LEVEL_NAMES[worst])}` : bad ? plural(bad, '{n} room to watch', '{n} rooms to watch') : worst ? t('air|Fair') : t('Good everywhere');
     const outside = out.measures.length ? [...out.measures].sort((a, b) => b.at - a.at)[0] : undefined;
-    return html`<div class="card">${title ? html`<div class="hd"><div class="name">${title}</div><div class="lbl m">${summary}</div></div>` : ''}
+    return html`<div class="card">${title ? html`<div class="head"><div class="name">${title}</div><div class="lbl m">${summary}</div></div>` : ''}
       ${all.length ? html`${this.advice(rooms, out)}
         <div class="list">${rooms.map((x) => (c.details || alone ? this.detail(x, alone) : this.row(x)))}
           ${silent.map((x) => html`<div class="row"><div class="ic">${icon(x.room.icon || 'mdi:access-point-off')}</div><div class="t"><div class="name">${x.room.name}</div></div><div class="lbl m">${t('No measure')}</div></div>`)}</div>

@@ -36,7 +36,7 @@ export class __CLASS__ extends GlassBase {
 
   /* TODO: the card's own style. Colours: theme variables (--_on, --_muted…), never hard-coded. */
   css() {
-    return `.card{padding:14px;display:flex;align-items:center;gap:12px}
+    return `.card{padding:calc(14px * var(--ghs-pad, 1));display:flex;align-items:center;gap:12px}
     .t{min-width:0;flex:1}`;
   }
 

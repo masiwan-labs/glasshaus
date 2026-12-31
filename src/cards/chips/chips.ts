@@ -71,7 +71,7 @@ const chip = (host: GlassBase, c, i: number) => {
 /* The row of chips: this card, and the header that carries its own */
 export const chipIds = (hass, chips): string[] => (chips || []).flatMap((c) => (c.entity ? [c.entity] : c.temperature ? [].concat(c.temperature) : countMatching(hass, c).ids));
 export const chipsCss = (scroll?: boolean) => `.wrap{display:flex;flex-wrap:${scroll ? 'nowrap' : 'wrap'};gap:8px;${scroll ? 'overflow-x:auto;scrollbar-width:none;padding:2px' : ''}}
-    .card.pill{padding:7px 14px 7px 7px;${scroll ? 'flex:none' : 'flex:1 1 0;min-width:max-content'}}.card.pill.solo{flex:none;min-width:0;padding:7px}.pill .ic{width:30px;height:30px}.pill .ic ha-icon{--mdc-icon-size:16px}
+    .card.pill{padding:calc(7px * var(--ghs-pad, 1)) 14px calc(7px * var(--ghs-pad, 1)) 7px;${scroll ? 'flex:none' : 'flex:1 1 0;min-width:max-content'}}.card.pill.solo{flex:none;min-width:0;padding:7px}.pill .ic{width:30px;height:30px}.pill .ic ha-icon{--mdc-icon-size:16px}
     .n{font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap}.v{font-size:11px;line-height:1.3;white-space:nowrap}`;
 export const chipsRow = (host: GlassBase, chips) => html`<div class="wrap">${chips.map((c, i) => chip(host, c, i))}</div>`;
 

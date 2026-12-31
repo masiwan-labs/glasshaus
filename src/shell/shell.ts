@@ -105,7 +105,7 @@ export const RULES: Rule[] = [
     .menu { border: 0 !important; background: none !important; height: 72px !important; padding-top: 0 !important; padding-inline: 8px !important; }
     /* On a phone, the title is level with the dashboard's title bar */
     :host([narrow]) .menu { height: 64px !important; padding-block: 0 4px !important; }
-    .title { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; color: var(--gh-text); }
+    .title { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; color: var(--gh-text); }
     .menu ha-icon-button { color: var(--gh-muted); }
     ha-list-nav { margin-block: 0 !important; padding-inline: 8px; }
     ha-list-item-button { border-radius: 14px !important; --ha-row-item-min-height: 44px; margin-inline-start: 0 !important; margin-bottom: 4px !important; }
