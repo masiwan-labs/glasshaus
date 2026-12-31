@@ -39,7 +39,7 @@ const DRAWN = {
     surface: '#eeeefa', divider: 'rgba(58,61,85,.14)', header: 'rgba(220,220,242,.88)',
     gc: {
       glass: 'rgba(255,255,255,.42)', stroke: 'rgba(255,255,255,.7)', highlight: 'rgba(255,255,255,.8)', shadow: 'rgba(70,70,130,.12)',
-      text: '#3a3d55', muted: '#565977', chip: 'rgba(255,255,255,.6)', button: '#2e3040', 'button-text': '#f2f2f8',
+      text: '#3a3d55', muted: '#565977', chip: 'rgba(255,255,255,.6)', button: 'rgba(255,255,255,.8)', 'button-text': '#3a3d55',
       on: '#e8ac92', 'on-text': '#4a2a1a', warm: 'rgba(232,172,146,.34)', ok: 'rgba(130,165,135,.55)', 'ok-icon': '#3f6b48',
       heat: 'rgba(233,170,150,.40)', 'heat-icon': '#b65a3c', cool: 'rgba(150,175,230,.40)', 'cool-icon': '#4a5fa8',
       accent: '#5b5fa8', 'accent-text': '#ffffff', 'media-glow': 'rgba(233,180,160,.45)', 'art-tint': 'rgba(255,255,255,.08)', 'popup-background': 'rgba(222,222,244,.84)',
@@ -65,7 +65,7 @@ const DRAWN = {
     surface: '#fbf7f0', divider: 'rgba(46,38,28,.12)', header: 'rgba(239,228,210,.88)',
     gc: {
       glass: 'rgba(255,252,246,.55)', stroke: 'rgba(255,255,255,.80)', highlight: 'rgba(255,255,255,.9)', shadow: 'rgba(90,64,30,.12)',
-      text: '#2e261c', muted: '#665846', chip: 'rgba(255,255,255,.7)', button: '#2e261c', 'button-text': '#fbf6ee',
+      text: '#2e261c', muted: '#665846', chip: 'rgba(255,255,255,.7)', button: 'rgba(255,255,255,.8)', 'button-text': '#2e261c',
       on: '#e0a457', 'on-text': '#2b1904', warm: 'rgba(224,164,87,.24)', ok: 'rgba(90,150,90,.16)', 'ok-icon': '#3d7a3a',
       heat: 'rgba(214,100,60,.18)', 'heat-icon': '#b4471f', cool: 'rgba(70,120,170,.16)', 'cool-icon': '#2f5f94',
       accent: '#7a5a30', 'accent-text': '#ffffff', 'media-glow': 'rgba(224,164,87,.32)', 'art-tint': 'rgba(255,255,255,.04)', 'popup-background': 'rgba(250,244,234,.84)',
@@ -78,7 +78,7 @@ const DRAWN = {
     surface: '#1c1c1e', divider: 'rgba(255,255,255,.10)', header: 'rgba(17,17,18,.88)',
     gc: {
       glass: 'rgba(255,255,255,.05)', stroke: 'rgba(255,255,255,.11)', highlight: 'rgba(255,255,255,.14)', shadow: 'rgba(0,0,0,.40)',
-      text: '#f2f2f3', muted: 'rgba(240,240,242,.64)', chip: 'rgba(255,255,255,.10)', button: '#f2f2f3', 'button-text': '#111112',
+      text: '#f2f2f3', muted: 'rgba(240,240,242,.64)', chip: 'rgba(255,255,255,.10)', button: 'rgba(255,255,255,.10)', 'button-text': '#f2f2f3',
       on: '#f2f2f3', 'on-text': '#111112', warm: 'rgba(255,255,255,.14)', ok: 'rgba(255,255,255,.12)', 'ok-icon': '#9fdcb6',
       heat: 'rgba(255,140,100,.20)', 'heat-icon': '#ffab8c', cool: 'rgba(140,180,240,.18)', 'cool-icon': '#a9c8f5',
       accent: '#c9c9cc', 'accent-text': '#111112', 'media-glow': 'rgba(255,255,255,.18)', 'art-tint': 'rgba(0,0,0,.20)', 'popup-background': 'rgba(24,24,26,.84)',
@@ -91,7 +91,7 @@ const DRAWN = {
     surface: '#f5f7f2', divider: 'rgba(34,48,30,.12)', header: 'rgba(228,234,223,.88)',
     gc: {
       glass: 'rgba(255,255,255,.50)', stroke: 'rgba(255,255,255,.82)', highlight: 'rgba(255,255,255,.9)', shadow: 'rgba(50,70,40,.12)',
-      text: '#22301e', muted: '#536150', chip: 'rgba(255,255,255,.7)', button: '#22301e', 'button-text': '#f4f7f1',
+      text: '#22301e', muted: '#536150', chip: 'rgba(255,255,255,.7)', button: 'rgba(255,255,255,.8)', 'button-text': '#22301e',
       on: '#9cc487', 'on-text': '#14240c', warm: 'rgba(156,196,135,.30)', ok: 'rgba(80,140,80,.16)', 'ok-icon': '#2f6b2c',
       heat: 'rgba(214,110,70,.18)', 'heat-icon': '#b04a22', cool: 'rgba(70,120,170,.16)', 'cool-icon': '#2f5f94',
       accent: '#4f7a45', 'accent-text': '#ffffff', 'media-glow': 'rgba(156,196,135,.40)', 'art-tint': 'rgba(255,255,255,.04)', 'popup-background': 'rgba(238,242,233,.84)',
@@ -107,7 +107,7 @@ const light = (c) => ({
   dark: false, wall: glow(c.glows, c.base), base: c.base, surface: c.surface, divider: rgba(c.text, '.12'), header: rgba(c.base, '.88'),
   gc: {
     glass: 'rgba(255,255,255,.52)', stroke: 'rgba(255,255,255,.78)', highlight: 'rgba(255,255,255,.9)', shadow: rgba(c.text, '.12'),
-    text: c.text, muted: c.muted, chip: 'rgba(255,255,255,.7)', button: c.text, 'button-text': c.surface,
+    text: c.text, muted: c.muted, chip: 'rgba(255,255,255,.7)', button: 'rgba(255,255,255,.8)', 'button-text': c.text,
     on: c.on, 'on-text': c.onText, warm: rgba(c.on, '.28'), ok: 'rgba(60,150,95,.18)', 'ok-icon': '#1d6b3f',
     heat: 'rgba(225,95,55,.18)', 'heat-icon': '#a83c17', cool: 'rgba(60,115,200,.16)', 'cool-icon': '#2a579c',
     accent: c.accent, 'accent-text': '#ffffff', 'media-glow': rgba(c.on, '.36'), 'art-tint': 'rgba(255,255,255,.04)', 'popup-background': rgba(c.surface, '.86'),
@@ -136,6 +136,7 @@ const legible = (colour, back, least) => {
   while (n < 255 && contrast(darker(n), back) < least) n += 1;
   return darker(n);
 };
+/* Buttons are glass on every look: what is on must stand out, never what is off. */
 /* What stands out inside a card. On a dark look white does it: circles, tracks and lines are a lighter glass.
    On a light look white on white does not show: circles and buttons stay white with a thin edge in a faint tint of the
    text, lines and tracks take that tint too. */
