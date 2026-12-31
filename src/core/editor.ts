@@ -57,7 +57,7 @@ export const LABELS: Record<string, string> = {
   active_entity: 'Entity that tints the card (presence…)', navigation_path: 'Room view (e.g. /home/living-room)', buttons: 'Quick buttons',
   light_glow: 'The glass takes the colour of the lights that are on', lights: 'Lights to follow (the buttons\' and the area\'s if empty)',
   info: 'Extra info', secondary_entity: 'Secondary entity', secondary_name: 'Secondary name', bars: 'Number of bars',
-  graph_height: 'Graph height (px)', chips: 'Chips', scroll: 'Horizontal scrolling', badges: 'Badges',
+  graph_height: 'Graph height (px)', graph_style: 'Drawing', orange_from: 'Orange from', red_from: 'Red from', chips: 'Chips', scroll: 'Horizontal scrolling', badges: 'Badges',
   auto: 'Automatic detection', open_minutes: 'Open alert after (min)', battery_threshold: 'Low battery threshold (%)',
   batteries: 'Watch batteries', silent: 'Say when a device no longer answers', air: 'Say when a room needs air', battery_exclude: 'Batteries to ignore', show_empty: 'Show "All is well" when there is no alert',
   empty_message: 'Message when all is well', max: 'Alerts shown before "+ others"', exclude: 'Entities to ignore', alerts: 'Custom alerts',
@@ -92,6 +92,7 @@ export const DOMAIN_OPTS = opts([['light', 'Lights on'], ['person', 'People at h
 export const SEV_OPTS = opts([['critical', 'Critical (red)'], ['warning', 'Warning (orange)'], ['info', 'Information (blue)']]);
 export const BADGE_COLOR_OPTS = opts([['warn', 'Orange (alert)'], ['ok', 'Green']]);
 export const GAUGE_OPTS = opts([['auto', 'Automatic'], ['water', 'gauge|Water'], ['battery', 'gauge|Battery'], ['sun', 'gauge|Sun'], ['none', 'gauge|None']]);
+export const GRAPH_OPTS = opts([['auto', 'Automatic'], ['line', 'graph|Curve'], ['levels', 'Curve with levels'], ['compare', 'Today and yesterday'], ['bars', 'graph|Bars']]);
 export const MEDIA_LAYOUT_OPTS = opts([['auto', 'Automatic (video for a TV)'], ['music', 'media|Music'], ['video', 'media|Video']]);
 export const SCENE_OPTS = opts([['sky', 'scene|Sky'], ['mountains', 'scene|Mountains'], ['house', 'scene|Glass house'], ['sea', 'scene|Seaside'], ['forest', 'scene|Forest'], ['city', 'scene|City']]);
 export const WEATHER_IMAGES = ['sunny', 'sunny-night', 'partlycloudy', 'partlycloudy-night', 'cloudy', 'rainy', 'pouring', 'snowy', 'fog', 'lightning', 'windy', 'default'];
@@ -298,7 +299,8 @@ export const EDITORS: Record<string, EditorDef> = {
   },
   'glasshaus-graph-card': {
     schema: [E('entity', 'sensor'), G([T('name'), I('icon')]), G([E('secondary_entity', 'sensor'), T('secondary_name')]),
-      G([N('hours', 1, 168, 1, 'h'), N('bars', 6, 96), N('graph_height', 30, 200, 5, 'px')]), X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
+      G([sel('graph_style', SELECT(GRAPH_OPTS)), N('hours', 1, 168, 1, 'h'), N('bars', 6, 96), N('graph_height', 30, 200, 5, 'px')]),
+      X('levels', 'Levels (curve with levels)', [G([sel('orange_from', { number: { mode: 'box', step: 'any' } }), sel('red_from', { number: { mode: 'box', step: 'any' } })])], 'mdi:traffic-light-outline'), X('actions', 'Actions', ACTIONS, 'mdi:gesture-tap'), SPAN],
   },
   'glasshaus-chips-card': {
     schema: [
@@ -371,7 +373,7 @@ export const DEFAULTS: Record<string, CardConfig> = {
   'glasshaus-weather-card': { scene: 'sky', show_hourly: true, show_curve: true, hours: 6, days: 3 },
   'glasshaus-tile-card': { slider: true, controls: true, light_glow: true, height: 150, gauge: 'auto' },
   'glasshaus-room-card': { light_glow: true },
-  'glasshaus-graph-card': { hours: 24, bars: 24 },
+  'glasshaus-graph-card': { hours: 24, graph_style: 'auto' },
   'glasshaus-alerts-card': { auto: true, batteries: true, silent: true, air: true, open_minutes: 10, battery_threshold: 20, max: 3 },
   'glasshaus-transport-card': { count: 3 },
   'glasshaus-nav-card': { floating: true },

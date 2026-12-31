@@ -75,6 +75,7 @@ One step per check. They all run, even when one fails, to show every problem at 
 | Each card on its own | its default configuration and the cases of `src/cards/<card>/test.ts`, in Midnight dark |
 | Details panel and refused actions | the panel of each kind of device: what it shows, in English and in German, and what its buttons and sliders ask of Home Assistant; a slider or a tile goes back to the real value when Home Assistant refuses |
 | Names of the devices | a device's name without its room on the page of that room, the icon of a lamp guessed from its name, in four languages |
+| Graph | the maths of the curves and of the meters, and the glass bead that a finger or the arrow keys move along a curve |
 | Advice on the air | what the Air quality card and its alerts advise, in made-up houses |
 | House check-up | low batteries, silent devices and devices without a room, in made-up houses |
 | Summary of the day | each rule of the summary, in a made-up house of its own |

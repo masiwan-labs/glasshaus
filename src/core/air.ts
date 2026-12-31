@@ -49,6 +49,13 @@ const FACTOR: Partial<Record<AirKind, Record<string, number>>> = {
   no2: { ppb: 1.91, ppm: 1910 },
   radon: { 'pCi/L': 37 },
 };
+/** Where fair and poor start, in the unit of this sensor */
+export const stepsOf = (st: HassEntity | undefined): [number, number] | undefined => {
+  const kind = kindOf(st);
+  if (!st || !kind) return undefined;
+  const by = FACTOR[kind]?.[String(st.attributes.unit_of_measurement || '').replace('μ', 'µ')] ?? 1;
+  return [AIR[kind].steps[0] / by, AIR[kind].steps[1] / by];
+};
 /** One measure of a room's air */
 export interface Measure { kind: AirKind; entity: string; value: number; unit: string; level: AirLevel; /** 0 to 1 on the scale of the levels, a quarter each */ at: number; /** Too dry rather than too damp */ dry?: boolean }
 export const measure = (st: HassEntity | undefined): Measure | undefined => {
