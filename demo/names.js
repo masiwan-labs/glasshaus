@@ -6,6 +6,7 @@ window.GLASSHAUS_DEMO_NAMES = {
   Energy: ['Énergie', 'Energie', 'Energía'], 'Ground floor': ['Rez-de-chaussée', 'Erdgeschoss', 'Planta baja'], Upstairs: ['Étage', 'Obergeschoss', 'Planta alta'],
   Climate: ['Climat', 'Klima', 'Clima'], Shutters: ['Volets', 'Rollläden', 'Persianas'], Lights: ['Lumières', 'Lichter', 'Luces'], Devices: ['Appareils', 'Geräte', 'Dispositivos'], Rooms: ['Pièces', 'Räume', 'Habitaciones'],
   'Coming up': ['À venir', 'Demnächst', 'Próximamente'], Thermostat: ['Thermostat', 'Thermostat', 'Termostato'], Battery: ['Batterie', 'Batterie', 'Batería'], Storage: ['Stockage', 'Speicher', 'Reserva'],
+  'Living room motion sensor': ['Détecteur du salon', 'Bewegungsmelder im Wohnzimmer', 'Detector del salón'],
   Washer: ['Lave-linge', 'Waschmaschine', 'Lavadora'], 'Washing machine': ['Lave-linge', 'Waschmaschine', 'Lavadora'], Dryer: ['Sèche-linge', 'Trockner', 'Secadora'], Dishwasher: ['Lave-vaisselle', 'Geschirrspüler', 'Lavavajillas'], Oven: ['Four', 'Backofen', 'Horno'], Fridge: ['Réfrigérateur', 'Kühlschrank', 'Frigorífico'],
   Hallway: ['Couloir', 'Flur', 'Pasillo'], 'Ceiling light': ['Plafonnier', 'Deckenlicht', 'Lámpara de techo'], 'Floor lamp': ['Lampadaire', 'Stehlampe', 'Lámpara de pie'], 'TV strip': ['Ruban TV', 'TV-Leiste', 'Tira TV'],
   'Kitchen ceiling': ['Plafonnier cuisine', 'Küchenlicht', 'Techo cocina'], Island: ['Îlot', 'Kochinsel', 'Isla'], 'Bedroom ceiling': ['Plafonnier chambre', 'Schlafzimmerlicht', 'Techo dormitorio'], 'Bedside lamp': ['Lampe de chevet', 'Nachttischlampe', 'Lámpara de noche'],

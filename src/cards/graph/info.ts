@@ -20,6 +20,7 @@ hours: 24
     { file: 'graph-usual', caption: 'Graph · compared with usual', width: 420, tagline: 'Orange when the day is out of the ordinary.', config: { entity: 'sensor.power', name: 'Consumption', icon: 'mdi:flash', graph_style: 'usual' } }],
   // Showcase site configurator: offered settings and starting values (see site/configurator.js)
   configurator: ({ ent, txt, num }) => ({ position: 5, init: { entity: 'sensor.power', secondary_entity: 'sensor.energy_today' }, fields: [
-    ent('entity', 'Sensor', ['sensor']), txt('name', 'Name'), ent('secondary_entity', 'Secondary sensor', ['sensor']), txt('secondary_name', 'Secondary name'),
+    ent('entity', 'Sensor', ['sensor']), txt('name', 'Name'),
+    { n: 'graph_style', label: 'Drawing', k: 'select', opts: [['', 'Chosen from the sensor'], ['line', 'Curve'], ['levels', 'Curve with levels'], ['compare', 'Today and yesterday'], ['events', 'Curve that explains itself'], ['usual', 'Compared with usual'], ['bars', 'Bars']] }, ent('secondary_entity', 'Secondary sensor', ['sensor']), txt('secondary_name', 'Secondary name'),
     num('hours', 'Hours of history', 1, 168), num('bars', 'Number of bars', 6, 96)] }),
 } satisfies CardInfo;

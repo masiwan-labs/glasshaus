@@ -99,11 +99,15 @@ Et aussi :
 - **Actions :** `tap_action` et `hold_action` acceptent les actions de Home Assistant : `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`, et son option `confirmation`
 - **Aucune porte ouverte par erreur :** déverrouiller une porte, ouvrir le garage ou arrêter l'alarme sans code [demande d'abord confirmation](docs/INSTALLATION.fr.md#les-actions-sensibles)
 
+**Des graphiques qui se lisent au doigt :** une courbe pour la température, du vert, de l'orange et du rouge pour l'air, aujourd'hui par-dessus hier, ou des barres pour l'électricité. La [card Graphique](https://glasshaus.masiwan-labs.workers.dev/fr/cards/graph/) prend le dessin qui convient au capteur, ou vous choisissez. Glissez un doigt le long d'une courbe : une bille de verre donne l'heure et la valeur.
+
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/showcase/graphs-fr.webp" alt="Quatre dessins de la card Graphique : une courbe de température avec une bille de verre sous le doigt, le CO₂ en orange et en rouge, la consommation du jour par-dessus celle d'hier, et l'électricité en barres" width="80%"></p>
+
 ## Tableaux de bord
 
 Un tableau de bord complet, sans écrire de YAML :
 
-- **Assistant de démarrage :** il détecte vos pièces et vos appareils, puis crée un accueil et une page par pièce. Le résultat est à vous, modifiable.
+- **Assistant de démarrage :** il détecte vos pièces et vos appareils, puis crée un accueil et une page par pièce, avec ses appareils et sa courbe de température. Le résultat est à vous, modifiable.
 - **Tableau de bord automatique :** Accueil, Pièces, Lumières, Climat et Énergie, construits d'après votre maison à chaque ouverture. Un nouvel appareil apparaît tout seul.
 
 <p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/wizard-fr.webp" alt="L'assistant de démarrage liste les pièces trouvées, chacune avec un interrupteur ; à côté, l'accueil qu'il crée : météo, agenda, pièces, chauffage, serrures, médias et aspirateur" width="99%"></p>
