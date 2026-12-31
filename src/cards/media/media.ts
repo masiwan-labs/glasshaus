@@ -111,6 +111,8 @@ export class GlassMediaCard extends GlassBase {
     const sub = c.one_line ? [c.name || a.friendly_name, app, now.artist || (app ? '' : stateLabel(this._hass, st))].filter(Boolean).join(' · ')
       : [c.name || a.friendly_name, (video && app) || now.artist || app || stateLabel(this._hass, st)].filter(Boolean).join(' · ');
 
+    /* Turned off: its name on one line, without the halo and the disc of the music */
+    const rest = st.state === 'off', line = c.one_line || rest;
     /* Only the buttons this player knows. When the state comes from the other player of the TV, this one can't tell play from pause */
     const can = (what: Parameters<typeof playerCan>[1]) => playerCan(st, what);
     const playPause = () => call(now.from === st && can('play') && can('pause') ? 'media_play_pause' : playing ? 'media_pause' : 'media_play');
@@ -122,11 +124,12 @@ export class GlassMediaCard extends GlassBase {
 
     /* The TV may not say if it plays: the button then shows both */
     const unsure = !playing && st.state === 'on' && now.from === st;
-    if (c.one_line) {
+    if (line) {
       return html`<div class="card one"><div class="top press" ${this.press(id, c.tap_action, c.hold_action, { action: 'more-info' })}>
         <div class="ic" style=${pic ? `background-image:url('${pic}')` : nothing}>${pic ? '' : icon(c.icon || (a.device_class === 'tv' ? 'mdi:television' : 'mdi:music'))}</div>
-        <div class="t"><div class="title">${title}</div><div class="lbl m">${playing ? html`<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>` : ''}${sub}</div></div></div>
-        ${st.state !== 'off' && can(playing ? 'pause' : 'play') ? html`<button class="rb" id="play" aria-label=${unsure ? t('Play or pause') : playing ? t('Pause') : t('Play')} @click=${playPause}>${icon(unsure ? 'mdi:play-pause' : playing ? 'mdi:pause' : 'mdi:play')}</button>` : ''}</div>`;
+        <div class="t"><div class="title">${rest ? c.name || a.friendly_name || id : title}</div><div class="lbl m">${playing ? html`<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>` : ''}${rest ? t('Off') : sub}</div></div></div>
+        ${rest ? (a.supported_features && can('turnOn') ? html`<button class="rb" id="on" aria-label=${t('Turn on')} @click=${() => call('turn_on')}>${icon('mdi:power')}</button>` : '')
+          : can(playing ? 'pause' : 'play') ? html`<button class="rb" id="play" aria-label=${unsure ? t('Play or pause') : playing ? t('Pause') : t('Play')} @click=${playPause}>${icon(unsure ? 'mdi:play-pause' : playing ? 'mdi:pause' : 'mdi:play')}</button>` : ''}</div>`;
     }
 
     const vol = a.volume_level != null ? Math.round(a.volume_level * 100) : null;

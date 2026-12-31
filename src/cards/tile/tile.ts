@@ -1,8 +1,8 @@
 import { GlassBase } from '../../core/base.ts';
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { stopEvents } from '../../core/lit.ts';
-import { domainOf, domainText, hvacActionText, stateText, entIcon, icon, isActive, isUnavailable, num, stateLabel } from '../../core/utils.ts';
+import { domainOf, hvacActionText, stateText, entIcon, icon, isActive, isUnavailable, num, stateLabel } from '../../core/utils.ts';
 import { pct, t } from '../../core/i18n.ts';
 import { refused, safeCall } from '../../core/confirm.ts';
 import { nowPlaying, playerIds } from '../../core/media.ts';
@@ -22,6 +22,8 @@ export class GlassTileCard extends GlassBase {
   watched() { const id = this._config.entity; return [...(domainOf(id) === 'media_player' ? playerIds(this._hass, id, this._config.title_entity) : [id]), chargerOf(this._hass, id)].filter(Boolean) as string[]; }
   bind() { requestAnimationFrame(() => sunSpeed(this.shadowRoot!, this._gauge)); }
   css() {
+    const low = (this._config.height || 150) < 145;
+    const under = (tile: string) => `${tile} .row{position:static}${tile} .row .big{position:absolute;left:var(--_in,10px);right:8px;bottom:11px;text-align:left;font-size:clamp(11px,calc((100cqw - 20px)/(var(--n)*.56)),12px)}${tile} .z:last-child{margin-bottom:17px}`;
     return `.card{height:${this._config.height || 150}px;padding:calc(14px * var(--ghs-pad, 1));display:flex;flex-direction:column;justify-content:space-between}
     .z{position:relative}.big{font-size:24px;font-weight:800;margin-top:2px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .big.xl{font-size:30px}
@@ -33,7 +35,7 @@ export class GlassTileCard extends GlassBase {
     .card.sliding .hint{opacity:1}
     /* Low tile: no room for the value under the name, it goes beside the icon */
     .low .row{align-items:center;gap:6px}.low .ic{width:34px;height:34px}.low .ic ha-icon{--mdc-icon-size:19px}
-    .low .big{flex:1;min-width:0;margin:0;font-size:18px;text-align:right}.low .big.xl{font-size:16px;letter-spacing:-.3px}.low .big.now{display:block;white-space:nowrap;font-size:14px}
+    .low .big{flex:1;min-width:0;margin:0;font-size:clamp(12px,calc((100cqw - 76px)/(var(--n)*.6)),18px);text-align:right}.low .big.xl{font-size:16px;letter-spacing:-.3px}.low .big.now{display:block;white-space:nowrap;font-size:14px}
     .low .lbl,.low .name{line-height:1.25}
     /* Thermostat: room on top, − temperature + in a glass capsule below */
     .set .row{justify-content:flex-start;align-items:center;gap:10px}.set .tt{flex:1;min-width:0}.set .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -47,8 +49,11 @@ export class GlassTileCard extends GlassBase {
     @container (max-width:165px){.set.low{padding:12px 14px}.set.low .ic,.set.low .img{display:none}.set.low .cap{margin-left:-7px}}
     @container (max-width:150px){.set .cap .rb{width:auto;flex:1;min-width:30px}.set .cap .big,.set.low .cap .big{flex:none;font-size:16px}.set:not(.low) .ic,.set:not(.low) .img{display:none}}` : ''}
     .silent .name,.silent .big{color:var(--_muted)}
+    /* A text too long to stand beside the icon goes under the name */
+    ${low ? `.low.under{--_in:calc(14px * var(--ghs-pad, 1))}${under('.low.under')}` : ''}
     /* Three low tiles side by side */
-    ${(this._config.height || 150) < 145 ? ':host{container-type:inline-size}@container (max-width:150px){.card{padding:12px 10px}.low .big{font-size:15px}.low .name{font-size:13px;letter-spacing:-.2px}}' : ''}${GAUGE_CSS}`;
+    ${low ? `:host{container-type:inline-size}@container (max-width:150px){.card{padding:12px 10px;--_in:10px!important}.low .big{font-size:clamp(12px,calc((100cqw - 64px)/(var(--n)*.6)),15px)}.low .name{font-size:13px;letter-spacing:-.2px}
+    ${under('.low.long')}}` : ''}${GAUGE_CSS}`;
   }
   look(st) {
     const d = domainOf(st.entity_id);
@@ -65,6 +70,8 @@ export class GlassTileCard extends GlassBase {
       return s !== 'off' ? { ic: s === 'cool' ? 'cool' : 'heat' } : {};
     }
     if (d === 'cover') return s === 'open' || s === 'opening' ? { fill: a.current_position != null ? a.current_position : 100, bg: 'var(--_cool)', ic: 'cool' } : {};
+    /* Someone moving about is no alarm: no colour of an open door */
+    if (d === 'binary_sensor' && ['motion', 'occupancy', 'presence'].includes(a.device_class)) return s === 'on' ? { ic: 'cool' } : {};
     if (d === 'binary_sensor') return s === 'on' ? { fill: 100, bg: 'var(--_heat)', ic: 'heat' } : {};
     if (d === 'media_player') return nowPlaying(this._hass, st, this._config.title_entity).playing ? { fill: 100, bg: 'var(--_cool)', ic: 'cool' } : {};
     if (['switch', 'fan', 'input_boolean', 'vacuum'].includes(d)) return isActive(st) ? { fill: 100, bg: 'var(--_warm)', ic: 'on' } : {};
@@ -100,7 +107,8 @@ export class GlassTileCard extends GlassBase {
     const d = domainOf(c.entity);
     const a = st.attributes;
     const lk = this.look(st);
-    let label = c.label || (d === 'switch' && a.device_class === 'outlet' ? t('Outlet') : domainText(d)) || '';
+    /* The icon already says what kind of device it is: a label only when it adds something */
+    let label = c.label || '';
     let big = stateLabel(this._hass, st);
     let xl = false;
     let current = '';
@@ -136,7 +144,8 @@ export class GlassTileCard extends GlassBase {
     const f = showFill ? this.fillW('t', fw) : null;
     const fill = f ? html`<div class="fill" style="width:${f.from}%;background:${lk.bg || sl.bg}" data-w="${f.w}%"></div>` : '';
     const low = (c.height || 150) < 145;
-    const value = html`<div class="big ${xl ? 'xl' : title ? 'now' : ''}" .textContent=${live(big)}></div>`;
+    /* A low tile: the text gets smaller rather than cut (--n: its length, m and w being wide), and a long one goes under the name in a third of a row */
+    const value = html`<div class="big ${xl ? 'xl' : title ? 'now' : ''}" style=${low ? `--n:${Math.max(big.length + (big.match(/[mw]/gi)?.length || 0) / 2, 1)}` : nothing} .textContent=${live(big)}></div>`;
     /* Always there, so that the light fades in and out with the heating */
     const air = d === 'climate' ? html`<div class="air ${lk.air || ''}"></div>` : '';
     const iconBox = html`<div class="ic ${gauge ? gaugeIcon(gauge) : lk.ic || ''}${this.anim(c.entity)}">${entIcon(st, c.icon || (gauge?.kind === 'sun' && !a.icon ? 'mdi:solar-power-variant' : undefined))}</div>`;
@@ -150,13 +159,13 @@ export class GlassTileCard extends GlassBase {
         >${air}<div class="z row">${picture || iconBox}<div class="tt">${name}${line}</div></div>
         <div class="cap" ${stopEvents()} @keydown=${(e: Event) => e.stopPropagation()}><button class="rb" id="dn" aria-label=${t('Lower')} @click=${step(-1)}>${icon('mdi:minus')}</button>${value}<button class="rb" id="up" aria-label=${t('Raise')} @click=${step(1)}>${icon('mdi:plus')}</button></div></div>`;
     }
-    return html`<div class="card press ${sl ? 'sl' : ''}${low ? ' low' : ''}${gone ? ' silent' : ''}" tabindex="0" role="button" style=${lamp} aria-label=${c.name || a.friendly_name}
+    return html`<div class="card press ${sl ? 'sl' : ''}${low ? ' low' : ''}${low && !title && big.length > 13 ? ' under' : low && !title && big.length > 6 ? ' long' : ''}${gone ? ' silent' : ''}" tabindex="0" role="button" style=${lamp} aria-label=${c.name || a.friendly_name}
       ${this.press(c.entity, c.tap_action, c.hold_action)} @pointerdown=${sl ? (e: PointerEvent) => this.dragStart(e, sl) : null}
       @pointermove=${sl ? (e: PointerEvent) => this.drag(e, sl) : null} @pointerup=${sl ? () => this.dragFinish(sl) : null} @pointercancel=${sl ? () => this.dragFinish(sl) : null}
       >${lamp ? html`<div class="lamp"></div>` : ''}${gauge ? drawGauge(gauge) : ''}${air}${fill}${sl ? html`<div class="hint"><div class="fill" style="border-radius:2px;background:var(--_text)"></div></div>` : ''}
       ${picture}
       <div class="z row">${iconBox}${low ? value : ''}</div>
-      <div class="z"><div class="lbl m">${label}</div>${name}
+      <div class="z">${label ? html`<div class="lbl m">${label}</div>` : ''}${name}
       ${low ? '' : value}</div></div>`;
   }
 
