@@ -143,9 +143,8 @@ export class GlasshausEnergyFlowCard extends GlassBase {
   boxH(): number { const c = this._config; return c.battery || c.battery_discharge || c.battery_charge ? H : 200; }
 
   css() {
-    return `.card{padding:calc(16px * var(--ghs-pad, 1)) calc(16px * var(--ghs-pad, 1)) calc(14px * var(--ghs-pad, 1))}
-    .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 2px}
-    .ss{text-align:right}.ss b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+    return `.card{padding:calc(14px * var(--ghs-pad, 1))}
+    .ss b{margin-left:4px;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--_text)}
     .box{position:relative;width:100%;max-width:340px;margin:0 auto;aspect-ratio:${W}/${this.boxH()}}
     .box>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
     .ln{fill:none;stroke:var(--_line);stroke-width:1.5;stroke-linecap:round}
@@ -206,8 +205,8 @@ export class GlasshausEnergyFlowCard extends GlassBase {
     ];
     const selfSuff = p.home >= idle ? Math.round((1 - Math.min(p.home, f.gridHome) / p.home) * 100) : null;
     const showSS = c.show_self_sufficiency !== false && (has.solar || has.battery) && selfSuff != null;
-    return html`<div class="card"><div class="hd"><div><div class="lbl m">${t('Live power')}</div><div class="name">${c.title || t('energy|Energy')}</div></div>
-      ${showSS ? html`<div class="ss"><div class="lbl m">${t('Self-sufficiency')}</div><b>${pct(selfSuff)}</b></div>` : ''}</div>
+    return html`<div class="card"><div class="head"><div class="name">${c.title || t('energy|Energy')}</div>
+      ${showSS ? html`<div class="lbl m ss">${t('Self-sufficiency')} <b>${pct(selfSuff)}</b></div>` : ''}</div>
       <div class="box"><svg viewBox=${`0 0 ${W} ${this.boxH()}`} aria-hidden="true">${draw}</svg>${nodes}</div></div>`;
   }
 

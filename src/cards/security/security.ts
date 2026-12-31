@@ -137,7 +137,7 @@ export class GlasshausSecurityCard extends GlassBase {
   private digit(x: string) { this._wrong = false; this._code = x === 'back' ? this._code.slice(0, -1) : (this._code + x).slice(0, 12); this.redraw(); }
 
   css() {
-    return `.card{padding:14px;transition:border-color .4s}
+    return `.card{padding:calc(14px * var(--ghs-pad, 1));transition:border-color .4s}
     .card.alert{border-color:var(--_heatI)}
     .card.alert::before{content:'';position:absolute;inset:0;background:var(--_heat);animation:sec-pulse 1.8s ease-in-out infinite alternate;pointer-events:none}
     @keyframes sec-pulse{from{opacity:.35}to{opacity:1}}
@@ -163,7 +163,7 @@ export class GlasshausSecurityCard extends GlassBase {
     .code i{width:11px;height:11px;border-radius:50%;background:var(--_text);animation:gh-pop .25s}
     .wrong{color:var(--_heatI);font-weight:600;animation:sec-no .35s}@keyframes sec-no{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
     .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:270px;margin:10px auto 0}
-    .key{display:flex;align-items:center;justify-content:center;height:48px;border-radius:999px;background:var(--_chip);border:1px solid var(--_line);color:var(--_text);font:inherit;font-size:19px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+    .key{display:flex;align-items:center;justify-content:center;height:48px;border-radius:999px;background:var(--_chip);border:1px solid var(--_line);color:var(--_text);font:inherit;font-size:20px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
     .key.go{background:var(--_accent);color:var(--_accentT);border-color:transparent}.key:disabled{opacity:.4;cursor:default}
     input{width:100%;min-height:46px;padding:0 16px;border-radius:999px;border:1px solid var(--_line);background:var(--_chip);color:var(--_text);font:inherit;font-size:16px;margin-top:10px}
     .act{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:999px;background:var(--_btn);border:1px solid var(--_line);color:var(--_btnT);font:inherit;font-size:13px;font-weight:600;

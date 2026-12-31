@@ -105,8 +105,8 @@ export class GlasshausAppliancesCard extends GlassBase {
 
   css() {
     return `${DRAWING_CSS}
-    .card{padding:14px}
-    .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px 6px}.hd .lbl{white-space:nowrap}
+    .card{padding:calc(14px * var(--ghs-pad, 1))}
+    .head{padding-bottom:6px}
     .row{display:flex;align-items:center;gap:14px;padding:10px 2px;border-radius:18px}
     .row+.row{border-top:1px solid var(--_line);border-radius:0}
     .row:last-child{padding-bottom:2px}
@@ -137,7 +137,7 @@ export class GlasshausAppliancesCard extends GlassBase {
     .p .bell{position:absolute;top:8px;right:8px;width:34px;height:34px}.p .bell ha-icon{--mdc-icon-size:17px}
     .bell::before{content:'';position:absolute;inset:-5px;border-radius:50%}
     .empty{padding:8px 2px 6px}
-    .card.one{padding:9px 14px;min-height:60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));align-items:center;gap:8px 12px}
+    .card.one{padding:calc(9px * var(--ghs-pad, 1)) calc(14px * var(--ghs-pad, 1));min-height:60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));align-items:center;gap:8px 12px}
     .q{display:flex;align-items:center;gap:9px;min-width:0}.q .pic{width:32px;height:35px}.q .t>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .q .pic .ok{width:15px;height:15px;right:-5px;bottom:-2px}.q .pic .ok ha-icon{--mdc-icon-size:10px}.q .bar{height:3px;margin-top:4px}
     .one .empty{display:flex;align-items:center;gap:10px;padding:0;grid-column:1/-1}.one .empty ha-icon{--mdc-icon-size:20px}`;
@@ -184,7 +184,7 @@ export class GlasshausAppliancesCard extends GlassBase {
     const running = all.filter(({ s }) => isBusy(s)).length;
     const title = c.title ?? t('Appliances');
     const summary = running ? t('{n} running', { n: running }) : all.length ? t('Nothing running') : '';
-    return html`<div class="card">${title ? html`<div class="hd"><div class="name">${title}</div><div class="lbl m">${summary}</div></div>` : ''}
+    return html`<div class="card">${title ? html`<div class="head"><div class="name">${title}</div><div class="lbl m">${summary}</div></div>` : ''}
       ${shown.length ? html`<div class=${c.compact ? 'grid' : 'list'}>${shown.map(({ a, s }) => this.row(a, s))}</div>`
         : html`<div class="lbl m empty">${all.length ? t('All the machines are off.') : t('No appliance found. Pick the state of a machine, or the power of its smart plug, in the card\'s editor.')}</div>`}</div>`;
   }

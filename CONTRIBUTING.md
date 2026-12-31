@@ -115,6 +115,9 @@ TypeScript + [Lit](https://lit.dev), extending `GlassBase` (`src/core/base.ts`).
 
 - `template()` returns `` html`…` ``: text coming from Home Assistant is escaped automatically.
 - `css()`: the card's own style; shared styles live in `src/core/styles.ts`.
+- Text sizes come from one scale (11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 30 px, then the big drawings from 34 px): `npm test` refuses the others.
+- A card that lists things starts with `<div class="head">`: its `.name` on the left, a short `.lbl` on the right. A card of one device or one room starts with its icon.
+- Paddings are written `calc(14px * var(--ghs-pad, 1))`, so that the density chosen in the Glasshaus panel applies.
 - `watched()`: the entities the card follows; it only redraws when one of them changes.
 - `${this.press(entity, tap_action, hold_action)}` handles tap and long press; other events are written `@click=${…}`.
 - Shared directives (press, slide-to-adjust…) live in `src/core/lit.ts`.

@@ -555,7 +555,6 @@ export const DE: Record<string, string> = {
   "energy|Energy": "Energie",
   "energy|Home": "Haus",
   "energy|Grid": "Netz",
-  "Live power": "Aktuelle Leistung",
   "Self-sufficiency": "Autarkie",
   "Solar": "Solar",
   "Battery": "Batterie",

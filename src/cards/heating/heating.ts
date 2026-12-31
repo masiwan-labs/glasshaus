@@ -151,8 +151,7 @@ export class GlasshausHeatingCard extends GlassBase {
   }
 
   css() {
-    return `.card{padding:14px}
-    .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px 12px}.hd .lbl{white-space:nowrap}
+    return `.card{padding:calc(14px * var(--ghs-pad, 1))}
     .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
     .mode,.all{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;padding:8px 10px;border-radius:999px;background:var(--_chip);border:1px solid var(--_line);
       color:var(--_text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s,color .25s,transform .15s}
@@ -182,7 +181,7 @@ export class GlasshausHeatingCard extends GlassBase {
     .empty{padding:0 2px 6px}
     /* Half a phone wide: the icons and the temperatures stay */
     :host{container-type:inline-size}
-    @container (max-width:290px){.mode span,.row .ic{display:none}.hd{display:block}.row{flex-wrap:wrap;gap:6px}.row .t{flex-basis:100%}.row .set{width:100%;justify-content:space-between}}`;
+    @container (max-width:290px){.mode span,.row .ic{display:none}.head{display:block}.row{flex-wrap:wrap;gap:6px}.row .t{flex-basis:100%}.row .set{width:100%;justify-content:space-between}}`;
   }
 
   /* One room: what its thermostat does, the temperature now, the one asked with − and + */
@@ -222,7 +221,7 @@ export class GlasshausHeatingCard extends GlassBase {
     const summary = !reachable ? '' : !anyOn ? t('All off') : heating ? t('{n} heating', { n: heating }) : t('Nothing heating');
     const real = this.houseMode(rows);
     const mode = this._asked || real;
-    return html`<div class="card">${title || c.compact ? html`<div class="hd"><div class="name">${title}</div><div class="lbl m">${summary}</div></div>` : ''}
+    return html`<div class="card">${title || c.compact ? html`<div class="head"><div class="name">${title}</div><div class="lbl m">${summary}</div></div>` : ''}
       ${rows.length ? html`<div class="modes" role="group" aria-label=${t('Mode for the whole house')}>${HEAT_MODES.map((m) => html`<button class="mode ${m === mode ? 'on' : ''}" data-mode=${m} aria-pressed=${String(m === mode)}
           ?disabled=${!reachable} @click=${() => this.setMode(m)}>${icon(MODES[m][1])}<span>${t(MODES[m][0])}</span></button>`)}</div>
         ${c.compact ? '' : html`<div class="list">${rows.map((r) => this.row(r, rows, !real))}</div>`}

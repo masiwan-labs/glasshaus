@@ -33,15 +33,15 @@ export class GlasshausCheckup extends GlassBase {
     .ring{position:relative;flex:none;width:84px;height:84px}.ring>svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
     .ring circle{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1)}
     .ring .bg{stroke:var(--_track)}.ring .arc{stroke:var(--_onI)}.ring.good .arc{stroke:var(--_okI)}
-    .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:700;--mdc-icon-size:34px}.ring.good b{color:var(--_okI)}
-    .hero h3{margin:0 0 4px;font-size:20px;line-height:1.2;font-weight:700}.hero p{margin:0;font-size:13.5px;line-height:1.45;color:var(--_muted)}
+    .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;font-weight:700;--mdc-icon-size:34px}.ring.good b{color:var(--_okI)}
+    .hero h3{margin:0 0 4px;font-size:20px;line-height:1.2;font-weight:700}.hero p{margin:0;font-size:14px;line-height:1.45;color:var(--_muted)}
     .box{padding:18px 20px 8px}.hd{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:16px;font-weight:700;--mdc-icon-size:20px}
     .hd span{flex:1}.nb{min-width:26px;padding:3px 8px;border-radius:999px;background:var(--_chip);box-shadow:var(--_ring);font-size:13px;text-align:center}
     .why{margin:-4px 0 10px;font-size:13px;line-height:1.45;color:var(--_muted)}
     .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:11px 0;border-top:1px solid var(--_line)}
     .row .press,.row .who{display:flex;align-items:center;gap:12px;flex:1 1 180px;min-width:0;border-radius:14px}
     .row .ic{width:40px;height:40px}.row .ic ha-icon{--mdc-icon-size:20px}
-    .row .tt{overflow-wrap:anywhere}.row .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .lbl{font-size:12.5px}
+    .row .tt{overflow-wrap:anywhere}.row .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .lbl{font-size:13px}
     .cell{display:flex;align-items:center;gap:10px;flex:none;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
     .cell .n{min-width:42px;text-align:right}
     .bat{position:relative;width:46px;height:20px;padding:2px;border:1.5px solid var(--_muted);border-radius:7px;margin-right:4px}
@@ -55,7 +55,7 @@ export class GlasshausCheckup extends GlassBase {
     .done .ic{color:var(--_okI);background:var(--_ok)}
     .foot{border-top:1px solid var(--_line);padding:6px 0 4px}.foot .bt{margin-left:-11px}
     .fine{display:flex;align-items:center;gap:10px;padding:12px 0 14px;border-top:1px solid var(--_line);font-size:14px;color:var(--_muted);--mdc-icon-size:20px}.fine ha-icon{color:var(--_okI)}
-    .wrong{margin:0;padding:0 4px;font-size:13.5px;color:var(--error-color,#db4437)}.ignored{padding-block:4px}.ignored .row:first-child,.ignored .foot:first-child{border-top:0}
+    .wrong{margin:0;padding:0 4px;font-size:14px;color:var(--error-color,#db4437)}.ignored{padding-block:4px}.ignored .row:first-child,.ignored .foot:first-child{border-top:0}
     @media (max-width:480px){.box{padding:16px 16px 6px}.rooms{padding-left:0}.hero{padding:18px;gap:16px}}`;
   }
   protected willUpdate(changed) {

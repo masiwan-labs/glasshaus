@@ -105,7 +105,7 @@ export class GlassSetupCard extends GlassBase {
     .step{display:flex;flex-direction:column;gap:18px;animation:as-in .4s cubic-bezier(.2,.8,.2,1)}
     @keyframes as-in{from{opacity:0;transform:translateY(6px)}}
     .eyebrow{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--_muted)}
-    h2{margin:4px 0 0;font-size:22px;line-height:1.2;font-weight:700}
+    h2{margin:4px 0 0;font-size:20px;line-height:1.2;font-weight:700}
     p{margin:0;font-size:14px;line-height:1.5}
     .hero{width:64px;height:64px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:var(--_chip);color:var(--_accent);border:1px solid var(--_line)}
     .hero ha-icon{--mdc-icon-size:30px}

@@ -165,7 +165,7 @@ export class GlasshausVacuumCard extends GlassBase {
 
   css() {
     return `${ROBOT_CSS}
-    .card{padding:14px}
+    .card{padding:calc(14px * var(--ghs-pad, 1))}
     .top,.who{display:flex;align-items:center;gap:14px}.who{flex:1;min-width:0;border-radius:18px}
     .pic{width:72px;height:72px;flex:none}
     .t{flex:1;min-width:0}

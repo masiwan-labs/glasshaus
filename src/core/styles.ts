@@ -52,6 +52,7 @@ export const BASE_CSS = `
 .cap{position:relative;display:flex;align-items:center;border-radius:999px;background:var(--_btn);border:1px solid var(--_line);box-shadow:inset 0 1px 0 var(--_hl);color:var(--_btnT)}
 .cap .rb{width:46px;height:44px;background:none;border:0;border-radius:999px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .cap .rb:active{background:var(--_chip)}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px 12px;position:relative}.head .lbl{white-space:nowrap}
 .pill{display:flex;align-items:center;gap:8px;border-radius:999px}
 .shut .slats{transition:transform .9s cubic-bezier(.3,.7,.3,1)}
 /* Micro-animations: subtle, mostly on state changes */

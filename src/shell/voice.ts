@@ -94,7 +94,7 @@ export class GlasshausVoice extends LitElement {
     .think .wave i{animation:th 1s ease-in-out infinite;animation-delay:var(--d)}
     @keyframes th{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(.55)}}
     .x{flex:none;width:44px;height:44px;margin-inline-end:-8px;border-radius:50%;display:grid;place-items:center;padding:0;color:var(--_muted);--mdc-icon-size:22px}
-    b{display:block;font-size:19px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+    b{display:block;font-size:20px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
     small{display:block;font-size:14px;line-height:1.35;color:var(--_muted);margin-top:3px}
     .btns{display:flex;gap:8px;margin-top:12px}
     .btns button{flex:1;min-width:0;min-height:44px;padding:6px 10px;border-radius:16px;background:var(--_chip);box-shadow:var(--_ring);font-size:14px;font-weight:700;line-height:1.15}

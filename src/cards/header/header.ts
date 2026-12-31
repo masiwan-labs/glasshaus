@@ -126,8 +126,8 @@ export class GlassHeaderCard extends GlassBase {
     return this._config.subtitle || this._config.greeting || (name ? `${base}, ${name}` : base);
   }
   css() {
-    return `.card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:calc(var(--_r) - 2px)}
-    .t{flex:1;min-width:0} h1{margin:0;font-size:19px;font-weight:700;line-height:1.2}
+    return `.card{display:flex;align-items:center;gap:12px;padding:calc(12px * var(--ghs-pad, 1));border-radius:calc(var(--_r) - 2px)}
+    .t{flex:1;min-width:0} h1{margin:0;font-size:20px;font-weight:700;line-height:1.2}
     .badges{display:flex;gap:6px}
     .badge{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--_chip);box-shadow:var(--_ring);font-weight:700;font-size:14px}
     .badge ha-icon{--mdc-icon-size:18px}.badge.warn ha-icon{color:var(--_heatI)}.badge.ok ha-icon{color:var(--_okI)}
@@ -137,15 +137,15 @@ export class GlassHeaderCard extends GlassBase {
     .stats{flex:1 0 100%;box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 4px;border-top:1px solid var(--_line);padding-top:4px;margin-bottom:-6px}
     .st{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 8px;border:0;border-radius:14px;background:none;color:var(--_text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
     .st ha-icon{--mdc-icon-size:19px;color:var(--_muted)}.st.on ha-icon{color:var(--_onI)}.st.open{background:var(--_chip);box-shadow:var(--_ring)}.st:focus-visible{outline:2px solid var(--_accent);outline-offset:-2px}
-    .behind{flex:1 0 100%;box-sizing:border-box;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:0 20px;padding:4px 8px 2px;font-size:13.5px;font-weight:500;max-height:300px;overflow-y:auto;animation:unfold .25s both}
-    .what{grid-column:1/-1;display:flex;gap:8px;align-items:baseline;padding:4px 0}.what .m{font-size:12.5px}
+    .behind{flex:1 0 100%;box-sizing:border-box;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:0 20px;padding:4px 8px 2px;font-size:14px;font-weight:500;max-height:300px;overflow-y:auto;animation:unfold .25s both}
+    .what{grid-column:1/-1;display:flex;gap:8px;align-items:baseline;padding:4px 0}.what .m{font-size:13px}
     .row{display:flex;align-items:center;gap:10px;min-height:40px;min-width:0;border-radius:10px}.row ha-icon{--mdc-icon-size:18px;color:var(--_muted);flex:none}.row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .m{margin-left:auto;flex:none}
     @keyframes unfold{from{opacity:0;transform:translateY(-6px)}}@media (prefers-reduced-motion:reduce){.behind{animation:none}}:host(.noanim) .behind{animation:none}` : ''}
     ${this._config.summary ? `:host{container-type:inline-size}.card{flex-wrap:wrap}.line>.card{flex:1 0 100%}
-    .sum{flex:1 0 100%;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:0 20px;min-height:37px;margin-top:-2px;padding:4px 4px 0;border-top:1px solid var(--_line);font-size:13.5px;line-height:1.4;font-weight:500}
+    .sum{flex:1 0 100%;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:0 20px;min-height:37px;margin-top:-2px;padding:4px 4px 0;border-top:1px solid var(--_line);font-size:14px;line-height:1.4;font-weight:500}
     .s{display:flex;align-items:center;gap:8px;min-height:32px;max-width:100%;border-radius:8px;animation:said .4s both}.s span{min-width:0;text-wrap:pretty}
     .s ha-icon{--mdc-icon-size:17px;flex:none;color:var(--_muted)}.now ha-icon{color:var(--_heatI)}.calm ha-icon{color:var(--_okI)}.danger ha-icon{color:var(--error-color,#e5484d)}
-    .plus{border:0;background:none;color:var(--_muted);font:inherit;font-weight:700;font-size:12.5px;min-width:32px;padding:0 6px;cursor:pointer}
+    .plus{border:0;background:none;color:var(--_muted);font:inherit;font-weight:700;font-size:13px;min-width:32px;padding:0 6px;cursor:pointer}
     /* Room for it: on the title's line */
     @container (min-width:900px){.card{flex-wrap:${this._config.show_alerts || this._config.chips_icons ? 'wrap' : 'nowrap'}}.card>.t{flex:0 0 auto}.sum{order:1;flex:1 1 0;min-width:0;min-height:32px;margin:0 6px 0 10px;padding:0 0 0 20px;border-top:0;border-left:1px solid var(--_line)}.badges{order:2}}
     @media (hover:hover){.s.press:hover span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}}

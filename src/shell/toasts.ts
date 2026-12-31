@@ -59,8 +59,8 @@ export class GlasshausToasts extends LitElement {
     .warning{border-color:color-mix(in srgb,var(--c) 55%,transparent)}
     .critical{border-color:var(--c);box-shadow:0 18px 44px -14px rgba(0,0,0,.45),0 0 0 4px color-mix(in srgb,var(--c) 18%,transparent)}
     .tx{flex:1;min-width:0;line-height:1.3;overflow-wrap:anywhere}
-    .tx b{display:block;font-size:15px;font-weight:700}.tx span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:13.5px;color:var(--_muted);white-space:pre-line}
-    .tx span:only-child{font-size:14.5px;font-weight:600;color:var(--_text)}
+    .tx b{display:block;font-size:15px;font-weight:700}.tx span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:14px;color:var(--_muted);white-space:pre-line}
+    .tx span:only-child{font-size:14px;font-weight:600;color:var(--_text)}
     .x{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--_muted);cursor:pointer;--mdc-icon-size:18px;display:grid;place-items:center}
     .still .toast{animation:none;transition:none}
     @media (prefers-reduced-motion:reduce){.toast{animation:none!important;transition:none!important}}`];
