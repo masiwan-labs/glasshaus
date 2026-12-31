@@ -264,7 +264,7 @@
       const t = start + i * step;
       const hr = new Date(t).getHours() + new Date(t).getMinutes() / 60;
       let v;
-      if (id === 'sensor.power' || id === 'sensor.grid') v = 250 + 900 * Math.exp(-((hr - 8) ** 2) / 3) + 1300 * Math.exp(-((hr - 19.5) ** 2) / 4) + ((i * 37) % 11) * 15;
+      if (id === 'sensor.power' || id === 'sensor.grid') { const k = new Date(t).getDate() % 2; v = 250 + (900 - k * 250) * Math.exp(-((hr - 8 - k * 0.8) ** 2) / 3) + k * 420 * Math.exp(-((hr - 13) ** 2) / 2) + 1300 * Math.exp(-((hr - 19.5) ** 2) / 4) + ((i * 37) % 11) * 15; } // no two days are the same
       else if (id === 'sensor.solar_power') v = inParis ? solarWatts(t) : Math.max(0, 2600 * Math.sin(((hr - 8) / 9) * Math.PI));
       else if (id.includes('co2')) v = cur * (0.75 + 0.35 * Math.exp(-((hr - 3) ** 2) / 8)) + ((i * 13) % 7) * 5;
       else if (id === 'sensor.rain') v = Math.max(0, Math.sin(hr / 3)) * 0.8;
