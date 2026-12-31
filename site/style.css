@@ -197,6 +197,9 @@ body::after {
 .overview p { color: var(--muted); margin: 8px 0 0; font-size: 15px; }
 .bento { display: grid; grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr)); gap: 18px; }
 .bento article { padding: 28px; display: flex; flex-direction: column; }
+/* The graphs: the whole width, the text beside the picture */
+.bento .graphs { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 32px; align-items: center; }
+.bento .graphs img { display: block; width: 100%; height: auto; border-radius: 20px; }
 /* A real visual at the bottom of each panel */
 /* Every visual sits in a frame of the same height, so the panels of a row line up */
 .mini { margin-top: auto; padding-top: 22px; }
@@ -441,6 +444,8 @@ body::after {
   .themes-list p { display: none; }
   .bento .big, .bento .large, .bento article:last-child { grid-row: auto; grid-column: auto; }
   .bento .large { grid-template-columns: minmax(0, 1fr); }
+  .bento .graphs { display: flex; grid-column: auto; gap: 20px; }
+  .bento .graphs img { margin-top: auto; }
   .dashboard-panel { grid-template-columns: minmax(0, 1fr); }
   .dashboard-panel .actions { flex-wrap: wrap; }
 }

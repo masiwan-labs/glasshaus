@@ -18,6 +18,7 @@ hours: 24
     { file: 'graph-compare', caption: 'Graph · today and yesterday', width: 420, tagline: 'The day so far, over the day before.', config: { entity: 'sensor.power', name: 'Consumption', icon: 'mdi:flash', graph_style: 'compare' } }],
   // Showcase site configurator: offered settings and starting values (see site/configurator.js)
   configurator: ({ ent, txt, num }) => ({ position: 5, init: { entity: 'sensor.power', secondary_entity: 'sensor.energy_today' }, fields: [
-    ent('entity', 'Sensor', ['sensor']), txt('name', 'Name'), ent('secondary_entity', 'Secondary sensor', ['sensor']), txt('secondary_name', 'Secondary name'),
+    ent('entity', 'Sensor', ['sensor']), txt('name', 'Name'),
+    { n: 'graph_style', label: 'Drawing', k: 'select', opts: [['', 'Chosen from the sensor'], ['line', 'Curve'], ['levels', 'Curve with levels'], ['compare', 'Today and yesterday'], ['bars', 'Bars']] }, ent('secondary_entity', 'Secondary sensor', ['sensor']), txt('secondary_name', 'Secondary name'),
     num('hours', 'Hours of history', 1, 168), num('bars', 'Number of bars', 6, 96)] }),
 } satisfies CardInfo;

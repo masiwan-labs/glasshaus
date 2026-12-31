@@ -99,11 +99,15 @@ And also:
 - **Actions:** `tap_action` and `hold_action` accept Home Assistant's actions: `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`, and its `confirmation` option
 - **No door opened by mistake:** unlocking a door, opening the garage or turning the alarm off without a code [asks first](docs/INSTALLATION.md#sensitive-actions)
 
+**Graphs you can read with a finger:** a curve for the temperature, green, orange and red for the air, today over yesterday, or bars for the electricity. The [Graph card](https://glasshaus.masiwan-labs.workers.dev/cards/graph/) picks the drawing that suits the sensor, or you choose. Slide a finger along a curve: a glass bead gives the time and the value.
+
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/showcase/graphs.webp" alt="Four drawings of the Graph card: a temperature curve with a glass bead under the finger, the CO₂ in orange and red, today's consumption over yesterday's, and the electricity in bars" width="80%"></p>
+
 ## Dashboards
 
 A complete dashboard without writing YAML:
 
-- **Setup wizard:** it finds your rooms and devices, then creates a home page and one page per room. The result is yours to edit.
+- **Setup wizard:** it finds your rooms and devices, then creates a home page and one page per room, with its devices and its temperature curve. The result is yours to edit.
 - **Automatic dashboard:** Home, Rooms, Lights, Climate and Energy, built from your house each time it opens. A new device appears by itself.
 
 <p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/wizard.webp" alt="The setup wizard lists the rooms it found, each with a switch; beside it, the home page it creates: weather, calendar, rooms, heating, locks, media and vacuum" width="99%"></p>
