@@ -282,6 +282,8 @@ strategy:
 2. Pick the rooms, name the dashboard, then **Create**.
 
 It uses your areas and devices (*Settings › Areas*) to create a home page and one page per room, with the navigation bar.
+On the page of a room, the devices leave out its name ("Living room motion" is "Motion") and its temperature is a curve.
+A dashboard the wizard made before version 0.19 keeps its full names: create it again to get the short ones. The automatic dashboard changes by itself.
 You need to be an administrator; otherwise the **YAML** button copies the configuration to paste by hand. Remove the card afterwards.
 
 **Older dashboard** (all cards inside one "Layout" card): on the wizard's first screen, **Convert**
@@ -312,7 +314,7 @@ You need to be an administrator. A dashboard written in a YAML file can be conve
 | Tile, button, light, entity, gauge, thermostat | Tile |
 | Tile of a person | People, one card for all those of a group |
 | Entities, glance | A heading and one tile per device; its links and buttons become chips |
-| Sensor or history graph with a single curve | Graph |
+| Sensor or history graph with a single curve | Graph, as a curve or as bars to suit the sensor |
 | Button that opens the page of a room, area | Room |
 | Button that does something else | Chips |
 | Weather, media control, alarm panel | Weather, Media, Security |

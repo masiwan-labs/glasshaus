@@ -282,6 +282,8 @@ strategy:
 2. Choisir les pièces, nommer le tableau de bord, puis **Créer**.
 
 Il utilise vos pièces et appareils (*Paramètres › Zones et pièces*) pour créer un accueil et une page par pièce, avec la barre de navigation.
+Sur la page d'une pièce, les appareils laissent de côté son nom (« Mouvement salon » devient « Mouvement ») et sa température est une courbe.
+Un tableau de bord créé par l'assistant avant la version 0.19 garde ses noms complets : recréez-le pour avoir les noms courts. Le tableau de bord automatique, lui, change tout seul.
 Il faut être administrateur ; sinon, le bouton **YAML** copie la configuration à coller à la main. Retirez la card ensuite.
 
 **Ancien tableau de bord** (toutes les cards dans une « Mise en page ») : sur le premier écran de l'assistant, **Convertir**
@@ -312,7 +314,7 @@ Il faut être administrateur. Un tableau de bord écrit dans un fichier YAML peu
 | Tuile, bouton, lumière, entité, jauge, thermostat | Tuile |
 | Tuile d'une personne | Personnes, une seule card pour toutes celles d'un groupe |
 | Entités, coup d'œil | Un titre et une tuile par appareil ; ses liens et boutons deviennent des pastilles |
-| Capteur ou historique avec une seule courbe | Graphique |
+| Capteur ou historique avec une seule courbe | Graphique, en courbe ou en barres selon le capteur |
 | Bouton qui ouvre la page d'une pièce, pièce | Pièce |
 | Bouton qui fait autre chose | Pastilles |
 | Météo, contrôle multimédia, panneau d'alarme | Météo, Média, Sécurité |
