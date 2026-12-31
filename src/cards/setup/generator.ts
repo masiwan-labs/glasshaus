@@ -4,6 +4,7 @@ import { findAppliances } from '../../core/appliances.ts';
 import { hasAir } from '../../core/air.ts';
 import { findThermostats } from '../../core/heating.ts';
 import { locale, plural, t } from '../../core/i18n.ts';
+import { shortNames } from '../../core/device-names.ts';
 import { byTheme, DOMAIN_TITLES, fullWidth, inColumns, shortType, title } from './arrange.ts';
 /* ------------------------------------------------------------------ */
 /* Setup wizard: room detection and dashboard generation               */
@@ -249,7 +250,10 @@ export const generateDashboard = (hass, choice) => {
     };
     const byDomain = [...p.lights, ...p.covers, ...p.climateList, ...p.ventilation, ...p.plugs, ...p.locks, ...p.vacuums, ...p.sensorList, ...p.others]
       .sort((a, b) => TILE_ORDER.indexOf(domainOf(a)) - TILE_ORDER.indexOf(domainOf(b)));
-    const cards = [...byDomain.map(tile), ...p.mediaList.map((id) => ({ type: 'custom:glasshaus-media-card', entity: id }))];
+    /* On the page of the living room, "Living room motion" is "Motion" */
+    const short = shortNames(new Map([...byDomain, ...p.mediaList].map((id) => [id, String(hass.states[id].attributes.friendly_name || id)])), p.name);
+    const named = (id: string) => (short.has(id) ? { name: short.get(id) } : {});
+    const cards: CardConfig[] = [...byDomain.map((id) => ({ ...tile(id), ...named(id) })), ...p.mediaList.map((id) => ({ type: 'custom:glasshaus-media-card', entity: id, ...named(id) }))];
     if (p.temperature) {
       cards.push({ type: 'custom:glasshaus-graph-card', entity: p.temperature, name: t('Temperature'), icon: 'mdi:thermometer',
         ...(p.humidityEntity ? { secondary_entity: p.humidityEntity, secondary_name: t('Humidity') } : {}) } as CardConfig);

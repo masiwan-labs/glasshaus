@@ -32,7 +32,7 @@ const twins = (hass: Hass, id: string): string[] => {
 export const playerIds = (hass: Hass | undefined, id: string, from?: string): string[] => [id, ...(from ? [from] : hass ? twins(hass, id) : [])];
 
 /** What a player can do (Home Assistant's MediaPlayerEntityFeature) */
-const FEATURE = { pause: 1, seek: 2, volume: 4, mute: 8, previous: 16, next: 32, step: 1024, play: 16384 } as const;
+const FEATURE = { pause: 1, seek: 2, volume: 4, mute: 8, previous: 16, next: 32, step: 1024, play: 16384, turnOn: 128 } as const;
 /** Can this player do it? Without the information, everything but the volume by steps is assumed */
 export const playerCan = (st: HassEntity | undefined, what: keyof typeof FEATURE): boolean => {
   const f = st?.attributes.supported_features;

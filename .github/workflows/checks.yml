@@ -95,6 +95,11 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node scripts/test-details.ts
 
+      - name: Names of the devices
+        id: names
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/test-names.ts
+
       - name: Advice on the air
         id: air
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -146,6 +151,7 @@ jobs:
             Demo in Chrome|${{ steps.demo.outcome }}
             Each card on its own|${{ steps.cards.outcome }}
             Details panel and refused actions|${{ steps.details.outcome }}
+            Names of the devices|${{ steps.names.outcome }}
             Advice on the air|${{ steps.air.outcome }}
             House check-up|${{ steps.checkup.outcome }}
             Summary of the day|${{ steps.summary.outcome }}

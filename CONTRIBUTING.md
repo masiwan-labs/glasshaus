@@ -50,6 +50,7 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | the automatic dashboard | `src/strategy/automatic.ts` (its pages), `src/strategy/strategy.ts` (its options) |
 | how the dashboards sort the cards by theme and share them out in columns; *Rearrange* | `src/cards/setup/arrange.ts`, `src/cards/setup/rearrange.ts` |
 | what each card becomes, in *Convert a dashboard* | `src/cards/setup/standard.ts` (Home Assistant's own cards), `mushroom.ts` (Mushroom's) and `convert.ts` (the pages) in the same folder; their situations are tested in `scripts/test-convert.ts` |
+| how a device's name is shortened on the page of its room, and which icon a lamp takes from its name | `src/core/device-names.ts` (tested in `scripts/test-names.ts`) |
 | how appliances are found and followed | `src/core/appliances.ts`; the "Notify me when it's done" reminders: `custom_components/glasshaus/reminders.py` |
 | which thermostats the Home heating card shows, and what comfort, eco and away mean for each | `src/core/heating.ts` |
 | what the Air quality card advises, and from which values | `src/core/air.ts` (its situations are tested in `scripts/test-air.ts`) |

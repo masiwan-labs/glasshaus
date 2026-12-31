@@ -2,6 +2,7 @@ import { openPopup } from '../details/popup.ts';
 import { html, type TemplateResult } from 'lit';
 import { askAction, confirmMode, riskOf, safeCall, type Call } from './confirm.ts';
 import { locale, pct, t } from './i18n.ts';
+import { lampIcon } from './device-names.ts';
 import type { ActionConfig, Hass, HassEntity } from '../types.ts';
 /* ------------------------------------------------------------------ */
 /* Tools                                                               */
@@ -121,7 +122,7 @@ export const defaultIcon = (st: HassEntity | undefined): string => {
   const on = isActive(st);
   const dc = st.attributes.device_class;
   switch (d) {
-    case 'light': return on ? 'mdi:lightbulb' : 'mdi:lightbulb-outline';
+    case 'light': return lampIcon(st.attributes.friendly_name) || (on ? 'mdi:lightbulb' : 'mdi:lightbulb-outline');
     case 'switch': return dc === 'outlet' ? 'mdi:power-socket-eu' : on ? 'mdi:toggle-switch' : 'mdi:toggle-switch-off-outline';
     case 'input_boolean': return on ? 'mdi:toggle-switch' : 'mdi:toggle-switch-off-outline';
     case 'fan': return 'mdi:fan';
