@@ -50,7 +50,7 @@ export const flows = ({ solar, grid, battery, home }: Powers): Flows => {
 
 /* Bubble centres in the 300 × 280 drawing (bubble radius R), and the lines between them (from → to):
    straight between opposite bubbles, a curve bowing towards the corner between neighbours */
-const W = 300; const H = 280; const R = 33;
+const W = 300; const H = 280; const R = 33; const NAME = 22;
 const AT: Record<string, [number, number]> = { solar: [150, 58], grid: [40, 140], home: [260, 140], battery: [150, 222] };
 const edge = ([x, y]: [number, number], [tx, ty]: [number, number]): string => {
   const d = Math.hypot(tx - x, ty - y) || 1;
@@ -60,7 +60,9 @@ const line = (a: string, b: string): string => `M${edge(AT[a], AT[b])} L${edge(A
 const curve = (a: string, b: string): string => {
   const A = AT[a]; const B = AT[b];
   const k: [number, number] = A[0] === 150 ? [B[0], A[1]] : [A[0], B[1]];
-  return `M${edge(A, k)} Q${k[0]} ${k[1]} ${edge(B, k)}`;
+  /* Going down from the grid or the home, the line starts under the name written there */
+  const end = (p: [number, number]) => edge(p[0] === k[0] && k[1] > p[1] ? [p[0], p[1] + NAME] : p, k);
+  return `M${end(A)} Q${k[0]} ${k[1]} ${end(B)}`;
 };
 const PATHS: Record<string, string> = {
   solarHome: curve('solar', 'home'), solarGrid: curve('solar', 'grid'), solarBattery: line('solar', 'battery'),
