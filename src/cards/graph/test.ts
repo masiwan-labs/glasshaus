@@ -11,5 +11,9 @@ export default [
   { name: 'levels of its own, low values being the bad ones', config: { entity: 'sensor.power', graph_style: 'levels', orange_from: 40, red_from: 20 }, contains: ['Fair, below 40', 'Poor, below 20'], draws: ['#levels'] },
   { name: 'levels asked for but unknown: a plain curve', config: { entity: 'sensor.power', graph_style: 'levels' }, contains: ['min', 'max'], draws: ['.plot .line'], hides: ['#levels'] },
   { name: 'today over yesterday', config: { entity: 'sensor.power', graph_style: 'compare' }, contains: ['Today', 'Yesterday'], draws: ['.line.before', '.bead'] },
+  { name: 'the curve says what happened in the room', config: { entity: 'sensor.bedroom_temperature', graph_style: 'events' }, contains: ['Window open', 'Heat'], draws: ['.ev-dot', '.bead'] },
+  { name: 'appliances behind the electricity', config: { entity: 'sensor.power', graph_style: 'events' }, contains: ['Dishwasher'], draws: ['.ev-dot'] },
+  { name: 'nothing to say about a sensor without a room', config: { entity: 'sensor.solar_power', graph_style: 'events', events: ['light.missing'] }, contains: ['Nothing particular happened'], hides: ['.ev-dot'] },
+  { name: 'compared with a usual day', config: { entity: 'sensor.power', graph_style: 'usual' }, contains: ['Today', 'Usual'], draws: ['.band', '.bead'], excludes: ['known'] },
   { name: 'no entity', config: {}, error: 'entity' },
 ] satisfies TestCase[];
