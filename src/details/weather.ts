@@ -4,12 +4,12 @@ import { clockText, num, weatherText } from '../core/utils.ts';
 import { hourText, locale, pct, t } from '../core/i18n.ts';
 import { reading } from '../core/lit.ts';
 import { dayText, sameDay } from '../cards/calendar/events.ts';
-import { heightAt, path, type Dot } from '../cards/graph/curve.ts';
+import { heightAt, type Dot } from '../cards/graph/curve.ts';
 import { weatherDrawing } from '../cards/weather/icons.ts';
 import { SCENES, SCENE_CSS, sceneArt, type Moment, type Scene } from '../cards/weather/scenes.ts';
 import { momentAt, momentNow, sunTimes } from '../cards/weather/sky.ts';
 import type { CardConfig, HassEntity } from '../types.ts';
-import type { Draw } from './parts.ts';
+import { trace, type Draw } from './parts.ts';
 import type { GlassPopup } from './popup.ts';
 /* ------------------------------------------------------------------ */
 /* The weather: a day that scrolls                                     */
@@ -88,7 +88,7 @@ const curveOf = (p: GlassPopup, H: Hour[], i: number): TemplateResult => {
       ${reading({ at: (f) => go(p, Math.round(f * last), last, 'curve'), step: (by) => go(p, (p._ui.hour || 0) + by, last, 'curve') })}>
       <div class="night" style="background:${night}"></div>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${H.map((h, k) => (wet(h) >= 0.05 ? svg`<rect x=${x(k) - 1.4} y=${100 - wet(h) * 22} width="2.8" height=${wet(h) * 22} rx=".7" fill="#5aaef5"/>` : nothing))}
-        ${svg`<path d=${path(dots)} fill="none" stroke="var(--_text)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`}</svg>
+        ${trace(dots)}</svg>
       <i class="bead" style="left:${x(i)}%;top:${heightAt(dots, x(i))}%"></i></div>
     <div class="axis">${marks.map((m, k) => html`<span>${k ? hourText(m.at) : t('Now')}</span>`)}</div>`;
 };
@@ -146,8 +146,8 @@ export const WEATHER_CSS = `
     .weather .top,.weather .hero{color:#fff;text-shadow:0 1px 10px rgba(8,16,34,.35);--_muted:rgba(255,255,255,.9)}
     .weather .top .x,.music .top .x{background:rgba(255,255,255,.18);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
     .weather .grab,.music .grab{background:#fff}
-    .hero{height:212px;padding-top:4px}.hero .say{margin-top:8px}.soft{margin-top:2px;font-size:14px;font-weight:600}
-    .day{height:104px;margin-top:22px}.day svg{position:relative}.night{position:absolute;inset:-14px -20px -30px;-webkit-mask:linear-gradient(transparent,#000 45%,transparent);mask:linear-gradient(transparent,#000 45%,transparent)}
+    .hero{height:212px;padding-top:4px}.soft{margin-top:2px;font-size:14px;font-weight:600}
+    .day{margin-top:14px}.night{position:absolute;inset:-14px -20px -30px;-webkit-mask:linear-gradient(transparent,#000 45%,transparent);mask:linear-gradient(transparent,#000 45%,transparent)}
     .hours{position:relative;display:flex;margin:0 -20px;padding:0 calc(50% - 30px) 4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;touch-action:pan-x pan-y;cursor:grab;user-select:none;-webkit-user-select:none;
       -webkit-mask:linear-gradient(90deg,transparent,#000 12% 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12% 88%,transparent)}.hours::-webkit-scrollbar,.seg::-webkit-scrollbar{display:none}.hours.pulled{scroll-snap-type:none;cursor:grabbing}
     .hours button{flex:0 0 60px;scroll-snap-align:center;border:0;background:none;color:inherit;border-radius:20px;padding:10px 0;display:grid;justify-items:center;align-content:start;gap:5px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}

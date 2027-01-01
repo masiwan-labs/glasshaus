@@ -28,20 +28,21 @@ const CASES: Case[] = [
   { id: 'light.living_room_lamp', shows: ['On for', 'Whites'], taps: { '[data-sw="0"]': ['light', 'turn_on', { rgb_color: '*' }] } },
   { id: 'cover.patio_door', shows: ['Patio door', 'Open', 'Close'], slides: { position: ['cover', 'set_cover_position', { position: 25 }] },
     taps: { '[data-svc=open_cover]': ['cover', 'open_cover'], '[data-svc=stop_cover]': ['cover', 'stop_cover'], '[data-svc=close_cover]': ['cover', 'close_cover'] } },
-  { id: 'fan.living_room', state: 'on', shows: ['Speed', '40%', 'Oscillation', 'Mode'], slides: { percentage: ['fan', 'set_percentage', { percentage: 25 }] },
+  { id: 'fan.living_room', state: 'on', shows: ['On for', '40%', 'Turn off', 'Oscillation', 'Mode'], slides: { percentage: ['fan', 'set_percentage', { percentage: 25 }] },
     taps: { '[data-act=toggle]': ['homeassistant', 'toggle'], '[data-osc]': ['fan', 'oscillate', { oscillating: true }], '[data-fpreset=nature]': ['fan', 'set_preset_mode', { preset_mode: 'nature' }] } },
   { id: 'media_player.living_room_speaker', shows: ['Lo-fi Beats', 'Chill Station', '40%', '3:08', 'Spotify', 'Turn off'], slides: { volume: ['media_player', 'volume_set', { volume_level: 0.25 }] },
     taps: { '[data-svc=media_previous_track]': ['media_player', 'media_previous_track'], '[data-svc=media_play_pause]': ['media_player', 'media_play_pause'], '[data-svc=media_next_track]': ['media_player', 'media_next_track'],
       '[data-src=Radio]': ['media_player', 'select_source', { source: 'Radio' }], '[data-svc=turn_off]': ['media_player', 'turn_off'], '[data-mute]': ['media_player', 'volume_mute', { is_volume_muted: true }] } },
   { id: 'media_player.living_room_tv', state: 'off', shows: ['Turn on'], taps: { '[data-svc=turn_on]': ['media_player', 'turn_on'] } },
-  { id: 'lock.garage', state: 'unlocked', shows: ['Unlocked', 'Tap to lock'], taps: { '[data-act=toggle]': ['lock', 'lock'] } },
-  { id: 'climate.living_room', shows: ['21°', 'Heating · currently 20.4°', 'measured, 21° asked', '24 h', 'Measured', 'Asked', 'Comfort'],
+  { id: 'lock.garage', state: 'unlocked', shows: ['Unlocked for', 'Tap to lock'], taps: { '[data-act=toggle]': ['lock', 'lock'] } },
+  { id: 'climate.living_room', shows: ['21°', 'Heating · humidity 48%', '20.4°', 'Now · 21° asked', '24 h', 'Mode', 'Preset', 'Comfort'],
     taps: { '[data-step="0.5"]': ['climate', 'set_temperature', { temperature: 21.5 }], '[data-hvac=off]': ['climate', 'set_hvac_mode', { hvac_mode: 'off' }], '[data-preset=eco]': ['climate', 'set_preset_mode', { preset_mode: 'eco' }] } },
-  { id: 'vacuum.robot', shows: ['battery 86%', 'Suction', 'Care'], taps: { '[data-svc=start]': ['vacuum', 'start'], '[data-svc=pause]': ['vacuum', 'pause'], '[data-svc=return_to_base]': ['vacuum', 'return_to_base'] } },
+  { id: 'vacuum.robot', shows: ['battery 86%', 'Suction', 'Care'], taps: { '[data-svc=start]': ['vacuum', 'start'], '[data-svc=return_to_base]': ['vacuum', 'return_to_base'] } },
+  { id: 'vacuum.robot', state: 'cleaning', shows: ['Cleaning'], taps: { '[data-svc=pause]': ['vacuum', 'pause'] } },
   { id: 'switch.coffee_maker', shows: ['Coffee maker', 'On for 8 min', 'Today', '24:00'], taps: { '[data-act=toggle]': ['homeassistant', 'toggle'] } },
   { id: 'scene.morning', shows: ['Sets 4 devices', 'Coffee maker', 'Run the scene', 'Last run'], taps: { '[data-act=toggle]': ['scene', 'turn_on'] } },
   { id: 'script.gentle_wakeup', shows: ['Run'], taps: { '[data-act=toggle]': ['script', 'turn_on'] } },
-  { id: 'sensor.living_room_temperature', shows: ['21.4°', 'Now', 'than yesterday', '6 h', '24 h', '7 d'] },
+  { id: 'sensor.living_room_temperature', shows: ['Living room', '21.4°', 'Now · ', 'than yesterday', '6 h', '24 h', '7 d'] },
   { id: 'binary_sensor.living_room_motion', shows: ['passages in 24 h', 'Now'] },
   { id: 'binary_sensor.kitchen_door', shows: ['for 35 min', 'Today'] },
   { id: 'weather.home', shows: ['Partly cloudy', 'Wind 14 km/h, humidity 71%', 'Hour by hour', 'Next days', 'Today', 'Sun from'] },
@@ -90,7 +91,7 @@ const drag = async (page: Page, sel: string, from: [number, number], to: [number
   await page.waitForTimeout(60);
 };
 /** To a quarter: from the bottom for the vertical sliders, from the left for the others */
-const quarter = (page: Page, key: string) => (['brightness', 'position'].includes(key)
+const quarter = (page: Page, key: string) => (['brightness', 'position', 'percentage'].includes(key)
   ? drag(page, `glasshaus-popup [data-k=${key}]`, [0.5, 0.5], [0.5, 0.75]) : drag(page, `glasshaus-popup [data-k=${key}]`, [0.5, 0.5], [0.25, 0.5]));
 /** The calls, without their entity; a drag lands within a point of the target */
 const simple = (id: string, calls: Call[], wanted: Call) => calls.map(([d, s, { entity_id, ...data } = {}]) => {
@@ -232,7 +233,7 @@ const translated = async () => {
     const texts = await inGerman.evaluate(() => {
       const sheet = document.querySelector('glasshaus-popup')!.shadowRoot!.querySelector('.sheet')!, out: string[] = [];
       const walk = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT);
-      while (walk.nextNode()) if (!walk.currentNode.parentElement!.closest('h2,style,[data-src]')) out.push(walk.currentNode.textContent!.trim());
+      while (walk.nextNode()) if (!walk.currentNode.parentElement!.closest('h2,style,[data-src],[data-name]')) out.push(walk.currentNode.textContent!.trim());
       sheet.querySelectorAll('[aria-label]:not([role=dialog])').forEach((el) => out.push(el.getAttribute('aria-label')!));
       return out;
     });

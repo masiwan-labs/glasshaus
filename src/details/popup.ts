@@ -1,32 +1,32 @@
-import { LitElement, html, nothing, unsafeCSS, type TemplateResult } from 'lit';
+import { LitElement, html, nothing, unsafeCSS } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { refused, safeCall } from '../core/confirm.ts';
-import { domainOf, domainText, entIcon, fire, icon, isActive, isUnavailable, stateIcon, stateLabel, stateText, toggleEntity } from '../core/utils.ts';
+import { domainOf, domainText, fire, icon, isUnavailable, stateIcon, stateLabel, stateText } from '../core/utils.ts';
 import { pct, t } from '../core/i18n.ts';
 import { playerIds } from '../core/media.ts';
 import type { CardConfig, Hass, HassEntity } from '../types.ts';
 import { fetchHistory, since, type Point } from './history.ts';
 import { slider } from '../core/lit.ts';
-import { canDo, partIds, vacuumBattery, vacuumParts, wearsOf, type WearPart } from '../core/vacuum.ts';
+import { partIds, vacuumParts } from '../core/vacuum.ts';
 import { PARTS_CSS, loadToday, type Draw, type View } from './parts.ts';
 import { WEATHER_CSS, centreHour, weatherWindow } from './weather.ts';
-import { DEVICES_CSS, coverWindow, lampWindow, openText, sceneWindow, switchWindow } from './devices.ts';
+import { DEVICES_CSS, coverWindow, fanWindow, lampWindow, lockWindow, openText, sceneWindow, switchWindow } from './devices.ts';
 import { MEDIA_CSS, mediaWindow } from './media.ts';
 import { DAILY_CSS, calendarWindow, listWindow, loadEvents, loadList, personWindow, timerWindow } from './daily.ts';
 import { READINGS_CSS, contactWindow, loadHeat, motionWindow, sensorWindow, thermostatWindow } from './readings.ts';
-import { presetText } from './climate-words.ts';
+import { VACUUM_CSS, vacuumWindow } from './vacuum.ts';
 import { BASE_CSS } from '../core/styles.ts';
 /* ------------------------------------------------------------------ */
 /* Glass details panel (replaces the "more-info" dialog)              */
 /* ------------------------------------------------------------------ */
 /* The window itself: opening, closing, sliders, history. What each kind of device shows is drawn in the files next to this one
-   (weather.ts, devices.ts, media.ts, daily.ts, readings.ts); the lock, the fan and the vacuum are below. */
-const WEAR_NAMES: Record<WearPart, string> = { filter: 'Filter', main_brush: 'Main brush', side_brush: 'Side brush', mop: 'Mop', dust_bag: 'Dust bag', sensors: 'Sensors', strainer: 'Dock strainer', dock_brush: 'Dock brush' };
+   (weather.ts, devices.ts, media.ts, daily.ts, readings.ts, vacuum.ts), with the pieces they share (parts.ts): one curve, one
+   ribbon of the day, one capsule to choose, one kind of button. Amber: on, or chosen. Accent: what is measured, and the main action. */
 /* Domains whose panel says nothing when the device no longer answers */
 const SILENT = new Set(['weather', 'timer', 'light', 'climate', 'cover', 'fan', 'lock', 'switch', 'input_boolean', 'automation', 'media_player']);
 const PASSAGES = ['motion', 'occupancy', 'presence', 'moving'];
 const WINDOWS: Record<string, Draw> = {
-  weather: weatherWindow, light: lampWindow, switch: switchWindow, input_boolean: switchWindow, automation: switchWindow, cover: coverWindow,
+  weather: weatherWindow, light: lampWindow, switch: switchWindow, input_boolean: switchWindow, automation: switchWindow, cover: coverWindow, fan: fanWindow, lock: lockWindow, vacuum: vacuumWindow,
   scene: sceneWindow, script: sceneWindow, button: sceneWindow, input_button: sceneWindow, media_player: mediaWindow,
   timer: timerWindow, todo: listWindow, calendar: calendarWindow, person: personWindow, device_tracker: personWindow,
   sensor: sensorWindow, climate: thermostatWindow,
@@ -53,24 +53,9 @@ const POPUP_CSS = `.wrap{position:fixed;inset:0;z-index:1000;display:flex;align-
     .top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.top .t{flex:1;min-width:0}
     .top h2{margin:0;font-size:20px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .x{background:var(--_chip);box-shadow:var(--_ring);border:0;color:var(--_text);width:40px;height:40px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
-    .hs{position:relative;height:46px;border-radius:23px;background:var(--_chip);overflow:hidden;cursor:pointer;touch-action:none;border:1px solid var(--_line)}
-    .hs .vf{position:absolute;left:0;top:0;bottom:0;width:var(--v);background:var(--_fillc,var(--_text));opacity:.9}
-    .hs .vl{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:13px;font-weight:700;mix-blend-mode:difference;color:#fff}
-    .hs.ct{background:linear-gradient(90deg,#ffb46b,#fff3e0,#cfe3ff)}.hs.ct .vf{background:none;min-width:44px}.hs.ct .vf::after{content:'';position:absolute;right:5px;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;box-sizing:border-box;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.28),inset 0 0 0 1px rgba(0,0,0,.06)}
-    .sec{margin-top:16px}.sec h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--_muted)}
-    .chips{display:flex;flex-wrap:wrap;gap:8px}
-    .chip{display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;background:var(--_chip);border:1px solid var(--_line);color:var(--_text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:44px}
-    .chip ha-icon{--mdc-icon-size:18px}.chip.on{background:var(--_on);color:var(--_onT);border-color:transparent}
-    .center{text-align:center}.sub{font-size:14px;margin-top:6px}
-    .orb{width:150px;height:150px;border-radius:50%;margin:10px auto 8px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--_line);
-      background:var(--_chip);color:var(--_text);transition:background .3s,transform .15s;font:inherit}
-.orb{transition:background .4s,color .4s,box-shadow .4s,transform .15s}.orb.on{box-shadow:0 0 40px -10px var(--_on)}
-    .orb:active{transform:scale(.96)}.orb ha-icon{--mdc-icon-size:54px}.orb.on{background:var(--_on);color:var(--_onT)}.orb.ok{background:var(--_ok);color:var(--_okI)}.orb.heat{background:var(--_heat);color:var(--_heatI)}
-    .ctl{display:flex;justify-content:center;align-items:center;gap:14px;margin:14px 0}.ctl .rb{width:58px;height:58px}.ctl .rb.main{width:70px;height:70px;background:var(--_accent);color:var(--_accentT);border-color:transparent;align-items:center;margin:0}
-    .rows{display:flex;flex-direction:column;gap:2px}.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--_line);font-size:14px}
-    .row:last-child{border:0}.row span:last-child{font-weight:600;text-align:right}
+    .center{text-align:center}
     .foot{display:flex;justify-content:space-between;align-items:center;margin-top:20px;font-size:12px}
-    .link{background:none;border:0;color:var(--_accent);font:inherit;font-weight:700;cursor:pointer;padding:10px 0}${PARTS_CSS}${WEATHER_CSS}${DEVICES_CSS}${MEDIA_CSS}${DAILY_CSS}${READINGS_CSS}`;
+    .link{background:none;border:0;color:var(--_accent);font:inherit;font-weight:700;cursor:pointer;padding:10px 0}${PARTS_CSS}${WEATHER_CSS}${DEVICES_CSS}${MEDIA_CSS}${DAILY_CSS}${READINGS_CSS}${VACUUM_CSS}`;
 
 export class GlassPopup extends LitElement {
   static styles = unsafeCSS(BASE_CSS + POPUP_CSS);
@@ -85,8 +70,6 @@ export class GlassPopup extends LitElement {
   declare _hist: Point[] | null;
   declare _fc: Record<string, any[]>;
   declare _range: number;
-  declare _lastState: string | undefined;
-  declare _orbChg: string;
   declare _first: boolean;
   declare _openedAt: number;
   declare _subs: Promise<unknown>[] | null;
@@ -121,7 +104,7 @@ export class GlassPopup extends LitElement {
   get isOpen() { return !!this._id; }
   open(hass: Hass, entityId: string, node: HTMLElement | null) {
     this._leave();
-    this._openedAt = performance.now(); this._hass = hass; this._id = entityId; this._shown = entityId; this._node = node; this._hist = null; this._fc = {}; this._ui = {}; this._range = 24; this._lastState = undefined;
+    this._openedAt = performance.now(); this._hass = hass; this._id = entityId; this._shown = entityId; this._node = node; this._hist = null; this._fc = {}; this._ui = {}; this._range = 24;
     this._in = false; this._first = true; this._swipe = null;
     const sheet = this.renderRoot?.querySelector<HTMLElement>('.sheet');
     if (sheet) { sheet.style.transform = ''; sheet.style.transition = ''; sheet.classList.remove('dragging'); }
@@ -235,20 +218,16 @@ export class GlassPopup extends LitElement {
   _refresh() { if (!this._id) return; this._first = false; this.requestUpdate(); }
   call(domain: string, service: string, data: Record<string, any> = {}) { return safeCall(this._hass, [domain, service, { entity_id: this._shown, ...data }]); }
 
-  /* Horizontal sliders (color temperature, speed); the vertical ones and the volume are drawn by their window */
-  hslider(key: string, v: number, left: string, right: string, cls = '') {
-    return html`<div class="hs ${cls}" data-k=${key} style="--v:${v}%" role="slider" aria-valuenow=${Math.round(v)} tabindex="0" ${this.slider(key, false)}><div class="vf"></div><div class="vl"><span>${left}</span><span .textContent=${live(right)}></span></div></div>`;
-  }
   /* What a slider shows during the gesture */
   private _level(k: string, el: HTMLElement, v: number) {
     const say = (text: string) => { const to = this.renderRoot.querySelector(`[data-say=${k}]`); if (to) to.textContent = text; };
     el.style.setProperty('--v', `${v}%`);
     if (k === 'brightness') {
-      el.querySelector('.vl')!.textContent = v <= 0 ? t('light|Off') : pct(Math.round(v)); el.classList.toggle('low', v < 62);
+      el.querySelector('.vl')!.textContent = v <= 0 ? t('light|Off') : pct(Math.round(v)); el.classList.toggle('low', v < 62); el.classList.toggle('none', v <= 0);
       const halo = this.renderRoot.querySelector<HTMLElement>('[data-halo]'); if (halo) halo.style.opacity = String(v / 200);
     } else if (k === 'position') say(openText(v));
     else if (k === 'volume') say(pct(Math.round(v)));
-    else if (k === 'percentage') el.querySelector('.vl')!.lastElementChild!.textContent = pct(Math.round(v));
+    else if (k === 'percentage') { el.querySelector('.vl')!.textContent = v <= 0 ? t('Off') : pct(Math.round(v)); el.classList.toggle('low', v < 62); el.classList.toggle('none', v <= 0); }
   }
   /* Nothing changed in the house: the slider goes back to the value of the last render */
   private async _putBack(k: string) {
@@ -282,77 +261,29 @@ export class GlassPopup extends LitElement {
       keyboardInput: (v) => commit(v),
     });
   }
-  /* The orb (big round button): animates when the state just changed */
-  orb(cls: string) { return `orb ${cls}${this._orbChg ? ` ${this._orbChg}` : ''}`; }
-
   body(st: HassEntity): View {
     const d = domainOf(this._shown), s = st.state;
     /* Nothing to control on a device that no longer answers, and nothing to say about its state */
     if (isUnavailable(st) && SILENT.has(d)) {
-      return { body: html`<div class=${this.orb('')} style="cursor:default">${stateIcon(st)}</div><div class="center m" style="font-size:24px;font-weight:800">${stateText(s)}</div>` };
+      return { body: html`<div class="emblem">${stateIcon(st)}</div><div class="say center m">${stateText(s)}</div>` };
     }
-    return WINDOWS[d] ? WINDOWS[d](this, st) : { body: this.plain(st), sub: undefined, cls: 'plain' };
+    return WINDOWS[d] ? WINDOWS[d](this, st) : { body: html`<div class="say words">${stateLabel(this._hass, st)}</div>
+      ${Object.entries(st.attributes).filter(([k]) => !['friendly_name', 'icon', 'entity_picture', 'supported_features'].includes(k)).slice(0, 12).map(([k, v]) => html`<div class="li"><span class="n">${k}</span><span class="m">${typeof v === 'object' ? JSON.stringify(v) : v}</span></div>`)}` };
   }
-  private plain(st: HassEntity): TemplateResult {
-    const d = domainOf(this._shown), a = st.attributes, s = st.state, on = isActive(st);
-    const toggle = () => toggleEntity(this._hass, this._shown!);
-    const svc = (service: string) => () => this.call(d, service);
-    switch (d) {
-      case 'fan': {
-        return html`<button class=${this.orb(on ? `on spin${(a.percentage ?? 50) >= 67 ? ' fast' : (a.percentage ?? 50) < 34 ? ' slow' : ''}` : '')} data-act="toggle" aria-label=${t('On / off')} @click=${toggle}>${icon('mdi:fan')}</button><div class="center sub m">${stateLabel(this._hass, st)}</div>${a.percentage != null ? html`<div class="sec"><h3>${t('Speed')}</h3>${this.hslider('percentage', on ? a.percentage : 0, t('Speed'), pct(on ? a.percentage : 0))}</div>` : ''}${a.oscillating != null ? html`<div class="sec chips"><button class="chip ${a.oscillating ? 'on' : ''}" data-osc="1" @click=${() => this.call('fan', 'oscillate', { oscillating: !a.oscillating })}>${icon('mdi:arrow-oscillating')}${t('Oscillation')}</button></div>` : ''}${a.preset_modes ? html`<div class="sec"><h3>${t('Mode')}</h3><div class="chips">${a.preset_modes.map((m) => html`<button class="chip ${m === a.preset_mode ? 'on' : ''}" data-fpreset=${m} @click=${() => this.call('fan', 'set_preset_mode', { preset_mode: m })}>${presetText(m)}</button>`)}</div></div>` : ''}`;
-      }
-      case 'lock': {
-        const locked = s === 'locked';
-        return html`<button class=${this.orb(locked ? 'ok' : s === 'unknown' ? '' : 'heat')} data-act="toggle" aria-label=${locked ? t('Unlock') : t('Lock it')} @click=${toggle}>${icon(s === 'unknown' ? 'mdi:lock-question' : locked ? 'mdi:lock' : 'mdi:lock-open-variant')}</button>
-          <div class="center"><div style="font-size:24px;font-weight:800">${stateLabel(this._hass, st)}</div><div class="sub m">${locked ? t('Tap to unlock') : t('Tap to lock')}</div></div>`;
-      }
-      case 'vacuum': {
-        const battery = vacuumBattery(this._hass, st.entity_id);
-        return html`<button class=${this.orb(on ? 'on' : '')} data-act="toggle" @click=${toggle}>${icon('mdi:robot-vacuum')}</button><div class="center sub m">${stateLabel(this._hass, st)}${battery !== undefined ? ` · ${t('battery {value}', { value: pct(Math.round(battery)) })}` : ''}</div>
-          <div class="ctl"><button class="rb" data-svc="start" aria-label=${t('Start')} @click=${svc('start')}>${icon('mdi:play')}</button><button class="rb" data-svc="pause" aria-label=${t('Pause')} @click=${svc('pause')}>${icon('mdi:pause')}</button><button class="rb" data-svc="return_to_base" aria-label=${t('Return to dock')} @click=${svc('return_to_base')}>${icon('mdi:home-import-outline')}</button></div>${this.vacuumBlock(st)}`;
-      }
-      default:
-        return html`<div class="center"><div class="big" style="font-size:40px">${stateLabel(this._hass, st)}</div></div>
-          <div class="sec rows">${Object.entries(a).filter(([k]) => !['friendly_name', 'icon', 'entity_picture'].includes(k)).slice(0, 12).map(([k, v]) => html`<div class="row"><span class="m">${k}</span><span>${typeof v === 'object' ? JSON.stringify(v) : v}</span></div>`)}</div>`;
-    }
-  }
-  /* Robot vacuum: suction, mop, last run and wear, each one only if the robot gives it */
-  vacuumBlock(st: HassEntity) {
-    const h = this._hass, p = vacuumParts(h, st.entity_id), off = st.state === 'unavailable';
-    const words = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ');
-    const choice = (title: string, list: string[], now: string | undefined, text: (v: string) => string | undefined, pick: (v: string) => void) => (list.length > 1
-      ? html`<div class="sec"><h3>${title}</h3><div class="chips">${list.map((v) => html`<button class="chip ${v === now ? 'on' : ''}" aria-pressed=${String(v === now)} data-choice=${v} ?disabled=${off} @click=${() => pick(v)}>${words(text(v) || v)}</button>`)}</div></div>` : '');
-    const select = (title: string, id?: string) => {
-      const s = h.states[id || ''];
-      return s && s.state !== 'unavailable' ? choice(title, s.attributes.options || [], s.state, (v) => h.formatEntityState?.(s, v), (v) => { h.callService('select', 'select_option', { entity_id: id, option: v }); }) : '';
-    };
-    const speeds: string[] = canDo(st, 'suction') ? st.attributes.fan_speed_list || [] : [];
-    const last = since(h.states[p.lastClean || '']?.state || '');
-    const wears = wearsOf(h, p);
-    return html`${choice(t('Suction'), speeds, st.attributes.fan_speed, (v) => h.formatEntityAttributeValue?.(st, 'fan_speed', v), (v) => this.call('vacuum', 'set_fan_speed', { fan_speed: v }))}
-      ${select(t('Mopping'), p.mopMode)}${select(t('Water'), p.water)}
-      ${last || wears.length ? html`<div class="sec"><h3>${t('Care')}</h3><div class="rows">${last ? html`<div class="row"><span class="m">${t('Last clean')}</span><span>${last}</span></div>` : ''}
-        ${wears.map((w) => html`<div class="row"><span class="m">${t(WEAR_NAMES[w.part])}</span><span style=${w.due ? 'color:var(--_heatI);font-weight:700' : ''}>${w.due ? t('care|Due') : w.percent !== undefined ? pct(w.percent) : t('{n} h left', { n: w.hours! })}</span></div>`)}</div></div>` : ''}`;
-  }
-  protected willUpdate() {
-    const st = this.st;
-    const prev = this._lastState; this._lastState = st && st.state;
-    this._orbChg = !this._first && st && prev !== undefined && prev !== st.state ? (isActive(st) || st.state === 'locked' ? 'chg-on' : 'chg-off') : '';
-  }
+
   protected render() {
     if (!this._shown) return nothing;
     const id = this._shown;
     const st = this.st;
     const name = st ? st.attributes.friendly_name || id : id;
     const more = () => { const n = this._node; this.close(); fire(n || document.body, 'hass-more-info', { entityId: id, native: true }); };
-    const view: View = st ? this.body(st) : { body: html`<div class="center m">${t('Entity not found')}</div>`, cls: 'plain' };
+    const view: View = st ? this.body(st) : { body: html`<div class="center m">${t('Entity not found')}</div>` };
     const swipe = { down: this._swipeStart, move: this._swipeMove, end: this._swipeEnd };
     return html`
       <div class="wrap ${this._in ? 'in' : ''}"><div class="bd" @click=${() => this.close()}></div>
       <div class="sheet card frost" role="dialog" aria-modal="true" aria-label=${name}><div class="inside ${view.cls || ''}">${view.behind || ''}
         <div class="grab" @pointerdown=${swipe.down} @pointermove=${swipe.move} @pointerup=${swipe.end} @pointercancel=${swipe.end}></div>
-        <div class="top" @pointerdown=${swipe.down} @pointermove=${swipe.move} @pointerup=${swipe.end} @pointercancel=${swipe.end}>${view.cls === 'plain' ? html`<div class="ic">${entIcon(st, undefined, 22, 'pop')}</div>` : ''}
-          <div class="t"><div class="sm m">${view.sub || domainText(domainOf(id))}</div><h2>${name}</h2></div>
+        <div class="top" @pointerdown=${swipe.down} @pointermove=${swipe.move} @pointerup=${swipe.end} @pointercancel=${swipe.end}><div class="t"><div class="sm m">${view.sub || domainText(domainOf(id))}</div><h2>${name}</h2></div>
           <button class="x" aria-label=${t('Close')} @click=${() => this.close()}>${icon('mdi:close')}</button></div>
         ${view.body}
         <div class="foot"><span class="m">${view.foot ?? (st ? t('Changed {when}', { when: since(st.last_changed) }) : '')}</span><button class="link" data-native="1" @click=${more}>${t('More options')}</button></div>

@@ -1,6 +1,8 @@
-import { html, type TemplateResult } from 'lit';
-import type { HassEntity } from '../types.ts';
-import { clockText, durationText } from '../core/utils.ts';
+import { html, nothing, svg, type TemplateResult } from 'lit';
+import { CURVE_LOOK } from '../cards/graph/look.ts';
+import { path, type Dot } from '../cards/graph/curve.ts';
+import type { Hass, HassEntity } from '../types.ts';
+import { clockText, domainOf, domainText, durationText, icon } from '../core/utils.ts';
 import { hourText, locale, t } from '../core/i18n.ts';
 import { dayText, sameDay, startOfDay } from '../cards/calendar/events.ts';
 import { fetchHistory, type Point } from './history.ts';
@@ -25,17 +27,18 @@ const HOUR = 3600e3;
 
 export const PARTS_CSS = `
     .pb{min-height:48px;padding:0 12px;border-radius:999px;border:1px solid var(--_line);background:var(--_btn);color:var(--_btnT);font:inherit;font-size:14px;font-weight:700;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;touch-action:manipulation}
-    .pb ha-icon{--mdc-icon-size:20px}.pb.pri{background:var(--_accent);color:var(--_accentT);border-color:transparent}.pb:active{transform:scale(.98)}
-    .line{display:flex;align-items:center;gap:12px}.line.sb{justify-content:space-between;align-items:baseline}
+    .pb ha-icon{--mdc-icon-size:20px}.pb.pri{background:var(--_accent);color:var(--_accentT);border-color:transparent}.pb.on{background:var(--_on);color:var(--_onT);border-color:transparent}.pb:disabled{opacity:.5;cursor:default}.pb:active{transform:scale(.98)}
+    .duo{display:flex;align-items:center;gap:12px}.duo.sb{justify-content:space-between;align-items:baseline}
     .huge{font-size:84px;font-weight:700;letter-spacing:-4px;line-height:1}.say{font-size:22px;font-weight:700;line-height:1.25;letter-spacing:-.2px;text-wrap:balance}
     .sm{font-size:13px}h4{margin:20px 0 8px;font-size:14px;font-weight:700}
     .seg{display:flex;gap:2px;padding:4px;border-radius:28px;background:var(--_chip);box-shadow:inset 0 0 0 1px var(--_line);overflow-x:auto;scrollbar-width:none}.seg+.seg{margin-top:8px}
     .seg button{flex:1 0 auto;min-height:44px;padding:0 12px;border:0;border-radius:999px;background:none;color:inherit;font:inherit;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center;justify-content:center;cursor:pointer}
-    .seg ha-icon{--mdc-icon-size:18px}.seg .on{background:var(--_accent);color:var(--_accentT)}
-    .ranges{display:flex;gap:2px}.ranges button{border:0;background:none;color:var(--_muted);font:inherit;font-size:13px;font-weight:600;min-width:44px;min-height:40px;border-radius:20px;cursor:pointer}.ranges .on{background:var(--_chip);color:var(--_text);box-shadow:inset 0 0 0 1px var(--_line)}
-    .curve{position:relative;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}.curve svg{display:block;width:100%;height:100%;overflow:visible}
+    .seg ha-icon{--mdc-icon-size:18px}.seg .on{background:var(--_on);color:var(--_onT)}.seg button:disabled{opacity:.5;cursor:default}
+    .ranges{display:flex;justify-content:center;gap:2px;margin-top:10px}.ranges button{border:0;background:none;color:var(--_muted);font:inherit;font-size:13px;font-weight:600;min-width:44px;min-height:40px;border-radius:20px;cursor:pointer}.ranges .on{background:var(--_chip);color:var(--_text);box-shadow:inset 0 0 0 1px var(--_line)}
+    .curve{position:relative;height:150px;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}.curve svg{display:block;position:relative;width:100%;height:100%;overflow:visible}
     .curve:focus-visible,.vs:focus-visible,.pane:focus-visible{outline:2px solid var(--_accent);outline-offset:4px;border-radius:12px}
-    .bead{position:absolute;width:20px;height:20px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #fff;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(255,255,255,.25) 60%);box-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none}
+    ${CURVE_LOOK}.curve .bead{width:20px;height:20px}
+    .huge+.say{margin-top:8px}.when{margin-top:6px;font-size:14px;color:var(--_muted)}.when b{color:var(--_text)}
     .axis{display:flex;justify-content:space-between;font-size:13px;color:var(--_muted);margin-top:6px}
     .ribbon{position:relative;height:34px;border-radius:9px;background:var(--_track);overflow:hidden}.ribbon i{position:absolute;top:0;bottom:0;min-width:3px;border-radius:4px}
     .li{display:flex;align-items:center;gap:12px;min-height:50px;width:100%;padding:4px 0;border:0;background:none;color:inherit;font:inherit;font-size:14px;font-weight:600;text-align:left}.li+.li{border-top:1px solid var(--_line)}
@@ -67,6 +70,24 @@ export const ribbon = (list: (Stretch & { color: string; faint?: boolean })[]): 
     <div class="axis">${[0, 6, 12, 18, 24].map((h) => html`<span>${hourText(new Date(2026, 0, 5, h)).replace(/^0/, h ? '24' : '0')}</span>`)}</div>`;
 };
 export const total = (list: Stretch[]): number => list.reduce((n, x) => n + x.to - x.from, 0) / 60e3;
+
+/** The line of a curve, on its light: the same for the weather, the sensors and the heating */
+export const trace = (dots: Dot[]): TemplateResult => {
+  const line = path(dots), [first, last] = [dots[0][0], dots[dots.length - 1][0]];
+  return svg`<defs><linearGradient id="under" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--_accent)" stop-opacity=".36"/><stop offset="1" stop-color="var(--_accent)" stop-opacity="0"/></linearGradient></defs>
+    <path d="${line}L${last} 100L${first} 100Z" fill="url(#under)"/><path class="line" d=${line}/>` as unknown as TemplateResult;
+};
+export interface Option { key: string; text: string; on: boolean; icon?: string; off?: boolean }
+/** One choice among a few: the same capsule for a mode, a preset, a suction, a source. `data`: the name of its data attribute, for the tests */
+export const choice = (title: string, options: Option[], data: 'hvac' | 'preset' | 'fpreset' | 'choice' | 'src', pick: (key: string) => void): TemplateResult => html`<h4>${title}</h4><div class="seg" role="group" aria-label=${title}>${options.map((o) => html`<button
+  class=${o.on ? 'on' : ''} data-hvac=${data === 'hvac' ? o.key : nothing} data-preset=${data === 'preset' ? o.key : nothing} data-fpreset=${data === 'fpreset' ? o.key : nothing} data-choice=${data === 'choice' ? o.key : nothing} data-src=${data === 'src' ? o.key : nothing}
+  aria-pressed=${String(o.on)} ?disabled=${!!o.off} @click=${() => pick(o.key)}>${o.icon ? icon(o.icon) : ''}${o.text}</button>`)}</div>`;
+/** The room of a device, otherwise its kind: for what has no better line above its name */
+export const roomOf = (hass: Hass, id: string): unknown => {
+  const e = hass.entities?.[id], area = e?.area_id || (e?.device_id ? hass.devices?.[e.device_id]?.area_id : undefined);
+  const room = area && hass.areas?.[area]?.name;
+  return room ? html`<span data-name>${room}</span>` : domainText(domainOf(id));
+};
 
 /** 6 hours, 24 hours or 7 days of history */
 export const ranges = (p: GlassPopup): TemplateResult => html`<div class="ranges">${([[6, t('{n} h', { n: 6 })], [24, t('{n} h', { n: 24 })], [168, t('{n} d', { n: 7 })]] as [number, string][])
