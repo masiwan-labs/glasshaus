@@ -174,7 +174,7 @@ At the top of the dashboards, a small **live pill** shows what is going on: the 
 
 **Glass notifications** slide in at the top of every open screen, wall tablets included: a machine has finished, someone rings, a leak, a room to air. Your automations can show their own with the action `glasshaus.notify`.
 
-**The top of your home in one card**: a greeting and one line, the most important thing now. A tap unfolds the rest: the alerts with their buttons, the **summary of the day**, and the house in figures (the lights on, who is home). The summary says "It is raining, and the bedroom window is open", "Bins to take out tonight", "All is quiet at home". Fixed rules, no artificial intelligence, nothing leaves your home. It tells the day; the alerts tell what is wrong, the live pill what is going on. [Who says what](docs/INSTALLATION.md#who-says-what)
+**The top of your home in one card**: a greeting, the most important thing now, and the day in two sentences. A tap unfolds the rest: the alerts with their buttons, the **summary of the day**, and the house in figures (the lights on, who is home). The summary says "It is raining, and the bedroom window is open", "Bins to take out tonight", "All is quiet at home". Fixed rules, no artificial intelligence, nothing leaves your home. It tells the day; the alerts tell what is wrong, the live pill what is going on. [Who says what](docs/INSTALLATION.md#who-says-what)
 
 **A house check-up** in the panel: the batteries to change, the devices that no longer answer, and those without a room, which one tap puts in the right place. On your dashboards, the Alerts card tells you when there is something to look at. [How it works](docs/INSTALLATION.md#the-house-check-up)
 
