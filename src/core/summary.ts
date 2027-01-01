@@ -18,6 +18,7 @@ import { vacuumParts, wearsOf } from './vacuum.ts';
 
 export type Tone = 'danger' | 'now' | 'day' | 'info' | 'calm';
 export interface Sentence { /** What it is about (an entity most often): told once */ id: string; rule: string; tone: Tone; icon: string; text: string; action?: ActionConfig;
+  /** The same text in pieces: true = a detail (when, how long ago), shown in grey */ parts: [string, boolean][];
   /** The entities it talks about, and why they matter now: an Alerts card that shows them gives the reason itself */ about?: string[]; reason?: string }
 
 /** The subjects that can be chosen (summary_topics); dangers are always told */
@@ -80,10 +81,14 @@ const OVEN = /\b(oven|backofen|horno)\b/, OVEN_FR = /\bfour\b/;
 const SHUTTER = /\b(shutters?|volets?|rollladen|rolladen|jalousie\w*|persianas?)\b/;
 const GRID = /\b(grid|reseau|linky|netz|red electrica)\b/, EXPORT = /\b(export\w*|injection|einspeisung|vertido)\b/, SOLAR = /\b(solar\w*|solaire|pv|photovolta\w*)\b/;
 
-const calm = (): Sentence => ({ id: 'calm', rule: 'calm', tone: 'calm', icon: 'mdi:check-circle-outline', text: t('All is quiet at home') });
+/* In the texts, ‹…› marks the detail: "The washing machine finished ‹20 min ago›" */
+export const pieces = (marked: string): [string, boolean][] => marked.split(/(‹[^›]*›)/).filter(Boolean).map((s) => (/^‹.*›$/.test(s) ? [s.slice(1, -1), true] : [s, false]));
+const flat = (marked: string): string => marked.replace(/[‹›]/g, '');
+
+const calm = (): Sentence => ({ id: 'calm', rule: 'calm', tone: 'calm', icon: 'mdi:check-circle-outline', text: t('All is quiet at home'), parts: pieces(t('All is quiet at home')) });
 
 /** What the rest of the page says */
-export interface Around { /** Does an Alerts card show it, with its reason? */ explained: (id: string) => boolean; /** Is there an alert in the house? */ alert: () => boolean; /** Is this machine in the live pill? */ pill: (id: string) => boolean }
+export interface Around { /** Does an Alerts card show it, with its reason? */ explained: (id: string, by?: string) => boolean; /** Is there an alert in the house? */ alert: () => boolean; /** Is this machine in the live pill? */ pill: (id: string) => boolean }
 /** Why the entities of the summary matter now: the first reason wins, as in the sentences */
 export const reasonsIn = (list: Sentence[]): Map<string, string> => {
   const out = new Map<string, string>();
@@ -92,7 +97,7 @@ export const reasonsIn = (list: Sentence[]): Map<string, string> => {
 };
 /** The summary without what the page already says elsewhere; never "all is quiet" beside an alert */
 export const beside = (list: Sentence[], a: Around): Sentence[] => {
-  const elsewhere = (s: Sentence) => (!!s.about?.length && s.about.every(a.explained)) || (['appliance-end', 'appliance-trouble'].includes(s.rule) && a.pill(s.id));
+  const elsewhere = (s: Sentence) => (!!s.about?.length && s.about.every((id) => a.explained(id, s.action?.entity))) || (['appliance-end', 'appliance-trouble'].includes(s.rule) && a.pill(s.id));
   const left = list.filter((s) => s.tone !== 'calm' && !elsewhere(s));
   return left.length || list.some((s) => !['calm', 'appliance-end'].includes(s.rule)) || a.alert() ? left : [calm()];
 };
@@ -101,7 +106,7 @@ export const summary = (hass: Hass, facts: Facts = NO_FACTS, o: SummaryOptions =
   const now = o.now || new Date(), H = now.getHours(), told = o.told || (() => false);
   const topic = (x: Topic) => !o.topics?.length || o.topics.includes(x);
   const out: Sentence[] = [];
-  const say = (rule: string, tone: Tone, icon: string, text: string, id = rule, action?: ActionConfig, why?: { about: string[]; reason: string }) => { if (!out.some((s) => s.id === id)) out.push({ id, rule, tone, icon, text: cap(text), action, ...why }); };
+  const say = (rule: string, tone: Tone, icon: string, text: string, id = rule, action?: ActionConfig, why?: { about: string[]; reason: string }) => { if (!out.some((s) => s.id === id)) out.push({ id, rule, tone, icon, text: flat(cap(text)), parts: pieces(cap(text)), action, ...why }); };
   const more = (entity: string): ActionConfig => ({ action: 'more-info', entity });
 
   /* ---------------- The house ---------------- */
@@ -207,7 +212,7 @@ export const summary = (hass: Hass, facts: Facts = NO_FACTS, o: SummaryOptions =
   const see = (e: { entity?: string }) => (e.entity ? more(e.entity) : undefined);
   const key = (e: SummaryEvent) => `event|${e.summary}|${+e.start}`;
   if (calendar) {
-    if (timed[0] && +timed[0].start - +now <= HOUR) say('event-soon', 'now', 'mdi:calendar-clock-outline', t('{event} in {n} min', { event: timed[0].summary, n: Math.max(1, Math.round((+timed[0].start - +now) / 60e3)) }), key(timed[0]), see(timed[0]));
+    if (timed[0] && +timed[0].start - +now <= HOUR) say('event-soon', 'now', 'mdi:calendar-clock-outline', t('{event} ‹in {n} min›', { event: timed[0].summary, n: Math.max(1, Math.round((+timed[0].start - +now) / 60e3)) }), key(timed[0]), see(timed[0]));
     const bin = H >= 17 && facts.events.find((e) => e.bin && sameDay(e.start, tomorrowDate));
     if (bin) say('bins', 'now', 'mdi:trash-can-outline', t('Bins to take out tonight'), 'bins', see(bin));
   }
@@ -217,16 +222,16 @@ export const summary = (hass: Hass, facts: Facts = NO_FACTS, o: SummaryOptions =
 
   /* ---------------- 3. Today ---------------- */
   appliances.filter((m) => m.s.phase === 'done' && m.s.endedAt && +now - m.s.endedAt < 3 * HOUR)
-    .forEach((m) => say('appliance-done', 'day', KIND_ICON[m.a.kind], t('{name} finished {ago} ago', { name: machineName(m.a), ago: agoText((+now - m.s.endedAt!) / 60e3) }), m.id, more(m.id)));
+    .forEach((m) => say('appliance-done', 'day', KIND_ICON[m.a.kind], t('{name} finished ‹{ago} ago›', { name: machineName(m.a), ago: agoText((+now - m.s.endedAt!) / 60e3) }), m.id, more(m.id)));
   if (topic('transport')) of('binary_sensor').filter((st) => st.entity_id.startsWith('binary_sensor.idfm_') && st.state === 'on' && !told(st.entity_id)).forEach((st) => say('traffic', 'day', 'mdi:train-variant', t('{name}: traffic disrupted', { name: nameOf(st) }), st.entity_id, more(st.entity_id)));
   if (topic('weather') && !raining && !snowing) {
     if (rain) say('rain', 'day', 'mdi:weather-rainy', t('Rain from {time}', { time: when(rain) }), 'rain', seeWeather);
     if (snow) say('snow', 'day', 'mdi:weather-snowy', t('Snow from {time}', { time: when(snow) }), 'snow', seeWeather);
   }
   if (calendar) {
-    if (timed[0] && sameDay(timed[0].start, now)) say('event', 'day', 'mdi:calendar-blank-outline', t('{event} at {time}', { event: timed[0].summary, time: at(timed[0].start) }), key(timed[0]), see(timed[0]));
+    if (timed[0] && sameDay(timed[0].start, now)) say('event', 'day', 'mdi:calendar-blank-outline', t('{event} ‹at {time}›', { event: timed[0].summary, time: at(timed[0].start) }), key(timed[0]), see(timed[0]));
     const whole = facts.events.find((e) => !e.bin && e.allDay && e.start <= now && e.end > now);
-    if (whole) say('all-day', 'day', /anniv|birthday|geburtstag|cumple/i.test(whole.summary) ? 'mdi:cake-variant-outline' : 'mdi:calendar-star', t('{event}, today', { event: whole.summary }), key(whole), see(whole));
+    if (whole) say('all-day', 'day', /anniv|birthday|geburtstag|cumple/i.test(whole.summary) ? 'mdi:cake-variant-outline' : 'mdi:calendar-star', t('{event}‹, today›', { event: whole.summary }), key(whole), see(whole));
     const due = facts.todos.filter((x) => { const d = /^\d{4}-\d\d-\d\d$/.test(x.due) ? new Date(`${x.due}T00:00`) : new Date(x.due); return d < now || sameDay(d, now); });
     if (due.length) say('tasks', 'day', 'mdi:checkbox-marked-circle-outline', due.length > 1 ? t('{n} things to do today', { n: due.length }) : t('To do today: {task}', { task: uncap(due[0].summary) }), 'tasks', more(due[0].entity));
   }
@@ -237,7 +242,7 @@ export const summary = (hass: Hass, facts: Facts = NO_FACTS, o: SummaryOptions =
       if (Math.abs(gap) >= 7) say('change', 'day', gap < 0 ? 'mdi:thermometer-minus' : 'mdi:thermometer-plus', gap < 0 ? t('Tomorrow, {n}° colder than today', { n: shown }) : t('Tomorrow, {n}° warmer than today', { n: shown }), 'change', seeWeather);
     }
     const early = calendar && timed.find((e) => sameDay(e.start, tomorrowDate));
-    if (early) say('event-tomorrow', 'day', 'mdi:calendar-arrow-right', t('Tomorrow, {event} at {time}', { event: early.summary, time: at(early.start) }), key(early), see(early));
+    if (early) say('event-tomorrow', 'day', 'mdi:calendar-arrow-right', t('Tomorrow, {event} ‹at {time}›', { event: early.summary, time: at(early.start) }), key(early), see(early));
   }
   /* "Doors and windows closed" (not the shutters) only when it is certain: every sensor answers, and nothing is open, not even for a minute */
   const ways = every.filter((st) => isOpening(st) || isGate(st) || domainOf(st.entity_id) === 'lock');
@@ -246,7 +251,7 @@ export const summary = (hass: Hass, facts: Facts = NO_FACTS, o: SummaryOptions =
   /* ---------------- 4. Good to know ---------------- */
   appliances.filter((m) => m.s.phase === 'running' && m.s.endsAt).forEach((m) => {
     const end = new Date(m.s.endsAt!); end.setMinutes(Math.round(end.getMinutes() / 5) * 5);
-    say('appliance-end', 'info', KIND_ICON[m.a.kind], t('{name} ends around {time}', { name: machineName(m.a), time: at(end) }), m.id, more(m.id));
+    say('appliance-end', 'info', KIND_ICON[m.a.kind], t('{name} ends ‹around {time}›', { name: machineName(m.a), time: at(end) }), m.id, more(m.id));
   });
   if (topic('appliances') && H >= 9 && H < 17) {
     /* Sent to the grid: a sensor of its own, or the grid's one below zero, while the panels produce */
@@ -264,7 +269,7 @@ export const summary = (hass: Hass, facts: Facts = NO_FACTS, o: SummaryOptions =
     const damp = of('sensor', ['humidity']).find((st) => Number(st.state) >= 70 && !!hass.areas?.[areaOf(hass, st.entity_id) || ''] && !isOutside(hass, st.entity_id) && !FRIDGE.test(words(st)));
     if (damp) say('damp', 'info', 'mdi:water-percent', t('{room}: damp air, {value}', { room: hass.areas![areaOf(hass, damp.entity_id)!].name, value: pct(Math.round(Number(damp.state))) }), damp.entity_id, more(damp.entity_id));
   }
-  if (topic('weather') && H >= 5 && H < 11 && today?.temperature != null) say('high', 'info', 'mdi:thermometer', t('High of {value} today', { value: degrees(today.temperature) }), 'high', seeWeather);
+  if (topic('weather') && H >= 5 && H < 11 && today?.temperature != null) say('high', 'info', 'mdi:thermometer', t('High of {value} ‹today›', { value: degrees(today.temperature) }), 'high', seeWeather);
   if (topic('upkeep') && hass.user?.is_admin) {
     /* Home Assistant files updates among the settings: they are not "visible" like the others */
     const updates = Object.values(hass.states).filter((st) => domainOf(st.entity_id) === 'update' && st.state === 'on' && !hass.entities?.[st.entity_id]?.hidden);

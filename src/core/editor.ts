@@ -62,7 +62,7 @@ export const LABELS: Record<string, string> = {
   batteries: 'Watch batteries', silent: 'Say when a device no longer answers', air: 'Say when a room needs air', battery_exclude: 'Batteries to ignore', show_empty: 'Show "All is well" when there is no alert',
   empty_message: 'Message when all is well', max: 'Alerts shown before "+ others"', exclude: 'Entities to ignore', alerts: 'Custom alerts',
   tap_action: 'Tap action', hold_action: 'Long press action', floating: 'Floating bar', items: 'Navigation buttons',
-  show_alerts: 'Show the alerts in this card', chips_icons: 'Chips as a line of icons (a tap opens the list)',
+  show_alerts: 'Show the alerts in this card', chips_icons: 'Chips as round icons (a tap opens the list)',
   summary: 'Show the summary under the greeting', summary_lines: 'Sentences shown before "+ others"', summary_topics: 'Subjects (all if empty; dangers are always told)', summary_calendars: 'Calendars (all if empty)',
   lines: 'Lines', walk_minutes: 'Walking time to the stop', count: 'Departures shown per line',
   span: 'Width (columns)', mobile_span: 'Width on mobile', row_span: 'Height (rows)',

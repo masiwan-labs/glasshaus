@@ -96,10 +96,10 @@ Quatre endroits vous parlent de la maison, chacun avec sa question, pour que rie
 |---|---|---|
 | **Alertes** | Qu'est-ce qui ne va pas ? | une fuite, une fenêtre ouverte sous la pluie, un portail resté ouvert, avec un bouton pour agir quand c'est possible |
 | **Pilule « en cours »**, tout en haut | Qu'est-ce qui est en cours ? | un minuteur, une machine qui tourne, la musique |
-| **Pastilles**, sous le titre | Où en est la maison ? | lumières allumées, volets ouverts, température, qui est là |
+| **Pastilles**, à côté ou sous le titre | Où en est la maison ? | lumières allumées, volets ouverts, température, qui est là |
 | **Résumé du jour**, sous la salutation | Que dois-je savoir aujourd'hui ? | la météo, les rendez-vous, les poubelles, une machine qui a fini |
 
-Sur l'accueil des tableaux de bord automatiques, les alertes, le résumé et les pastilles partagent **une seule carte**, l'en-tête : les alertes d'abord, puis la journée, puis une ligne d'icônes. Touchez une icône et sa liste s'ouvre : les lumières allumées, qui est là, la température de chaque pièce. Sur votre propre tableau de bord, choisissez *Tout en une carte* dans l'éditeur de la card En-tête, puis retirez les cards Alertes et Chips qu'elle remplace. Vous les préférez séparées ? Elles marchent toujours seules.
+Sur l'accueil des tableaux de bord automatiques, les alertes, le résumé et les pastilles partagent **une seule carte**, l'en-tête : une salutation, la journée, des icônes rondes, puis les alertes. Le temps qu'il fait dehors s'y ajoute quand aucune card Météo n'est sur la page, et sur téléphone plusieurs alertes partagent une ligne : un appui les ouvre. Touchez une icône et sa liste s'ouvre : les lumières allumées, qui est là, la température de chaque pièce. Sur votre propre tableau de bord, choisissez *Tout en une carte* dans l'éditeur de la card En-tête, puis retirez les cards Alertes et Chips qu'elle remplace. Vous les préférez séparées ? Elles marchent toujours seules.
 
 Quand deux d'entre eux pourraient dire la même chose, un seul le fait :
 

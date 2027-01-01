@@ -14,7 +14,7 @@ export default {
   title: 'Home', path: 'home', icon: 'mdi:home', type: 'sections', max_columns: 3,
   sections: [
     section(3,
-      full('header', { title: 'My home', home_path: `${B}/home`, summary: true, show_alerts: true, chips_icons: true, badges: [{ entity: 'sensor.outdoor_temperature' }], chips: [
+      full('header', { title: 'My home', home_path: `${B}/home`, summary: true, show_alerts: true, chips_icons: true, chips: [
         { name: 'Climate', temperature: ['living_room', 'kitchen', 'bedroom', 'bathroom'].map((r) => `sensor.${r}_temperature`) },
         { domain: 'light' }, { domain: 'person' }, { domain: 'media_player' }, { domain: 'cover', name: 'Shutters' }],
         alerts: [{ entity: 'binary_sensor.bedroom_window', state: 'on', condition_entity: 'climate.bedroom', condition_state: 'heat', severity: 'warning',

@@ -10,6 +10,8 @@ import { followSettings, motionOn, onSettings } from './settings.ts';
 let offscreen: IntersectionObserver | undefined;
 /* Cards on the page, to light up those showing a device that a voice command has just changed */
 const onPage = new Set<GlassBase>();
+/** Is there such a card on the page? */
+export const cardOnPage = (tag: string): boolean => [...onPage].some((c) => c.localName === tag && !c.hidden);
 export const lightUp = (ids: string[]): void => onPage.forEach((c) => c.classList.toggle('gh-lit', !!ids.length && !!c._hass && c.shows(ids)));
 import type { ActionConfig, CardConfig, Hass, HassEntity } from '../types.ts';
 /* ------------------------------------------------------------------ */

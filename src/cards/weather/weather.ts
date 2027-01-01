@@ -1,4 +1,5 @@
 import { GlassBase } from '../../core/base.ts';
+import { bannersChanged } from '../../core/alerts.ts';
 import { html, svg } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { num, weatherText } from '../../core/utils.ts';
@@ -20,8 +21,9 @@ export class GlassWeatherCard extends GlassBase {
   validate(c) { if (!c.entity) throw new Error(t('"{option}" is required', { option: 'entity (weather.xxx)' })); }
   constructor() { super(); this._fc = {}; }
   watched() { return [this._config.entity, 'sun.sun']; }
-  connectedCallback() { super.connectedCallback(); this._subscribe(); }
-  disconnectedCallback() { super.disconnectedCallback(); this._unsubscribe(); }
+  /* The Header card leaves the weather to this one: told when it comes, and a moment after it goes */
+  connectedCallback() { super.connectedCallback(); this._subscribe(); bannersChanged(); }
+  disconnectedCallback() { super.disconnectedCallback(); this._unsubscribe(); setTimeout(bannersChanged, 400); }
   hassChanged(old) { if (!old) this._subscribe(); }
   _subscribe() {
     if (this._subs || !this._hass || !this._config || !this._hass.connection || !this.isConnected) return;
