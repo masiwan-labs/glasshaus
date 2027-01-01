@@ -1,5 +1,6 @@
 import { html, nothing, svg, type TemplateResult } from 'lit';
 import { live } from 'lit/directives/live.js';
+import { BEAM_CSS } from '../core/styles.ts';
 import { CURVE_LOOK } from '../cards/graph/look.ts';
 import { path, type Dot } from '../cards/graph/curve.ts';
 import type { Hass, HassEntity } from '../types.ts';
@@ -29,10 +30,7 @@ const HOUR = 3600e3;
 export const PARTS_CSS = `
     .pb{min-height:48px;padding:0 12px;border-radius:999px;border:1px solid var(--_line);background:var(--_btn);color:var(--_btnT);font:inherit;font-size:14px;font-weight:700;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;touch-action:manipulation}
     .pb ha-icon{--mdc-icon-size:20px}.pb.pri{background:var(--_accent);color:var(--_accentT);border-color:transparent}.pb.on{background:var(--_on);color:var(--_onT);border-color:transparent}.pb:disabled{opacity:.5;cursor:default}.pb:active{transform:scale(.98)}
-    /* One slider for a light, a fan, a white, a volume: a lying capsule and a round button, the shapes of the switch and the thermostat */
-    .beam{position:relative;height:60px;--b:60px;border-radius:30px;background:var(--_track);box-shadow:inset 0 0 0 1px var(--_line);overflow:hidden;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
-    .beam .vf{position:absolute;left:0;top:0;bottom:0;width:calc(var(--b) + (100% - var(--b)) * var(--v) / 100);border-radius:inherit;background:linear-gradient(90deg,var(--c,var(--_on)),color-mix(in srgb,var(--c,var(--_on)) 72%,#fff))}.beam.none .vf{display:none}
-    .beam b{position:absolute;top:5px;left:calc(5px + (100% - var(--b)) * var(--v) / 100);width:calc(var(--b) - 10px);height:calc(var(--b) - 10px);border-radius:50%;display:grid;place-items:center;background:#fff;color:#4a3208;box-shadow:0 2px 8px rgba(0,0,0,.2)}.beam ha-icon{--mdc-icon-size:24px}.beam.none b{background:var(--_btn);color:var(--_btnT)}
+    ${BEAM_CSS}
     .pw{width:58px;height:58px;padding:0;border:1px solid var(--_line);border-radius:50%;background:var(--_btn);color:var(--_btnT);display:grid;place-items:center;flex:none;cursor:pointer;touch-action:manipulation}.pw ha-icon{--mdc-icon-size:26px}.pw.on{background:var(--_on);color:var(--_onT);border-color:transparent;box-shadow:0 0 30px -10px var(--_on)}.pw:active{transform:scale(.95)}
     .read{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.read .huge{font-size:min(64px,15vw);letter-spacing:-3px;white-space:nowrap}.read .huge.off{letter-spacing:-1.5px}
     .duo{display:flex;align-items:center;gap:12px}.duo.sb{justify-content:space-between;align-items:baseline}

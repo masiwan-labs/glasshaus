@@ -2,6 +2,7 @@ import { GlassBase } from '../../core/base.ts';
 import { html, nothing, type PropertyValues } from 'lit';
 import { icon, stateLabel } from '../../core/utils.ts';
 import { pct, t } from '../../core/i18n.ts';
+import { BEAM_CSS } from '../../core/styles.ts';
 import { stopEvents } from '../../core/lit.ts';
 import { appIcon } from '../../core/media-apps.ts';
 import { clock, nowPlaying, playerCan, playerIds, progressOf } from '../../core/media.ts';
@@ -38,7 +39,7 @@ export class GlassMediaCard extends GlassBase {
     .grp button{width:46px;height:44px;background:none;border:0;color:var(--_text);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
     .grp button+button{border-left:1px solid var(--_line)}.grp ha-icon,.mute ha-icon{--mdc-icon-size:20px}
     .grp button:focus-visible,.mute:focus-visible,.bar:focus-visible{outline:2px solid var(--_accent);outline-offset:-2px}
-    .volume{flex:1;min-width:130px;display:flex;align-items:center;gap:8px}
+    .volume{flex:1;min-width:min(190px,100%);display:flex;align-items:center;gap:8px}
     .mute{width:36px;height:44px;flex:none;margin-left:-6px;background:none;border:0;padding:0;color:var(--_text);cursor:pointer;display:flex;align-items:center;justify-content:center}
     /* The bar is thin, the zone the finger can grab is as tall as a button */
     .bar{flex:1;height:44px;display:flex;align-items:center;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
@@ -46,6 +47,9 @@ export class GlassMediaCard extends GlassBase {
     .rail{position:relative;width:100%;height:6px;border-radius:3px;background:var(--_track);transition:height .15s}
     .rail div{height:100%;border-radius:3px;background:var(--_text);transition:width .4s ease}
     .bar.down .rail{height:10px;border-radius:5px}.bar.down .rail div{transition:none;border-radius:5px}
+    /* The volume: the slider of the details windows, as tall as the buttons beside it */
+    ${BEAM_CSS}
+    .beam{--b:44px;--c:color-mix(in srgb,var(--_text) 34%,transparent);flex:1;min-width:0;height:44px;touch-action:pan-y;-webkit-tap-highlight-color:transparent}.beam .vf{background:var(--c)}.beam:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}
     .prog{display:flex;align-items:center;gap:10px}.prog .bar{height:32px}.prog .rail div{background:var(--_accent);transition:none}
     .time,.pct{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
     /* A fixed width: the bar must not move under the finger when the time gets longer */
@@ -63,6 +67,7 @@ export class GlassMediaCard extends GlassBase {
     .round{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid var(--_line);background:var(--_chip);color:var(--_text);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;transition:transform .15s}
     .round:active{transform:scale(.94)}.round:focus-visible{outline:2px solid var(--_accent);outline-offset:2px}.round ha-icon{--mdc-icon-size:24px}
     .thin{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(var(--_fg),.14)}.thin div{height:100%;background:var(--_accent)}
+    @container (max-width:210px){.volume .pct{display:none}}
     @container (max-width:280px){.top .ic,.foot .ic,.thumb{display:none}.video .foot{gap:8px}.round{width:40px;height:40px}}
     /* One line: the artwork, the title and play/pause */
     .card.one{flex-direction:row;align-items:center;gap:10px;height:auto;min-height:60px;padding:8px 10px;border-radius:calc(var(--_r) - 6px)}
@@ -74,16 +79,16 @@ export class GlassMediaCard extends GlassBase {
   bar(key: string, value: number, label: string, text: (v: number) => string, set?: (v: number) => void) {
     const held = this._held?.bar === key ? this._held : null;
     const v = held ? held.v : value;
-    const rail = html`<div class="rail"><div style="width:${v}%"></div></div>`;
+    const big = key === 'vol', rail = html`<div class="rail"><div style="width:${v}%"></div></div>`;
     if (!set) return html`<div class="bar fixed" id=${key} role="progressbar" aria-label=${label} aria-valuenow=${Math.round(v)} aria-valuetext=${text(v)}>${rail}</div>`;
     const at = (e: PointerEvent) => {
-      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-      return Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100));
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect(), edge = big ? r.height / 2 : 0; // the round button stays under the finger
+      return Math.max(0, Math.min(100, ((e.clientX - r.left - edge) / (r.width - 2 * edge)) * 100));
     };
     const show = (x: number, down: boolean) => { clearTimeout(this._release); this._held = { bar: key, v: x, down }; this.redraw(); };
     const drop = () => { this._held = null; this.redraw(); };
     const send = (x: number) => { show(x, false); set(x); this._release = setTimeout(drop, 1500); };
-    return html`<div class="bar ${held?.down ? 'down' : ''}" id=${key} role="slider" tabindex="0" aria-label=${label} aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(v)} aria-valuetext=${text(v)}
+    return html`<div class="${big ? `beam ${v > 0 ? '' : 'none'}` : 'bar'} ${held?.down ? 'down' : ''}" style=${big ? `--v:${v}` : nothing} id=${key} role="slider" tabindex="0" aria-label=${label} aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(v)} aria-valuetext=${text(v)}
       @pointerdown=${(e: PointerEvent) => { if (e.button) return; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); show(at(e), true); }}
       @pointermove=${(e: PointerEvent) => { if (this._held?.down && this._held.bar === key) show(at(e), true); }}
       @pointerup=${(e: PointerEvent) => { if (this._held?.down) send(at(e)); }}
@@ -91,7 +96,7 @@ export class GlassMediaCard extends GlassBase {
       @keydown=${(e: KeyboardEvent) => {
         const step = ({ ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5 } as Record<string, number>)[e.key];
         if (step) { e.preventDefault(); send(Math.max(0, Math.min(100, v + step))); }
-      }}>${rail}</div>`;
+      }}>${big ? html`<div class="vf"></div><b></b>` : rail}</div>`;
   }
 
   template() {
