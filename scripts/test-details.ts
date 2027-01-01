@@ -141,6 +141,16 @@ const windows = async (page: Page) => {
   await pop('.add input').fill('Eggs'); await pop('.add input').press('Enter');
   is('todo.shopping_list: adding', (await sent(page)).map((c) => c.slice(0, 3)), [['todo', 'add_item', { item: 'Eggs' }]]);
   await shut(page);
+  /* The warmth rises in the capsule as it does on the card: the same light, kept from one state to the next so that it fades in */
+  await panel(page, { id: 'climate.living_room', attributes: { hvac_action: 'idle' }, shows: [] });
+  const glow = () => pop('.pillow .air').evaluate((el) => { const w = window as any, same = w.air === el; w.air = el; return [el.classList.contains('on'), el.classList.contains('cold'), same]; });
+  const turns = async (state: string, hvac_action: string) => {
+    await page.evaluate(([s, act]) => { const p = document.querySelector('glasshaus-popup') as any, h = p._hass, st = h.states['climate.living_room']; p.hass = { ...h, states: { ...h.states, 'climate.living_room': { ...st, state: s, attributes: { ...st.attributes, hvac_action: act } } } }; }, [state, hvac_action]);
+    await page.waitForTimeout(60);
+    return glow();
+  };
+  is('climate.living_room: the light of the heating', [(await glow()).slice(0, 2), await turns('heat', 'heating'), await turns('heat', 'idle'), await turns('cool', 'cooling')], [[false, false], [true, false, true], [false, false, true], [true, true, true]]);
+  await shut(page);
   /* The bead on a curve tells the value of its time, and a longer time is asked again */
   for (const id of ['sensor.living_room_temperature', 'climate.living_room']) {
     await panel(page, { id, shows: [] });

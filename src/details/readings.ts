@@ -84,7 +84,7 @@ export const loadHeat = async (p: GlassPopup, id: string) => {
 const spans = (all: Heat[], from: number, to: number): Stretch[] => stretches(all.map((x) => ({ t: x.t, s: x.busy ? 'on' : 'off' })), from, to).filter((x) => x.s === 'on');
 
 export const thermostatWindow: Draw = (p, st) => {
-  const a = st.attributes, step = a.target_temp_step || 0.5, target = a.temperature, now = a.current_temperature, cool = a.hvac_action === 'cooling' || st.state === 'cool', busy = ['heating', 'cooling', 'preheating'].includes(a.hvac_action);
+  const a = st.attributes, step = a.target_temp_step || 0.5, target = a.temperature, now = a.current_temperature, cool = a.hvac_action === 'cooling' || st.state === 'cool', busy = a.hvac_action ? ['heating', 'cooling', 'preheating'].includes(a.hvac_action) : ['heat', 'cool'].includes(st.state);
   const move = (by: number) => () => {
     const v = Math.round((Number(p.st!.attributes.temperature) + by) * 10) / 10;
     if (v >= (a.min_temp ?? -99) && v <= (a.max_temp ?? 199)) p.call('climate', 'set_temperature', { temperature: v });
@@ -102,7 +102,7 @@ export const thermostatWindow: Draw = (p, st) => {
     let pen = false;
     return asks.map((h) => { if (h.v === undefined) { pen = false; return ''; } const d = `${pen ? 'L' : 'M'}${h.a.toFixed(2)} ${y(h.v).toFixed(2)}H${h.b.toFixed(2)}`; pen = true; return d; }).join('');
   };
-  const pillow = html`<div class="pillow ${busy ? 'busy' : ''}">${target != null ? html`<button class="rb" data-step="-${step}" aria-label=${t('Lower')} @click=${move(-step)}>${icon('mdi:minus')}</button>` : ''}<div class="aim ${target == null ? 'text' : ''}">${asked}</div>
+  const pillow = html`<div class="pillow"><div class="air ${busy ? 'on' : ''} ${cool ? 'cold' : ''}"></div>${target != null ? html`<button class="rb" data-step="-${step}" aria-label=${t('Lower')} @click=${move(-step)}>${icon('mdi:minus')}</button>` : ''}<div class="aim ${target == null ? 'text' : ''}">${asked}</div>
         ${target != null ? html`<button class="rb" data-step=${step} aria-label=${t('Raise')} @click=${move(step)}>${icon('mdi:plus')}</button>` : ''}</div>`;
   return {
     sub: [words, a.current_humidity != null ? t('humidity {value}', { value: pct(num(a.current_humidity, 0)) }) : ''].filter(Boolean).join(' · '), cls: cool ? 'cools' : '',
@@ -119,9 +119,7 @@ export const READINGS_CSS = `
     .words{font-size:30px}
     .plot{margin-top:34px}.wait2{height:150px;display:grid;place-items:center}.tag{position:absolute;width:120px;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none}
     .columns{display:flex;align-items:end;gap:4px;height:120px;margin-top:24px}.columns i{flex:1;border-radius:5px;background:var(--_accent)}
-    .pillow{--c:var(--_line);display:flex;align-items:center;justify-content:space-between;width:164px;height:58px;padding:0 6px;border-radius:30px;background:var(--_chip);box-shadow:inset 0 0 0 1.5px var(--c)}
-    .pillow.busy{--c:color-mix(in srgb,var(--_heatG) 75%,transparent);background:radial-gradient(90% 120% at 50% 120%,color-mix(in srgb,var(--_heatG) 42%,transparent),transparent),var(--_chip);box-shadow:inset 0 0 0 1.5px var(--c),0 0 26px -12px var(--_heatG)}
-    .cools .pillow.busy{--c:color-mix(in srgb,var(--_coolG) 75%,transparent);background:radial-gradient(90% 120% at 50% 120%,color-mix(in srgb,var(--_coolG) 42%,transparent),transparent),var(--_chip);box-shadow:inset 0 0 0 1.5px var(--c),0 0 26px -12px var(--_coolG)}
-    .pillow .rb{width:46px;height:46px}.pillow .rb ha-icon{--mdc-icon-size:22px}.aim{flex:1;text-align:center;font-size:22px;font-weight:700;letter-spacing:-.5px;white-space:nowrap}.aim.text{font-size:18px}
+    .pillow{position:relative;display:flex;align-items:center;justify-content:space-between;width:164px;height:58px;padding:0 6px;border-radius:30px;background:var(--_chip);box-shadow:inset 0 0 0 1.5px var(--_line)}
+    .pillow>:not(.air){position:relative}.pillow .rb{width:46px;height:46px}.pillow .rb ha-icon{--mdc-icon-size:22px}.aim{flex:1;text-align:center;font-size:22px;font-weight:700;letter-spacing:-.5px;white-space:nowrap}.aim.text{font-size:18px}
     .hot{fill:var(--_heatG)}.cools .hot{fill:var(--_coolG)}
     .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:10px;font-size:13px;color:var(--_muted)}.legend span{display:flex;align-items:center;gap:6px}.legend .da{width:16px;border-top:2.2px dashed var(--_muted)}.legend .ho{width:16px;height:6px;border-radius:3px;background:var(--_heatG)}.cools .legend .ho{background:var(--_coolG)}`;
