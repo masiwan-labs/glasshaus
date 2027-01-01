@@ -36,8 +36,8 @@ Prenez tout, ou seulement les cards : elles marchent aussi avec votre thème et 
 
 ## En action
 
-<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions-fr.webp" alt="Un tour de l'accueil, les lumières allumées listées d'un appui sur leur icône, le salon ouvert depuis sa card, un appui sur le plafonnier, un glissé sur le lampadaire, un appui long qui ouvre son panneau de détails où l'on règle finement l'intensité, puis retour à l'accueil" width="32.68%">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="Le tableau de bord sur ordinateur" width="64.32%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions-fr.webp" alt="Un tour de l'accueil, les lumières allumées listées d'un appui sur leur icône, le salon ouvert depuis sa card, un appui sur le plafonnier, un glissé sur le lampadaire, un appui long qui ouvre son panneau de détails où l'on règle finement l'intensité, puis retour à l'accueil" width="32.18%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="Le tableau de bord sur ordinateur" width="64.82%"></p>
 <p align="center"><sub>L'animation sur téléphone, et la même vue sur grand écran, en quatre colonnes.</sub></p>
 
 L'animation commence par un tour de l'accueil, puis ouvre le salon depuis sa card. Ensuite, au doigt, directement sur les cards :
@@ -60,7 +60,7 @@ Touchez une card pour voir sa page : exemple YAML, toutes les options et configu
 <!-- Generated from the card info files by "npm run gallery" (and by the "README images" workflow): do not edit by hand. -->
 <h3 align="center">Accueil</h3>
 <p align="center">
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/header/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/header.webp" alt="En-tête: Le haut de votre accueil en une carte : salutation, alertes, résumé du jour, et des icônes qui ouvrent leur liste" title="En-tête" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/header/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/header.webp" alt="En-tête: Le haut de votre accueil en une carte peu haute : la salutation et ce qui compte le plus maintenant ; un appui ouvre les alertes, le résumé du jour et la maison en chiffres" title="En-tête" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/chips/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/chips.webp" alt="Pastilles: Pastilles de résumé (lumières allumées, présence, températures…)" title="Pastilles" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/people/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/people.webp" alt="Personnes: Qui est à la maison : présence, zone, depuis quand et batterie du téléphone" title="Personnes" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/calendar/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/calendar.webp" alt="Agenda et tâches: Les événements à venir en liste, semaine ou mois, le jour des poubelles, et des listes de tâches à cocher d'un toucher" title="Agenda et tâches" width="32%"></a>
