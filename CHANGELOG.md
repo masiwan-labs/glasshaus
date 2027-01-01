@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.19.0](https://github.com/masiwan-labs/glasshaus/compare/v0.18.0...v0.19.0) (2027-01-01)
+
+
+### Features
+
+* choose how a graph is drawn, and read any moment with a finger ([#225](https://github.com/masiwan-labs/glasshaus/issues/225)) ([7424377](https://github.com/masiwan-labs/glasshaus/commit/7424377bb67a81c6accb1bbc207767d8767a7f1a))
+* clearer room pages, with no cut or repeated words ([#221](https://github.com/masiwan-labs/glasshaus/issues/221)) ([39dd311](https://github.com/masiwan-labs/glasshaus/commit/39dd311e957246123e59bcbda371bf7f3bc9b42f))
+* coloured icons on the Weather card ([#232](https://github.com/masiwan-labs/glasshaus/issues/232)) ([2f5ada5](https://github.com/masiwan-labs/glasshaus/commit/2f5ada55cffe1e1fcd5cb33cbcc808fc1c968d0d))
+* **header:** a greeting, the day with its icons, and round icons in one card ([#234](https://github.com/masiwan-labs/glasshaus/issues/234)) ([87d7341](https://github.com/masiwan-labs/glasshaus/commit/87d7341646e182884275e253f14c62c3a2fc0ec1))
+* **header:** a low glass capsule that unfolds ([#238](https://github.com/masiwan-labs/glasshaus/issues/238)) ([2c0db93](https://github.com/masiwan-labs/glasshaus/commit/2c0db93cf9f2fa8a48bb3107ba0ef078f199281a))
+* **header:** the day in two sentences in the folded capsule ([#241](https://github.com/masiwan-labs/glasshaus/issues/241)) ([3797daf](https://github.com/masiwan-labs/glasshaus/commit/3797dafa23e623f657fd7371126c1323e844b4a7))
+* new details windows, one look for all of them ([#231](https://github.com/masiwan-labs/glasshaus/issues/231)) ([cc7d768](https://github.com/masiwan-labs/glasshaus/commit/cc7d768d63cfb918fd62cb59a5ae34305be1bbd6))
+
+
+### Bug fixes
+
+* devices that are off no longer stand out on the light themes ([#222](https://github.com/masiwan-labs/glasshaus/issues/222)) ([e9db9d0](https://github.com/masiwan-labs/glasshaus/commit/e9db9d017b4ebe335e331c4ffbfc4293def660e2))
+* energy flow lines no longer cross the names ([#223](https://github.com/masiwan-labs/glasshaus/issues/223)) ([4dc978f](https://github.com/masiwan-labs/glasshaus/commit/4dc978f6b97453b46df66c62251e920e2ee9a8b3))
+* the warmth rises gently in the thermostat's window, as on its card ([#237](https://github.com/masiwan-labs/glasshaus/issues/237)) ([a0aae6e](https://github.com/masiwan-labs/glasshaus/commit/a0aae6e6f89d489582b70f33e21986dbe88682d8))
+
+
+### Documentation
+
+* new pictures and texts for the header, the details windows and the weather ([#239](https://github.com/masiwan-labs/glasshaus/issues/239)) ([974e27c](https://github.com/masiwan-labs/glasshaus/commit/974e27c0eb06cbdf37821b9d72ce6359ba17f176))
+* show the new look and the graphs in the guides and on the website ([#229](https://github.com/masiwan-labs/glasshaus/issues/229)) ([56a8d00](https://github.com/masiwan-labs/glasshaus/commit/56a8d002e3c48d814b62d86e3c6b5b7f590ad53d))
+
 ## [0.18.0](https://github.com/masiwan-labs/glasshaus/compare/v0.17.1...v0.18.0) (2026-12-29)
 
 
