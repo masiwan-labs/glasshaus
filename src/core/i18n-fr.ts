@@ -1274,5 +1274,5 @@ export const FR: Record<string, string> = {
   "Hour": "Heure",
   "{temp} asked": "{temp} demandés",
   "Source": "Source",
-  "Chips as round icons (a tap opens the list)": "Pastilles en icônes rondes (un appui ouvre la liste)",
+  "Chips as icons (a tap opens the list)": "Pastilles en icônes (un appui ouvre la liste)",
 };
