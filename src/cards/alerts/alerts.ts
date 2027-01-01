@@ -21,18 +21,23 @@ export class GlassAlertsCard extends GlassBase {
   connectedWhileHidden = true;
   /** In the Header card (show_alerts), which draws the glass around it */
   get inside(): boolean { return this.hasAttribute('inside'); }
-  constructor() { super(); this._open = false; }
+  declare _fold: boolean;
+  /** Set by the Header card on a phone: several alerts share one line, unfolded by a tap; a single one keeps its button */
+  set fold(v: boolean) { if (v !== this._fold) { this._fold = v; this.redraw(); } }
+  get folded(): boolean { return !!this._fold && (this._list?.length ?? 0) > 1; }
+  constructor() { super(); this._open = false; this._fold = false; }
   connectedCallback() { super.connectedCallback(); addBanner(this); this._off = onBanners(() => this.redraw()); this._tick = setInterval(() => this.redraw(), 60e3); }
   disconnectedCallback() { super.disconnectedCallback(); removeBanner(this); this._off?.(); clearInterval(this._tick); }
   /** This card looks after the alerts of this entity: all of them, or only its own rules (auto: false) */
   tells(id: string): boolean { return !!this._config && (this._config.auto !== false || !!this._list?.some((x) => x.id === id)); }
-  /** On screen, found by the card itself: it says why it matters now, and the summary of the day doesn't */
-  explains(id: string): boolean { return !this.hidden && this.visible().some((x) => x.id === id && x.found); }
+  /** On screen, found by the card itself: it says why it matters now, and the summary of the day doesn't.
+      So does a rule of your own on the same pair, such as a window (id) and its heating (by) */
+  explains(id: string, by?: string): boolean { return !this.hidden && (this.folded ? this._list : this.visible()).some((x) => x.id === id && (x.found || (!!by && x.by === by))); }
   count(): number { return this._list?.length ?? 0; }
   /** On one line, a single alert is shown as it is; several become a summary, unfolded by a tap */
   visible() {
     const list = this._list || [], c = this._config;
-    return this._open ? list : list.slice(0, c?.one_line ? (list.length > 1 ? 0 : 1) : c?.max ?? 3);
+    return this._open ? list : list.slice(0, c?.one_line || this.folded ? (list.length > 1 ? 0 : 1) : c?.max ?? 3);
   }
   needsRedraw(o, n) { return o.states !== n.states; }
   alerts() {
@@ -53,14 +58,15 @@ export class GlassAlertsCard extends GlassBase {
         hit = hit && !!cs && (r.condition_state == null || [].concat(r.condition_state).map(String).includes(cs.state));
       }
       if (!hit) return;
-      out.push({ id: r.entity, sev: r.severity || 'warning', icon: r.icon || defaultIcon(st), title: r.message || `${name(st)}${t(': ')}${stateLabel(h, st)}`,
+      out.push({ id: r.entity, by: r.condition_entity, sev: r.severity || 'warning', icon: r.icon || defaultIcon(st), title: r.message || `${name(st)}${t(': ')}${stateLabel(h, st)}`,
         sub: r.secondary || since(st.last_changed), action: r.action ? { label: r.action.label || t('Act'), run: r.action } : null });
     });
     const seen = new Set();
     return out.filter((x) => (seen.has(x.id + x.title) ? false : seen.add(x.id + x.title))).sort((a, b) => SEV[a.sev] - SEV[b.sev] || Number(!!b.why) - Number(!!a.why));
   }
   css() {
-    return `${this.inside ? `:host{container-type:inline-size}.card.al{background:none;border:0!important;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:20px!important}.more{justify-self:center}
+    return `${this.inside ? `:host{container-type:inline-size}.card.al{background:none;border:0!important;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:22px!important;box-shadow:var(--_ring)}.more{justify-self:center}
+    .al .ic{width:auto;height:auto;background:none;box-shadow:none;margin:0 2px 0 4px;animation:none}.card.al,.one .card.al{padding:8px 8px 8px 12px}.al .act{min-height:38px;padding:8px 14px;background:var(--_chip);box-shadow:var(--_ring);color:var(--_text)}
     @container (min-width:900px){.list{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}}` : ''}.list{display:flex;flex-direction:column;gap:8px}
     .card.al{display:flex;align-items:center;gap:12px;padding:calc(10px * var(--ghs-pad, 1)) 10px calc(10px * var(--ghs-pad, 1)) 12px;border-radius:calc(var(--_r) - 6px)}
     .card.al .tint{position:absolute;inset:0;pointer-events:none}
@@ -74,6 +80,8 @@ export class GlassAlertsCard extends GlassBase {
     /* One line: lower rows, and a summary that unfolds */
     .one .card.al{padding:7px 8px 7px 10px;gap:10px}.one .al .ic{width:36px;height:36px}.one .al .ic ha-icon{--mdc-icon-size:19px}
     .one .tt,.one .al .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.one .act{padding:6px 12px;min-height:36px}
+    .fold .al:not(.sum) :is(.tt,.lbl){white-space:normal}
+    .fold .al .ic{width:auto;height:auto}
     .chev{position:relative;flex:none;margin-right:6px;--mdc-icon-size:22px;transition:transform .25s}.open .chev{transform:rotate(180deg)}
     @media (prefers-reduced-motion:reduce){.critical .ic{animation:none}.chev{transition:none}}`;
   }
@@ -92,14 +100,14 @@ export class GlassAlertsCard extends GlassBase {
   template() {
     const list = this._list;
     if (!list.length) return this._config.show_empty ? html`<div class="card ok">${icon('mdi:check-circle-outline')}<span class="lbl">${this._config.empty_message || t('All is well at home')}</span></div>` : html``;
-    const one = !!this._config.one_line;
+    const one = !!this._config.one_line || this.folded;
     const max = this._config.max ?? 3, shown = this.visible();
     const toggle = () => { this._open = !this._open; this.redraw(); };
     const act = (x) => () => {
       if (x.action.svc) this._hass.callService(x.action.svc[0], x.action.svc[1], { entity_id: x.id });
       else runAction(this, this._hass, x.action.run, x.id);
     };
-    return html`<div class="list${one ? ' one' : ''}">${one && list.length > 1 ? this.summary(list, toggle) : ''}${shown.map((x) => html`<div class="card al ${x.sev} press" tabindex="0" role="button" ${x.checkup && this._hass.panels?.glasshaus ? press(() => navigate('/glasshaus?tab=checkup')) : this.press(x.id, { action: 'more-info' })}><div class="tint"></div>
+    return html`<div class="list${this._config.one_line ? ' one' : this.folded ? ' one fold' : ''}">${one && list.length > 1 ? this.summary(list, toggle) : ''}${shown.map((x) => html`<div class="card al ${x.sev} press" tabindex="0" role="button" ${x.checkup && this._hass.panels?.glasshaus ? press(() => navigate('/glasshaus?tab=checkup')) : this.press(x.id, { action: 'more-info' })}><div class="tint"></div>
         <div class="ic">${icon(x.icon)}</div><div class="tx"><div class="tt">${x.title}</div><div class="lbl m">${x.sub}</div></div>
         ${x.action ? html`<button class="act" ${stopEvents()} @click=${act(x)}>${x.action.label}</button>` : ''}</div>`)}
       ${!one && list.length > max ? html`<button class="more" @click=${toggle}>${this._open ? t('Show less') : plural(list.length - max, '+ {n} other', '+ {n} others')}</button>` : ''}</div>`;

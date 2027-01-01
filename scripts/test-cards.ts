@@ -92,6 +92,35 @@ for (const theme of THEMES) {
     }
   }
 }
+/* The Header card with its neighbours: it leaves the weather to a Weather card, and folds several alerts on a phone only */
+if (cards.includes('glasshaus-header-card')) {
+  const own = ['Water under the sink', 'Freezer open'].map((name) => ({ entity: 'sun.sun', not_state: 'nothing', name }));
+  const alone = { summary: true, show_alerts: true, chips_icons: true, alerts: own };
+  await page.setViewportSize({ width: 1000, height: 900 });
+  const seen = await page.evaluate(async (config) => {
+    const view = document.querySelector('.view'), hass = (view as any).__hass;
+    const add = (tag, cfg, width) => { const el = document.createElement(tag) as any; el.setConfig({ type: `custom:${tag}`, ...cfg }); el.style.cssText = `width:${width}px`; view.appendChild(el); el.hass = hass; return el; };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const look = (el) => { const al = el.shadowRoot.querySelector('glasshaus-alerts-card').shadowRoot; return { weather: el.shadowRoot.textContent.includes('outside'), folded: !!al.querySelector('.sum'), rows: al.querySelectorAll('.al:not(.sum)').length }; };
+    view.innerHTML = ''; await wait(500);
+    const header = add('glasshaus-header-card', config, 390); await wait(200);
+    const phone = look(header);
+    header.shadowRoot.querySelector('glasshaus-alerts-card').shadowRoot.querySelector('.sum')?.click(); await wait(100);
+    const opened = look(header);
+    header.shadowRoot.querySelector('glasshaus-alerts-card').shadowRoot.querySelector('.sum')?.click();
+    header.style.width = '900px'; await wait(200);
+    const computer = look(header);
+    const weather = add('glasshaus-weather-card', { entity: 'weather.home' }, 390); await wait(300);
+    const beside = look(header);
+    weather.remove(); await wait(700);
+    return { phone, opened, computer, beside, after: look(header) };
+  }, alone);
+  const expect = (ok, what) => { if (!ok) errors.push(`glasshaus-header-card with its neighbours: ${what} (${JSON.stringify(seen)})`); };
+  expect(seen.phone.folded && !seen.phone.rows, 'several alerts should share one line on a phone');
+  expect(seen.opened.rows >= 2, 'a tap should unfold the alerts');
+  expect(!seen.computer.folded && seen.computer.rows >= 2, 'the alerts should all show on a computer');
+  expect(seen.phone.weather && !seen.beside.weather && seen.after.weather, 'the weather outside should show only without a Weather card');
+}
 await browser.close();
 
 if (process.env.REPORT) {

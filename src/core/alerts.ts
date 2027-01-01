@@ -36,7 +36,7 @@ export const ageOf = (st: HassEntity): number => (Date.now() - new Date(st.last_
 /** Alerts cards on the page, and the summary of the day: what they tell isn't said again by the live pill */
 interface AlertsBanner {
   isConnected: boolean; tells(id: string): boolean;
-  /** Alerts card only: is this alert on screen, with room for its reason? */ explains?(id: string): boolean;
+  /** Alerts card only: is this alert on screen, with room for its reason? */ explains?(id: string, by?: string): boolean;
   /** Alerts card only: how many alerts it has */ count?(): number;
 }
 const banners = new Set<AlertsBanner>();
@@ -68,7 +68,7 @@ export const giveReasons = (reasons: Map<string, string>): void => { if (!same(s
 export const reasonOf = (id: string): string | undefined => said.reasons.get(id);
 export const pillShows = (ids: string[]): void => { if (!same(said.pill, ids)) { said.pill = new Set(ids); bannersChanged(); } };
 export const inPill = (id: string): boolean => said.pill.has(id);
-export const explainedByBanner = (id: string): boolean => [...banners].some((c) => c.isConnected && !!c.explains?.(id));
+export const explainedByBanner = (id: string, by?: string): boolean => [...banners].some((c) => c.isConnected && !!c.explains?.(id, by));
 /** Alerts told by the page's Alerts cards; undefined without such a card */
 export const bannerCount = (): number | undefined => { const cards = [...banners].filter((c) => c.isConnected && c.count); return cards.length ? cards.reduce((n, c) => n + c.count!(), 0) : undefined; };
 
