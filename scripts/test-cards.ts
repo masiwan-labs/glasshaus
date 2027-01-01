@@ -92,7 +92,7 @@ for (const theme of THEMES) {
     }
   }
 }
-/* The Header card with its neighbours: it leaves the weather to a Weather card, and its capsule keeps one line until a tap */
+/* The Header card with its neighbours: it leaves the weather to a Weather card, and its capsule keeps one line and two sentences until a tap */
 if (cards.includes('glasshaus-header-card')) {
   const own = ['Water under the sink', 'Freezer open'].map((name) => ({ entity: 'sun.sun', not_state: 'nothing', name }));
   const alone = { summary: true, show_alerts: true, chips_icons: true, chips: [{ domain: 'light' }], alerts: own };
@@ -102,7 +102,7 @@ if (cards.includes('glasshaus-header-card')) {
     const add = (tag, cfg, width) => { const el = document.createElement(tag) as any; el.setConfig({ type: `custom:${tag}`, ...cfg }); el.style.cssText = `width:${width}px`; view.appendChild(el); el.hass = hass; return el; };
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const look = (el) => { const r = el.shadowRoot, al = r.querySelector('glasshaus-alerts-card'), count = Number(r.querySelector('.go')?.textContent);
-      return { height: Math.round(el.offsetHeight), weather: r.textContent.includes('outside'), count, line: r.querySelector('.say')?.textContent.trim(), rows: al.offsetHeight ? al.shadowRoot.querySelectorAll('.al').length : 0, house: !!r.querySelector('.stats') }; };
+      return { height: Math.round(el.offsetHeight), weather: r.textContent.includes('outside'), count, line: r.querySelector('.say')?.textContent.trim(), day: r.querySelectorAll('.also').length, rest: r.querySelector('.rest')?.textContent || '', rows: al.offsetHeight ? al.shadowRoot.querySelectorAll('.al').length : 0, house: !!r.querySelector('.stats') }; };
     view.innerHTML = ''; await wait(500);
     const header = add('glasshaus-header-card', config, 390); await wait(200);
     const tap = async () => { header.shadowRoot.querySelector('.go').click(); await wait(150); };
@@ -116,7 +116,8 @@ if (cards.includes('glasshaus-header-card')) {
     return { closed, opened, beside, after, again };
   }, alone);
   const expect = (ok, what) => { if (!ok) errors.push(`glasshaus-header-card with its neighbours: ${what} (${JSON.stringify(seen)})`); };
-  expect(seen.closed.height < 95 && !seen.closed.rows && !seen.closed.house && !!seen.closed.line, 'the capsule should show the greeting and one line');
+  expect(seen.closed.height < 165 && !seen.closed.rows && !seen.closed.house && !!seen.closed.line, 'the capsule should stay low, with the greeting and one line');
+  expect(seen.closed.day === 2 && /^\+\d+$/.test(seen.closed.rest) && !seen.opened.day, 'folded, the capsule should tell two sentences of the day and how many are left');
   expect(seen.closed.count >= 2 && seen.opened.rows === seen.closed.count && seen.opened.house, 'a tap should unfold every alert counted, and the house');
   expect(seen.again.height === seen.closed.height && !seen.again.rows, 'another tap should fold the capsule');
   expect(seen.opened.weather && !seen.beside.weather && seen.after.weather, 'the weather outside should show only without a Weather card');

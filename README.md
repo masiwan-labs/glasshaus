@@ -36,8 +36,8 @@ Take it all, or only the cards: they also work with your current theme and dashb
 
 ## In action
 
-<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions.webp" alt="A tour of the home view, the header unfolded by a tap on its button, with the alerts, the day and the lights that are on, the living room opened from its card, a tap on the ceiling light, a slide on the floor lamp, a long press that opens its details panel where the brightness is fine-tuned, then back home" width="32.68%">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="The dashboard on a computer" width="64.32%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions.webp" alt="A tour of the home view, the header unfolded by a tap on its button, with the alerts, the day and the lights that are on, the living room opened from its card, a tap on the ceiling light, a slide on the floor lamp, a long press that opens its details panel where the brightness is fine-tuned, then back home" width="32.18%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="The dashboard on a computer" width="64.82%"></p>
 <p align="center"><sub>The phone animation, and the same view on a large screen, in four columns.</sub></p>
 
 The animation starts with a look around the home view and opens the living room from its card. Then, with a finger, right on the cards:
@@ -60,7 +60,7 @@ Tap a card to open its page: YAML example, every option and a configurator.
 <!-- Generated from the card info files by "npm run gallery" (and by the "README images" workflow): do not edit by hand. -->
 <h3 align="center">Home</h3>
 <p align="center">
-<a href="https://glasshaus.masiwan-labs.workers.dev/cards/header/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/header.webp" alt="Header: The top of your home page in one card: greeting, alerts, summary of the day, and icons that open their list" title="Header" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/header/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/header.webp" alt="Header: The top of your home page in one low card: the greeting and the most important thing now; a tap unfolds the alerts, the summary of the day and the house in figures" title="Header" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/chips/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/chips.webp" alt="Chips: Summary chips (lights on, presence, temperatures…)" title="Chips" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/people/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/people.webp" alt="People: Who is home: presence, zone, time since arriving and phone battery" title="People" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/calendar/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/calendar.webp" alt="Calendar and tasks: Upcoming events as a list, a week or a month, bin day, and to-do lists you tick with a tap" title="Calendar and tasks" width="32%"></a>
@@ -174,9 +174,9 @@ At the top of the dashboards, a small **live pill** shows what is going on: the 
 
 **Glass notifications** slide in at the top of every open screen, wall tablets included: a machine has finished, someone rings, a leak, a room to air. Your automations can show their own with the action `glasshaus.notify`.
 
-**The top of your home in one card**: a greeting and one line, the most important thing now. A tap unfolds the rest: the alerts with their buttons, the **summary of the day**, and the house in figures (the lights on, who is home). The summary says "It is raining, and the bedroom window is open", "Bins to take out tonight", "All is quiet at home". Fixed rules, no artificial intelligence, nothing leaves your home. It tells the day; the alerts tell what is wrong, the live pill what is going on. [Who says what](docs/INSTALLATION.md#who-says-what)
+**The top of your home in one card**: a greeting, the most important thing now, and the day in two sentences. A tap unfolds the rest: the alerts with their buttons, the **summary of the day**, and the house in figures (the lights on, who is home). The summary says "It is raining, and the bedroom window is open", "Bins to take out tonight", "All is quiet at home". Fixed rules, no artificial intelligence, nothing leaves your home. It tells the day; the alerts tell what is wrong, the live pill what is going on. [Who says what](docs/INSTALLATION.md#who-says-what)
 
-<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/home.webp" alt="The home page on a phone, in three steps: the header closed on one line, the header unfolded with the alerts, the day and the house in figures, then the weather window with its curve and its hours" width="99%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/home.webp" alt="The home page on a phone, in three steps: the header closed, with an alert and two sentences of the day, the header unfolded with the alerts, the day and the house in figures, then the weather window with its curve and its hours" width="99%"></p>
 
 **A house check-up** in the panel: the batteries to change, the devices that no longer answer, and those without a room, which one tap puts in the right place. On your dashboards, the Alerts card tells you when there is something to look at. [How it works](docs/INSTALLATION.md#the-house-check-up)
 
