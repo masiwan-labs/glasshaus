@@ -23,12 +23,12 @@ interface Case {
   slides?: Record<string, Call>;
 }
 const CASES: Case[] = [
-  { id: 'light.hallway', shows: ['Hallway', '70%', 'Turn off', 'Warm', 'Cold'], taps: { '[data-act=toggle]': ['homeassistant', 'toggle'] },
+  { id: 'light.hallway', shows: ['Hallway', '70%', 'Brightness', 'Warm', 'Cold'], taps: { '[data-act=toggle]': ['homeassistant', 'toggle'] },
     slides: { brightness: ['light', 'turn_on', { brightness_pct: 25 }], kelvin: ['light', 'turn_on', { color_temp_kelvin: 3125 }] }, attributes: { min_color_temp_kelvin: 2000, max_color_temp_kelvin: 6500 } },
   { id: 'light.living_room_lamp', shows: ['On for', 'Whites'], taps: { '[data-sw="0"]': ['light', 'turn_on', { rgb_color: '*' }] } },
   { id: 'cover.patio_door', shows: ['Patio door', 'Open', 'Close'], slides: { position: ['cover', 'set_cover_position', { position: 25 }] },
     taps: { '[data-svc=open_cover]': ['cover', 'open_cover'], '[data-svc=stop_cover]': ['cover', 'stop_cover'], '[data-svc=close_cover]': ['cover', 'close_cover'] } },
-  { id: 'fan.living_room', state: 'on', shows: ['On for', '40%', 'Turn off', 'Oscillation', 'Mode'], slides: { percentage: ['fan', 'set_percentage', { percentage: 25 }] },
+  { id: 'fan.living_room', state: 'on', shows: ['On for', '40%', 'Speed', 'Oscillation', 'Mode'], slides: { percentage: ['fan', 'set_percentage', { percentage: 25 }] },
     taps: { '[data-act=toggle]': ['homeassistant', 'toggle'], '[data-osc]': ['fan', 'oscillate', { oscillating: true }], '[data-fpreset=nature]': ['fan', 'set_preset_mode', { preset_mode: 'nature' }] } },
   { id: 'media_player.living_room_speaker', shows: ['Lo-fi Beats', 'Chill Station', '40%', '3:08', 'Spotify', 'Turn off'], slides: { volume: ['media_player', 'volume_set', { volume_level: 0.25 }] },
     taps: { '[data-svc=media_previous_track]': ['media_player', 'media_previous_track'], '[data-svc=media_play_pause]': ['media_player', 'media_play_pause'], '[data-svc=media_next_track]': ['media_player', 'media_next_track'],
@@ -90,9 +90,9 @@ const drag = async (page: Page, sel: string, from: [number, number], to: [number
   await page.mouse.move(...at(from)); await page.mouse.down(); await page.mouse.move(...at(to), { steps: 6 }); await page.mouse.up();
   await page.waitForTimeout(60);
 };
-/** To a quarter: from the bottom for the vertical sliders, from the left for the others */
-const quarter = (page: Page, key: string) => (['brightness', 'position', 'percentage'].includes(key)
-  ? drag(page, `glasshaus-popup [data-k=${key}]`, [0.5, 0.5], [0.5, 0.75]) : drag(page, `glasshaus-popup [data-k=${key}]`, [0.5, 0.5], [0.25, 0.5]));
+/** To a quarter: from the bottom for a shutter, from the left for the others (the round button stays whole inside its capsule) */
+const quarter = (page: Page, key: string) => (key === 'position'
+  ? drag(page, `glasshaus-popup [data-k=${key}]`, [0.5, 0.5], [0.5, 0.75]) : page.locator(`glasshaus-popup [data-k=${key}]`).evaluate((el) => 0.25 + (el.clientHeight / el.clientWidth) * 0.25).then((x) => drag(page, `glasshaus-popup [data-k=${key}]`, [0.5, 0.5], [x, 0.5])));
 /** The calls, without their entity; a drag lands within a point of the target */
 const simple = (id: string, calls: Call[], wanted: Call) => calls.map(([d, s, { entity_id, ...data } = {}]) => {
   const asked = wanted[2] || {}, off = entity_id === id ? [] : [`on ${entity_id}`];

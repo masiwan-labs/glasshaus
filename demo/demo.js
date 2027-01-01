@@ -271,7 +271,7 @@
     }
     /* Someone's day: work from half past eight to quarter to six, the way there and back */
     if (d === 'person') return [['home', 0], ['not_home', 8.5], [named('Work'), 9.2], ['not_home', 17.5], ['home', 18.2]].map(([s, h]) => ({ s, lu: new Date(end).setHours(Math.floor(h), (h % 1) * 60, 0, 0) / 1000 })).filter((p) => p.lu * 1000 <= end - 600e3);
-    if (d === 'switch' || d === 'input_boolean' || (d === 'light' && st.attributes.brightness == null)) {
+    if (['switch', 'input_boolean', 'light', 'fan'].includes(d)) {
       const day = (h) => new Date(end).setHours(Math.floor(h), (h % 1) * 60, 0, 0), runs = [[7.2, 7.6], [13, 13.3], [16.5, 16.7]].map((r) => r.map(day)).filter(([, to]) => to < end - 1800e3);
       return [{ s: 'off', lu: start / 1000 }, ...runs.flatMap(([from, to]) => [{ s: 'on', lu: from / 1000 }, { s: 'off', lu: to / 1000 }]), ...(st.state === 'on' ? [{ s: 'on', lu: (Date.parse(st.last_changed)) / 1000 }] : [])];
     }

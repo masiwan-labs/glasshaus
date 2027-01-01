@@ -3,7 +3,7 @@ import { live } from 'lit/directives/live.js';
 import { icon, stateLabel } from '../core/utils.ts';
 import { clock, nowPlaying, playerCan, progressOf } from '../core/media.ts';
 import { pct, t } from '../core/i18n.ts';
-import { choice, type Draw } from './parts.ts';
+import { beam, choice, type Draw } from './parts.ts';
 /* ------------------------------------------------------------------ */
 /* Music and video: the artwork fills the window                       */
 /* ------------------------------------------------------------------ */
@@ -22,7 +22,7 @@ export const mediaWindow: Draw = (p, st) => {
       ${off ? '' : html`<div class="keys"><button class="nb" data-svc="media_previous_track" aria-label=${t('Previous')} @click=${svc('media_previous_track')}>${icon('mdi:skip-previous')}</button>
         <button class="nb play" data-svc="media_play_pause" aria-label=${now.playing ? t('Pause') : t('Play')} @click=${svc('media_play_pause')}>${icon(now.playing ? 'mdi:pause' : 'mdi:play')}</button>
         <button class="nb" data-svc="media_next_track" aria-label=${t('Next')} @click=${svc('media_next_track')}>${icon('mdi:skip-next')}</button></div>
-      ${vol != null ? html`<div class="duo vol">${mute ? muteButton : icon('mdi:volume-medium')}<div class="hs" data-k="volume" style="--v:${vol}%" role="slider" aria-label=${t('Volume')} aria-valuenow=${vol} tabindex="0" ${p.slider('volume', false)}><div class="vf"></div></div><span data-say="volume" .textContent=${live(pct(vol))}></span></div>` : ''}
+      ${vol != null ? html`<div class="duo vol">${mute ? muteButton : icon('mdi:volume-medium')}${beam(p, 'volume', vol, t('Volume'), '')}<span data-say="volume" .textContent=${live(pct(vol))}></span></div>` : ''}
       ${steps ? html`<div class="duo vol"><button class="nb" data-svc="volume_down" aria-label=${t('Volume down')} @click=${svc('volume_down')}>${icon('mdi:volume-minus')}</button><button class="nb" data-svc="volume_up" aria-label=${t('Volume up')} @click=${svc('volume_up')}>${icon('mdi:volume-plus')}</button>${vol == null && mute ? muteButton : ''}</div>` : ''}`}
       ${off || !a.source_list?.length ? '' : choice(t('Source'), a.source_list.map((x: string) => ({ key: x, text: x, on: x === a.source })), 'src', (x) => p.call('media_player', 'select_source', { source: x }))}
       <div class="duo after"><button class="pb" data-svc=${off ? 'turn_on' : 'turn_off'} @click=${svc(off ? 'turn_on' : 'turn_off')}>${icon('mdi:power')}${off ? t('Turn on') : t('Turn off')}</button></div>`,
@@ -36,5 +36,5 @@ export const MEDIA_CSS = `
     .cover{aspect-ratio:1;max-height:min(340px,42vh);margin:0 auto;border-radius:24px;background:#26242f center/cover;box-shadow:0 20px 50px rgba(0,0,0,.4)}.cover.none{display:grid;place-items:center;max-height:190px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}.cover ha-icon{--mdc-icon-size:72px}
     .what{margin:18px 0 12px}.what .m{font-size:15px;min-height:20px}.bar2{height:6px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}.bar2 i{display:block;height:100%;background:#fff;border-radius:3px}.music .axis{font-variant-numeric:tabular-nums}
     .nb{width:60px;height:60px;padding:0;border:0;border-radius:50%;background:none;color:inherit;display:grid;place-items:center;flex:none;cursor:pointer;touch-action:manipulation}.nb:active{transform:scale(.95)}.keys{display:flex;align-items:center;justify-content:center;gap:26px;margin:8px 0 14px}.keys ha-icon{--mdc-icon-size:38px}.play{width:72px;height:72px;background:#fff;color:#2b2136}
-    .vol{justify-content:center}.vol .nb{width:44px;height:44px;margin-left:-10px}.vol .hs{flex:1;height:44px;border:0;background:none;border-radius:0}.vol .hs::before{content:'';position:absolute;left:0;right:0;top:17px;height:10px;border-radius:5px;background:rgba(255,255,255,.25)}.vol .hs .vf{top:17px;bottom:auto;height:10px;border-radius:5px;background:#fff;opacity:1}.vol span{font-size:14px;font-weight:700;min-width:42px;text-align:right}
-    .vol .hs{position:relative;cursor:pointer;touch-action:none}.vol .hs .vf{position:absolute;left:0;width:var(--v)}.music .pb{background:var(--_chip);color:#fff}.music .link,.music .foot .m{color:#fff}`;
+    .vol{justify-content:center}.vol .nb{width:44px;height:44px;margin-left:-10px}.vol .beam{flex:1;height:48px;--b:48px;margin:0;--c:rgba(255,255,255,.5);background:rgba(255,255,255,.14)}.vol .beam b,.vol .beam.none b{background:#fff;color:#2b2136}.vol span{font-size:14px;font-weight:700;min-width:42px;text-align:right}
+    .music .pb{background:var(--_chip);color:#fff}.music .link,.music .foot .m{color:#fff}`;

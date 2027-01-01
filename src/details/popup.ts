@@ -21,7 +21,7 @@ import { BASE_CSS } from '../core/styles.ts';
 /* ------------------------------------------------------------------ */
 /* The window itself: opening, closing, sliders, history. What each kind of device shows is drawn in the files next to this one
    (weather.ts, devices.ts, media.ts, daily.ts, readings.ts, vacuum.ts), with the pieces they share (parts.ts): one curve, one
-   ribbon of the day, one capsule to choose, one kind of button. Amber: on, or chosen. Accent: what is measured, and the main action. */
+   ribbon of the day, one slider, one capsule to choose, one kind of button. Amber: on, or chosen. Accent: what is measured, and the main action. */
 /* Domains whose panel says nothing when the device no longer answers */
 const SILENT = new Set(['weather', 'timer', 'light', 'climate', 'cover', 'fan', 'lock', 'switch', 'input_boolean', 'automation', 'media_player']);
 const PASSAGES = ['motion', 'occupancy', 'presence', 'moving'];
@@ -196,7 +196,7 @@ export class GlassPopup extends LitElement {
       else if (d === 'calendar') await loadEvents(this, id);
       else if (d === 'climate') await loadHeat(this, id);
       else if (d === 'sensor' || d === 'binary_sensor') await this._loadHistory(id);
-      else if (['person', 'device_tracker', 'switch', 'input_boolean'].includes(d) || (d === 'light' && !(st.attributes.supported_color_modes || []).some((m: string) => m !== 'onoff') && st.attributes.brightness == null)) await loadToday(this, id);
+      else if (['person', 'device_tracker', 'switch', 'input_boolean', 'light', 'fan'].includes(d)) await loadToday(this, id);
     } catch (e) { /* no history, no events: the window shows the rest */ }
   }
   private async _loadHistory(id: string) {
@@ -218,16 +218,20 @@ export class GlassPopup extends LitElement {
   _refresh() { if (!this._id) return; this._first = false; this.requestUpdate(); }
   call(domain: string, service: string, data: Record<string, any> = {}) { return safeCall(this._hass, [domain, service, { entity_id: this._shown, ...data }]); }
 
+  /** A white between the warmest and the coldest of the lamp */
+  private _kelvin(v: number) { const a = this.st!.attributes, mn = a.min_color_temp_kelvin || 2000, mx = a.max_color_temp_kelvin || 6500; return Math.round(mn + (v / 100) * (mx - mn)); }
   /* What a slider shows during the gesture */
   private _level(k: string, el: HTMLElement, v: number) {
     const say = (text: string) => { const to = this.renderRoot.querySelector(`[data-say=${k}]`); if (to) to.textContent = text; };
-    el.style.setProperty('--v', `${v}%`);
-    if (k === 'brightness') {
-      el.querySelector('.vl')!.textContent = v <= 0 ? t('light|Off') : pct(Math.round(v)); el.classList.toggle('low', v < 62); el.classList.toggle('none', v <= 0);
-      const halo = this.renderRoot.querySelector<HTMLElement>('[data-halo]'); if (halo) halo.style.opacity = String(v / 200);
-    } else if (k === 'position') say(openText(v));
-    else if (k === 'volume') say(pct(Math.round(v)));
-    else if (k === 'percentage') { el.querySelector('.vl')!.textContent = v <= 0 ? t('Off') : pct(Math.round(v)); el.classList.toggle('low', v < 62); el.classList.toggle('none', v <= 0); }
+    const beam = el.classList.contains('beam'), off = v <= 0;
+    el.style.setProperty('--v', beam ? String(v) : `${v}%`);
+    if (k === 'position') return say(openText(v));
+    if (k === 'kelvin') return say(`${Math.round(this._kelvin(v) / 50) * 50} K`);
+    el.classList.toggle('none', off);
+    if (k === 'volume') return say(pct(Math.round(v)));
+    say(off ? (k === 'brightness' ? t('light|Off') : t('Off')) : pct(Math.round(v)));
+    this.renderRoot.querySelector(`[data-say=${k}]`)?.classList.toggle('off', off);
+    const halo = this.renderRoot.querySelector<HTMLElement>('[data-halo]'); if (halo) halo.style.opacity = String(v / 200);
   }
   /* Nothing changed in the house: the slider goes back to the value of the last render */
   private async _putBack(k: string) {
@@ -239,10 +243,9 @@ export class GlassPopup extends LitElement {
   }
   /* Slider gestures: drag, or keyboard arrows; the value is only sent on release */
   slider(k: string, green: boolean) {
-    const st = this.st!; const a = st.attributes;
     const send = (v: number) => {
       if (k === 'brightness') return v <= 0 ? this.call('light', 'turn_off') : this.call('light', 'turn_on', { brightness_pct: Math.round(v) });
-      if (k === 'kelvin') { const mn = a.min_color_temp_kelvin || 2000; const mx = a.max_color_temp_kelvin || 6500; return this.call('light', 'turn_on', { color_temp_kelvin: Math.round(mn + (v / 100) * (mx - mn)) }); }
+      if (k === 'kelvin') return this.call('light', 'turn_on', { color_temp_kelvin: this._kelvin(v) });
       if (k === 'position') return this.call('cover', 'set_cover_position', { position: Math.round(v) });
       if (k === 'volume') return this.call('media_player', 'volume_set', { volume_level: Math.round(v) / 100 });
       if (k === 'percentage') return this.call('fan', 'set_percentage', { percentage: Math.round(v) });
@@ -252,7 +255,7 @@ export class GlassPopup extends LitElement {
     return slider({
       at: (el, e) => {
         const r = el.getBoundingClientRect();
-        const f = green ? (r.bottom - e.clientY) / r.height : (e.clientX - r.left) / r.width;
+        const f = green ? (r.bottom - e.clientY) / r.height : (e.clientX - r.left - r.height / 2) / (r.width - r.height); // the round button stays under the finger
         return Math.max(0, Math.min(100, f * 100));
       },
       show: (el, v) => this._level(k, el, v),

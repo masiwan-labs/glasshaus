@@ -116,7 +116,7 @@ export const thermostatWindow: Draw = (p, st) => {
 };
 
 export const READINGS_CSS = `
-    .read{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.read .huge{font-size:min(64px,15vw);letter-spacing:-3px;white-space:nowrap}.words{font-size:30px}
+    .words{font-size:30px}
     .plot{margin-top:34px}.wait2{height:150px;display:grid;place-items:center}.tag{position:absolute;width:120px;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none}
     .columns{display:flex;align-items:end;gap:4px;height:120px;margin-top:24px}.columns i{flex:1;border-radius:5px;background:var(--_accent)}
     .pillow{--c:var(--_line);display:flex;align-items:center;justify-content:space-between;width:164px;height:58px;padding:0 6px;border-radius:30px;background:var(--_chip);box-shadow:inset 0 0 0 1.5px var(--c)}
