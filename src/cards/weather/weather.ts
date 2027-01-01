@@ -1,10 +1,11 @@
 import { GlassBase } from '../../core/base.ts';
 import { html, svg } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import { WEATHER_ICON, icon, num, weatherText } from '../../core/utils.ts';
+import { num, weatherText } from '../../core/utils.ts';
 import { hourText, locale, t } from '../../core/i18n.ts';
 import { SCENES, SCENE_CSS, sceneArt } from './scenes.ts';
-import { isNight, momentNow } from './sky.ts';
+import { weatherDrawing } from './icons.ts';
+import { isNight, momentAt, momentNow } from './sky.ts';
 import type { Scene } from './scenes.ts';
 /* ------------------------------------------------------------------ */
 /* 3. Weather                                                          */
@@ -50,11 +51,12 @@ export class GlassWeatherCard extends GlassBase {
     .hours{flex:1;min-width:0;position:relative}
     .hrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
     .h{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600}
-    .h ha-icon{--mdc-icon-size:20px}.h .t{opacity:.85}
+    /* A soft shade behind each drawing: a white cloud stays readable over the clouds of the background */
+    .wx{display:block;flex:none;--cl:#fff;--rain:#a9dcff;background:radial-gradient(closest-side,rgba(10,18,34,.3),transparent)}.h .t{opacity:.85}
     .curve{width:100%;height:34px;display:block;margin:2px 0}
     .days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(34px,1fr);gap:12px}.days.solo{flex:1}
     .d{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;min-width:0}
-    .d ha-icon{--mdc-icon-size:22px}.bar{width:5px;height:30px;border-radius:3px;background:linear-gradient(var(--_heatI),var(--_coolI));opacity:.9}
+    .bar{width:5px;height:30px;border-radius:3px;background:linear-gradient(var(--_heatI),var(--_coolI));opacity:.9}
     /* Narrow card (a phone): the days go under the hours, across the whole width, instead of beside them */
     @container (max-width:520px){.bottom{flex-direction:column;align-items:stretch;gap:14px}.days{gap:4px}}
     ${SCENE_CSS}${this._config.compact ? this.compactCss() : ''}`;
@@ -63,30 +65,31 @@ export class GlassWeatherCard extends GlassBase {
   compactCss() {
     return `.card.mini{min-height:0;padding:calc(12px * var(--ghs-pad, 1)) calc(16px * var(--ghs-pad, 1));flex-direction:row;align-items:center;justify-content:flex-start;gap:8px 28px}
     .mini .scrim{background:rgba(10,18,34,.34)}
-    .now{display:flex;align-items:center;gap:10px;min-width:0}.now>ha-icon{--mdc-icon-size:30px;flex:none}
+    .now{display:flex;align-items:center;gap:10px;min-width:0}
     .mini .temp{font-size:34px;letter-spacing:-1px;flex:none}
     .txt{min-width:0}.txt>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txt .cond{line-height:1.3}
     .sub{font-size:12px;font-weight:600;line-height:1.3;opacity:.9}
     .next{flex:1;min-width:0;height:22px;overflow:hidden;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px}
     .n{height:22px;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;white-space:nowrap}
-    .n ha-icon{--mdc-icon-size:17px}.n .t{font-weight:600;opacity:.9}
+    .n .t{font-weight:600;opacity:.9}
     @container (max-width:520px){.card.mini{flex-direction:column;align-items:stretch;justify-content:center}.next{flex:none}}
     @container (max-width:220px){.now .txt{display:none}}`;
   }
   compact(bg: unknown, name: string, cond: string, hourly: any[], daily: any[]) {
     const c = this._config;
     const a = this.st(c.entity)!.attributes;
-    const forecastIcon = (f) => icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy');
     /* The current hour and today are already on the first line */
     const next = c.show_hourly !== false
-      ? hourly.slice(1).map((f) => html`<div class="n"><span class="t">${hourText(f.datetime)}</span>${forecastIcon(f)}<span>${num(f.temperature, 0)}°</span></div>`)
-      : c.show_daily ? daily.slice(1, (c.days || 3) + 1).map((f) => html`<div class="n"><span class="t">${new Date(f.datetime).toLocaleDateString(locale(), { weekday: 'short' })}</span>${forecastIcon(f)}<span>${num(f.temperature, 0)}° / ${num(f.templow, 0)}°</span></div>`) : [];
+      ? hourly.slice(1).map((f) => html`<div class="n"><span class="t">${hourText(f.datetime)}</span>${this.drawing(f, 20)}<span>${num(f.temperature, 0)}°</span></div>`)
+      : c.show_daily ? daily.slice(1, (c.days || 3) + 1).map((f) => html`<div class="n"><span class="t">${new Date(f.datetime).toLocaleDateString(locale(), { weekday: 'short' })}</span>${this.drawing(f, 20, true)}<span>${num(f.temperature, 0)}° / ${num(f.templow, 0)}°</span></div>`) : [];
     const hilo = daily[0] ? ` · ${num(daily[0].temperature, 0)}° / ${num(daily[0].templow, 0)}°` : '';
     return html`<div class="cq"><div class="card mini press" tabindex="0" role="button" ${this.press(c.entity, c.tap_action, c.hold_action, { action: 'more-info' })}>${bg}<div class="scrim"></div>
-      <div class="z now">${icon(WEATHER_ICON[cond] || 'mdi:weather-partly-cloudy')}<div class="temp">${num(a.temperature, 0)}°</div>
+      <div class="z now">${unsafeHTML(weatherDrawing(cond, isNight(this._hass), 34))}<div class="temp">${num(a.temperature, 0)}°</div>
         <div class="txt"><div class="cond">${weatherText(cond)}</div><div class="sub">${name}${hilo}</div></div></div>
       ${next.length ? html`<div class="z next">${next}</div>` : ''}</div></div>`;
   }
+  /** The coloured drawing of a forecast, with its moon at night: the same as in the details window */
+  drawing(f: any, size: number, day = false) { return unsafeHTML(weatherDrawing(f.condition, !day && momentAt(this._hass, Date.parse(f.datetime)) === 'night', size)); }
   template() {
     const c = this._config;
     const st = this.st(c.entity);
@@ -110,11 +113,11 @@ export class GlassWeatherCard extends GlassBase {
       curve = html`<svg class="curve" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true">${svg`<polyline points=${pts} fill="none" stroke="color-mix(in srgb, var(--_accent) 60%, #fff)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}</svg>`;
     }
     const hours = hourly.length && c.show_hourly !== false ? html`<div class="hours">
-        <div class="hrow">${hourly.map((f) => html`<div class="h">${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span>${num(f.temperature, 0)}°</span></div>`)}</div>
+        <div class="hrow">${hourly.map((f) => html`<div class="h">${this.drawing(f, 24)}<span>${num(f.temperature, 0)}°</span></div>`)}</div>
         ${curve}
         <div class="hrow">${hourly.map((f, i) => html`<div class="h"><span class="t">${i === 0 ? t('Now') : hourText(f.datetime)}</span></div>`)}</div>
       </div>` : '';
-    const days = c.show_daily && daily.length ? html`<div class="days ${hours ? '' : 'solo'}">${daily.slice(0, c.days || 3).map((f, i) => html`<div class="d"><span>${i === 0 ? t('Today') : new Date(f.datetime).toLocaleDateString(locale(), { weekday: 'short' })}</span>${icon(WEATHER_ICON[f.condition] || 'mdi:weather-partly-cloudy')}<span>${num(f.temperature, 0)}°</span><div class="bar"></div><span>${num(f.templow, 0)}°</span></div>`)}</div>` : '';
+    const days = c.show_daily && daily.length ? html`<div class="days ${hours ? '' : 'solo'}">${daily.slice(0, c.days || 3).map((f, i) => html`<div class="d"><span>${i === 0 ? t('Today') : new Date(f.datetime).toLocaleDateString(locale(), { weekday: 'short' })}</span>${this.drawing(f, 26, true)}<span>${num(f.temperature, 0)}°</span><div class="bar"></div><span>${num(f.templow, 0)}°</span></div>`)}</div>` : '';
     return html`<div class="cq"><div class="card press" tabindex="0" role="button" ${this.press(c.entity, c.tap_action, c.hold_action, { action: 'more-info' })}>${bg}<div class="scrim ${img ? '' : 'soft'}"></div>
       <div class="z"><div class="loc">${name}</div>
         <div class="temp">${num(a.temperature, 0)}°</div>
