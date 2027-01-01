@@ -101,7 +101,7 @@ if (cards.includes('glasshaus-header-card')) {
     const view = document.querySelector('.view'), hass = (view as any).__hass;
     const add = (tag, cfg, width) => { const el = document.createElement(tag) as any; el.setConfig({ type: `custom:${tag}`, ...cfg }); el.style.cssText = `width:${width}px`; view.appendChild(el); el.hass = hass; return el; };
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    const look = (el) => { const al = el.shadowRoot.querySelector('glasshaus-alerts-card').shadowRoot; return { weather: el.shadowRoot.textContent.includes('outside'), folded: !!al.querySelector('.sum'), rows: al.querySelectorAll('.al:not(.sum)').length }; };
+    const look = (el) => { const al = el.shadowRoot.querySelector('glasshaus-alerts-card').shadowRoot; return { weather: el.shadowRoot.textContent.includes('outside'), folded: !!al.querySelector('.sum'), rows: al.querySelectorAll('.al:not(.sum)').length, inside: al.querySelectorAll('.pack .al:not(.sum)').length }; };
     view.innerHTML = ''; await wait(500);
     const header = add('glasshaus-header-card', config, 390); await wait(200);
     const phone = look(header);
@@ -117,8 +117,8 @@ if (cards.includes('glasshaus-header-card')) {
   }, alone);
   const expect = (ok, what) => { if (!ok) errors.push(`glasshaus-header-card with its neighbours: ${what} (${JSON.stringify(seen)})`); };
   expect(seen.phone.folded && !seen.phone.rows, 'several alerts should share one line on a phone');
-  expect(seen.opened.rows >= 2, 'a tap should unfold the alerts');
-  expect(!seen.computer.folded && seen.computer.rows >= 2, 'the alerts should all show on a computer');
+  expect(seen.opened.inside >= 2, 'a tap should unfold the alerts inside their panel');
+  expect(!seen.computer.folded && !seen.computer.inside && seen.computer.rows >= 2, 'the alerts should all show on a computer');
   expect(seen.phone.weather && !seen.beside.weather && seen.after.weather, 'the weather outside should show only without a Weather card');
 }
 await browser.close();
