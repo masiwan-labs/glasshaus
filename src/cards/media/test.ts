@@ -14,7 +14,7 @@ export default [
   { name: 'TV turned off', config: { entity: 'media_player.my_tv' }, states: tv('off', 'tv'), contains: ['My TV', 'Off'], excludes: ['Building'], draws: ['.one'], hides: ['.glow', '.disc', '#play'] },
   { name: 'speaker turned off, that can be turned on', config: { entity: 'media_player.den' }, states: [['media_player.den', 'off', { friendly_name: 'Den', supported_features: 128 | 16384 }]], contains: ['Den', 'Off'], draws: ['.one #on'] },
   { name: 'video over its picture', config: { entity: 'media_player.projector' }, contains: ['Building a cabin', 'YouTube', 'Projector'], excludes: ['8:32', '35'] },
-  { name: 'same player as music', config: { entity: 'media_player.projector', media_layout: 'music' }, contains: ['Building a cabin', '8:32', '-15:46', '35'], draws: ['.knob#vol[role=slider]'] },
+  { name: 'same player as music', config: { entity: 'media_player.projector', media_layout: 'music' }, contains: ['Building a cabin', '8:32', '-15:46', '35'] },
   { name: 'live stream without a position', config: { entity: 'media_player.kitchen_radio' }, contains: ['Morning Show'], excludes: [':'] },
   { name: 'only what the player can do', config: { entity: 'media_player.my_tv' }, states: [
     ['media_player.my_tv', 'playing', { friendly_name: 'My TV', device_class: 'tv', media_title: 'News', supported_features: 1 | 8 | 1024 }, 'tv']], contains: ['News'], excludes: ['%'] },

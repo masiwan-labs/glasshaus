@@ -46,10 +46,6 @@ export class GlassMediaCard extends GlassBase {
     .rail{position:relative;width:100%;height:6px;border-radius:3px;background:var(--_track);transition:height .15s}
     .rail div{height:100%;border-radius:3px;background:var(--_text);transition:width .4s ease}
     .bar.down .rail{height:10px;border-radius:5px}.bar.down .rail div{transition:none;border-radius:5px}
-    /* The volume has the round button of the sliders in the details windows, in small: the thin bar stays light on the card */
-    .knob{--k:18px}.knob .rail div{width:calc(var(--k) / 2 + (100% - var(--k)) * var(--v) / 100);background:color-mix(in srgb,var(--_text) 60%,transparent);transition:none}
-    .knob .rail b{position:absolute;top:50%;left:calc((100% - var(--k)) * var(--v) / 100);width:var(--k);height:var(--k);margin-top:calc(var(--k) / -2);border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.35),0 0 0 .5px rgba(0,0,0,.12)}
-    .knob.down .rail{height:6px}
     .prog{display:flex;align-items:center;gap:10px}.prog .bar{height:32px}.prog .rail div{background:var(--_accent);transition:none}
     .time,.pct{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
     /* A fixed width: the bar must not move under the finger when the time gets longer */
@@ -78,17 +74,16 @@ export class GlassMediaCard extends GlassBase {
   bar(key: string, value: number, label: string, text: (v: number) => string, set?: (v: number) => void) {
     const held = this._held?.bar === key ? this._held : null;
     const v = held ? held.v : value;
-    const knob = key === 'vol' && !!set;
-    const rail = html`<div class="rail"><div style=${knob ? nothing : `width:${v}%`}></div>${knob ? html`<b></b>` : ''}</div>`;
+    const rail = html`<div class="rail"><div style="width:${v}%"></div></div>`;
     if (!set) return html`<div class="bar fixed" id=${key} role="progressbar" aria-label=${label} aria-valuenow=${Math.round(v)} aria-valuetext=${text(v)}>${rail}</div>`;
     const at = (e: PointerEvent) => {
-      const r = (e.currentTarget as HTMLElement).getBoundingClientRect(), edge = knob ? 9 : 0; // the round button stays under the finger
-      return Math.max(0, Math.min(100, ((e.clientX - r.left - edge) / (r.width - 2 * edge)) * 100));
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      return Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100));
     };
     const show = (x: number, down: boolean) => { clearTimeout(this._release); this._held = { bar: key, v: x, down }; this.redraw(); };
     const drop = () => { this._held = null; this.redraw(); };
     const send = (x: number) => { show(x, false); set(x); this._release = setTimeout(drop, 1500); };
-    return html`<div class="bar ${knob ? 'knob' : ''} ${held?.down ? 'down' : ''}" style=${knob ? `--v:${v}` : nothing} id=${key} role="slider" tabindex="0" aria-label=${label} aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(v)} aria-valuetext=${text(v)}
+    return html`<div class="bar ${held?.down ? 'down' : ''}" id=${key} role="slider" tabindex="0" aria-label=${label} aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(v)} aria-valuetext=${text(v)}
       @pointerdown=${(e: PointerEvent) => { if (e.button) return; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); show(at(e), true); }}
       @pointermove=${(e: PointerEvent) => { if (this._held?.down && this._held.bar === key) show(at(e), true); }}
       @pointerup=${(e: PointerEvent) => { if (this._held?.down) send(at(e)); }}
