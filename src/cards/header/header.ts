@@ -94,7 +94,7 @@ export class GlassHeaderCard extends GlassBase {
   /** The live pill leaves out what is read here */
   tells(id: string): boolean { return this.shown().some((s) => s.id === id || !!s.about?.includes(id)); }
   shown(): Sentence[] {
-    if (this.whole && !this._open) { const s = this.headline()?.sentence; return s ? [s] : []; }
+    if (this.whole && !this._open) { const s = this.headline()?.sentence; return [...(s ? [s] : []), ...this.also(s).slice(0, this.beneath)]; }
     return this._more ? this._list : this._list.slice(0, this.most);
   }
   /** Sentences before "+2": unfolded, the capsule has more room */
@@ -153,6 +153,14 @@ export class GlassHeaderCard extends GlassBase {
     if (first && first.tone !== 'calm') return say(first);
     return facts.length ? { tone: '', text: facts[0].text } : first && say(first);
   }
+  /** Folded, the day stays in view under the line: the sentences it does not already say, two at most, then "+3" for what is left */
+  get beneath(): number { return Math.min(2, this._config.summary_lines ?? 2); }
+  also(told?: Sentence): Sentence[] { return this._list.filter((s) => s !== told && s.tone !== 'calm'); }
+  today(told: Sentence | undefined, left: number) {
+    const all = this.also(told), list = all.slice(0, this.beneath), rest = all.length - list.length + left;
+    if (!list.length) return '';
+    return html`<div class="today">${list.map((s, i) => html`<div class="also ${s.tone}" data-rule=${s.rule}>${icon(s.icon)}<span>${s.parts.map(([text, detail]) => (detail ? html`<em>${text}</em>` : text))}</span>${rest > 0 && i === list.length - 1 ? html`<b class="rest" aria-label=${plural(rest, '+ {n} other', '+ {n} others')}>+${rest}</b>` : ''}</div>`)}</div>`;
+  }
   capsule(home: unknown) {
     const c = this._config, open = this._open, n = this._told.length, line = this.headline(), facts = this.facts(), chips = !!c.chips?.length;
     /* Nothing more to show than the line: no button */
@@ -164,7 +172,7 @@ export class GlassHeaderCard extends GlassBase {
     const said = open && more ? html`<div class="say">${count || day}</div>` : !line ? '' : act
       ? html`<div class="say press ${line.tone}" tabindex="0" role="button" ${press(() => runAction(this, this._hass, act))}>${line.text}</div>` : html`<div class="say ${line.tone}">${line.text}</div>`;
     return html`<div class="card one ${open && more ? 'open' : ''}"><div class="hd ${more ? 'more' : ''}" @click=${more ? toggle : undefined}>
-        <div class="t">${home ? html`<h1><span class="press" id="home" tabindex="0" role="button" ${stopEvents()} ${home}>${this.greeting()}</span></h1>` : html`<h1>${this.greeting()}</h1>`}${said}</div>
+        <div class="t">${home ? html`<h1><span class="press" id="home" tabindex="0" role="button" ${stopEvents()} ${home}>${this.greeting()}</span></h1>` : html`<h1>${this.greeting()}</h1>`}${said}${open ? '' : this.today(line?.sentence, n ? facts.filter((f) => f.warn).length : 0)}</div>
         ${more ? html`<button type="button" class="go ${n ? this._told[0].sev : ''}" aria-expanded=${String(open)} aria-label=${[count, t('Summary of the day')].filter(Boolean).join(', ')}>${n && !open ? n : icon('mdi:chevron-down')}</button>` : ''}</div>
       <div class="in" ?hidden=${!open || !more}>${this._alerts || ''}${open ? html`${this.sentences(facts.map((f) => f.row))}
         ${chips ? html`<div class="house">${c.chips_icons ? html`${this.icons()}${this.unfolded()}` : chipsRow(this, c.chips)}</div>` : ''}` : ''}</div></div>`;
@@ -214,6 +222,9 @@ export class GlassHeaderCard extends GlassBase {
     h1{margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}#home{border-radius:10px}
     .say{display:flex;align-items:center;gap:7px;margin-top:3px;font-size:14px;line-height:1.35;font-weight:600;color:var(--_muted);animation:said .4s both}.say em{font-style:normal;font-weight:500}
     .say span{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.say ha-icon{--mdc-icon-size:17px;flex:none}
+    .today{display:flex;flex-direction:column;gap:3px;margin-top:3px;font-size:14px;line-height:1.35;font-weight:600;color:var(--_muted);animation:said .4s both}
+    .also{display:flex;align-items:center;gap:7px;min-width:0}.also span{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.also ha-icon{--mdc-icon-size:17px;flex:none}.also em{font-style:normal;font-weight:500}
+    .rest{flex:none;margin-left:3px;padding:0 7px;border-radius:999px;background:var(--_chip);font-size:12px;line-height:18px;font-weight:700}
     .say:is(.now,.danger,.critical,.warning){color:var(--_text)}.say.warning ha-icon{color:var(--_onI)}.say:is(.danger,.critical) ha-icon{color:var(--error-color,#e5484d)}.say.info ha-icon{color:var(--_coolI)}
     .go{flex:none;width:46px;height:46px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:var(--_chip);box-shadow:var(--_ring);color:var(--_text);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
     .go.warning{background:var(--_on);color:var(--_onT);box-shadow:none}.go.critical{background:#c62828;color:#fff;box-shadow:none}.go.info{color:var(--_coolI)}
@@ -228,11 +239,12 @@ export class GlassHeaderCard extends GlassBase {
     .what{display:flex;gap:8px;align-items:baseline;padding:4px 0}.what .m{font-size:13px}
     .row{display:flex;align-items:center;gap:12px;min-height:40px;min-width:0;border-radius:10px}.row ha-icon{--mdc-icon-size:18px;color:var(--_muted);flex:none}.row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .m{margin-left:auto;flex:none}
     /* Room for it: the line beside the greeting, and the unfolded parts side by side */
-    @container (min-width:760px){.card.one{padding-left:26px}.t{display:flex;align-items:center;gap:20px}.t h1{flex:none;max-width:60%}.say{margin:2px 0 0}
+    @container (min-width:760px){.card.one{padding-left:26px}.t{display:flex;align-items:center;gap:20px}.t h1{flex:none;max-width:60%}.say{margin:2px 0 0;flex:none;max-width:45%}.t:has(.today){flex-wrap:wrap;row-gap:4px}.today{flex:1 0 100%;flex-direction:row;gap:20px;margin:0;min-width:0}.also span{-webkit-line-clamp:1}
     .in{flex-direction:row;align-items:flex-start;gap:32px;border-top:1px solid var(--_line);padding-top:10px;margin-right:14px}.in>*{flex:1 1 0;min-width:0;border-top:0;padding-top:0}}
     ${this._config.chips?.length && !this._config.chips_icons ? chipsCss() : ''}
     ${sentences}
-    @keyframes unfold{from{opacity:0;transform:translateY(-6px)}}@media (prefers-reduced-motion:reduce){.in,.behind,.say{animation:none}.go ha-icon{transition:none}}:host(.noanim) :is(.in,.behind,.say){animation:none}`;
+    @container (min-width:1040px){.t:has(.today){flex-wrap:nowrap}.today{flex:0 1 auto;margin-top:2px;padding-left:20px;border-left:1px solid var(--_line)}}
+    @keyframes unfold{from{opacity:0;transform:translateY(-6px)}}@media (prefers-reduced-motion:reduce){.in,.behind,.say,.today{animation:none}.go ha-icon{transition:none}}:host(.noanim) :is(.in,.behind,.say,.today){animation:none}`;
     return `.card{display:flex;align-items:center;gap:12px;padding:calc(12px * var(--ghs-pad, 1));border-radius:calc(var(--_r) - 2px)}
     .t{flex:1;min-width:0} h1{margin:0;font-size:20px;font-weight:700;line-height:1.2}
     .badges{display:flex;gap:6px}
