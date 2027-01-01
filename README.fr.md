@@ -45,7 +45,7 @@ L'animation commence par un tour de l'accueil, puis ouvre le salon depuis sa car
 1. **Appui court** : allume ou éteint (ici le plafonnier). Il verrouille aussi une serrure, lance un média…
 2. **Glisser** sur une tuile : règle l'intensité, la position d'un volet, la vitesse ou le volume.
    `slider: false` désactive ce geste.
-3. **Appui long** : ouvre le panneau de détails glass, adapté à l'appareil (variateur et couleurs, consigne et modes, position, historique…).
+3. **Appui long** : ouvre le panneau de détails glass, adapté à l'appareil : la météo heure par heure sur une courbe à faire glisser, la luminosité d'une lampe sous le doigt, un volet à tirer, le chauffage des dernières 24 heures, la journée d'une personne, une liste à cocher…
    `hold_action: { action: native-more-info }` ouvre plutôt la fenêtre de Home Assistant.
 4. **Dans le panneau** : on règle finement l'intensité, puis on referme.
 

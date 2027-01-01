@@ -130,7 +130,7 @@
   sensor('sensor.bedroom_handle_battery', 64, '%', 'battery', 'Bedroom window sensor');
 
   // Media
-  add('media_player.living_room_speaker', 'playing', { friendly_name: 'Living room speaker', media_title: 'Lo-fi Beats', media_artist: 'Chill Station', volume_level: 0.4, is_volume_muted: false, source: 'Spotify', source_list: ['Spotify', 'Radio', 'AirPlay'] });
+  add('media_player.living_room_speaker', 'playing', { friendly_name: 'Living room speaker', media_title: 'Lo-fi Beats', media_artist: 'Chill Station', media_duration: 188, media_position: 84, media_position_updated_at: new Date().toISOString(), volume_level: 0.4, is_volume_muted: false, source: 'Spotify', source_list: ['Spotify', 'Radio', 'AirPlay'] });
   add('media_player.living_room_tv', 'off', { friendly_name: 'Living room TV', device_class: 'tv', volume_level: 0.2, source_list: ['TV', 'Netflix', 'YouTube', 'Console'] });
   add('media_player.kitchen_radio', 'paused', { friendly_name: 'Kitchen radio', media_title: 'Morning Show', media_artist: 'City Radio', volume_level: 0.3 });
   add('media_player.bedroom_speaker', 'off', { friendly_name: 'Bedroom speaker', volume_level: 0.15 });
@@ -138,8 +138,10 @@
   // Presence, scenes
   add('person.alex', 'home', { friendly_name: 'Alex', source: 'device_tracker.alex_phone' });
   add('person.guest', 'home', { friendly_name: 'Guest' });
+  const SCENE_DEVICES = { morning: ['light.living_room_ceiling', 'cover.bedroom_shutter', 'climate.living_room', 'switch.coffee_maker'], evening: ['light.living_room_lamp', 'light.hallway', 'cover.bedroom_shutter'],
+    movie: ['light.living_room_lamp', 'light.living_room_ceiling', 'media_player.living_room_tv'], night: ['light.hallway', 'cover.bedroom_shutter', 'lock.entrance'] };
   [['morning', 'Good morning'], ['evening', 'Good evening'], ['movie', 'Movie'], ['night', 'Night'], ['away', 'Away'], ['reading', 'Reading'], ['dinner', 'Dinner'],
-    ['all_off', 'All off'], ['reading_in_bed', 'Reading in bed']].forEach(([k, n]) => add(`scene.${k}`, '2026-12-11T18:00:00', { friendly_name: n }));
+    ['all_off', 'All off'], ['reading_in_bed', 'Reading in bed']].forEach(([k, n]) => add(`scene.${k}`, '2026-12-11T18:00:00', { friendly_name: n, entity_id: SCENE_DEVICES[k] }));
   add('script.gentle_wakeup', 'off', { friendly_name: 'Gentle wake-up' });
 
   // Energy
@@ -226,22 +228,30 @@
   const CLEAR = ['clear-night', 'sunny'];
   const clearAt = (time) => CLEAR[Number(isUp(time))];
   let evening = 6; // temperature the forecast is built around
+  /* The next time the sun passes the horizon, upwards or downwards */
+  const nextSun = (up) => {
+    for (let time = Date.now() + 60e3; time < Date.now() + 2 * 86400e3; time += 60e3) if (isUp(time) === up && isUp(time - 60e3) !== up) return new Date(time).toISOString();
+    return undefined;
+  };
+  set('sun.sun', { attributes: { next_rising: nextSun(true), next_setting: nextSun(false) } });
   const warmth = (time) => { const d = new Date(time); return evening - 1 + 3 * Math.cos(((d.getHours() + d.getMinutes() / 60 - 17) / 12) * Math.PI); };
   const forecast = (type) => {
     const cond = S['weather.home'].state;
     const base = inParis ? evening : S['weather.home'].attributes.temperature;
     if (type === 'hourly') {
       const h = new Date(); h.setMinutes(0, 0, 0);
-      return Array.from({ length: 12 }, (_, i) => {
-        const time = +h + i * 2 * 3600e3;
+      const chance = [0, 0, 10, 40, 80, 90, 70, 30, 10];
+      return Array.from({ length: 36 }, (_, i) => {
+        const time = +h + i * 3600e3, rain = chance[i] || 0;
         return {
-          datetime: new Date(time).toISOString(), condition: i < 2 ? (inParis && i && CLEAR.includes(cond) ? clearAt(time) : cond) : i < 5 ? 'cloudy' : 'partlycloudy',
-          temperature: Math.round(inParis ? warmth(i ? time : Date.now()) : base - Math.sin(i / 2.2) * 3),
+          datetime: new Date(time).toISOString(), condition: i < 3 ? (inParis && i && CLEAR.includes(cond) ? clearAt(time) : cond) : rain >= 40 ? 'rainy' : i < 11 ? 'cloudy' : 'partlycloudy',
+          temperature: Math.round((inParis ? warmth(i ? time : Date.now()) : base - Math.sin(i / 4.4) * 3) * 10) / 10,
+          precipitation_probability: rain, precipitation: rain >= 30 ? Math.round(rain / 5) / 10 : 0, wind_speed: Math.round(15 + 9 * Math.sin(i / 3.2)), wind_bearing: (45 + i * 9) % 360, humidity: 70 + (i % 9),
         };
       });
     }
     const conds = [cond === 'clear-night' ? 'sunny' : cond, 'rainy', 'sunny', 'partlycloudy', 'cloudy', 'snowy', 'sunny'];
-    return conds.map((c, i) => ({ datetime: new Date(now + i * 86400e3).toISOString(), condition: c, temperature: base + 2 + (i % 3), templow: base - 4 + (i % 2) }));
+    return conds.map((c, i) => ({ datetime: new Date(now + i * 86400e3).toISOString(), condition: c, temperature: base + 2 + (i % 3), templow: base - 4 + (i % 2), precipitation_probability: [20, 90, 0, 10, 30, 70, 0][i] }));
   };
   const fcSubs = new Set();
   const reminders = new Set(); // "Notify me when it's done", asked from the appliances
@@ -268,7 +278,25 @@
       if (st.state === 'on') pts.push({ s: 'on', lu: (end - 120e3) / 1000 });
       return pts;
     }
-    const cur = d === 'climate' ? st.attributes.current_temperature : Number(st.state);
+    /* Someone's day: work from half past eight to quarter to six, the way there and back */
+    if (d === 'person') return [['home', 0], ['not_home', 8.5], [named('Work'), 9.2], ['not_home', 17.5], ['home', 18.2]].map(([s, h]) => ({ s, lu: new Date(end).setHours(Math.floor(h), (h % 1) * 60, 0, 0) / 1000 })).filter((p) => p.lu * 1000 <= end - 600e3);
+    if (['switch', 'input_boolean', 'light', 'fan'].includes(d)) {
+      const day = (h) => new Date(end).setHours(Math.floor(h), (h % 1) * 60, 0, 0), runs = [[7.2, 7.6], [13, 13.3], [16.5, 16.7]].map((r) => r.map(day)).filter(([, to]) => to < end - 1800e3);
+      return [{ s: 'off', lu: start / 1000 }, ...runs.flatMap(([from, to]) => [{ s: 'on', lu: from / 1000 }, { s: 'off', lu: to / 1000 }]), ...(st.state === 'on' ? [{ s: 'on', lu: (Date.parse(st.last_changed)) / 1000 }] : [])];
+    }
+    /* A heating: comfort, then eco for a while; the room follows slowly, and ends at its temperature of now */
+    if (d === 'climate') {
+      const a = st.attributes, out = [], evenly = 3 * 3600e3;
+      let is = a.current_temperature - 0.4, left = null;
+      for (let time = start; time < end; time += 600e3) {
+        const before = (end - time) / 3600e3, h = before % 24, asked = a.temperature - (h < 3.5 ? 0 : h < 10 ? 2 : h < 14 ? 0 : h < 21.5 ? 4 : 0);
+        let busy = is < asked - 0.1;
+        if (end - time < evenly) { left ??= is; is = left + (a.current_temperature - left) * (1 - (end - time) / evenly); busy = a.current_temperature > left && a.hvac_action === 'heating'; } else is += busy ? 0.16 : is > asked - 0.5 ? -0.05 : 0;
+        out.push({ s: st.state, lu: time / 1000, a: { current_temperature: Math.round(is * 10) / 10, temperature: asked, hvac_action: st.state === 'off' ? 'off' : busy ? 'heating' : 'idle' } });
+      }
+      return out;
+    }
+    const cur = Number(st.state), last = Math.sin(((new Date(end).getHours() + new Date(end).getMinutes() / 60) / 24) * Math.PI * 2 - 2); // the curve ends at the value of now
     return Array.from({ length: n }, (_, i) => {
       const t = start + i * step;
       const hr = new Date(t).getHours() + new Date(t).getMinutes() / 60;
@@ -278,7 +306,7 @@
       else if (id.includes('co2')) v = cur * (0.75 + 0.35 * Math.exp(-((hr - 3) ** 2) / 8)) + ((i * 13) % 7) * 5;
       else if (id === 'sensor.bedroom_temperature') v = 19.2 + 1.3 / (1 + Math.exp(-(hr - 7.4) * 1.6)) - (hr > 11 ? 1.5 * Math.min(1, (hr - 11) / 0.7) * Math.exp(-Math.max(0, hr - 11.7) / 2.2) : 0) - 1.2 / (1 + Math.exp(-(hr - 21) * 1.1)) - 0.4 * Math.cos((hr / 24) * Math.PI * 2);
       else if (id === 'sensor.rain') v = Math.max(0, Math.sin(hr / 3)) * 0.8;
-      else v = cur + Math.sin((hr / 24) * Math.PI * 2 - 2) * Math.max(0.6, Math.abs(cur) * 0.06) + (((i * 17) % 9) - 4) * 0.05;
+      else v = cur + (Math.sin((hr / 24) * Math.PI * 2 - 2) - last) * Math.max(0.6, Math.abs(cur) * 0.06) + (((i * 17) % 9) - 4) * 0.02;
       return { s: String(Math.round(v * 10) / 10), lu: t / 1000 };
     });
   };
@@ -518,7 +546,7 @@
   const followSun = () => {
     const time = Date.now(), height = sunHeight(time), solar = solarWatts(time), degrees = warmth(time);
     if (!skyPicked) {
-      set('sun.sun', { state: isUp(time) ? 'above_horizon' : 'below_horizon', attributes: { elevation: Math.round(height * 10) / 10, rising: sunHeight(time + 60e3) > height } });
+      set('sun.sun', { state: isUp(time) ? 'above_horizon' : 'below_horizon', attributes: { elevation: Math.round(height * 10) / 10, rising: sunHeight(time + 60e3) > height, next_rising: nextSun(true), next_setting: nextSun(false) } });
       if (CLEAR.includes(S['weather.home'].state)) set('weather.home', { state: clearAt(time) });
     }
     set('weather.home', { attributes: { temperature: Math.round(degrees) } });

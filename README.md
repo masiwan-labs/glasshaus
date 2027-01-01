@@ -45,7 +45,7 @@ The animation starts with a look around the home view and opens the living room 
 1. **Tap:** turns on or off (here the ceiling light). It also locks a lock, starts media…
 2. **Slide** on a tile: sets the brightness, a shutter's position, the speed or the volume.
    `slider: false` turns this gesture off.
-3. **Long press:** opens the glass details panel, made for the device (dimmer and colours, target temperature and modes, position, history…).
+3. **Long press:** opens the glass details panel, made for the device: the weather hour by hour on a curve you slide along, the brightness of a lamp under your finger, a shutter you pull, the heating of the last 24 hours, today's places of a person, a list to tick…
    `hold_action: { action: native-more-info }` opens Home Assistant's own dialog instead.
 4. **In the panel:** fine-tune the brightness, then close it.
 

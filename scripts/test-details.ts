@@ -23,29 +23,35 @@ interface Case {
   slides?: Record<string, Call>;
 }
 const CASES: Case[] = [
-  { id: 'light.hallway', shows: ['Hallway', '70%', 'White temperature'], taps: { '[data-act=toggle]': ['homeassistant', 'toggle'] },
+  { id: 'light.hallway', shows: ['Hallway', '70%', 'Brightness', 'Warm', 'Cold'], taps: { '[data-act=toggle]': ['homeassistant', 'toggle'] },
     slides: { brightness: ['light', 'turn_on', { brightness_pct: 25 }], kelvin: ['light', 'turn_on', { color_temp_kelvin: 3125 }] }, attributes: { min_color_temp_kelvin: 2000, max_color_temp_kelvin: 6500 } },
-  { id: 'light.living_room_lamp', shows: ['Colour'], taps: { '[data-sw="0"]': ['light', 'turn_on', { rgb_color: '*' }] } },
-  { id: 'cover.patio_door', shows: ['Patio door', '100%'], slides: { position: ['cover', 'set_cover_position', { position: 25 }] },
+  { id: 'light.living_room_lamp', shows: ['On for', 'Whites'], taps: { '[data-sw="0"]': ['light', 'turn_on', { rgb_color: '*' }] } },
+  { id: 'cover.patio_door', shows: ['Patio door', 'Open', 'Close'], slides: { position: ['cover', 'set_cover_position', { position: 25 }] },
     taps: { '[data-svc=open_cover]': ['cover', 'open_cover'], '[data-svc=stop_cover]': ['cover', 'stop_cover'], '[data-svc=close_cover]': ['cover', 'close_cover'] } },
-  { id: 'fan.living_room', state: 'on', shows: ['Speed', '40%', 'Oscillation', 'Mode'], slides: { percentage: ['fan', 'set_percentage', { percentage: 25 }] },
+  { id: 'fan.living_room', state: 'on', shows: ['On for', '40%', 'Speed', 'Oscillation', 'Mode'], slides: { percentage: ['fan', 'set_percentage', { percentage: 25 }] },
     taps: { '[data-act=toggle]': ['homeassistant', 'toggle'], '[data-osc]': ['fan', 'oscillate', { oscillating: true }], '[data-fpreset=nature]': ['fan', 'set_preset_mode', { preset_mode: 'nature' }] } },
-  { id: 'media_player.living_room_speaker', shows: ['Lo-fi Beats', 'Chill Station', '40%', 'Source', 'Turn off', 'Mute'], slides: { volume: ['media_player', 'volume_set', { volume_level: 0.25 }] },
+  { id: 'media_player.living_room_speaker', shows: ['Lo-fi Beats', 'Chill Station', '40%', '3:08', 'Spotify', 'Turn off'], slides: { volume: ['media_player', 'volume_set', { volume_level: 0.25 }] },
     taps: { '[data-svc=media_previous_track]': ['media_player', 'media_previous_track'], '[data-svc=media_play_pause]': ['media_player', 'media_play_pause'], '[data-svc=media_next_track]': ['media_player', 'media_next_track'],
       '[data-src=Radio]': ['media_player', 'select_source', { source: 'Radio' }], '[data-svc=turn_off]': ['media_player', 'turn_off'], '[data-mute]': ['media_player', 'volume_mute', { is_volume_muted: true }] } },
   { id: 'media_player.living_room_tv', state: 'off', shows: ['Turn on'], taps: { '[data-svc=turn_on]': ['media_player', 'turn_on'] } },
-  { id: 'lock.garage', state: 'unlocked', shows: ['Unlocked', 'Tap to lock'], taps: { '[data-act=toggle]': ['lock', 'lock'] } },
-  { id: 'climate.living_room', shows: ['21°', 'Mode', 'Preset', 'Min', 'Average', 'Max'],
-    taps: { '.bigrow .rb:last-child': ['climate', 'set_temperature', { temperature: 21.5 }], '[data-hvac=off]': ['climate', 'set_hvac_mode', { hvac_mode: 'off' }], '[data-preset=eco]': ['climate', 'set_preset_mode', { preset_mode: 'eco' }] } },
-  { id: 'vacuum.robot', shows: ['battery 86%', 'Suction', 'Care'], taps: { '[data-svc=start]': ['vacuum', 'start'], '[data-svc=pause]': ['vacuum', 'pause'], '[data-svc=return_to_base]': ['vacuum', 'return_to_base'] } },
-  { id: 'switch.coffee_maker', shows: ['Coffee maker', 'On'], taps: { '[data-act=toggle]': ['homeassistant', 'toggle'] } },
-  { id: 'scene.morning', shows: ['Tap to run'], taps: { '[data-act=toggle]': ['scene', 'turn_on'] } },
-  { id: 'script.gentle_wakeup', shows: ['Tap to run'], taps: { '[data-act=toggle]': ['script', 'turn_on'] } },
-  { id: 'sensor.living_room_temperature', shows: ['21.4°', 'History', '24 h', 'Min', 'Average', 'Max'] },
-  { id: 'binary_sensor.living_room_motion', shows: ['Motion', 'Last 24 h', 'triggers'] },
-  { id: 'weather.home', shows: ['humidity 71%', 'Next hours', 'Next days', 'Today'] },
-  { id: 'person.alex', shows: ['Alex', 'Home'] },
-  { id: 'timer.pasta', shows: ['active'] },
+  { id: 'lock.garage', state: 'unlocked', shows: ['Unlocked for', 'Tap to lock'], taps: { '[data-act=toggle]': ['lock', 'lock'] } },
+  { id: 'climate.living_room', shows: ['21°', 'Heating · humidity 48%', '20.4°', 'Now · 21° asked', '24 h', 'Mode', 'Preset', 'Comfort'],
+    taps: { '[data-step="0.5"]': ['climate', 'set_temperature', { temperature: 21.5 }], '[data-hvac=off]': ['climate', 'set_hvac_mode', { hvac_mode: 'off' }], '[data-preset=eco]': ['climate', 'set_preset_mode', { preset_mode: 'eco' }] } },
+  { id: 'vacuum.robot', shows: ['battery 86%', 'Suction', 'Care'], taps: { '[data-svc=start]': ['vacuum', 'start'], '[data-svc=return_to_base]': ['vacuum', 'return_to_base'] } },
+  { id: 'vacuum.robot', state: 'cleaning', shows: ['Cleaning'], taps: { '[data-svc=pause]': ['vacuum', 'pause'] } },
+  { id: 'switch.coffee_maker', shows: ['Coffee maker', 'On for 8 min', 'Today', '24:00'], taps: { '[data-act=toggle]': ['homeassistant', 'toggle'] } },
+  { id: 'scene.morning', shows: ['Sets 4 devices', 'Coffee maker', 'Run the scene', 'Last run'], taps: { '[data-act=toggle]': ['scene', 'turn_on'] } },
+  { id: 'script.gentle_wakeup', shows: ['Run'], taps: { '[data-act=toggle]': ['script', 'turn_on'] } },
+  { id: 'sensor.living_room_temperature', shows: ['Living room', '21.4°', 'Now · ', 'than yesterday', '6 h', '24 h', '7 d'] },
+  { id: 'binary_sensor.living_room_motion', shows: ['passages in 24 h', 'Now'] },
+  { id: 'binary_sensor.kitchen_door', shows: ['for 35 min', 'Today'] },
+  { id: 'weather.home', shows: ['Partly cloudy', 'Wind 14 km/h, humidity 71%', 'Hour by hour', 'Next days', 'Today', 'Sun from'] },
+  { id: 'person.alex', shows: ['Alex', 'Home since', 'Their day', 'Phone battery'] },
+  { id: 'timer.pasta', shows: ['Ends at', 'of 9:00'], taps: { '[data-svc=cancel]': ['timer', 'cancel'], '[data-svc=more]': ['timer', 'start', { duration: '*' }], '[data-svc=pause]': ['timer', 'pause'] } },
+  { id: 'timer.pasta', state: 'paused', attributes: { remaining: '0:04:00' }, shows: ['Paused', '4:00'], taps: { '[data-svc=start]': ['timer', 'start'] } },
+  { id: 'timer.pasta', state: 'idle', shows: ['Ready', '9:00', 'Start'] },
+  { id: 'todo.shopping_list', shows: ['3 things left', 'Milk', 'Coffee'] },
+  { id: 'calendar.family', shows: ['Swimming lesson', '18:30', 'City pool'] },
   { id: 'lock.entrance', state: 'unavailable', shows: ['Unavailable'] },
   { id: 'light.missing', shows: ['Entity not found'] },
 ];
@@ -84,9 +90,9 @@ const drag = async (page: Page, sel: string, from: [number, number], to: [number
   await page.mouse.move(...at(from)); await page.mouse.down(); await page.mouse.move(...at(to), { steps: 6 }); await page.mouse.up();
   await page.waitForTimeout(60);
 };
-/** To a quarter: from the bottom for the vertical sliders, from the left for the others */
-const quarter = (page: Page, key: string) => (['brightness', 'position'].includes(key)
-  ? drag(page, `glasshaus-popup [data-k=${key}]`, [0.5, 0.5], [0.5, 0.75]) : drag(page, `glasshaus-popup [data-k=${key}]`, [0.5, 0.5], [0.25, 0.5]));
+/** To a quarter: from the bottom for a shutter, from the left for the others (the round button stays whole inside its capsule) */
+const quarter = (page: Page, key: string) => (key === 'position'
+  ? drag(page, `glasshaus-popup [data-k=${key}]`, [0.5, 0.5], [0.5, 0.75]) : page.locator(`glasshaus-popup [data-k=${key}]`).evaluate((el) => 0.25 + (el.clientHeight / el.clientWidth) * 0.25).then((x) => drag(page, `glasshaus-popup [data-k=${key}]`, [0.5, 0.5], [x, 0.5])));
 /** The calls, without their entity; a drag lands within a point of the target */
 const simple = (id: string, calls: Call[], wanted: Call) => calls.map(([d, s, { entity_id, ...data } = {}]) => {
   const asked = wanted[2] || {}, off = entity_id === id ? [] : [`on ${entity_id}`];
@@ -97,6 +103,55 @@ const simple = (id: string, calls: Call[], wanted: Call) => calls.map(([d, s, { 
   return [d, s, ...(Object.keys(near).length ? [near] : []), ...off];
 });
 
+/* What the windows do by themselves: the hour of the weather, the list, the curves */
+const windows = async (page: Page) => {
+  const pop = (sel: string) => page.locator(`glasshaus-popup ${sel}`);
+  /* One hour everywhere: the bead, the strip (its chosen hour in the middle) and the line above the name */
+  const hour = () => page.evaluate(() => {
+    const r = document.querySelector('glasshaus-popup')!.shadowRoot!, strip = r.querySelector('.hours')!, on = r.querySelector<HTMLElement>('.hours .on')!, a = strip.getBoundingClientRect(), b = on.getBoundingClientRect();
+    return { bead: Number(r.querySelector('[data-k=hour]')!.getAttribute('aria-valuenow')), strip: Number(on.dataset.hour), off: Math.round(Math.abs(a.left + a.width / 2 - b.left - b.width / 2)), same: r.querySelector('.top .sm')!.textContent!.includes(on.querySelector('.m')!.textContent!) };
+  });
+  const both = (h: Awaited<ReturnType<typeof hour>>, n: number) => h.bead === n && h.strip === n && h.off <= 1 && h.same;
+  await panel(page, { id: 'weather.home', shows: [] });
+  const wrong: unknown[] = [];
+  const curve = (await pop('[data-k=hour]').boundingBox())!;
+  for (const n of [1, 7, 12, 23]) { await page.mouse.click(curve.x + (curve.width * n) / 24 + 3, curve.y + 50); await page.waitForTimeout(60); const h = await hour(); if (!both(h, n)) wrong.push([n, h]); }
+  is('weather.home: the bead chooses an hour', wrong, []);
+  await pop('[data-k=hour]').press('ArrowLeft'); await page.waitForTimeout(60);
+  is('weather.home: the arrows move one hour', both(await hour(), 22), true);
+  await pop('[data-hour="21"]').click(); await page.waitForTimeout(700);
+  is('weather.home: a tap in the strip', both(await hour(), 21), true);
+  const strip = (await pop('.hours').boundingBox())!;
+  await page.mouse.move(strip.x + 100, strip.y + 40); await page.mouse.down(); await page.mouse.move(strip.x + 285, strip.y + 40, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(700);
+  is('weather.home: the strip pulled by three hours', both(await hour(), 18), true);
+  await page.mouse.wheel(-240, 0); await page.waitForTimeout(700);
+  const rolled = await hour();
+  is('weather.home: the strip scrolled', rolled.strip < 18 && both(rolled, rolled.strip), true);
+  await shut(page);
+  /* A service without hours, nor wind, nor rain: only what it gives */
+  await prepare(page, { id: 'weather.home', attributes: { wind_speed: undefined, humidity: undefined } });
+  await page.evaluate(() => { const w = window as any; w.hass.connection = { subscribeMessage: (cb: any, m: any) => (m.forecast_type === 'daily' ? (cb({ forecast: [{ datetime: new Date().toISOString(), condition: 'sunny', temperature: 9 }] }), Promise.resolve(() => {})) : Promise.reject(new Error('no'))) }; w.Glasshaus.openPopup(w.hass, 'weather.home', document.body); });
+  await page.waitForTimeout(420);
+  const bare = await pop('.sheet').innerText();
+  is('weather.home without hours', [await pop('.hours').count(), await pop('.week .d').count(), /undefined|NaN/.test(bare)], [0, 1, false]);
+  await shut(page);
+  await panel(page, { id: 'todo.shopping_list', attributes: { supported_features: 15 }, shows: [] });
+  await pop('[data-item=Milk]').click();
+  is('todo.shopping_list: ticking', [(await sent(page)).map((c) => c.slice(0, 3)), await pop('[data-item=Milk]').getAttribute('aria-checked')], [[['todo', 'update_item', { item: 'item-milk', status: 'completed' }]], 'true']);
+  await pop('.add input').fill('Eggs'); await pop('.add input').press('Enter');
+  is('todo.shopping_list: adding', (await sent(page)).map((c) => c.slice(0, 3)), [['todo', 'add_item', { item: 'Eggs' }]]);
+  await shut(page);
+  /* The bead on a curve tells the value of its time, and a longer time is asked again */
+  for (const id of ['sensor.living_room_temperature', 'climate.living_room']) {
+    await panel(page, { id, shows: [] });
+    const b = (await pop('[data-k=time]').boundingBox())!, text = () => pop('.inside').innerText();
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(60);
+    is(`${id}: the bead in the middle`, [Math.round(Number(await pop('[data-k=time]').getAttribute('aria-valuenow'))), /\d\d:\d\d/.test(await text())], [50, true]);
+    await pop('[data-range="168"]').click(); await page.waitForTimeout(100);
+    is(`${id}: seven days`, [await pop('[data-range="168"]').getAttribute('aria-pressed'), await pop('[data-k=time]').getAttribute('aria-valuenow')], ['true', '100']);
+    await shut(page);
+  }
+};
 const panels = async () => {
   const page = await open('en');
   for (const c of CASES) {
@@ -125,6 +180,7 @@ const panels = async () => {
       await panel(page, c);
     }
   }
+  await windows(page);
   /* The question before unlocking, from the panel too */
   await panel(page, { id: 'lock.entrance', state: 'locked', shows: [] });
   await page.locator('glasshaus-popup [data-act=toggle]').click();
@@ -177,7 +233,7 @@ const translated = async () => {
     const texts = await inGerman.evaluate(() => {
       const sheet = document.querySelector('glasshaus-popup')!.shadowRoot!.querySelector('.sheet')!, out: string[] = [];
       const walk = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT);
-      while (walk.nextNode()) if (!walk.currentNode.parentElement!.closest('h2,style,[data-src]')) out.push(walk.currentNode.textContent!.trim());
+      while (walk.nextNode()) if (!walk.currentNode.parentElement!.closest('h2,style,[data-src],[data-name]')) out.push(walk.currentNode.textContent!.trim());
       sheet.querySelectorAll('[aria-label]:not([role=dialog])').forEach((el) => out.push(el.getAttribute('aria-label')!));
       return out;
     });

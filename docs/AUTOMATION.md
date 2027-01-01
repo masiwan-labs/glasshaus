@@ -73,7 +73,7 @@ One step per check. They all run, even when one fails, to show every problem at 
 | Docs ↔ code consistency | every card has its info file and editor; examples and configurator only use options that exist; every info text has its French version; screenshots and links are valid; card and view counts are right; the words that say what an appliance is doing are the same in the cards and in the integration. Locally: `npm run consistency`. |
 | Demo in Chrome | every view on mobile and desktop in Midnight dark, without JavaScript errors or empty cards; a quick check of every other theme, light and dark (its colours are applied, the home view renders); a details panel, the wizard and every visual editor open |
 | Each card on its own | its default configuration and the cases of `src/cards/<card>/test.ts`, in Midnight dark |
-| Details panel and refused actions | the panel of each kind of device: what it shows, in English and in German, and what its buttons and sliders ask of Home Assistant; a slider or a tile goes back to the real value when Home Assistant refuses |
+| Details panel and refused actions | the panel of each kind of device: what it shows, in English and in German, and what its buttons and sliders ask of Home Assistant; the hour chosen in the weather, on the curve and in the strip; a list ticked; a slider or a tile goes back to the real value when Home Assistant refuses |
 | Names of the devices | a device's name without its room on the page of that room, the icon of a lamp guessed from its name, in four languages |
 | Graph | the maths of the curves and of the meters, and the glass bead that a finger or the arrow keys move along a curve |
 | Advice on the air | what the Air quality card and its alerts advise, in made-up houses |

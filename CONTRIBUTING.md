@@ -37,7 +37,7 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | a card | `src/cards/<card>/`: its code (`.ts`), its info (`info.ts`), its tests (`test.ts`) |
 | its description, example, screenshot, place in the configurator | `src/cards/<card>/info.ts` |
 | its options | its visual editor (`static get editor`): their documentation is generated from it |
-| a details panel | `src/details/popup.ts` |
+| a details panel | `src/details/popup.ts` (the window, its sliders), `weather.ts`, `devices.ts`, `media.ts`, `daily.ts`, `readings.ts` and `vacuum.ts` beside it (what each kind of device shows), `parts.ts` (the pieces they share: curve, ribbon of the day, capsule to choose, buttons) |
 | shared styles, animations | `src/core/styles.ts` |
 | the glass menu of a choice in the Glasshaus panel | `src/core/choice.ts` |
 | the shared visual editor | `src/core/editor.ts` (layouts offered as thumbnails: `presets` of a card's editor, drawings in `src/core/thumbs.ts`) |
