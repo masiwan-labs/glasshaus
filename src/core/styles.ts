@@ -1,11 +1,6 @@
 /* ------------------------------------------------------------------ */
 /* Styles communs                                                      */
 /* ------------------------------------------------------------------ */
-/** One slider for a light, a fan, a white, a volume (details windows, media card): a lying capsule and a round button, the shapes
-    of the switch and the thermostat. --v: 0 to 100, --b: its height, --c: its colour */
-export const BEAM_CSS = `.beam{position:relative;height:60px;--b:60px;border-radius:30px;background:var(--_track);box-shadow:inset 0 0 0 1px var(--_line);overflow:hidden;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
-    .beam .vf{position:absolute;left:0;top:0;bottom:0;width:calc(var(--b) + (100% - var(--b)) * var(--v) / 100);border-radius:inherit;background:linear-gradient(90deg,var(--c,var(--_on)),color-mix(in srgb,var(--c,var(--_on)) 72%,#fff))}.beam.none .vf{display:none}
-    .beam b{position:absolute;top:5px;left:calc(5px + (100% - var(--b)) * var(--v) / 100);width:calc(var(--b) - 10px);height:calc(var(--b) - 10px);border-radius:50%;display:grid;place-items:center;background:#fff;color:#4a3208;box-shadow:0 2px 8px rgba(0,0,0,.2)}.beam ha-icon{--mdc-icon-size:24px}.beam.none b{background:var(--_btn);color:var(--_btnT)}`;
 export const BASE_CSS = `
 :host{display:block;
   /* Without a Glasshaus theme (default HA theme, light or dark), each colour falls back to HA's:
