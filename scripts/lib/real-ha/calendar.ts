@@ -86,7 +86,7 @@ export async function testCalendar({ page: main, ws, ha, output }) {
     for (const w of weather) await set(w.entity_id, w.state, w.attributes);
     return [/My home/.test(said) && !/Trial window|raining|All is quiet/.test(said), `alert: ${row}; header: ${said}`];
   });
-  await trial('One card at the top: the alerts unfold, with their reason, an icon unfolds its list, a line opens the device', async () => {
+  await trial('The capsule at the top: a tap unfolds the alerts, with their reason; an icon unfolds its list, a line opens the device', async () => {
     const set = (id: string, state: string, attributes: Record<string, unknown>) => main.evaluate(([i, s, a]) => (document.querySelector('home-assistant') as any).hass.callApi('POST', `states/${i}`, { state: s, attributes: a }), [id, state, attributes] as const);
     const window = 'binary_sensor.trial_window', lamp = 'light.trial_lamp';
     await set(window, 'on', { device_class: 'window', friendly_name: 'Trial window' });
@@ -99,10 +99,10 @@ export async function testCalendar({ page: main, ws, ha, output }) {
     await one.goto(`${ha}/${url}/home`);
     const header = one.locator('glasshaus-header-card');
     const alert = header.locator('glasshaus-alerts-card .al', { hasText: 'Trial window' }).filter({ hasText: 'It is raining' });
-    await header.locator('glasshaus-alerts-card .al.sum').click({ timeout: 30000 }); // on a phone, several alerts share one line
+    await header.locator('.go').click({ timeout: 30000 }); // the capsule unfolds
     await alert.waitFor({ state: 'attached', timeout: 30000 });
     await one.waitForTimeout(1500);
-    const said = (await header.locator('.sum:not(.al)').innerText()).replace(/\s+/g, ' ');
+    const said = (await header.locator('.sum').innerText()).replace(/\s+/g, ' ');
     await header.locator('.stats button').first().click();
     const row = header.locator('.behind .row', { hasText: 'Trial lamp' });
     await row.waitFor({ timeout: 8000 });

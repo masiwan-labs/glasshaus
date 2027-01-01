@@ -99,7 +99,7 @@ Four places tell you about the house, each with its own question, so that nothin
 | **Chips**, beside or under the title | How is the house? | lights on, open shutters, temperature, who is home |
 | **Summary of the day**, under the greeting | What should I know today? | the weather, appointments, the bins, a machine that has finished |
 
-On the home page of the automatic dashboards, the alerts, the summary and the chips share **one card**, the Header: a greeting, the day, round icons, then the alerts. The weather outside shows too when no Weather card is on the page, and on a phone several alerts share one line: a tap opens them. Tap an icon and its list unfolds: the lights on, who is home, the temperature of each room. On your own dashboard, pick *All in one card* in the Header card's editor, then remove the Alerts card and the Chips card it replaces. Prefer them apart? They still work on their own.
+On the home page of the automatic dashboards, the alerts, the summary and the chips share **one card**, the Header: a low capsule with a greeting and one line, the most important thing now. Its round button counts the alerts. Tap the capsule and it unfolds: the alerts with their buttons, the day, then the house in figures. The weather outside shows too when no Weather card is on the page. Tap an icon and its list unfolds: the lights on, who is home, the temperature of each room. On your own dashboard, pick *All in one card* in the Header card's editor, then remove the Alerts card and the Chips card it replaces. Prefer them apart? They still work on their own.
 
 When two of them could say the same thing, only one does:
 

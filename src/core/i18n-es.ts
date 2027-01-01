@@ -1276,5 +1276,5 @@ export const ES: Record<string, string> = {
   "Hour": "Hora",
   "{temp} asked": "{temp} pedidos",
   "Source": "Fuente",
-  "Chips as round icons (a tap opens the list)": "Chips como iconos redondos (un toque abre la lista)",
+  "Chips as icons (a tap opens the list)": "Chips como iconos (un toque abre la lista)",
 };
