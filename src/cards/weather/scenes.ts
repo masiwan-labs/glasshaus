@@ -221,3 +221,16 @@ export const sceneArt = (scene: Scene, cond: string, moment: Moment): string => 
   return `<svg class="art" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}</defs>
     <rect width="600" height="300" fill="url(#gS)"/>${stars}${orb}${clouds}${bolt}${SCENE[scene](k)}${fog}${rain}${snow}${wind}</svg>`;
 };
+
+/** The clouds, rain, snow and stars of the drawings move (on .art) */
+export const SCENE_CSS = `.art .cloud{animation:gh-drift 70s ease-in-out infinite alternate}.art .c2{animation-duration:90s;animation-direction:alternate-reverse}
+    .art .drop{animation:gh-rain 1.4s linear infinite}.art .flake{animation:gh-snow 9s linear infinite}
+    .art .star{animation:gh-twinkle 5s ease-in-out infinite}.art .halo{transform-box:fill-box;transform-origin:center;animation:gh-halo 8s ease-in-out infinite}
+    .art .boat{animation:gh-bob 6s ease-in-out infinite alternate}.art .beam{transform-origin:439px 108px;animation:gh-beam 8s ease-in-out infinite}.art .bolt{opacity:0;animation:gh-bolt 9s linear infinite}
+    @keyframes gh-bob{from{transform:translate(-3px,.5px)}to{transform:translate(3px,-.8px)}}@keyframes gh-beam{0%,100%{opacity:.35;transform:rotate(5deg)}50%{opacity:1;transform:rotate(-6deg)}}@keyframes gh-bolt{0%,92.500%,98%,100%{opacity:0}93%,95%{opacity:1}}
+    .art .flash{opacity:0;animation:gh-flash 9s linear infinite}
+    @keyframes gh-drift{from{transform:translateX(-18px)}to{transform:translateX(18px)}}
+    @keyframes gh-rain{from{transform:translate(3px,-24px);opacity:0}25%{opacity:1}to{transform:translate(-5px,36px);opacity:0}}
+    @keyframes gh-snow{from{transform:translate(0,-18px);opacity:0}15%{opacity:1}50%{transform:translate(6px,18px)}to{transform:translate(-2px,52px);opacity:0}}
+    @keyframes gh-twinkle{50%{opacity:.15}}@keyframes gh-halo{50%{transform:scale(1.08);opacity:.28}}
+    @keyframes gh-flash{0%,93%,100%{opacity:0}94%{opacity:.35}95%{opacity:0}96%{opacity:.2}}`;

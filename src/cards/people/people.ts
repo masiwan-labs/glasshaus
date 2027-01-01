@@ -1,9 +1,10 @@
 import { GlassBase } from '../../core/base.ts';
-import { ACTION_FIELDS, B, F, LIST, SPAN, T, asCompact, asObjects, dcOf, deviceOf, find, onDevice, type EditorDef } from '../../core/editor.ts';
+import { ACTION_FIELDS, B, F, LIST, SPAN, T, asCompact, asObjects, type EditorDef } from '../../core/editor.ts';
 import { html, svg } from 'lit';
 import { domainOf, icon, num, runAction } from '../../core/utils.ts';
 import { press } from '../../core/lit.ts';
 import { pct, plural, t } from '../../core/i18n.ts';
+import { phoneBattery, zoneOf } from './places.ts';
 import type { CardConfig, Hass, HassEntity } from '../../types.ts';
 /* ------------------------------------------------------------------ */
 /* People (glasshaus-people-card)                                      */
@@ -17,11 +18,6 @@ import type { CardConfig, Hass, HassEntity } from '../../types.ts';
 /** A person of the card, as written in its configuration */
 interface Person { entity: string; name?: string; battery?: string; distance?: string; tap_action?: any; hold_action?: any }
 
-/* Zone icon when the zone has none of its own (Home Assistant gives every zone mdi:map-marker) */
-const ZONE_GUESS: [RegExp, string][] = [
-  [/work|office|bureau|travail|boulot/i, 'mdi:briefcase-outline'], [/school|[ée]cole|coll[èe]ge|lyc[ée]e|universit/i, 'mdi:school-outline'],
-  [/gym|sport|salle/i, 'mdi:dumbbell'], [/shop|store|magasin|courses|supermarch/i, 'mdi:cart-outline'],
-];
 const DIRECTION: Record<string, string> = { towards: 'heading home', away_from: 'moving away' };
 
 /** "for 25 min", "for 3 h", "for 2 days": how long someone has been where they are */
@@ -78,22 +74,7 @@ export class GlasshausPeopleCard extends GlassBase {
     if (list && list.length) return list.map((p) => (typeof p === 'string' ? { entity: p } : p));
     return Object.keys(this._hass.states).filter((id) => domainOf(id) === 'person').sort().map((entity) => ({ entity }));
   }
-  /* The phone battery: the "battery" option, or the battery sensor of the person's tracker (same device,
-     or the Companion app's sensor.<phone>_battery_level) */
-  battery(p: Person, st: HassEntity | undefined): string | undefined {
-    if (p.battery) return p.battery;
-    const hass = this._hass;
-    const sources: string[] = [].concat(st && st.attributes.source || [], st && st.attributes.device_trackers || []);
-    for (const src of sources) {
-      const dev = deviceOf(hass, src);
-      const same = dev ? find(hass, (id) => domainOf(id) === 'sensor' && dcOf(hass, id) === 'battery' && onDevice(hass, dev)(id))[0] : undefined;
-      if (same) return same;
-      const obj = String(src).split('.')[1];
-      const named = [`sensor.${obj}_battery_level`, `sensor.${obj}_battery`].find((id) => hass.states[id]);
-      if (named) return named;
-    }
-    return undefined;
-  }
+  battery(p: Person, st: HassEntity | undefined): string | undefined { return p.battery || phoneBattery(this._hass, st); }
   /* Charging: the Companion app's sibling sensor (…_battery_state) or binary sensor (…_is_charging) */
   charging(battery: string | undefined): boolean {
     if (!battery) return false;
@@ -110,17 +91,7 @@ export class GlasshausPeopleCard extends GlassBase {
   }
   watched() { return this.people().flatMap((p) => this.related(p)); }
 
-  /* Zone of a person: its name and icon. Home, Away, or the zone's own name ("Work"). */
-  zone(st: HassEntity): { text: string; icon: string; kind: 'home' | 'zone' | 'away' | 'unknown' } {
-    const s = st.state;
-    if (s === 'home') return { text: t('Home'), icon: 'mdi:home', kind: 'home' };
-    if (s === 'not_home') return { text: t('Away'), icon: 'mdi:map-marker-outline', kind: 'away' };
-    if (s === 'unknown' || s === 'unavailable') return { text: t('Unknown'), icon: 'mdi:help', kind: 'unknown' };
-    const z = Object.values(this._hass.states).find((x) => domainOf(x.entity_id) === 'zone' && x.attributes.friendly_name === s);
-    const own = z && z.attributes.icon && z.attributes.icon !== 'mdi:map-marker' ? z.attributes.icon : undefined;
-    const guess = ZONE_GUESS.find(([re]) => re.test(s));
-    return { text: s, icon: own || (guess ? guess[1] : 'mdi:map-marker'), kind: 'zone' };
-  }
+  zone(st: HassEntity) { return zoneOf(this._hass, st.state); }
 
   css() {
     const compact = !!this._config.compact;

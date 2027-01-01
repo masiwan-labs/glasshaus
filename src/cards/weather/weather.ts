@@ -3,8 +3,9 @@ import { html, svg } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { WEATHER_ICON, icon, num, weatherText } from '../../core/utils.ts';
 import { hourText, locale, t } from '../../core/i18n.ts';
-import { SCENES, sceneArt } from './scenes.ts';
-import type { Moment, Scene } from './scenes.ts';
+import { SCENES, SCENE_CSS, sceneArt } from './scenes.ts';
+import { isNight, momentNow } from './sky.ts';
+import type { Scene } from './scenes.ts';
 /* ------------------------------------------------------------------ */
 /* 3. Weather                                                          */
 /* ------------------------------------------------------------------ */
@@ -56,17 +57,7 @@ export class GlassWeatherCard extends GlassBase {
     .d ha-icon{--mdc-icon-size:22px}.bar{width:5px;height:30px;border-radius:3px;background:linear-gradient(var(--_heatI),var(--_coolI));opacity:.9}
     /* Narrow card (a phone): the days go under the hours, across the whole width, instead of beside them */
     @container (max-width:520px){.bottom{flex-direction:column;align-items:stretch;gap:14px}.days{gap:4px}}
-    .art .cloud{animation:gh-drift 70s ease-in-out infinite alternate}.art .c2{animation-duration:90s;animation-direction:alternate-reverse}
-    .art .drop{animation:gh-rain 1.4s linear infinite}.art .flake{animation:gh-snow 9s linear infinite}
-    .art .star{animation:gh-twinkle 5s ease-in-out infinite}.art .halo{transform-box:fill-box;transform-origin:center;animation:gh-halo 8s ease-in-out infinite}
-    .art .boat{animation:gh-bob 6s ease-in-out infinite alternate}.art .beam{transform-origin:439px 108px;animation:gh-beam 8s ease-in-out infinite}.art .bolt{opacity:0;animation:gh-bolt 9s linear infinite}
-    @keyframes gh-bob{from{transform:translate(-3px,.5px)}to{transform:translate(3px,-.8px)}}@keyframes gh-beam{0%,100%{opacity:.35;transform:rotate(5deg)}50%{opacity:1;transform:rotate(-6deg)}}@keyframes gh-bolt{0%,92.500%,98%,100%{opacity:0}93%,95%{opacity:1}}
-    .art .flash{opacity:0;animation:gh-flash 9s linear infinite}
-    @keyframes gh-drift{from{transform:translateX(-18px)}to{transform:translateX(18px)}}
-    @keyframes gh-rain{from{transform:translate(3px,-24px);opacity:0}25%{opacity:1}to{transform:translate(-5px,36px);opacity:0}}
-    @keyframes gh-snow{from{transform:translate(0,-18px);opacity:0}15%{opacity:1}50%{transform:translate(6px,18px)}to{transform:translate(-2px,52px);opacity:0}}
-    @keyframes gh-twinkle{50%{opacity:.15}}@keyframes gh-halo{50%{transform:scale(1.08);opacity:.28}}
-    @keyframes gh-flash{0%,93%,100%{opacity:0}94%{opacity:.35}95%{opacity:0}96%{opacity:.2}}${this._config.compact ? this.compactCss() : ''}`;
+    ${SCENE_CSS}${this._config.compact ? this.compactCss() : ''}`;
   }
   /* Compact: one line, or two on a narrow card. What doesn't fit in the forecast line wraps out of sight, never cut in half. */
   compactCss() {
@@ -96,25 +87,18 @@ export class GlassWeatherCard extends GlassBase {
         <div class="txt"><div class="cond">${weatherText(cond)}</div><div class="sub">${name}${hilo}</div></div></div>
       ${next.length ? html`<div class="z next">${next}</div>` : ''}</div></div>`;
   }
-  /* Dawn and dusk: the sun close to the horizon */
-  moment(night: boolean): Moment {
-    const a = this.st('sun.sun')?.attributes || {};
-    if (typeof a.elevation !== 'number' || Math.abs(a.elevation) > 6) return night ? 'night' : 'day';
-    return a.rising ? 'dawn' : 'dusk';
-  }
   template() {
     const c = this._config;
     const st = this.st(c.entity);
     if (!st) return html`<div class="card"><div class="z">${t('Weather entity not found: {entity}', { entity: c.entity })}</div></div>`;
-    const sun = this.st('sun.sun');
-    const night = sun ? sun.state === 'below_horizon' : (new Date().getHours() < 7 || new Date().getHours() >= 20);
+    const night = isNight(this._hass);
     const cond = st.state;
     const a = st.attributes;
     const hourly = (this._fc.hourly || a.forecast || []).slice(0, c.hours || 6);
     const daily = this._fc.daily || [];
     const today = daily[0];
     const img = c.images && (c.images[night ? `${cond}-night` : cond] || c.images[cond] || c.images.default);
-    const bg = img ? html`<img class="img" src=${img} alt="">` : unsafeHTML(sceneArt(SCENES.includes(c.scene) ? c.scene as Scene : 'sky', cond, this.moment(night)));
+    const bg = img ? html`<img class="img" src=${img} alt="">` : unsafeHTML(sceneArt(SCENES.includes(c.scene) ? c.scene as Scene : 'sky', cond, momentNow(this._hass)));
     const name = c.name || a.friendly_name || t('Weather');
     if (c.compact) return this.compact(bg, name, cond, hourly, daily);
     const hilo = today ? ` · ${num(today.temperature, 0)}° / ${num(today.templow, 0)}°` : '';

@@ -221,21 +221,21 @@ iframe{position:absolute;left:${SCREEN.x}px;top:${SCREEN.y}px;width:${SCREEN.wid
   await press(true);
   await photo(12);
 
-  // 5. In the panel: the brightness bar, down then up to full, then close
+  // 5. In the panel: the brightness slider, down then up to full, then close
   await caption('tune');
-  const bar = (await centre(`el.classList?.contains('vs') && el.getRootNode().host?.localName === 'glasshaus-popup'`)).box;
-  const bx = bar.x + bar.width / 2;
-  const level = (v: number) => bar.y + bar.height * (1 - v);
-  await goTo(bx, level(0.8), 8);
+  const bar = (await centre(`el.classList?.contains('beam') && el.getRootNode().host?.localName === 'glasshaus-popup'`)).box;
+  const by = bar.y + bar.height / 2;
+  const level = (v: number) => bar.x + bar.height / 2 + (bar.width - bar.height) * v;
+  await goTo(level(0.8), by, 8);
   await finger(pos.x, pos.y, true);
   await page.mouse.down();
   const drag = async (from: number, to: number, images: number) => {
-    for (let i = 1; i <= images; i += 1) { const yy = level(from + (to - from) * ease(i / images)); await page.mouse.move(bx, yy); await finger(bx, yy, true); await photo(); }
+    for (let i = 1; i <= images; i += 1) { const x = level(from + (to - from) * ease(i / images)); await page.mouse.move(x, by); await finger(x, by, true); await photo(); }
   };
   await drag(0.8, 0.3, 12);
   await drag(0.3, 0.98, 14);
   await page.mouse.up();
-  pos = { x: bx, y: level(0.98) };
+  pos = { x: level(0.98), y: by };
   await finger(pos.x, pos.y);
   await photo(8);
   c = await centre(`el.localName === 'button' && el.classList.contains('x') && el.getRootNode().host?.localName === 'glasshaus-popup'`);

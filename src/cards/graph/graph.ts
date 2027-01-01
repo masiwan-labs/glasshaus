@@ -1,6 +1,7 @@
 import { GlassBase } from '../../core/base.ts';
 import { html, nothing, svg, type TemplateResult } from 'lit';
 import { kindOf, LEVEL_NAMES, stepsOf } from '../../core/air.ts';
+import { CURVE_LOOK } from './look.ts';
 import { clockText, stateIcon, stateLabel } from '../../core/utils.ts';
 import { hourText, locale, t } from '../../core/i18n.ts';
 import type { CardConfig, HassEntity } from '../../types.ts';
@@ -83,12 +84,8 @@ export class GlassGraphCard extends GlassBase {
     .plot{position:relative;height:${this._config.graph_height || 56}px;margin-right:5px;touch-action:pan-y;cursor:pointer}
     .plot::before{content:"";position:absolute;inset:-14px -8px}
     .plot>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-    .line{fill:none;stroke:var(--_accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-    .line.before{stroke:var(--_muted);stroke-dasharray:4 5;opacity:.8}
+    ${CURVE_LOOK}
     .step{stroke:var(--_muted);stroke-width:1.2;stroke-dasharray:5 4;opacity:.55;vector-effect:non-scaling-stroke}
-    .bead{position:absolute;box-sizing:border-box;width:14px;height:14px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;border:1.5px solid rgba(255,255,255,.9);
-      background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95),rgba(255,255,255,.3) 42%,transparent 72%),color-mix(in srgb,var(--c,var(--_accent)) 70%,transparent);
-      box-shadow:0 0 0 1px color-mix(in srgb,var(--c,var(--_accent)) 55%,transparent),0 3px 8px rgba(10,16,40,.35);transition:width .18s,height .18s}
     .at{position:absolute;top:0;bottom:0;width:1px;background:var(--_text);opacity:.35;pointer-events:none}
     .say{position:absolute;bottom:calc(100% + 8px);transform:translateX(-50%);padding:5px 11px;border-radius:13px;background:var(--_btn);color:var(--_btnT);box-shadow:var(--_ring),0 2px 10px rgba(10,16,40,.18);
       font-size:13px;font-weight:700;line-height:1.35;white-space:nowrap;text-align:center;pointer-events:none;font-variant-numeric:tabular-nums}

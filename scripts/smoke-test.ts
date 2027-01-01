@@ -173,7 +173,7 @@ for (const [format, viewport] of FORMATS) {
     // Thermostat: − and + stay in place when the number gets longer (21° then 21.5°)
     await page.evaluate(() => window.Glasshaus.openPopup([...document.querySelectorAll('.view *')].map((el: any) => el._hass).find(Boolean), 'climate.living_room', document.body));
     await page.waitForTimeout(600);
-    const steps = page.locator('glasshaus-popup .bigrow .rb'), number = page.locator('glasshaus-popup .bigrow .big');
+    const steps = page.locator('glasshaus-popup .pillow .rb'), number = page.locator('glasshaus-popup .aim');
     const measure = async () => ({ text: await number.innerText(), at: (await Promise.all([steps.first().boundingBox(), steps.last().boundingBox()])).map((b) => Math.round(b.x)).join(' and ') });
     const short = await measure();
     await steps.last().click();

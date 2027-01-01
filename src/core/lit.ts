@@ -74,3 +74,31 @@ class SliderDirective extends Directive {
   }
 }
 export const slider = directive(SliderDirective);
+
+/* Reading a curve: the bead follows the finger from left to right (at: 0 to 1), and the arrows move it one step.
+   Up and down still scrolls the page (touch-action: pan-y). */
+export interface ReadActions { at: (f: number) => void; step: (by: number) => void; end?: () => void }
+class ReadDirective extends Directive {
+  private branch?: Element;
+  private actions!: ReadActions;
+  render(_actions: ReadActions) { return noChange; }
+  update(part: ElementPart, [actions]: Parameters<this['render']>) {
+    this.actions = actions;
+    const el = part.element as HTMLElement;
+    if (this.branch !== el) {
+      this.branch = el;
+      let held = false;
+      const go = (e: PointerEvent) => { const r = el.getBoundingClientRect(); this.actions.at(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))); };
+      el.addEventListener('pointerdown', (e) => { held = true; el.setPointerCapture(e.pointerId); go(e); });
+      el.addEventListener('pointermove', (e) => { if (held) go(e); });
+      const end = () => { if (held) { held = false; this.actions.end?.(); } };
+      el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+      el.addEventListener('keydown', (e) => {
+        const by = ({ ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 } as Record<string, number>)[e.key];
+        if (by) { e.preventDefault(); this.actions.step(by); }
+      });
+    }
+    return noChange;
+  }
+}
+export const reading = directive(ReadDirective);
