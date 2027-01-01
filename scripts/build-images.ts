@@ -10,6 +10,7 @@ import { HOUR, imageConfig, openDemo, placeCard } from './lib/page-demo.ts';
 import { showcaseImages } from './lib/showcase-images.ts';
 import { dashboardImages } from './lib/dashboard-images.ts';
 import { confirmImage } from './lib/confirm-image.ts';
+import { homeImage } from './lib/home-image.ts';
 import { graphImage } from './lib/graph-image.ts';
 import { shellImages } from './lib/shell-images.ts';
 import { renderThemeCards } from './lib/theme-cards.ts';
@@ -54,7 +55,8 @@ await voiceFilm(browser, output);
 /* 2 quater. The question before a sensitive action, for the installation guide */
 await confirmImage(browser, output);
 
-/* 2 quinquies. The four drawings of the Graph card, the live pill and the notifications, for the READMEs and the website */
+/* 2 quinquies. The home page on a phone, the four drawings of the Graph card, the live pill and the notifications, for the READMEs and the website */
+await homeImage(browser, output);
 await graphImage(browser, output);
 await shellImages(browser, output);
 

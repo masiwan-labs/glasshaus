@@ -36,7 +36,7 @@ Prenez tout, ou seulement les cards : elles marchent aussi avec votre thème et 
 
 ## En action
 
-<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions-fr.webp" alt="Un tour de l'accueil, les lumières allumées listées d'un appui sur leur icône, le salon ouvert depuis sa card, un appui sur le plafonnier, un glissé sur le lampadaire, un appui long qui ouvre son panneau de détails où l'on règle finement l'intensité, puis retour à l'accueil" width="32.18%">
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions-fr.webp" alt="Un tour de l'accueil, l'en-tête ouvert d'un appui sur son bouton, avec les alertes, la journée et les lumières allumées, le salon ouvert depuis sa card, un appui sur le plafonnier, un glissé sur le lampadaire, un appui long qui ouvre son panneau de détails où l'on règle finement l'intensité, puis retour à l'accueil" width="32.18%">
 <img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="Le tableau de bord sur ordinateur" width="64.82%"></p>
 <p align="center"><sub>L'animation sur téléphone, et la même vue sur grand écran, en quatre colonnes.</sub></p>
 
@@ -49,7 +49,7 @@ L'animation commence par un tour de l'accueil, puis ouvre le salon depuis sa car
    `hold_action: { action: native-more-info }` ouvre plutôt la fenêtre de Home Assistant.
 4. **Dans le panneau** : on règle finement l'intensité, puis on referme.
 
-Les micro-animations restent discrètes : halo sur ce qui est allumé, ventilateur qui tourne, météo animée, humidité qui ondule comme de l'eau, soleil qui tourne avec la production.
+Les micro-animations restent discrètes : halo sur ce qui est allumé, ventilateur qui tourne, météo animée, humidité qui ondule comme de l'eau, soleil qui tourne avec la production, chaleur qui monte dans un thermostat quand il chauffe.
 Elles sont coupées si l'appareil demande de réduire les animations, ou dans *Glasshaus › Apparence* (pour tous) et *Pour moi*.
 
 ## Les cards
@@ -175,6 +175,8 @@ En haut des tableaux de bord, une petite **pilule « en cours »** montre ce qui
 Des **notifications en verre** glissent en haut de tous les écrans ouverts, tablettes murales comprises : une machine a fini, quelqu'un sonne, une fuite, une pièce à aérer. Vos automatisations peuvent afficher les leurs avec l'action `glasshaus.notify`.
 
 **Le haut de l'accueil en une seule carte** : une salutation, ce qui compte le plus maintenant, et la journée en deux phrases. Un appui ouvre le reste : les alertes avec leurs boutons, le **résumé du jour** et la maison en chiffres (les lumières allumées, qui est là). Le résumé dit « Il pleut, et la fenêtre de la chambre est ouverte », « Poubelles à sortir ce soir », « Tout est calme à la maison ». Des règles fixes, pas d'intelligence artificielle, rien ne sort de chez vous. Il raconte la journée ; les alertes disent ce qui ne va pas, la pilule ce qui est en cours. [Qui dit quoi](docs/INSTALLATION.fr.md#qui-dit-quoi)
+
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/ha/home-fr.webp" alt="L'accueil sur un téléphone, en trois temps : l'en-tête fermé, avec une alerte et deux phrases de la journée, l'en-tête ouvert avec les alertes, la journée et la maison en chiffres, puis la fenêtre de la météo avec sa courbe et ses heures" width="99%"></p>
 
 Un **bilan de la maison** dans le panneau : les piles à changer, les appareils qui ne répondent plus, et ceux sans pièce, qu'un appui range au bon endroit. Sur vos tableaux de bord, la card Alertes vous prévient quand il y a quelque chose à voir. [Comment ça marche](docs/INSTALLATION.fr.md#le-bilan-de-la-maison)
 
