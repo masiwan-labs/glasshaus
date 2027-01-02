@@ -19,7 +19,7 @@ Cards, themes, automatic dashboards and settings, in one install.
 <a href="https://glasshaus.masiwan-labs.workers.dev"><img align="absmiddle" alt="Visit the website" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website.png" height="46"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/demo/"><img align="absmiddle" alt="Try the live demo" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo.png" height="46"></a>
 
-<a href="https://glasshaus.masiwan-labs.workers.dev/#day-night"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/showcase/day-night.webp" alt="The same dashboard from a sunny morning to the evening: the lights come on, the rooms take their colour and the battery takes over from the sun" width="100%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/#day-night"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/showcase/day-night.webp" alt="The same dashboard from a sunny morning to the evening: the lamps come on in the drawn rooms and the battery takes over from the sun" width="100%"></a>
 <sub>One dashboard, morning and evening. <a href="https://glasshaus.masiwan-labs.workers.dev/#day-night">Drag the line yourself on the website</a>.</sub>
 
 </div>
@@ -36,8 +36,8 @@ Take it all, or only the cards: they also work with your current theme and dashb
 
 ## In action
 
-<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions.webp" alt="A tour of the home view, the header unfolded by a tap on its button, with the alerts, the day and the lights that are on, the living room opened from its card, a tap on the ceiling light, a slide on the floor lamp, a long press that opens its details panel where the brightness is fine-tuned, then back home" width="32.18%">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="The dashboard on a computer" width="64.82%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions.webp" alt="A tour of the home view, the header unfolded by a tap on its button, with the alerts, the day and the lights that are on, the living room opened from its card, a tap on the floor lamp in its picture, off then on again, a slide on its tile, a long press that opens its details panel where the brightness is fine-tuned, then back home" width="28.16%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="The dashboard on a computer" width="68.84%"></p>
 <p align="center"><sub>The phone animation, and the same view on a large screen, in four columns.</sub></p>
 
 The animation starts with a look around the home view and opens the living room from its card. Then, with a finger, right on the cards:
@@ -80,6 +80,7 @@ Tap a card to open its page: YAML example, every option and a configurator.
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/media/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/media.webp" alt="Media: Media player: title, artwork, position, controls, volume. Only the buttons the player knows are shown" title="Media" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/tile/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/tile.webp" alt="Tile: Tile for a light, lock, thermostat, shutter, outlet, sensor… A light that is on lights up its tile with its own colour (`light_glow: false` turns it off). A humidity, battery or solar power sensor shows its level on the glass: rippling water, a battery that fills up, a sun that turns with the production (`gauge: none` turns it off). The edge of a thermostat glows softly while it heats or cools." title="Tile" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/vacuum/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/vacuum.webp" alt="Robot vacuum: Robot vacuum: what it is doing, its battery, and a tap on a room to clean only that one" title="Robot vacuum" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/cards/room-scene/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/room-scene.webp" alt="Drawn room: Drawn room: pick an area, and its lamps, shutters and television take their place in a picture that lights up with the real ones" title="Drawn room" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/room/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/room.webp" alt="Room: Room: temperature, humidity and quick buttons, on a glass that takes the colour of the lights that are on" title="Room" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/cards/graph/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/graph.webp" alt="Graph: Value and history: bars for what is used up (power, energy, water), a curve for what goes up and down (temperature, humidity…), green, orange and red for the air (CO₂, particles…), or today over yesterday. Slide a finger on a curve to read any moment of it" title="Graph" width="32%"></a>
 </p>
@@ -98,6 +99,10 @@ And also:
 - **Animated gauges:** the tile of a humidity, battery or solar power sensor shows its level on the glass: water, a battery that fills up, a sun
 - **Actions:** `tap_action` and `hold_action` accept Home Assistant's actions: `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`, and its `confirmation` option
 - **No door opened by mistake:** unlocking a door, opening the garage or turning the alarm off without a code [asks first](docs/INSTALLATION.md#sensitive-actions)
+
+**Your rooms, drawn:** pick an area, and the [Drawn room card](https://glasshaus.masiwan-labs.workers.dev/cards/room-scene/) puts its lamps, shutters and television in a picture, lit by the real colour of your lamps. Tap the floor lamp, and it lights up, in the picture and in the room. What your home does not have is not drawn, and a list in the editor corrects the rest.
+
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/showcase/drawn-rooms.webp" alt="Four drawn rooms in the evening: a living room with its floor lamp and the blue strip behind the television, a kitchen lit by the lamps of its island, a bedroom with its bedside lamp, and a bathroom with its mirror light and a warm towel rail" width="80%"></p>
 
 **Graphs you can read with a finger:** a curve for the temperature, green, orange and red for the air, today over yesterday, or bars for the electricity. The [Graph card](https://glasshaus.masiwan-labs.workers.dev/cards/graph/) picks the drawing that suits the sensor, or you choose. Slide a finger along a curve: a glass bead gives the time and the value.
 

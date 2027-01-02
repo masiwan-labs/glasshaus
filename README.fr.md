@@ -19,7 +19,7 @@ Cards, thèmes, tableaux de bord automatiques et réglages, en une seule install
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/"><img align="absmiddle" alt="Découvrir le site" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-website-fr.png" height="46"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/demo/?lang=fr"><img align="absmiddle" alt="Essayer la démo en ligne" src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/brand/button-demo-fr.png" height="46"></a>
 
-<a href="https://glasshaus.masiwan-labs.workers.dev/fr/#day-night"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/showcase/day-night.webp" alt="Le même tableau de bord d'un matin ensoleillé jusqu'au soir : les lampes s'allument, les pièces prennent leur couleur et la batterie prend le relais du soleil" width="100%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/#day-night"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/showcase/day-night.webp" alt="Le même tableau de bord d'un matin ensoleillé jusqu'au soir : les lampes s'allument dans les pièces dessinées et la batterie prend le relais du soleil" width="100%"></a>
 <sub>Un seul tableau de bord, matin et soir. <a href="https://glasshaus.masiwan-labs.workers.dev/fr/#day-night">Faites glisser la ligne vous-même sur le site</a>.</sub>
 
 </div>
@@ -36,8 +36,8 @@ Prenez tout, ou seulement les cards : elles marchent aussi avec votre thème et 
 
 ## En action
 
-<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions-fr.webp" alt="Un tour de l'accueil, l'en-tête ouvert d'un appui sur son bouton, avec les alertes, la journée et les lumières allumées, le salon ouvert depuis sa card, un appui sur le plafonnier, un glissé sur le lampadaire, un appui long qui ouvre son panneau de détails où l'on règle finement l'intensité, puis retour à l'accueil" width="32.18%">
-<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="Le tableau de bord sur ordinateur" width="64.82%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/demo-interactions-fr.webp" alt="Un tour de l'accueil, l'en-tête ouvert d'un appui sur son bouton, avec les alertes, la journée et les lumières allumées, le salon ouvert depuis sa card, un appui sur le lampadaire du dessin, éteint puis rallumé, un glissé sur sa tuile, un appui long qui ouvre son panneau de détails où l'on règle finement l'intensité, puis retour à l'accueil" width="28.16%">
+<img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/preview-desktop.png" alt="Le tableau de bord sur ordinateur" width="68.84%"></p>
 <p align="center"><sub>L'animation sur téléphone, et la même vue sur grand écran, en quatre colonnes.</sub></p>
 
 L'animation commence par un tour de l'accueil, puis ouvre le salon depuis sa card. Ensuite, au doigt, directement sur les cards :
@@ -80,6 +80,7 @@ Touchez une card pour voir sa page : exemple YAML, toutes les options et configu
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/media/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/media.webp" alt="Média: Lecteur multimédia : titre, pochette, position, commandes, volume. Seuls les boutons que le lecteur connaît sont affichés" title="Média" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/tile/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/tile.webp" alt="Tuile: Tuile pour lumière, serrure, thermostat, volet, prise, capteur… Une lampe allumée illumine sa tuile avec sa propre couleur (`light_glow: false` désactive cet effet). Un capteur d’humidité, de batterie ou de production solaire montre son niveau sur le verre : une eau qui ondule, une batterie qui se remplit, un soleil qui tourne avec la production (`gauge: none` désactive cet effet). Le contour d’un thermostat s’éclaire doucement quand il chauffe ou refroidit." title="Tuile" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/vacuum/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/vacuum.webp" alt="Aspirateur robot: Aspirateur robot : ce qu'il fait, sa batterie, et un appui sur une pièce pour ne nettoyer qu'elle" title="Aspirateur robot" width="32%"></a>
+<a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/room-scene/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/room-scene.webp" alt="Pièce dessinée: Pièce dessinée : choisissez une pièce, et ses lampes, ses volets et sa télévision prennent place dans une image qui s’éclaire avec les vrais" title="Pièce dessinée" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/room/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/room.webp" alt="Pièce: Pièce : température, humidité et boutons rapides, sur un verre qui prend la couleur des lampes allumées" title="Pièce" width="32%"></a>
 <a href="https://glasshaus.masiwan-labs.workers.dev/fr/cards/graph/"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/thumbnails/fr/graph.webp" alt="Graphique: Valeur et historique : des barres pour ce qui se consomme (puissance, énergie, eau), une courbe pour ce qui monte et descend (température, humidité…), du vert, de l'orange et du rouge pour l'air (CO₂, particules…), ou aujourd'hui par-dessus hier. Glissez un doigt sur une courbe pour en lire n'importe quel moment" title="Graphique" width="32%"></a>
 </p>
@@ -98,6 +99,10 @@ Et aussi :
 - **Jauges animées :** la tuile d'un capteur d'humidité, de batterie ou de production solaire montre son niveau sur le verre : de l'eau, une batterie qui se remplit, un soleil
 - **Actions :** `tap_action` et `hold_action` acceptent les actions de Home Assistant : `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`, et son option `confirmation`
 - **Aucune porte ouverte par erreur :** déverrouiller une porte, ouvrir le garage ou arrêter l'alarme sans code [demande d'abord confirmation](docs/INSTALLATION.fr.md#les-actions-sensibles)
+
+**Vos pièces, dessinées :** choisissez une pièce, et la [card Pièce dessinée](https://glasshaus.masiwan-labs.workers.dev/fr/cards/room-scene/) met ses lampes, ses volets et sa télévision dans une image, éclairée par la vraie couleur de vos lampes. Touchez le lampadaire : il s'allume, dans l'image et dans la pièce. Ce que votre maison n'a pas n'est pas dessiné, et une liste dans l'éditeur corrige le reste.
+
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/showcase/drawn-rooms-fr.webp" alt="Quatre pièces dessinées, le soir : un salon avec son lampadaire et le ruban bleu derrière la télévision, une cuisine éclairée par les lampes de l'îlot, une chambre avec sa lampe de chevet, et une salle de bain avec son miroir lumineux et un sèche-serviettes chaud" width="80%"></p>
 
 **Des graphiques qui se lisent au doigt :** une courbe pour la température, du vert, de l'orange et du rouge pour l'air, aujourd'hui par-dessus hier, ou des barres pour l'électricité. La [card Graphique](https://glasshaus.masiwan-labs.workers.dev/fr/cards/graph/) prend le dessin qui convient au capteur, ou vous choisissez. Glissez un doigt le long d'une courbe : une bille de verre donne l'heure et la valeur.
 

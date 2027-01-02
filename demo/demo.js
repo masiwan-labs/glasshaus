@@ -1,4 +1,4 @@
-// Demo outside Home Assistant: fake "hass", fake entities, complete dashboard (dashboard/dashboard.ts).
+// Demo outside Home Assistant: fake "hass", fake entities, complete dashboard (dashboard/home.ts and rooms.ts).
 (() => {
   // Embedding in the showcase site: ?embed hides the toolbar, ?theme=Dune picks the theme (see src/core/theme-list.ts), ?look=light its light look.
   const params = new URLSearchParams(location.search);
@@ -494,6 +494,8 @@
   const named = (x) => (nameIn >= 0 && (!params.has('test') || params.has('names')) && window.GLASSHAUS_DEMO_NAMES?.[x]?.[nameIn]) || x;
   Object.keys(S).forEach((id) => { S[id].attributes.friendly_name = named(S[id].attributes.friendly_name); });
   [areas, floors, devices].forEach((list) => Object.values(list).forEach((x) => { x.name = named(x.name); }));
+  S['sensor.oven'].state = named(S['sensor.oven'].state);
+  if (params.has('calm') || !params.has('test')) TODO['todo.shopping_list'].splice(3, 0, todoItem('Eggs'));
   Object.values(TODO).flat().forEach((x) => { x.summary = named(x.summary); });
   Object.keys(S).filter((id) => id.endsWith('_program')).forEach((id) => { S[id].state = named(S[id].state); });
 
@@ -501,6 +503,9 @@
      configurator (?card) keep the busier house above, where every kind of alert can be seen. */
   const calm = params.has('calm') || (!params.has('test') && !params.has('card'));
   if (calm) {
+    const drawn = (svg) => `data:image/svg+xml,${encodeURIComponent(svg).replace(/\(/g, '%28').replace(/\)/g, '%29')}`;
+    /* A drawn lighthouse, in place of a film poster */
+    const film = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#16244d"/><stop offset=".6" stop-color="#3f6c93"/><stop offset="1" stop-color="#e9b27c"/></linearGradient></defs><path fill="url(#a)" d="M0 0h320v180H0z"/><circle cx="92" cy="98" r="24" fill="#ffe0ae"/><path fill="#274466" d="M0 128q80-20 160 0t160-8v60H0z"/><path fill="#fff" opacity=".22" d="M232 62L0 30v46z"/><path fill="#f6efe2" d="M226 62h18l6 70h-30z"/><path fill="#d0694a" d="M224 84h22l1.500 14h-25zM222 110h26l1.500 14h-29z"/><path fill="#1a2747" d="M224 50h22v12h-22zM221 62h28v4h-28zM235 40l12 10h-24z"/><path fill="#ffe9a8" d="M229 52h12v9h-12z"/><path fill="#131d38" d="M176 134q60-16 144-6v52H150z"/></svg>';
     /* A drawn sunset over dunes, in place of an album cover */
     const cover = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#283a72"/><stop offset=".55" stop-color="#d9856c"/><stop offset="1" stop-color="#f7cf95"/></linearGradient></defs><path fill="url(#a)" d="M0 0h300v300H0z"/><circle cx="150" cy="150" r="58" fill="#ffe7bd"/><path fill="#a5566a" d="M0 190q80-45 160-10t140-20v140H0z"/><path fill="#5d3a63" d="M0 225q90-35 170 0t130-10v85H0z"/><path fill="#2a2348" d="M0 262q110-32 300-4v42H0z"/></svg>';
     Object.entries({
@@ -509,7 +514,9 @@
       'light.living_room_lamp': ['on', { brightness: 190, rgb_color: [255, 176, 96] }], 'light.kitchen_island': ['on', { brightness: 210, supported_color_modes: ['hs'], rgb_color: [255, 200, 130] }], 'light.hallway': ['on', { brightness: 90 }],
       'cover.patio_door': ['closed', { current_position: 0 }], 'person.guest': ['not_home'],
       'sensor.pv_power': ['0'], 'sensor.power': ['1120'], 'sensor.grid_power': ['0'], 'sensor.battery_power': ['1120'], 'sensor.home_battery': ['88'],
-      'media_player.living_room_speaker': ['playing', { media_title: 'Golden Hour', media_artist: 'Slow Dunes', entity_picture: `data:image/svg+xml,${encodeURIComponent(cover).replace(/\(/g, '%28').replace(/\)/g, '%29')}`, media_duration: 254, media_position: 96, media_position_updated_at: new Date().toISOString() }],
+      'light.tv_strip': ['on', { brightness: 120, rgb_color: [96, 156, 255] }], 'light.bedside': ['on', { brightness: 120, rgb_color: [255, 178, 102] }], 'light.mirror': ['on', { brightness: 190, rgb_color: [255, 226, 190] }], 'switch.towel_warmer': ['on'], 'sensor.bedroom_co2': ['610'],
+      'media_player.living_room_tv': ['paused', { media_title: named('The Last Lighthouse'), media_content_type: 'movie', app_name: named('Cinema'), source: named('Cinema'), entity_picture: drawn(film), media_duration: 6480, media_position: 2210, volume_level: 0.3 }],
+      'media_player.living_room_speaker': ['playing', { media_title: 'Golden Hour', media_artist: 'Slow Dunes', entity_picture: drawn(cover), media_duration: 254, media_position: 96, media_position_updated_at: new Date().toISOString() }],
     }).forEach(([id, [state, attributes]]) => { if (S[id]) S[id] = { ...S[id], state, attributes: { ...S[id].attributes, ...attributes } }; });
     /* Then a single alert arrives, with its button: one tap and the house is calm again */
     const forgotten = () => {
@@ -547,6 +554,7 @@
     showSky(); push();
   };
   const showSky = () => {
+    if (!document.getElementById('cond')) return; // embedded demo (?embed): no settings
     document.getElementById('cond').value = S['weather.home'].state;
     document.getElementById('night').checked = S['sun.sun'].state === 'below_horizon';
   };
@@ -629,6 +637,7 @@
     if (cfg.type === 'heading') {
       el = document.createElement('div');
       el.className = 'hd'; el.textContent = cfg.heading || '';
+      if (cfg.icon) { const i = document.createElement('ha-icon'); i.setAttribute('icon', cfg.icon); i.style.setProperty('--mdc-icon-size', '18px'); el.prepend(i); }
       return el;
     }
     el = document.createElement(cfg.type.replace(/^custom:/, ''));
@@ -702,7 +711,7 @@
   };
   window.__glasshausDemo = {
     path: '/my-home/home',
-    navigate(p) { this.path = p; assistant = false; syncAssistant(); render(); window.dispatchEvent(new CustomEvent('location-changed')); },
+    navigate(p) { this.path = p; assistant = false; syncAssistant(); render(); window.dispatchEvent(new CustomEvent('location-changed')); setTimeout(showVoice, 100); /* beside the new bar */ },
     // A card placed outside the views (README screenshots) also receives state changes
     follow(el) { el.hass = H; renderedEls.push(el); },
     // Another house and another dashboard (showcase images): states by entity, then the home view

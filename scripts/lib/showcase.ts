@@ -19,14 +19,9 @@ const view = (...sections: object[]) => ({ title: 'Home', path: 'home', type: 's
 const LIGHTS = { domain: 'light' }, PEOPLE = { domain: 'person' }, MEDIA = { domain: 'media_player' }, SHUTTERS = { domain: 'cover', name: 'Shutters' };
 const CLIMATE = { name: 'Climate', temperature: ['living_room', 'kitchen', 'bedroom', 'bathroom'].map((r) => `sensor.${r}_temperature`) };
 const header = (chips: object[]) => full('header', { title: 'My home', home_path: `${B}/home`, summary: true, show_alerts: true, chips_icons: true, chips });
-const room = (id: string, name: string, icon: string, buttons: unknown[], o = {}) => card('room', {
-  name, icon, temperature: `sensor.${id}_temperature`, humidity: `sensor.${id}_humidity`, navigation_path: `${B}/${id.replace('_', '-')}`, buttons, ...o });
-const living = room('living_room', 'Living room', 'mdi:sofa-outline', [{ entity: 'light.living_room_ceiling', icon: 'mdi:ceiling-light-outline' },
-  { entity: 'light.living_room_lamp', icon: 'mdi:floor-lamp-outline' }, 'cover.patio_door'], { active_entity: 'binary_sensor.living_room_motion' });
-const kitchen = room('kitchen', 'Kitchen', 'mdi:silverware-fork-knife', ['light.kitchen', { entity: 'light.kitchen_island', icon: 'mdi:light-recessed' },
-  { entity: 'switch.coffee_maker', icon: 'mdi:coffee-maker-outline' }]);
-const bedroom = room('bedroom', 'Bedroom', 'mdi:bed-outline', [{ entity: 'light.bedside', icon: 'mdi:lamp-outline' }, 'light.bedroom_ceiling', 'cover.bedroom_shutter']);
-const bathroom = room('bathroom', 'Bathroom', 'mdi:shower-head', [{ entity: 'light.mirror', icon: 'mdi:mirror' }, 'fan.bathroom_fan', { entity: 'switch.towel_warmer', icon: 'mdi:radiator' }]);
+/* Rooms as pictures, lit by the lamps of the chosen time of day */
+const room = (area: string, o = {}) => card('room-scene', { area, compact: true, navigation_path: `${B}/${area.replace('_', '-')}`, ...o });
+const living = room('living_room'), kitchen = room('kitchen');
 const energyFlow = full('energy-flow', { solar: 'sensor.pv_power', grid: 'sensor.grid_power', battery: 'sensor.battery_power', battery_level: 'sensor.home_battery', home: 'sensor.power' });
 const music = (o = {}) => full('media', { entity: 'media_player.living_room_speaker', ...o });
 const lamp = tile('light.living_room_lamp', { icon: 'mdi:floor-lamp-outline' });
@@ -37,21 +32,21 @@ const battery = { label: 'Storage', name: 'Battery' };
 const home = view(
   section(3, header([LIGHTS, PEOPLE, SHUTTERS, MEDIA])),
   section(1, full('weather', { entity: 'weather.home', scene: 'house', height: 260 }), full('heating')),
-  section(1, wide(6, living), wide(6, kitchen), full('calendar', { title: 'Coming up', content: 'calendar', max_events: 3 }), full('appliances', { compact: true, appliances: [{ entity: 'sensor.washing_machine', name: 'Washer' }, 'sensor.dryer', 'sensor.dishwasher'] })),
+  section(1, wide('full', room('living_room', { height: 222 })), wide('full', room('kitchen', { height: 222 })), full('appliances', { compact: true, appliances: [{ entity: 'sensor.washing_machine', name: 'Washer' }, 'sensor.dryer', 'sensor.dishwasher'] })),
   section(1, energyFlow, full('vacuum', { entity: 'vacuum.robot', rooms: ['living_room', 'kitchen', 'bedroom'] })),
 );
 /* The same dashboard, morning and evening */
 const moments = view(
   section(3, header([CLIMATE, LIGHTS, PEOPLE, MEDIA, SHUTTERS])),
-  section(2, full('weather', { entity: 'weather.home', scene: 'house', height: 387, show_daily: true, days: 4, hours: 7 }), wide(12, living), wide(12, kitchen),
+  section(2, full('weather', { entity: 'weather.home', scene: 'house', height: 340, show_daily: true, days: 4, hours: 7 }), wide(12, living), wide(12, kitchen),
     lamp, tile('light.kitchen_island', { icon: 'mdi:light-recessed' }), tile('cover.patio_door'), thermostat),
   section(1, energyFlow, music(), tile('sensor.home_battery', { ...battery, height: 100 }), tile('lock.entrance', { height: 100 })),
 );
 /* Wall tablet: only what matters */
 const wall = view(
   section(3, header([LIGHTS, PEOPLE, SHUTTERS])),
-  section(2, full('weather', { entity: 'weather.home', scene: 'house', height: 408, show_daily: true, days: 3 }), ...[living, kitchen, bedroom, bathroom].map((c) => wide(6, c))),
-  section(1, music({ large_art: true }), thermostat, lamp, tile('lock.entrance'), tile('sensor.home_battery', battery)),
+  section(2, full('weather', { entity: 'weather.home', scene: 'house', height: 240, hours: 8 }), ...['living_room', 'kitchen', 'bedroom', 'bathroom'].map((r) => wide(12, room(r, { height: 160 })))),
+  section(1, music({ large_art: true }), ...[thermostat, lamp, tile('lock.entrance'), tile('sensor.home_battery', battery)].map((c) => ({ ...c, height: 160 }))),
 );
 
 /* The made-up house: [state, attributes] by entity, on top of the demo's */
@@ -71,6 +66,7 @@ const morning: States = { ...always,
 const evening: States = { ...always,
   'sun.sun': ['below_horizon'], 'weather.home': ['clear-night', { temperature: 17 }], 'sensor.outdoor_temperature': ['17.2'],
   'light.hallway': ['on', { brightness: 90 }], 'light.living_room_lamp': ['on', { brightness: 190, rgb_color: [255, 176, 96] }],
+  'light.tv_strip': ['on', { brightness: 120, rgb_color: [90, 150, 255] }], 'media_player.living_room_tv': ['paused', { media_title: 'The Last Lighthouse', app_name: 'Movies' }],
   'light.kitchen_island': ['on', { brightness: 210, rgb_color: [255, 200, 130] }], 'light.bedside': ['on', { brightness: 80, rgb_color: [255, 170, 90] }],
   'cover.patio_door': ['closed', { current_position: 0 }], 'person.sam': ['home'],
   'sensor.pv_power': ['0'], 'sensor.power': ['1120'], 'sensor.grid_power': ['0'], 'sensor.battery_power': ['1120'], 'sensor.home_battery': ['88'],

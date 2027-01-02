@@ -282,6 +282,7 @@ strategy:
 2. Pick the rooms, name the dashboard, then **Create**.
 
 It uses your areas and devices (*Settings › Areas*) to create a home page and one page per room, with the navigation bar.
+To open a room on a picture of it, lit by its lamps, add the **Drawn room** card to its page and pick the area ([how it finds its objects](https://glasshaus.masiwan-labs.workers.dev/cards/room-scene/)).
 On the page of a room, the devices leave out its name ("Living room motion" is "Motion") and its temperature is a curve.
 A dashboard the wizard made before version 0.19 keeps its full names: create it again to get the short ones. The automatic dashboard changes by itself.
 You need to be an administrator; otherwise the **YAML** button copies the configuration to paste by hand. Remove the card afterwards.
@@ -298,6 +299,7 @@ turns it into sections and keeps your cards and their settings.
 The 7 views show up: Home, Living room, Kitchen, Bedroom, Bathroom, Outside, Energy. All that's left is connecting your devices:
 the example entity ids (`light.living_room_ceiling`…) are listed in `entities.txt` (release). For each one, rename your entity
 (*Settings › Devices & services › Entities*) or replace the id in the raw configuration editor.
+Each drawn room takes the id of an area (`area: living_room`): open it in the visual editor and pick yours.
 A missing entity shows "Not found" without breaking anything; delete the block for what you don't have.
 
 <a id="coming-from-mushroom"></a>

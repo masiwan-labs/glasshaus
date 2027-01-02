@@ -62,8 +62,8 @@ export const lay = (cards: CardConfig[]): CardConfig[] => {
    has a single row of sections, one per column, and its blocks (a heading and its cards) are shared out between them. */
 export interface Block { cards: CardConfig[]; height: number; /** One card that already says what its heading says */ plain?: boolean }
 /* Usual heights, in pixels: only to even out the columns */
-const HEIGHT: Record<string, number> = { weather: 396, calendar: 480, media: 208, room: 150, tile: 150, heating: 353, 'air-quality': 280, appliances: 125, vacuum: 200, graph: 155, 'energy-flow': 300, transport: 273, people: 240 };
-const COMPACT: Record<string, number> = { 'glasshaus-people-card': 170, 'glasshaus-security-card': 130, 'glasshaus-vacuum-card': 90 };
+const HEIGHT: Record<string, number> = { weather: 396, calendar: 480, media: 208, room: 150, 'room-scene': 400, tile: 150, heating: 353, 'air-quality': 280, appliances: 125, vacuum: 200, graph: 155, 'energy-flow': 300, transport: 273, people: 240 };
+const COMPACT: Record<string, number> = { 'glasshaus-people-card': 170, 'glasshaus-security-card': 130, 'glasshaus-room-scene-card': 196, 'glasshaus-vacuum-card': 90 };
 const GAP = 8, HEADING = 32, MAX_COLUMNS = 3;
 /* The weather without its hours, or on two lines, is much lower */
 const weatherHeight = (c: CardConfig) => (c.compact ? 170 : c.show_hourly === false ? (c.show_daily ? 285 : 230) : HEIGHT.weather);
@@ -154,7 +154,7 @@ const themeTitle = (k: Theme): CardConfig => title(t(THEMES[k][0]), THEMES[k][1]
 
 const BY_CARD: Record<string, Theme> = {
   'glasshaus-weather-card': 'weather', 'weather-forecast': 'weather',
-  'glasshaus-room-card': 'rooms', area: 'rooms',
+  'glasshaus-room-card': 'rooms', 'glasshaus-room-scene-card': 'rooms', area: 'rooms',
   'glasshaus-calendar-card': 'day', 'glasshaus-transport-card': 'day', 'glasshaus-people-card': 'day', calendar: 'day', 'todo-list': 'day', 'shopping-list': 'day', clock: 'day', map: 'day',
   'glasshaus-heating-card': 'comfort', 'glasshaus-air-quality-card': 'comfort', thermostat: 'comfort', humidifier: 'comfort',
   'glasshaus-appliances-card': 'household', 'glasshaus-vacuum-card': 'household',

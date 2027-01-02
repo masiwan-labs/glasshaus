@@ -1,7 +1,6 @@
-// Complete "Home" dashboard — single source.
-// scripts/build-dashboard.ts turns it into dashboard/glasshaus-dashboard.yaml (to paste into Home Assistant)
-// and demo/dashboard.js (for the demo).
-// Replace the entity ids (light.living_room_ceiling…) with your own.
+// The example house with the old "Layout" card: the dashboard that the wizard demo offers to convert, and the card settings
+// used by the README images. The example dashboard itself (YAML and demo) is written in home.ts and rooms.ts;
+// only its navigation bar comes from here.
 
 const BASE = '/my-home';
 const nav = {

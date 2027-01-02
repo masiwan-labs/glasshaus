@@ -23,9 +23,9 @@ async function film(browser: Browser, lang: 'en' | 'fr', file: string, still: st
       document.body.append(Object.assign(document.createElement('div'), { id: 'finger' }), Object.assign(document.createElement('div'), { className: 'bar' })); // the demo takes the microphone away without its toolbar
       let seed = 7;
       Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; // the made-up loudness of the voice
-      const lamp: any = [...document.querySelectorAll('.view glasshaus-tile-card')].find((el: any) => el._config.entity === 'light.living_room_lamp');
+      const room = document.querySelector('.view glasshaus-room-scene-card')!; // the lamps go out in the drawn rooms
       dispatchEvent(new Event('resize')); // the bar leaves room for the microphone
-      scrollTo(0, lamp.getBoundingClientRect().top + scrollY - 420);
+      scrollTo(0, room.getBoundingClientRect().top + scrollY - 362);
     });
     await page.waitForTimeout(1500); // cards drawn, entrance over
     await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));

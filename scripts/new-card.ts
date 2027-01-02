@@ -145,5 +145,5 @@ console.log(`
      and write the French version of its texts in ${FR_FILE} (marked "TODO"):
      its page and thumbnail on the site, and its spot in the README gallery (after merge), are generated from it;
      its options come automatically from its visual editor.
-  5. Optional: place it in the "Home" dashboard (dashboard/dashboard.ts).
+  5. Optional: place it in the example dashboard (dashboard/home.ts, rooms.ts).
 Made a mistake? npm run new-card -- --remove ${slug}`);

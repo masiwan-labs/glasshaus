@@ -66,7 +66,8 @@ git switch -c feat/my-change      # or fix/…, docs/…
 | the glass notifications | `src/shell/toasts.ts` (how they look, what is notified), `custom_components/glasshaus/notifications.py` (the `glasshaus.notify` action) |
 | the alerts sent to phones | `custom_components/glasshaus/phone.py` (who receives what, and when), `house.py` and `machines.py` (the rules, the same as the pages': `scripts/test-phone.ts` compares them; its French sentences are those of `src/core/i18n-fr.ts`) |
 | theme colours | `scripts/build-themes.ts` |
-| the "My home" example dashboard | `dashboard/dashboard.ts` (`dashboard/home.ts`: its home page, also the demo's) |
+| the "My home" example dashboard, also the demo's | `dashboard/home.ts` (its home page), `dashboard/rooms.ts` (the others), `dashboard/parts.ts` (what they share); `dashboard/dashboard.ts` is the same house with the old Layout card, for the wizard demo |
+| what a drawn room shows | `src/cards/room-scene/devices.ts` (which device becomes which object, tested in `scripts/test-room-scene.ts`), `rooms.ts` (the rooms), `draw.ts` (the pieces they share) |
 | the demo's made-up data | `demo/demo.js`, or the `demo` field of an info file (`?test`: the busier house of the tests and images) |
 | the website | `site/` in English, `site/fr/` in French (`card.html`: template of the card pages) |
 
@@ -90,7 +91,7 @@ Then:
 1. draw the card (places marked "TODO");
 2. fill in its info (description, example, screenshot, `order`) and its test cases;
 3. add the French version of its texts (`npm test` lists the missing ones);
-4. if useful, add it to `dashboard/dashboard.ts`.
+4. if useful, add it to `dashboard/home.ts` or `dashboard/rooms.ts`.
 
 | Option | Effect |
 |---|---|

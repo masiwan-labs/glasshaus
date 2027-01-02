@@ -6,7 +6,9 @@
 import { readFileSync } from 'node:fs';
 import { marked } from 'marked';
 import catalog from '../../src/catalog.ts';
-import dash from '../../dashboard/dashboard.ts';
+import home from '../../dashboard/home.ts';
+import rooms from '../../dashboard/rooms.ts';
+import { countCards } from '../../src/cards/setup/generator.ts';
 import { loadCards } from './bundle.ts';
 import { fr } from './docs-fr.ts';
 
@@ -21,8 +23,8 @@ export const showcaseImages = () => catalog.flatMap((c) => (c.images || []).map(
 
 /* The "My home" dashboard: number of views and cards */
 export const dashboardSummary = () => {
-  const n = dash.views.reduce((t, v) => t + v.cards[0].cards.length, 0);
-  return { viewList: dash.views.length, cards: n };
+  const views = [home, ...rooms];
+  return { viewList: views.length, cards: countCards({ views }) };
 };
 
 /* ---------- Fixed texts of the card pages, per language ---------- */

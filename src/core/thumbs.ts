@@ -61,6 +61,9 @@ export const THUMBS: Record<string, SVGTemplateResult> = {
   /* Robot vacuum */
   'vacuum-full': svg`${card(18, 2, 60, 56)}${dot(30, 14, 6, true)}${bar(42, 9, 24)}${bar(42, 16, 16, 3)}${fill(24, 25, 48, 8, 4)}${[24, 41, 58].map((x) => bar(x, 39, 14, 14))}`,
   'vacuum-compact': svg`${card(14, 12, 68, 36)}${dot(26, 23, 5, true)}${bar(36, 19, 20)}${bar(36, 25, 14, 3)}${dot(72, 23, 5, true)}${[20, 40, 60].map((x) => bar(x, 36, 16, 6))}`,
+  /* Drawn room */
+  'scene-full': svg`${card(10, 4, 76, 52)}${fill(18, 14, 24, 22, 3)}${dot(60, 18, 7, true)}${bar(52, 34, 26, 6)}${[18, 28, 38].map((x) => bar(x, 44, 7, 7))}`,
+  'scene-compact': svg`${card(14, 14, 68, 32)}${fill(20, 20, 16, 13, 2)}${dot(60, 24, 5, true)}${[20, 29, 38].map((x) => bar(x, 37, 6, 5))}`,
   /* People */
   'people-list': svg`${card(18, 4, 60, 52)}${[16, 30, 44].map((y, i) => svg`${dot(28, y, 4, i === 0)}${bar(36, y - 3, 26)}${bar(36, y + 2, 16, 3)}`)}`,
   'people-compact': svg`${card(14, 16, 68, 28)}${[28, 43, 58].map((x, i) => svg`${dot(x, 27, 5, i < 2)}${bar(x - 6, 35, 12, 3)}`)}${bar(66, 25, 10, 4)}`,
