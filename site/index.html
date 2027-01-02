@@ -97,9 +97,9 @@
   <section id="day-night" class="block">
     <h2>From sunrise to lights on.</h2>
     <p class="lead">The same dashboard, morning and evening. The sun charges the battery, then the lamps come on and colour their rooms. <strong>Drag the line</strong> to move through the day.</p>
-    <div class="day-night">
-      <picture class="night"><source media="(max-width: 700px)" srcset="images/showcase/night-phone.webp" width="780" height="1688"><img src="images/showcase/night.webp" alt="The same dashboard in the evening, in the dark look: lamps on, rooms in their colour, the house on battery" width="2000" height="1262" draggable="false"></picture>
-      <picture class="day"><source media="(max-width: 700px)" srcset="images/showcase/day-phone.webp" width="780" height="1688"><img src="images/showcase/day.webp" alt="The dashboard on a sunny morning, in the light look of the Dune theme: lights off, solar panels at work" width="2000" height="1262" draggable="false"></picture>
+    <div class="compare">
+      <picture class="under"><source media="(max-width: 700px)" srcset="images/showcase/night-phone.webp" width="780" height="1688"><img src="images/showcase/night.webp" alt="The same dashboard in the evening, in the dark look: lamps on, rooms in their colour, the house on battery" width="2000" height="1262" draggable="false"></picture>
+      <picture class="over"><source media="(max-width: 700px)" srcset="images/showcase/day-phone.webp" width="780" height="1688"><img src="images/showcase/day.webp" alt="The dashboard on a sunny morning, in the light look of the Dune theme: lights off, solar panels at work" width="2000" height="1262" draggable="false"></picture>
       <span class="line" aria-hidden="true"></span>
       <input type="range" min="0" max="100" value="55" step="any" aria-label="Move from evening to morning">
     </div>
@@ -216,35 +216,37 @@
 
   <section id="interface" class="block">
     <h2>Home Assistant in glass, too.</h2>
-    <p class="lead">With a Glasshaus theme on, Home Assistant itself takes the same look: floating sidebar, header with no band, glass dialogs and menus. The <strong>Glasshaus</strong> panel, in the sidebar, sets it all for the whole house: tabs as icons or text, density, and a wall tablet mode with a clock screen. Its <strong>check-up</strong> gathers the batteries to change, the devices that no longer answer and those without a room, put in place in one tap. The top of the home page is one low capsule: a greeting, the most important thing now and the day in two sentences; a tap unfolds the alerts, the day and the house in figures. Its <strong>summary of the day</strong> tells what matters now, by simple rules and without artificial intelligence: the rain to come, a machine that has finished, the bins to take out. What is wrong stays in the alerts, what is going on in the live pill: nothing is said twice.</p>
-    <div class="interface-shots foldable" id="shots">
-      <figure class="reveal"><img src="images/ha/panel.webp" alt="The Glasshaus panel, Appearance tab: accent colour, corners, blur, density, animations and a live preview, beside Home Assistant's sidebar in glass" width="1440" height="900" loading="lazy"><figcaption><strong>Appearance</strong>: accent colour, corners, blur, density and animations, with a live preview.</figcaption></figure>
-      <figure class="reveal"><img src="images/ha/wizard.webp" alt="The setup wizard lists the rooms it found, each with a switch; beside it, the home page it creates: weather, calendar, rooms, heating, locks, media and vacuum" width="1980" height="1238" loading="lazy"><figcaption><strong>From your rooms to your dashboard</strong>: the wizard finds them, then creates a home page and one page per room. Yours to edit.</figcaption></figure>
-      <figure class="reveal wide"><img src="images/ha/home.webp" alt="The home page on a phone, in three steps: the header closed, with an alert and two sentences of the day, the header unfolded with the alerts, the day and the house in figures, then the weather window with its curve and its hours" width="1440" height="892" loading="lazy"><figcaption><strong>Calm on top, everything one tap away</strong>: the header says what matters most and the day in two sentences, then unfolds the alerts, the whole day and the house in figures. A long press on the weather opens its window, hour by hour.</figcaption></figure>
-      <figure class="reveal wide"><img src="images/showcase/wall.webp" alt="A tablet on a sage green wall, above a bedside lamp and a cup of coffee: the weather, four rooms, the music and a few controls" width="1600" height="1000" loading="lazy"><figcaption><strong>On the wall</strong>: a tablet with only what matters. The weather, the rooms, the music.</figcaption></figure>
-      <figure class="extra reveal"><img src="images/ha/panel-interface.webp" alt="The Glasshaus panel, Home Assistant tab: the theme for everyone, the dashboard tabs and what the live pill shows" width="1440" height="900" loading="lazy"><figcaption><strong>Home Assistant</strong>: the theme for everyone, the dashboard tabs, what the live pill and the notifications say, and which parts of the interface take the glass look. Unlocking a door or opening the garage asks first.</figcaption></figure>
-      <figure class="extra reveal"><img src="images/ha/tablet.webp" alt="The clock screen of a wall tablet: the time, the date and the weather outside" width="1440" height="900" loading="lazy"><figcaption><strong>Wall tablet</strong>: full screen, then a clock after a few minutes without a touch. Darker at night.</figcaption></figure>
-      <figure class="extra reveal wide"><img src="images/ha/pill.webp" alt="The live pill at the top of a dashboard, open on the dishwasher: 42 minutes left, a progress bar and a button to be told when it is done" width="1440" height="438" loading="lazy"><figcaption><strong>Live pill</strong>: what is going on right now, at the top of the dashboards. The machine, a timer, the music, a door left open. Gone when nothing is.</figcaption></figure>
-      <figure class="extra reveal wide"><img src="images/ha/voice.webp" alt="The voice command on a phone, in three steps: the microphone beside the navigation bar, the bar that listens, then what changed with an Undo button" width="1440" height="560" loading="lazy"><figcaption><strong>Voice command</strong>: touch the microphone and say it. The bar shows what changed, with a button to undo it. Home Assistant’s own voice assistant does the work, and nothing listens until you touch it.</figcaption></figure>
-      <figure class="extra reveal wide"><img src="images/ha/notifications.webp" alt="Two glass notifications at the top of a dashboard: the washing machine has finished, someone is at the door" width="1440" height="348" loading="lazy"><figcaption><strong>Glass notifications</strong>: on every open screen, wall tablets included. A machine has finished, someone rings, a leak, or a message from your own automations. The important alerts can also reach your phone, even when Home Assistant is open nowhere.</figcaption></figure>
+    <p class="lead">The same dashboard, with Home Assistant’s own cards: only the theme changes. <strong>Drag the line</strong> to see it turn to glass.</p>
+    <div class="compare">
+      <picture class="under"><source media="(max-width: 700px)" srcset="images/ha/glass-after-phone.webp" width="780" height="1400"><img src="images/ha/glass-after.webp" alt="The same dashboard with the Glasshaus Midnight theme: floating sidebar, glass cards, no header band" width="1800" height="925" loading="lazy" draggable="false"></picture>
+      <picture class="over"><source media="(max-width: 700px)" srcset="images/ha/glass-before-phone.webp" width="780" height="1400"><img src="images/ha/glass-before.webp" alt="A Home Assistant dashboard with its default dark theme: flat grey cards, a plain sidebar and a header band" width="1800" height="925" loading="lazy" draggable="false"></picture>
+      <span class="tag left" aria-hidden="true">Before</span><span class="tag right" aria-hidden="true">With Glasshaus</span>
+      <span class="line" aria-hidden="true"></span>
+      <input type="range" min="0" max="100" value="50" step="any" aria-label="Move from the default theme to Glasshaus">
     </div>
-    <p class="see-all"><button type="button" class="btn glass" data-unfold="shots" aria-controls="shots" aria-expanded="false" data-less="Show less"><span>See everything else</span><i data-i="chevron"></i></button></p>
+    <div class="shots">
+      <figure class="glass-panel reveal wide"><img src="images/showcase/wall.webp" alt="A tablet on a sage green wall, above a bedside lamp and a cup of coffee: the weather, four rooms, the music and a few controls" width="1600" height="1000" loading="lazy"><figcaption><h3>On the wall</h3><p>A tablet with only what matters, and a clock when nobody touches it.</p></figcaption></figure>
+      <figure class="glass-panel reveal tall"><img src="images/ha/voice-film.webp" alt="Animation: a touch on the microphone, a sentence said aloud, and the lights of the house change, with an Undo button" width="690" height="840" loading="lazy"><figcaption><h3>Say it</h3><p>Touch the microphone, and the house answers.</p></figcaption></figure>
+      <figure class="glass-panel reveal"><img src="images/ha/pill.webp" alt="The live pill at the top of a dashboard, open on the dishwasher: 42 minutes left and a progress bar" width="1440" height="438" loading="lazy"><figcaption><h3>Live pill</h3><p>What is going on right now. Gone when it is over.</p></figcaption></figure>
+      <figure class="glass-panel reveal"><img src="images/ha/notifications.webp" alt="Two glass notifications: the washing machine has finished, someone is at the door" width="1440" height="348" loading="lazy"><figcaption><h3>Notifications</h3><p>On every screen, and on your phone when it matters.</p></figcaption></figure>
+      <figure class="glass-panel reveal"><img src="images/ha/tablet.webp" alt="The clock screen of a wall tablet: the time, the date and the weather outside" width="1440" height="900" loading="lazy"><figcaption><h3>Clock screen</h3><p>For a wall tablet. Darker at night.</p></figcaption></figure>
+      <figure class="glass-panel reveal half"><img src="images/ha/home.webp" alt="The home page on a phone, in three steps: the header closed, unfolded with the alerts and the day, then the weather window" width="1440" height="892" loading="lazy"><figcaption><h3>Calm on top</h3><p>The header says what matters. One tap opens the rest.</p></figcaption></figure>
+      <figure class="glass-panel reveal half"><img src="images/ha/panel.webp" alt="The Glasshaus panel, Appearance tab: accent colour, corners, blur, density and animations, beside the sidebar in glass" width="1440" height="900" loading="lazy"><figcaption><h3>One panel for it all</h3><p>Colours, corners, density, house check-up: for everyone, without YAML.</p></figcaption></figure>
+    </div>
   </section>
 
-  <section id="dashboards" class="block dashboard-block">
-    <div class="glass-panel dashboard-panel reveal">
-      <i data-i="dashboard" class="ico"></i>
-      <div>
-        <h2>The whole dashboard, in three steps.</h2>
-        <p>The setup wizard finds your rooms and devices, then creates a home page and one page per room. Without writing a line of YAML.</p>
-        <p>Prefer nothing to arrange? The <strong>automatic dashboard</strong> builds Home, Rooms, Lights, Climate and Energy each time it opens: a new device appears by itself.</p>
-        <p>Already have a dashboard full of holes? <strong>Rearrange</strong>, in the Glasshaus panel, lines it up in one tap, with Undo.</p>
-        <p>Already have a dashboard, with Home Assistant’s own cards or Mushroom? <strong>Convert</strong> makes a Glasshaus copy of it: same pages, same groups, same actions. The original stays as it is.</p>
-      </div>
-      <div class="actions">
-        <a class="btn" href="demo/index.html?assistant"><i data-i="play"></i>Try the wizard</a>
-        <a class="btn glass" href="https://github.com/masiwan-labs/glasshaus/releases/latest/download/glasshaus-dashboard.yaml">YAML example<i data-i="arrow"></i></a>
-      </div>
+  <section id="dashboards" class="block">
+    <h2>The whole dashboard, in three steps.</h2>
+    <p class="lead">The wizard finds your rooms and devices. You pick, it builds: a home page, and one page per room.</p>
+    <div class="shots builds">
+      <figure class="glass-panel reveal wide"><picture><source media="(prefers-reduced-motion: reduce)" srcset="images/ha/wizard.webp"><source media="(max-width: 700px)" srcset="images/ha/wizard-film-phone.webp" width="672" height="960"><img src="images/ha/wizard-film.webp" alt="Animation: the setup wizard lists the rooms, asks for a name, then the finished dashboard opens: weather, calendar, rooms, locks, music and robot vacuum" width="1080" height="720" loading="lazy"></picture></figure>
+      <figure class="glass-panel reveal tall"><img src="images/ha/automatic-film.webp" alt="Animation: a new floor lamp appears between two others on the lights page, which make room for it" width="618" height="684" loading="lazy"><figcaption><h3>It keeps itself up to date</h3><p>With the <strong>automatic dashboard</strong>, a new lamp takes its place by itself.</p></figcaption></figure>
+      <figure class="glass-panel reveal half"><img src="images/ha/rearrange.webp" alt="Animation: a dashboard full of holes; a tap on Rearrange and the cards glide into three columns, sorted by theme" width="1000" height="623" loading="lazy"><figcaption><h3>A messy dashboard? Rearrange</h3><p>One tap lines everything up. One more puts it back.</p></figcaption></figure>
+      <figure class="glass-panel reveal half"><div class="convert" role="img" aria-label="Animation: a dashboard in Mushroom cards, then the same one in Glasshaus cards, with the same rooms, lights and groups" style="background-image:url(images/ha/mushroom.webp)"><span class="new"></span><span class="tap">Convert</span></div><figcaption><h3>Coming from Mushroom? Convert</h3><p>A glass copy of your dashboard, from Mushroom or Home Assistant’s own cards. The original stays.</p></figcaption></figure>
+    </div>
+    <div class="actions center">
+      <a class="btn" href="demo/index.html?assistant"><i data-i="play"></i>Try the wizard</a>
+      <a class="btn glass" href="https://github.com/masiwan-labs/glasshaus/releases/latest/download/glasshaus-dashboard.yaml">YAML example<i data-i="arrow"></i></a>
     </div>
   </section>
 
