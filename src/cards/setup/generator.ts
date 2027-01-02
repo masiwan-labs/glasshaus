@@ -27,7 +27,7 @@ export const ROOM_ICONS: [RegExp, string][] = [
   [/chambre|bedroom|dortoir|schlafzimmer|gastezimmer|dormitorio|habitacion/, 'mdi:bed-outline'],
   [/bureau|office|study|\bburo|arbeitszimmer|despacho|oficina|estudio/, 'mdi:desk'],
   [/garage|garaje/, 'mdi:garage-variant'],
-  [/jardin|exterieur|terrasse|balcon|cour|garden|outdoor|patio|garten|balkon|draussen|draußen|exterior|terraza/, 'mdi:pine-tree'],
+  [/jardin|exterieur|terrasse|balcon|cour|garden|outdoor|outside|patio|garten|balkon|draussen|draußen|aussenbereich|exterior|terraza/, 'mdi:pine-tree'],
   [/entree|couloir|hall|palier|escalier|entrance|hallway|eingang|\bflur|diele|treppe|entrada|pasillo|recibidor|escalera/, 'mdi:door'],
   [/buanderie|cellier|laundry|waschkuche|hauswirtschaft|lavadero|lavanderia/, 'mdi:washing-machine'],
   [/cave|grenier|sous-sol|basement|attic|keller|dachboden|sotano|\batico|desvan/, 'mdi:stairs-down'],

@@ -99,6 +99,10 @@ Et aussi :
 - **Actions :** `tap_action` et `hold_action` acceptent les actions de Home Assistant : `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`, et son option `confirmation`
 - **Aucune porte ouverte par erreur :** déverrouiller une porte, ouvrir le garage ou arrêter l'alarme sans code [demande d'abord confirmation](docs/INSTALLATION.fr.md#les-actions-sensibles)
 
+**Vos pièces, dessinées :** choisissez une pièce, et la [card Pièce dessinée](https://glasshaus.masiwan-labs.workers.dev/fr/cards/room-scene/) met ses lampes, ses volets et sa télévision dans une image, éclairée par la vraie couleur de vos lampes. Touchez le lampadaire : il s'allume, dans l'image et dans la pièce. Ce que votre maison n'a pas n'est pas dessiné, et une liste dans l'éditeur corrige le reste.
+
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/showcase/drawn-rooms-fr.webp" alt="Quatre pièces dessinées, le soir : un salon avec son lampadaire et le ruban bleu derrière la télévision, une cuisine éclairée par les lampes de l'îlot, une chambre avec sa lampe de chevet, et une salle de bain avec son miroir lumineux et un sèche-serviettes chaud" width="80%"></p>
+
 **Des graphiques qui se lisent au doigt :** une courbe pour la température, du vert, de l'orange et du rouge pour l'air, aujourd'hui par-dessus hier, ou des barres pour l'électricité. La [card Graphique](https://glasshaus.masiwan-labs.workers.dev/fr/cards/graph/) prend le dessin qui convient au capteur, ou vous choisissez. Glissez un doigt le long d'une courbe : une bille de verre donne l'heure et la valeur.
 
 <p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/showcase/graphs-fr.webp" alt="Quatre dessins de la card Graphique : une courbe de température avec une bille de verre sous le doigt, le CO₂ en orange et en rouge, la consommation du jour par-dessus celle d'hier, et l'électricité en barres" width="80%"></p>

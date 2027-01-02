@@ -183,7 +183,7 @@ iframe{position:absolute;left:${SCREEN.x}px;top:${SCREEN.y}px;width:${SCREEN.wid
   await photo(3);
   await finger(pos.x, pos.y, false, false);
   await caption('home');
-  const rooms = `el.localName === 'glasshaus-room-card' && /living/i.test(JSON.stringify(el._config))`;
+  const rooms = `el.localName === 'glasshaus-room-scene-card' && /living/i.test(JSON.stringify(el._config))`;
   const roomTop = await at(rooms);
   await scroll(roomTop - 260, 40);
   await photo(4);
@@ -191,7 +191,7 @@ iframe{position:absolute;left:${SCREEN.x}px;top:${SCREEN.y}px;width:${SCREEN.wid
   // 1. Open the living room from its room card
   await caption('room');
   await finger(pos.x, pos.y);
-  c = await centre(`el.classList?.contains('hd') && el.getRootNode().host?.localName === 'glasshaus-room-card' && /living/i.test(JSON.stringify(el.getRootNode().host._config))`);
+  c = await centre(`el.classList?.contains('who') && el.getRootNode().host?.localName === 'glasshaus-room-scene-card' && /living/i.test(JSON.stringify(el.getRootNode().host._config))`);
   await goTo(c.x, c.y, 9);
   await press();
   await page.waitForTimeout(500);

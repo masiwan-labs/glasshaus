@@ -8,7 +8,8 @@
 <meta name="claude:search" content="Interactive demo of a frosted-glass (glassmorphism) Home Assistant card library. Switch between twelve themes (Midnight, Graphite, Aurora, Dune, Sage, Pastel, Blossom, Sky, Mint, Coral, Electric, Citrus), each light and dark, and a mobile or desktop layout, and tap the cards to turn on lights, lock a door or set the thermostat, with made-up data.">
 <style>
 html{background:var(--primary-background-color,#0c1322);scrollbar-width:thin;scrollbar-color:#8888 var(--primary-background-color,#0c1322)}
-body{margin:0;min-height:100vh;background:var(--lovelace-background);background-attachment:fixed;font-family:Manrope,'Segoe UI',system-ui,sans-serif;color:var(--primary-text-color)}
+/* flow-root: the hidden toolbar's negative margin stays inside, the background reaches the bottom of a short page */
+body{margin:0;display:flow-root;min-height:100vh;min-height:100dvh;background:var(--lovelace-background);background-attachment:fixed;font-family:Manrope,'Segoe UI',system-ui,sans-serif;color:var(--primary-text-color)}
 .bar{position:sticky;top:0;z-index:10;display:flex;transition:margin-top .35s cubic-bezier(.2,.8,.2,1),opacity .25s;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;padding:12px 16px;background:rgba(10,14,24,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#f4f6fb;font-size:13px}
 .bar strong{display:flex;align-items:center;gap:8px;font-size:14px;letter-spacing:.2px}
 .grp{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;align-items:center;background:rgba(255,255,255,.08);border-radius:22px;padding:4px}
@@ -49,10 +50,13 @@ body[data-single] .view{padding:20px 16px}
 /* Like Home Assistant: a section has 12 columns per column it spans */
 .sec{--span:min(var(--cols),var(--cs,1));--n:calc(12*var(--span));display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;align-content:start;grid-column:span var(--span)}
 .sec>*{min-width:0}
-.sec .hd{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--secondary-text-color,var(--primary-text-color));padding:14px 4px 2px}
+.sec .hd{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;color:var(--primary-text-color);padding:4px 4px 2px}
+.sec .hd ha-icon{opacity:.7}
+.sec>*+.hd{padding-top:14px}
 @container (max-width:1100px){.sv{--fit:2}}
 @container (max-width:640px){.sv{--fit:1}}
-.pied{position:sticky;bottom:8px;max-width:600px;margin:0 auto;padding:8px 0 max(8px,env(safe-area-inset-bottom));z-index:4}
+/* top: on a page shorter than the window, the bar still sits at the bottom, beside the microphone */
+.pied{position:sticky;top:calc(100dvh - 86px);bottom:8px;max-width:600px;margin:0 auto;padding:8px 0 max(8px,env(safe-area-inset-bottom));z-index:4}
 #toast{position:fixed;left:50%;top:76px;transform:translate(-50%,-10px);opacity:0;transition:.25s;background:rgba(10,14,24,.85);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:20;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>

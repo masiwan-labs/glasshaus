@@ -99,6 +99,10 @@ And also:
 - **Actions:** `tap_action` and `hold_action` accept Home Assistant's actions: `toggle`, `more-info`, `navigate`, `perform-action`, `url`, `none`, and its `confirmation` option
 - **No door opened by mistake:** unlocking a door, opening the garage or turning the alarm off without a code [asks first](docs/INSTALLATION.md#sensitive-actions)
 
+**Your rooms, drawn:** pick an area, and the [Drawn room card](https://glasshaus.masiwan-labs.workers.dev/cards/room-scene/) puts its lamps, shutters and television in a picture, lit by the real colour of your lamps. Tap the floor lamp, and it lights up, in the picture and in the room. What your home does not have is not drawn, and a list in the editor corrects the rest.
+
+<p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/showcase/drawn-rooms.webp" alt="Four drawn rooms in the evening: a living room with its floor lamp and the blue strip behind the television, a kitchen lit by the lamps of its island, a bedroom with its bedside lamp, and a bathroom with its mirror light and a warm towel rail" width="80%"></p>
+
 **Graphs you can read with a finger:** a curve for the temperature, green, orange and red for the air, today over yesterday, or bars for the electricity. The [Graph card](https://glasshaus.masiwan-labs.workers.dev/cards/graph/) picks the drawing that suits the sensor, or you choose. Slide a finger along a curve: a glass bead gives the time and the value.
 
 <p align="center"><img src="https://raw.githubusercontent.com/masiwan-labs/glasshaus/main/docs/images/showcase/graphs.webp" alt="Four drawings of the Graph card: a temperature curve with a glass bead under the finger, the CO₂ in orange and red, today's consumption over yesterday's, and the electricity in bars" width="80%"></p>

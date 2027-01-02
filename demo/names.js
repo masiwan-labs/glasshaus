@@ -29,4 +29,14 @@ window.GLASSHAUS_DEMO_NAMES = {
   'Family': ['Famille', 'Familie', 'Familia'],
   'Weekend by the sea': ['Week-end à la mer', 'Wochenende am Meer', 'Fin de semana en la playa'],
   'Birthday party': ['Fête d’anniversaire', 'Geburtstagsfeier', 'Fiesta de cumpleaños'],
+  /* Headings and devices of the room pages */
+  'The Last Lighthouse': ['Le Dernier Phare', 'Der letzte Leuchtturm', 'El último faro'], 'Cinema': ['Cinéma', 'Kino', 'Cine'], 'Turn off': ['Éteindre', 'Ausschalten', 'Apagar'], 'Calendar': ['Agenda', 'Kalender', 'Calendario'],
+  'Comfort and security': ['Confort et sécurité', 'Komfort und Sicherheit', 'Confort y seguridad'], 'Housework': ['Ménage', 'Haushalt', 'Tareas de casa'], 'Comfort': ['Confort', 'Komfort', 'Confort'], 'Over the day': ['Au fil de la journée', 'Im Tagesverlauf', 'A lo largo del día'],
+  'To buy': ['À acheter', 'Einkaufen', 'Por comprar'], 'Cooking': ['Cuisiner', 'Kochen', 'Cocinar'], 'After the meal': ['Après le repas', 'Nach dem Essen', 'Después de comer'], 'Machines': ['Machines', 'Geräte', 'Máquinas'],
+  'Radio': ['Radio', 'Radio', 'Radio'], 'Speaker': ['Enceinte', 'Lautsprecher', 'Altavoz'], 'Shutter': ['Volet', 'Rollladen', 'Persiana'], 'Over the night': ['Au fil de la nuit', 'In der Nacht', 'Durante la noche'],
+  'Hot water': ['Eau chaude', 'Warmwasser', 'Agua caliente'], 'Entrances': ['Entrées', 'Eingänge', 'Entradas'], 'Right now': ['En ce moment', 'Gerade jetzt', 'Ahora mismo'], 'In figures': ['En chiffres', 'In Zahlen', 'En cifras'],
+  'Outlets and chargers': ['Prises et recharge', 'Steckdosen und Laden', 'Enchufes y carga'], 'Under the sink': ['Sous l’évier', 'Unter der Spüle', 'Bajo el fregadero'], 'Bedroom heater': ['Chauffage chambre', 'Schlafzimmerheizung', 'Calefacción dormitorio'], 'Kitchen radiator': ['Radiateur cuisine', 'Küchenheizkörper', 'Radiador cocina'],
+  'Bathroom radiator': ['Radiateur salle de bain', 'Badheizkörper', 'Radiador baño'], 'Lawn sprinklers': ['Arrosage de la pelouse', 'Rasensprenger', 'Aspersores'], 'Office outlet': ['Prise du bureau', 'Steckdose im Büro', 'Enchufe del despacho'], 'TV outlet': ['Prise de la télé', 'TV-Steckdose', 'Enchufe de la tele'],
+  'Water heater': ['Chauffe-eau', 'Warmwasserbereiter', 'Calentador de agua'], 'Car charger': ['Borne de recharge', 'Ladestation', 'Cargador del coche'], 'Off': ['Éteint', 'Aus', 'Apagado'],
+  'Water today': ['Eau du jour', 'Wasser heute', 'Agua de hoy'], 'Garden soil': ['Terre du jardin', 'Gartenboden', 'Tierra del jardín'], Eggs: ['Œufs', 'Eier', 'Huevos'],
 };

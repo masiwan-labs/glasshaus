@@ -12,6 +12,7 @@ import { dashboardImages } from './lib/dashboard-images.ts';
 import { confirmImage } from './lib/confirm-image.ts';
 import { homeImage } from './lib/home-image.ts';
 import { graphImage } from './lib/graph-image.ts';
+import { roomImage } from './lib/room-image.ts';
 import { shellImages } from './lib/shell-images.ts';
 import { renderThemeCards } from './lib/theme-cards.ts';
 import { voiceFilm } from './lib/voice-film.ts';
@@ -55,9 +56,10 @@ await voiceFilm(browser, output);
 /* 2 quater. The question before a sensitive action, for the installation guide */
 await confirmImage(browser, output);
 
-/* 2 quinquies. The home page on a phone, the four drawings of the Graph card, the live pill and the notifications, for the READMEs and the website */
+/* 2 quinquies. The home page on a phone, the four drawings of the Graph card, four drawn rooms, the live pill and the notifications, for the READMEs and the website */
 await homeImage(browser, output);
 await graphImage(browser, output);
+await roomImage(browser, output);
 await shellImages(browser, output);
 
 /* 2 sexies. One small card per theme, in its real colours */

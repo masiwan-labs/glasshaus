@@ -282,6 +282,7 @@ strategy:
 2. Choisir les pièces, nommer le tableau de bord, puis **Créer**.
 
 Il utilise vos pièces et appareils (*Paramètres › Zones et pièces*) pour créer un accueil et une page par pièce, avec la barre de navigation.
+Pour ouvrir une pièce sur son dessin, éclairé par ses lampes, ajoutez la card **Pièce dessinée** à sa page et choisissez la pièce ([comment elle trouve ses objets](https://glasshaus.masiwan-labs.workers.dev/fr/cards/room-scene/)).
 Sur la page d'une pièce, les appareils laissent de côté son nom (« Mouvement salon » devient « Mouvement ») et sa température est une courbe.
 Un tableau de bord créé par l'assistant avant la version 0.19 garde ses noms complets : recréez-le pour avoir les noms courts. Le tableau de bord automatique, lui, change tout seul.
 Il faut être administrateur ; sinon, le bouton **YAML** copie la configuration à coller à la main. Retirez la card ensuite.
@@ -298,6 +299,7 @@ le passe en sections en gardant vos cards et leurs réglages.
 Les 7 vues apparaissent (en anglais) : Home, Living room, Kitchen, Bedroom, Bathroom, Outside, Energy. Il reste à y brancher vos appareils :
 les noms d'exemple (`light.living_room_ceiling`…) sont listés dans `entities.txt` (release). Pour chacun, renommez votre entité
 (*Paramètres › Appareils et services › Entités*) ou remplacez le nom dans l'éditeur de configuration brute.
+Chaque pièce dessinée prend l'identifiant d'une pièce (`area: living_room`) : ouvrez-la dans l'éditeur visuel et choisissez la vôtre.
 Une entité absente affiche « Introuvable » sans rien casser ; supprimez le bloc de ce que vous n'avez pas.
 
 <a id="venir-de-mushroom"></a>

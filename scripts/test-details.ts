@@ -235,7 +235,8 @@ const tiles = async () => {
 const { de, fr } = DICTIONARIES as Record<string, Record<string, string>>;
 const german = new Set(Object.values(de));
 const bare = (key: string) => key.replace(/^[a-z]+\|/, '');
-const foreign = new Set([...Object.keys(de).map(bare), ...Object.values(fr)].filter((x) => !german.has(x)));
+/* 'object|…' is only in the editor of the Drawn room card; the made-up house has devices of the same name */
+const foreign = new Set([...Object.keys(de).filter((k) => !k.startsWith('object|')).map(bare), ...Object.values(fr)].filter((x) => !german.has(x)));
 const translated = async () => {
   const inGerman = await open('de');
   for (const c of CASES) {
