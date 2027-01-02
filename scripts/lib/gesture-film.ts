@@ -198,18 +198,20 @@ iframe{position:absolute;left:${SCREEN.x}px;top:${SCREEN.y}px;width:${SCREEN.wid
   await frame.evaluate(() => window.scrollTo(0, 0));
   await photo(8);
 
-  // 2. Tap: the ceiling light
-  const tile = (id: string) => `el.localName === 'glasshaus-tile-card' && el._config?.entity === '${id}'`;
-  const lampTop = await at(tile('light.living_room_lamp'));
-  await scroll(lampTop - 300, 12);
+  // 2. Tap: the floor lamp in the picture, off then on again
   await caption('tap');
-  c = await centre(tile('light.living_room_ceiling'));
+  c = await centre(`el.localName === 'glasshaus-room-scene-card'`, 0.575, 0.43);
   await goTo(c.x, c.y, 8);
   await press();
-  await photo(10);
+  await photo(14);
+  await press();
+  await photo(14);
 
-  // 3. Slide: the floor lamp, down then up
+  const tile = (id: string) => `el.localName === 'glasshaus-tile-card' && el._config?.entity === '${id}'`;
+  const lampTop = await at(tile('light.living_room_lamp'));
+  // 3. Slide: the floor lamp's tile, down then up
   await caption('slide');
+  await scroll(lampTop - 300, 12);
   const b = (await centre(tile('light.living_room_lamp'))).box;
   const y = b.y + b.height * 0.6;
   await goTo(b.x + b.width * 0.75, y, 7);
