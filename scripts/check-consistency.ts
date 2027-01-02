@@ -189,6 +189,11 @@ for (const page of ['index.html', 'card.html']) {
   if (ids(`site/${page}`) !== ids(`site/fr/${page}`)) error(`site/fr/${page}`, `its sections (ids) differ from site/${page}: update both pages together`);
 }
 
+/* 10 bis. The picture of a shared link (og:image): the other sites only accept a complete address */
+for (const page of ['index.html', 'card.html', 'fr/index.html', 'fr/card.html']) {
+  if (!/property="og:image" content="https:\/\//.test(read(`site/${page}`))) error(`site/${page}`, 'og:image needs a complete address (https://…)');
+}
+
 /* 7. Links to files in the repo */
 const anchors = (f) => new Set([...read(f).matchAll(/^#+ (.+)$/gm)].map((m) => m[1].trim().toLowerCase()
   .replace(/[`*_]/g, '').replace(/[^\p{L}\p{N} -]/gu, '').replace(/ /g, '-')));
