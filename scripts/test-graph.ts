@@ -1,6 +1,8 @@
 // The Graph card: the maths of its curve (src/cards/graph/curve.ts), then the bead that a finger slides along it, in the demo.
 // Options: CHROME_PATH (browser).
 import { chromium } from 'playwright';
+import { telling, type Happening } from '../src/cards/graph/events.ts';
+import { unusual, usualDay, type Hour } from '../src/cards/graph/usual.ts';
 import { averages, counted, heightAt, path, placed, type Dot } from '../src/cards/graph/curve.ts';
 
 let failed = 0;
@@ -18,6 +20,26 @@ const dots: Dot[] = [[0, 0], [25, 100], [50, 100], [75, 0], [100, 50]];
 is('the curve passes through its points', dots.map(([x]) => Math.round(heightAt(dots, x))), dots.map(([, y]) => y));
 is('and never goes past them', Array.from({ length: 101 }, (_, x) => heightAt(dots, x)).every((y) => y >= -0.001 && y <= 100.001), true);
 is('one curve per interval', path(dots).split('C').length, 5);
+
+/* What happened: only what the curve answered to */
+const H = 3600e3, night: Dot[] = Array.from({ length: 25 }, (_, h) => [(h / 24) * 100, h < 6 ? 19 : h < 9 ? 19 + (h - 6) * 0.7 : h === 12 ? 19.5 : 21]);
+const thing = (h: number, text: string, way: 1 | 0 | -1 = 0): Happening => ({ t: h * H, text, icon: '', way });
+is('kept: the heating that warmed, the window that cooled', telling([thing(3, 'light'), thing(6, 'heat', 1), thing(11, 'window'), thing(18, 'door')], night, 0, 24 * H).map((h) => h.text), ['heat', 'window']);
+is('a heating that starts while it cools explains nothing', telling([thing(11, 'heat', 1)], night, 0, 24 * H).length, 0);
+is('two at the same moment: the first in effect only', telling([thing(6, 'a'), thing(6.2, 'b')], night, 0, 24 * H).length, 1);
+is('a flat curve has nothing to explain', telling([thing(6, 'a')], [[0, 5], [100, 5]], 0, 24 * H), []);
+
+/* A usual day. Wednesday 17 June 2026: the days before, at 100 at night and 500 from 8:00, a little more each week */
+const today = +new Date(2026, 5, 17);
+const hours = (days: number, value: (h: number, day: Date) => number, key: 'mean' | 'change' = 'mean'): Hour[] => Array.from({ length: days * 24 }, (_, i) => { const d = new Date(2026, 5, 17 - days, i); return { start: +d, [key]: value(d.getHours(), d) }; });
+const flat = (h: number, d: Date) => (d.getDay() % 6 ? (h < 8 ? 100 : 500) : 900);
+const wed = usualDay(hours(28, flat), today, false);
+is('weekends are left out of a Wednesday', typeof wed === 'object' && [wed.mid[3], wed.high[12]], [100, 500]);
+is('too few days: how many are known', usualDay(hours(3, flat), today, false), 3);
+is('no statistics', usualDay([], today, false), 0);
+const meter = usualDay(hours(28, () => 2, 'change'), today, true);
+is('a meter is followed from midnight', typeof meter === 'object' && [meter.mid[0], meter.mid[23]], [2, 48]);
+if (typeof wed === 'object') is('the hours out of the usual', unusual([100, 110, 400, 100], wed), [{ hour: 2, by: 300 }]);
 
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const page = await browser.newPage({ viewport: { width: 430, height: 900 } });

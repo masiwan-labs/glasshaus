@@ -257,6 +257,15 @@
   const reminders = new Set(); // "Notify me when it's done", asked from the appliances
   const reminderSubs = new Set();
 
+  /* What happens every day in the demo's house, from one hour to another: the Graph card puts it on its curves */
+  const DAILY = { 'binary_sensor.bedroom_window': ['on', 11, 11.7], 'climate.bedroom': ['heating', 6, 8.5], 'sensor.washing_machine': ['Washing', 7.2, 8.7], 'sensor.dishwasher': ['Washing', 18.5, 20.5] };
+  const daily = (id, start, end) => {
+    const [state, from, to] = DAILY[id], climate = id.startsWith('climate.'), off = climate ? 'idle' : id.startsWith('binary') ? 'off' : 'Done';
+    const say = (s, t) => ({ s: climate ? 'heat' : s, ...(climate ? { a: { hvac_action: s } } : {}), lu: t / 1000 });
+    const pts = [say(off, start)];
+    for (const day = new Date(new Date(start).setHours(0, 0, 0, 0)); +day < end; day.setDate(day.getDate() + 1)) [[state, from], [off, to]].forEach(([s, h]) => { const t = +new Date(day).setHours(0, h * 60, 0, 0); if (t > start && t < end) pts.push(say(s, t)); });
+    return pts.sort((a, b) => a.lu - b.lu);
+  };
   const history = (id, start, end) => {
     const st = S[id];
     const d = id.split('.')[0];
@@ -295,6 +304,7 @@
       if (id === 'sensor.power' || id === 'sensor.grid') { const k = new Date(t).getDate() % 2; v = 250 + (900 - k * 250) * Math.exp(-((hr - 8 - k * 0.8) ** 2) / 3) + k * 420 * Math.exp(-((hr - 13) ** 2) / 2) + 1300 * Math.exp(-((hr - 19.5) ** 2) / 4) + ((i * 37) % 11) * 15; } // no two days are the same
       else if (id === 'sensor.solar_power') v = inParis ? solarWatts(t) : Math.max(0, 2600 * Math.sin(((hr - 8) / 9) * Math.PI));
       else if (id.includes('co2')) v = cur * (0.75 + 0.35 * Math.exp(-((hr - 3) ** 2) / 8)) + ((i * 13) % 7) * 5;
+      else if (id === 'sensor.bedroom_temperature') v = 19.2 + 1.3 / (1 + Math.exp(-(hr - 7.4) * 1.6)) - (hr > 11 ? 1.5 * Math.min(1, (hr - 11) / 0.7) * Math.exp(-Math.max(0, hr - 11.7) / 2.2) : 0) - 1.2 / (1 + Math.exp(-(hr - 21) * 1.1)) - 0.4 * Math.cos((hr / 24) * Math.PI * 2);
       else if (id === 'sensor.rain') v = Math.max(0, Math.sin(hr / 3)) * 0.8;
       else v = cur + (Math.sin((hr / 24) * Math.PI * 2 - 2) - last) * Math.max(0.6, Math.abs(cur) * 0.06) + (((i * 17) % 9) - 4) * 0.02;
       return { s: String(Math.round(v * 10) / 10), lu: t / 1000 };
@@ -443,8 +453,18 @@
     },
     callWS(msg) {
       if (msg.type === 'history/history_during_period') {
-        const id = msg.entity_ids[0];
-        return Promise.resolve({ [id]: S[id] ? history(id, new Date(msg.start_time).getTime(), new Date(msg.end_time).getTime()) : [] });
+        const [from, to] = [msg.start_time, msg.end_time].map((x) => new Date(x).getTime());
+        const past = (id) => (!S[id] ? [] : DAILY[id] && (!id.startsWith('climate.') || !msg.no_attributes) ? daily(id, from, to) : history(id, from, to));
+        return Promise.resolve(Object.fromEntries(msg.entity_ids.map((id) => [id, past(id)])));
+      }
+      /* Long-term statistics: calmer days than today, so that something stands out */
+      if (msg.type === 'recorder/statistics_during_period' && msg.period === 'hour') {
+        const id = msg.statistic_ids[0], rows = [];
+        for (let t = new Date(msg.start_time).getTime(); S[id] && t < new Date(msg.end_time).getTime(); t += 3600e3) {
+          const hr = new Date(t).getHours(), day = new Date(t).getDate(), wave = 1 + (((day * 7 + hr * 3) % 9) - 4) * 0.08;
+          rows.push({ start: t, end: t + 3600e3, mean: /power|grid/.test(id) ? (270 + 480 * Math.exp(-((hr - 8) ** 2) / 4) + 1200 * Math.exp(-((hr - 19.5) ** 2) / 4)) * wave : Number(S[id].state) * (1 + (wave - 1) * 0.08) });
+        }
+        return Promise.resolve({ [id]: rows });
       }
       /* The rooms of the robot vacuum, linked to areas */
       if (msg.type === 'config/entity_registry/get') {

@@ -2,9 +2,11 @@ import { GlassBase } from '../../core/base.ts';
 import { html, nothing, svg, type TemplateResult } from 'lit';
 import { kindOf, LEVEL_NAMES, stepsOf } from '../../core/air.ts';
 import { CURVE_LOOK } from './look.ts';
-import { clockText, stateIcon, stateLabel } from '../../core/utils.ts';
-import { hourText, locale, t } from '../../core/i18n.ts';
+import { clockText, icon, stateIcon, stateLabel } from '../../core/utils.ts';
+import { hourText, locale, pct, t } from '../../core/i18n.ts';
 import type { CardConfig, HassEntity } from '../../types.ts';
+import { happenings, sourcesFor, telling, type Happening } from './events.ts';
+import { ENOUGH, pastHours, unusual, usualDay, type Usual } from './usual.ts';
 import { averages, counted, heightAt, isCounter, path, placed, readings, type Dot } from './curve.ts';
 /* ------------------------------------------------------------------ */
 /* 8. Graph / energy                                                   */
@@ -12,16 +14,17 @@ import { averages, counted, heightAt, isCounter, path, placed, readings, type Do
 /* What is used up is counted, in bars; what goes up and down is followed, on a curve */
 const CURVES = new Set(['temperature', 'humidity', 'moisture', 'carbon_dioxide', 'co2', 'carbon_monoxide', 'pm25', 'pm10', 'pm1', 'aqi', 'volatile_organic_compounds',
   'volatile_organic_compounds_parts', 'nitrogen_dioxide', 'ozone', 'radon', 'pressure', 'atmospheric_pressure', 'illuminance', 'battery', 'voltage', 'signal_strength', 'sound_pressure', 'wind_speed', 'ph']);
-export type GraphStyle = 'line' | 'levels' | 'compare' | 'bars';
-const STYLES: GraphStyle[] = ['line', 'levels', 'compare', 'bars'];
+export type GraphStyle = 'line' | 'levels' | 'compare' | 'events' | 'usual' | 'bars';
+const STYLES: GraphStyle[] = ['line', 'levels', 'compare', 'events', 'usual', 'bars'];
 const TOP = 6; // of the 100 units of the drawing: room for the line at its highest
 const LEVELS = ['var(--_okI)', 'var(--_onI)', 'var(--_heatI)'];
 
 /** What was read: the period, its averages, its lowest and highest readings, and the day before when the two are compared */
-interface Data { style: GraphStyle; from: number; to: number; values: number[]; range: [number, number] | null; now?: number; before?: number[] }
+interface Data { style: GraphStyle; from: number; to: number; values: number[]; range: [number, number] | null; now?: number; before?: number[];
+  /** What happened when the curve moved */ events?: (Happening & { x: number })[]; /** A usual day; a number: only that many days are known */ usual?: Usual | number }
 
 /** What the drawing depends on: another answer is needed only when this changes */
-const asks = (c: CardConfig): string => [c.entity, c.hours, c.bars, c.graph_style].join();
+const asks = (c: CardConfig): string => [c.entity, c.hours, c.bars, c.graph_style, c.events].join();
 
 export class GlassGraphCard extends GlassBase {
   declare _data: Data | null;
@@ -54,10 +57,10 @@ export class GlassGraphCard extends GlassBase {
     if (!this._hass?.callWS || !this._config) return;
     this._fetched = Date.now();
     const c = this._config, st = this.st(c.entity), style = this.drawing(st), hours = c.hours || 24, now = Date.now();
-    const n = c.bars || (style === 'bars' ? 24 : Math.min(96, Math.max(24, Math.round(hours * 2))));
+    const n = c.bars || (style === 'bars' || style === 'usual' ? 24 : Math.min(96, Math.max(24, Math.round(hours * 2))));
     try {
       let data: Data;
-      if (style === 'compare') {
+      if (style === 'compare' || style === 'usual') {
         const midnight = (days: number) => { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + days); return +d; };
         const [yesterday, today, tomorrow] = [-1, 0, 1].map(midnight);
         const all = await readings(this._hass, c.entity, yesterday, now), meter = isCounter(st);
@@ -65,11 +68,16 @@ export class GlassGraphCard extends GlassBase {
         const last = all.filter((p) => p.t < today).pop();
         const day = [...(last ? [{ ...last, t: today }] : []), ...all.filter((p) => p.t >= today)];
         const [a, b] = meter ? [counted(all, today), counted(all.filter((p) => p.t < today), yesterday)] : [day, all.filter((p) => p.t < today)];
-        data = { style, from: today, to: tomorrow, values: averages(a, today, tomorrow, n), before: b.length ? averages(b, yesterday, today, n) : undefined, range: null, now: a[a.length - 1]?.v };
+        data = { style, from: today, to: tomorrow, values: averages(a, today, tomorrow, style === 'usual' ? 24 : n), range: null, now: a[a.length - 1]?.v };
+        if (style === 'compare') data.before = b.length ? averages(b, yesterday, today, n) : undefined;
+        else data.usual = usualDay(await pastHours(this._hass, c.entity, today).catch(() => []), today, meter);
       } else {
         const from = now - hours * 3600e3, pts = await readings(this._hass, c.entity, from, now);
         data = { style, from, to: now, values: pts.length ? averages(pts, from, now, n) : [], now: pts[pts.length - 1]?.v,
           range: pts.length ? pts.reduce(([a, b], p) => [Math.min(a, p.v), Math.max(b, p.v)], [pts[0].v, pts[0].v]) : null };
+        if (style === 'events' && st && pts.length) {
+          data.events = telling(await happenings(this._hass, sourcesFor(this._hass, st, c.events), from, now).catch(() => []), placed(data.values, 100, data.now), from, now);
+        }
       }
       if (asks(c) === asks(this._config)) { this._data = data; this.redraw(); }
     } catch (e) { /* history unavailable */ }
@@ -93,6 +101,11 @@ export class GlassGraphCard extends GlassBase {
     .sliding .hd{opacity:.12}.sliding .bead{width:22px;height:22px}
     .scale,.key{display:flex;justify-content:space-between;gap:4px 8px;margin-top:9px;white-space:nowrap;font-variant-numeric:tabular-nums}
     .key{justify-content:flex-start;flex-wrap:wrap;gap:4px 16px}.key span{display:inline-flex;align-items:center;gap:6px}
+    .key .ev ha-icon{--mdc-icon-size:15px;color:var(--_accent)}.key .ev b{font-weight:600;color:var(--_text)}
+    .ev-dot{position:absolute;width:20px;height:20px;box-sizing:border-box;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;pointer-events:none;background:var(--_btn);color:var(--_btnT);
+      box-shadow:var(--_ring),0 2px 6px rgba(10,16,40,.25);backdrop-filter:blur(6px);transition:opacity .2s}.ev-dot ha-icon{--mdc-icon-size:13px;display:flex;width:13px;height:13px}.sliding .ev-dot{opacity:.35}
+    .tag{position:absolute;transform:translate(-50%,-100%);margin-top:-7px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none}.sliding .tag{display:none}
+    .key i.band{background:var(--_muted);opacity:.4}
     .key i{width:9px;height:9px;border-radius:3px;background:var(--c)}.key i.l{width:14px;height:0;border-radius:0;background:none;border-top:2.2px solid var(--_accent)}.key i.l.before{border-top:2.2px dashed var(--_muted)}`;
   }
 
@@ -130,8 +143,8 @@ export class GlassGraphCard extends GlassBase {
   bars(st, d: Data): TemplateResult {
     const values = d.values, hi = Math.max(...values, 0) || 1, lo0 = Math.min(...values, hi);
     const lo = lo0 >= 0 && lo0 < hi * 0.4 ? 0 : lo0 - (hi - lo0) * 0.15;
-    const pct = (b: number) => Math.max(3, Math.round(((b - lo) / (hi - lo || 1)) * 100));
-    return html`<div><div class="bars" aria-hidden="true">${values.map((b) => html`<div style="height:${pct(b)}%"></div>`)}</div>
+    const tall = (b: number) => Math.max(3, Math.round(((b - lo) / (hi - lo || 1)) * 100));
+    return html`<div><div class="bars" aria-hidden="true">${values.map((b) => html`<div style="height:${tall(b)}%"></div>`)}</div>
       ${d.range ? html`<div class="scale lbl m"><span>${this.start(d.from)}</span><span>${t('max {max}', { max: this.say(st, d.range[1]) })}</span><span>${t('Now')}</span></div>` : ''}</div>`;
   }
   say(st, v: number): string { return stateLabel(this._hass, { ...st, state: String(v) }); }
@@ -142,27 +155,33 @@ export class GlassGraphCard extends GlassBase {
   until(d: Data): number { return Math.min(100, Math.max(1, ((Date.now() - d.from) / (d.to - d.from)) * 100)); }
   curve(st, d: Data): TemplateResult {
     const until = this.until(d), value = placed(d.values, until, d.now), before = d.before && placed(d.before);
-    const all = [...value, ...(before || [])].map(([, v]) => v), lo = Math.min(...all), hi = Math.max(...all);
+    const known = typeof d.usual === 'object' ? d.usual : undefined, band = known && { low: placed(known.low), mid: placed(known.mid), high: placed(known.high) };
+    const out = known ? unusual(d.values.slice(0, Math.max(1, Math.ceil((until / 100) * 24))), known) : [];
+    const all = [...value, ...(before || []), ...(band ? [...band.low, ...band.high] : [])].map(([, v]) => v), lo = Math.min(...all), hi = Math.max(...all);
     const y = (v: number) => (hi === lo ? 50 : 100 - TOP - ((v - lo) / (hi - lo)) * (100 - 3 * TOP));
     const draw = (p: Dot[]): Dot[] => p.map(([x, v]) => [x, y(v)]);
     const dots = draw(value), line = path(dots), x = this._at ?? until;
     const steps = d.style === 'levels' ? this.steps(st) : undefined;
     const level = (v: number) => (!steps ? 0 : (steps[0] <= steps[1] ? steps.filter((s) => v >= s) : steps.filter((s) => v <= s)).length);
-    const here = heightAt(value, x);
+    const here = heightAt(value, x), near = (d.events || []).find((h) => Math.abs(h.x - x) < 3);
     return html`<div class=${this._at === null ? '' : 'sliding'}>
       <div class="plot" @pointerdown=${(e: PointerEvent) => { this._down = { x: e.clientX, y: e.clientY }; }} @pointermove=${(e: PointerEvent) => this._slide(e, until)}
         @pointerup=${this._end} @pointercancel=${this._end} @pointerleave=${(e: PointerEvent) => { if (e.pointerType === 'mouse') this._end(e); }}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>
           <linearGradient id="under" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--_accent)" stop-opacity=${before ? 0.2 : 0.36}/><stop offset="1" stop-color="var(--_accent)" stop-opacity=${before ? 0.1 : 0}/></linearGradient>
-          ${steps ? this.colours(steps, y, hi === lo ? level(hi) : undefined) : nothing}</defs>
-          ${steps ? steps.filter((s) => s > lo && s < hi).map((s) => svg`<path class="step" d="M0 ${y(s)}H100"/>`) : svg`<path d="${line} L${until} 100 L0 100Z" fill="url(#under)"/>`}
+          ${steps ? this.colours(steps, y, hi === lo ? level(hi) : undefined) : out.length ? this.aside(out.map((o) => o.hour)) : nothing}</defs>
+          ${band ? svg`<path d="${path(draw(band.high))} L${path(draw(band.low).reverse()).slice(1)}Z" fill="var(--_muted)" fill-opacity=".22"/>` : nothing}
+          ${steps ? steps.filter((s) => s > lo && s < hi).map((s) => svg`<path class="step" d="M0 ${y(s)}H100"/>`) : band ? nothing : svg`<path d="${line} L${until} 100 L0 100Z" fill="url(#under)"/>`}
           ${before ? svg`<path class="line before" d=${path(draw(before))}/>` : nothing}
-          <path class="line" d=${line} style=${steps ? 'stroke:url(#levels)' : nothing}/></svg>
+          <path class="line" d=${line} style=${steps ? 'stroke:url(#levels)' : out.length ? 'stroke:url(#aside)' : nothing}/></svg>
+        ${(d.events || []).map((h) => html`<i class="ev-dot" style="left:${h.x}%;top:${heightAt(dots, h.x)}%">${icon(h.icon)}</i>`)}
+        ${known && out.length ? this.tag(st, d, known, out, y) : ''}
         ${this._at === null ? '' : html`<i class="at" style="left:${x}%"></i>`}
         <i class="bead" style="left:${x}%;top:${heightAt(dots, x)}%${steps ? `;--c:${LEVELS[level(here)]}` : ''}"></i>
         ${this._at === null ? '' : html`<b class="say" role="status" style="left:clamp(46px,${x}%,calc(100% - 46px))"><span>${clockText(this.time(d, x))}</span>${this.say(st, here)}${
-          before ? html`<small>${t('Yesterday')} ${this.say(st, heightAt(before, x))}</small>` : ''}</b>`}</div>
-      ${before || d.style === 'compare' ? this.day(d) : steps ? this.levels(steps) : this.scale(st, d)}</div>`;
+          before ? html`<small>${t('Yesterday')} ${this.say(st, heightAt(before, x))}</small>` : band ? html`<small>${t('Usually {value}', { value: this.say(st, heightAt(band.mid, x)) })}</small>` : near ? html`<small>${near.text}</small>` : ''}</b>`}</div>
+      ${d.to > Date.now() + 1000 ? this.day(d) : steps ? this.levels(steps) : this.scale(st, d)}
+      ${d.style === 'events' ? html`<div class="key lbl m">${d.events?.length ? d.events.map((h) => html`<span class="ev">${icon(h.icon)}<b>${h.text}</b>${clockText(h.t)}</span>`) : t('Nothing particular happened')}</div>` : ''}</div>`;
   }
   time(d: Data, x: number): number { return d.from + (x / 100) * (d.to - d.from); }
   scale(st, d: Data): TemplateResult {
@@ -181,10 +200,23 @@ export class GlassGraphCard extends GlassBase {
     const nice = (v: number) => v.toLocaleString(locale(), { maximumFractionDigits: Math.abs(v) < 10 ? 2 : 0 });
     return html`<div class="key lbl m">${LEVELS.map((c, i) => html`<span><i style="--c:${c}"></i>${i ? t(from, { level: t(LEVEL_NAMES[i as 1 | 2]), value: nice(steps[i - 1]) }) : t(LEVEL_NAMES[0])}</span>`)}</div>`;
   }
+  /** Orange along the hours out of the usual range */
+  aside(hours: number[]) {
+    const stop = (h: number, c: string) => svg`<stop offset="${(h / 24) * 100}%" stop-color=${c}/>`, ink = (h: number) => (hours.includes(h) ? LEVELS[2] : 'var(--_accent)');
+    return svg`<linearGradient id="aside" gradientUnits="userSpaceOnUse" x1="0" x2="100" y1="0" y2="0">${Array.from({ length: 24 }, (_, h) => [stop(h, ink(h)), stop(h + 1, ink(h))])}</linearGradient>`;
+  }
+  /** The hour furthest from usual, in words: "+80% at 13:00" for what is counted, "+2.1° at 13:00" for the rest */
+  tag(st, d: Data, usual: Usual, out: { hour: number; by: number }[], y: (v: number) => number) {
+    const { hour, by } = out.reduce((a, b) => (Math.abs(b.by) > Math.abs(a.by) ? b : a)), mid = usual.mid[hour], v = d.values[hour], sign = by > 0 ? '+' : '−';
+    const share = Math.round((Math.abs(v - mid) / Math.abs(mid || 1)) * 100), counts = !CURVES.has(st?.attributes.device_class) && mid > 0 && share < 1000;
+    const x = ((hour + 0.5) / 24) * 100;
+    return html`<b class="tag" style="left:clamp(48px,${x}%,calc(100% - 48px));top:${y(Math.max(v, usual.high[hour]))}%">${t('{change} at {time}', { change: `${sign}${counts ? pct(share) : this.say(st, Math.abs(v - mid))}`, time: hourText(this.time(d, x)) })}</b>`;
+  }
   /** Under a whole day: its hours, and which line is which */
   day(d: Data): TemplateResult {
     return html`<div class="scale lbl m">${[0, 25, 50, 75, 100].map((x) => html`<span>${hourText(this.time(d, x))}</span>`)}</div>
-      <div class="key lbl m"><span><i class="l"></i>${t('Today')}</span>${d.before ? html`<span><i class="l before"></i>${t('Yesterday')}</span>` : ''}</div>`;
+      <div class="key lbl m"><span><i class="l"></i>${t('Today')}</span>${d.before ? html`<span><i class="l before"></i>${t('Yesterday')}</span>` : ''}${
+        d.style !== 'usual' ? '' : typeof d.usual === 'object' ? html`<span><i class="band"></i>${t('Usual')}</span>` : d.usual ? html`<span>${t('Usual days known: {n} of {all}', { n: d.usual, all: ENOUGH })}</span>` : html`<span>${t('No statistics for this sensor yet')}</span>`}</div>`;
   }
   template() {
     const c = this._config, st = this.st(c.entity), sec = this.st(c.secondary_entity), d = this._data;
