@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/masiwan-labs/glasshaus/compare/v0.19.0...v0.20.0) (2027-01-02)
+
+
+### Features
+
+* drawn room card, and a new home and rooms in the demo ([#245](https://github.com/masiwan-labs/glasshaus/issues/245)) ([723f1d8](https://github.com/masiwan-labs/glasshaus/commit/723f1d868051806cdc1386fac373ceb0cd5ac398))
+
 ## [0.19.0](https://github.com/masiwan-labs/glasshaus/compare/v0.18.0...v0.19.0) (2027-01-01)
 
 
